@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An illustrated walkthrough of pooled DNA assembly, pooled screening, and DMX readback.">
+  <title>From DNA designs to pools or verified clones</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f5ef;
+      --ink: #142723;
+      --quiet: #4a6259;
+      --line: #cdd6cb;
+      --green: #145c48;
+      --field: #102920;
+      --panel: #19362d;
+      --field-text: #f2f8f3;
+      --field-muted: #b3cbbf;
+      --field-line: #4a6b5e;
+      --teal: #83e3c4;
+      --violet: #d8b5ff;
+      --gold: #f2cf92;
+      --soft: #78978a;
+      font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    a { color: inherit; }
+    button { font: inherit; }
+    :focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .wrap { width: min(76rem, calc(100% - 3rem)); margin-inline: auto; }
+    .topbar {
+      min-height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid var(--line);
+      font-size: .875rem;
+    }
+    .wordmark { display: flex; align-items: center; gap: .6rem; font-weight: 700; }
+    .wordmark i {
+      width: 1.3rem;
+      height: .8rem;
+      background: linear-gradient(90deg, var(--green) 44%, transparent 44% 55%, var(--green) 55%);
+      border-radius: .3rem;
+      transform: rotate(-22deg);
+    }
+    .topbar a { color: var(--quiet); text-underline-offset: .25em; }
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(11rem, 16rem);
+      align-items: end;
+      gap: 1.5rem 3rem;
+      margin-block: clamp(2rem, 5vw, 4rem) 2rem;
+    }
+    h1, h2, p, figure { margin: 0; }
+    h1, .scene h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      letter-spacing: -.04em;
+    }
+    h1 { max-width: 17ch; font-size: clamp(2.65rem, 5.8vw, 5.75rem); line-height: .99; }
+    .intro p { max-width: 28ch; color: var(--quiet); line-height: 1.5; }
+
+    .explainer {
+      display: grid;
+      grid-template-columns: minmax(11.5rem, 14rem) minmax(0, 1fr);
+      gap: .75rem;
+      align-items: start;
+      margin-block-end: 2.25rem;
+    }
+    .scene-list {
+      display: grid;
+      gap: .28rem;
+      padding: .6rem;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+    }
+    .scene-list a {
+      display: flex;
+      align-items: center;
+      gap: .68rem;
+      min-height: 2.65rem;
+      padding: .5rem .65rem;
+      border-radius: .6rem;
+      font-size: .9rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .scene-list a:hover { background: #e8eee6; }
+    .scene-list a[aria-current="step"] { background: #dbece0; color: #104a39; }
+    .nav-mark { flex: 0 0 auto; width: .58rem; height: .58rem; border: 1px solid currentColor; border-radius: 50%; }
+    [aria-current="step"] .nav-mark { background: currentColor; }
+    .branches { display: grid; gap: .28rem; margin: .15rem 0 .35rem .85rem; padding-left: .4rem; border-left: 1px solid var(--line); }
+    .extension { border-top: 1px solid var(--line); padding-top: .4rem; }
+
+    .scene {
+      margin-block-end: .75rem;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: #fffefa;
+    }
+    .scene h2 { padding: .8rem 1.25rem 1rem; font-size: clamp(1.8rem, 3vw, 2.7rem); line-height: 1.1; }
+    .diagram {
+      display: grid;
+      align-items: center;
+      min-height: 17rem;
+      padding: clamp(1rem, 4vw, 2.75rem);
+      background-color: var(--field);
+      background-image: radial-gradient(#56786955 1px, transparent 1px);
+      background-size: 1rem 1rem;
+      color: var(--field-text);
+    }
+    .diagram-flow { grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr); gap: clamp(.5rem, 2vw, 1.5rem); }
+    .diagram-flow.readback { grid-template-columns: minmax(0, 1fr) 1.4rem minmax(0, 1fr) 1.4rem minmax(0, 1fr); }
+    .figure-node {
+      display: grid;
+      align-content: start;
+      gap: .7rem;
+      min-width: 0;
+      padding: .9rem;
+      background: var(--panel);
+      border: 1px solid var(--field-line);
+      border-radius: .8rem;
+    }
+    .diagram-flow > .figure-node { min-height: 8.5rem; }
+    .diagram h3 { margin: 0; font-size: .82rem; font-weight: 650; line-height: 1.2; }
+    .arrow { color: var(--field-muted); font-size: 1.5rem; text-align: center; }
+    .target-a { --target: var(--teal); }
+    .target-b { --target: var(--violet); }
+    .target-other { --target: var(--soft); }
+    .target-line { display: grid; grid-template-columns: 1rem 1fr; gap: .55rem; align-items: center; }
+    .target-line b { color: var(--target); font: 700 .75rem ui-monospace, monospace; }
+    .pieces { display: flex; align-items: center; gap: .24rem; min-width: 0; }
+    .fragment {
+      display: block;
+      flex: 1;
+      height: .64rem;
+      min-width: .38rem;
+      background: var(--target);
+      border-radius: 1rem;
+    }
+    .target-b .fragment, .fragment.target-b {
+      background: repeating-linear-gradient(120deg, var(--violet) 0 .36rem, #a884d2 .36rem .53rem);
+    }
+    .fragment.wide { flex: 1.45; }
+    .pool {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      align-content: center;
+      gap: .65rem .42rem;
+      min-height: 4rem;
+    }
+    .pool .fragment { height: .36rem; transform: rotate(-23deg); }
+    .pool .fragment:nth-child(3n) { transform: rotate(26deg); }
+    .pool .fragment:nth-child(4n) { transform: rotate(-52deg); }
+    .pool .target-other { opacity: .5; }
+    .products { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .55rem; }
+    .plasmid {
+      display: grid;
+      place-items: center;
+      width: clamp(2rem, 6vw, 3.6rem);
+      aspect-ratio: 1;
+      border: .23rem solid var(--target);
+      border-right-color: var(--field-line);
+      border-radius: 50%;
+      color: var(--target);
+      font: 650 .85rem ui-monospace, monospace;
+    }
+    .plasmid.target-b { border-style: dashed; }
+    .screen-plot { display: flex; align-items: end; gap: .55rem; height: 4rem; border-bottom: 1px solid var(--field-line); }
+    .screen-plot i { flex: 1; height: var(--height); background: var(--target, var(--soft)); border-radius: .25rem .25rem 0 0; transform-origin: bottom; }
+    .figure-note { color: var(--field-muted); font-size: .75rem; line-height: 1.25; }
+    .plate {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      justify-items: center;
+      gap: .38rem;
+      width: min(100%, 6rem);
+      margin-inline: auto;
+    }
+    .well { width: min(100%, 1rem); aspect-ratio: 1; border: 1px solid var(--field-line); border-radius: 50%; }
+    .well.picked { background: var(--teal); outline: 1px solid var(--teal); outline-offset: 2px; }
+    .well.pass { background: var(--teal); }
+    .reads { display: grid; align-content: center; gap: .45rem; min-height: 3.5rem; }
+    .read {
+      display: block;
+      width: var(--width);
+      height: .35rem;
+      border-radius: 1rem;
+      background: linear-gradient(90deg, var(--teal) 0 14%, var(--field-line) 14% 100%);
+    }
+    .calls { display: flex; flex-wrap: wrap; gap: .3rem .55rem; color: var(--field-muted); font-size: .7rem; line-height: 1.25; }
+    .calls strong { color: var(--teal); }
+    .choices, .combination { display: flex; align-items: center; gap: .35rem; }
+    .part {
+      display: grid;
+      place-items: center;
+      width: 1.15rem;
+      height: 1.15rem;
+      background: var(--target);
+      border-radius: .3rem;
+      color: var(--field);
+      font: 750 .65rem ui-monospace, monospace;
+    }
+    .part.target-b { border-radius: 50%; }
+    .part.target-other { --target: var(--gold); }
+    .combinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+    .combination { justify-content: center; border: 1px solid var(--field-line); border-radius: .36rem; padding: .25rem; }
+    figcaption { min-height: 3.3rem; padding: .85rem 1.25rem; color: var(--quiet); font-size: .875rem; line-height: 1.45; }
+
+    .scene-actions { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0 1.25rem .95rem; }
+    .scene-actions a, .controls button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.5rem;
+      padding: .35rem .8rem;
+      border: 1px solid var(--line);
+      border-radius: .55rem;
+      background: #fffefa;
+      color: var(--green);
+      font-size: .85rem;
+      font-weight: 680;
+      text-decoration: none;
+    }
+    .scene-actions a:hover, .controls button:hover { background: #e8eee6; }
+    .controls { display: flex; align-items: center; justify-content: flex-end; gap: .55rem; }
+    .controls button { cursor: pointer; }
+
+    .sources { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem 1.25rem; padding-block: 1rem 2rem; border-top: 1px solid var(--line); }
+    .sources h2 { font-size: .9rem; }
+    .sources a { font-size: .85rem; color: var(--quiet); text-underline-offset: .2em; }
+
+    @keyframes arrive { from { opacity: 0; translate: -.75rem 0; } }
+    @keyframes rise { from { opacity: 0; scale: 1 .08; } }
+    @keyframes split { from { gap: 0; } }
+    @keyframes form { from { opacity: 0; rotate: -45deg; scale: .65; } }
+    @keyframes scan { from { opacity: 0; scale: .1 1; } }
+    .playing .reveal { animation: arrive .46s .16s both; }
+    .playing .reveal-late { animation: arrive .46s .58s both; }
+    .playing#design .reveal-late .pieces { animation: split .5s .78s both; }
+    .playing#assembly .plasmid { animation: form .52s .7s both; }
+    .playing .read { animation: scan .5s .24s both; transform-origin: left; }
+    .playing .screen-plot i { animation: rise .5s calc(.2s + var(--delay)) both; }
+
+    @media (max-width: 54rem) {
+      .explainer { grid-template-columns: 1fr; }
+      .scene-list { display: flex; flex-wrap: wrap; gap: .22rem; }
+      .branches { display: flex; flex-wrap: wrap; margin: 0; padding-left: .22rem; }
+      .extension { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 .22rem; }
+    }
+    @media (max-width: 35rem) {
+      .wrap { width: calc(100% - 1.5rem); }
+      .intro { grid-template-columns: 1fr; gap: .85rem; }
+      .scene-list a { font-size: .8rem; gap: .35rem; padding-inline: .42rem; }
+      .diagram { min-height: auto; padding: .85rem; }
+      .diagram-flow { grid-template-columns: minmax(0, 1fr) 1rem minmax(0, 1fr); }
+      .diagram-flow.readback { grid-template-columns: 1fr; gap: .35rem; }
+      .diagram-flow.readback .arrow { rotate: 90deg; }
+      .diagram-flow.readback > .figure-node { min-height: 0; }
+      .figure-node { padding: .65rem; }
+      .scene h2, figcaption, .scene-actions { padding-inline: .85rem; }
+      .diagram h3 { font-size: .76rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .playing :is(.reveal, .reveal-late, .plasmid, .read, .screen-plot i),
+      .playing#design .reveal-late .pieces { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <span class="wordmark"><i aria-hidden="true"></i>liulab-mbio</span>
+      <a href="#sources">Sources</a>
+    </header>
+
+    <main>
+      <header class="intro">
+        <h1>From DNA designs to pools or verified clones</h1>
+        <p>Follow two designs through pooled assembly. At the split, choose a pooled screen or verify individual clones.</p>
+      </header>
+
+      <div class="explainer">
+        <nav class="scene-list" aria-label="Experiment scenes">
+          <a href="#design"><span class="nav-mark" aria-hidden="true"></span>Design fragments</a>
+          <a href="#selection"><span class="nav-mark" aria-hidden="true"></span>Select a subpool</a>
+          <a href="#assembly"><span class="nav-mark" aria-hidden="true"></span>Assemble</a>
+          <div class="branches" role="group" aria-label="Paths after assembly">
+            <a href="#screen"><span class="nav-mark" aria-hidden="true"></span>Pooled screen</a>
+            <a href="#dmx"><span class="nav-mark" aria-hidden="true"></span>DMX readback</a>
+          </div>
+          <div class="extension">
+            <a href="#igga"><span class="nav-mark" aria-hidden="true"></span>iGGA library</a>
+          </div>
+        </nav>
+
+        <div class="scenes">
+          <div class="sr-only" id="announcement" aria-live="polite"></div>
+          <section class="scene" id="design" aria-labelledby="design-title">
+            <h2 id="design-title">Design fragments</h2>
+            <figure>
+              <div class="diagram diagram-flow" role="img" aria-label="Two target sequences, marked A and B, become sets of shorter fragments. Fragments keep the label and color of their target.">
+                <div class="figure-node">
+                  <h3>Target sequences</h3>
+                  <div class="target-line target-a"><b>A</b><div class="pieces"><i class="fragment"></i></div></div>
+                  <div class="target-line target-b"><b>B</b><div class="pieces"><i class="fragment"></i></div></div>
+                </div>
+                <span class="arrow reveal" aria-hidden="true">→</span>
+                <div class="figure-node reveal-late">
+                  <h3>Fragment designs</h3>
+                  <div class="target-line target-a"><b>A</b><div class="pieces"><i class="fragment wide"></i><i class="fragment"></i><i class="fragment"></i></div></div>
+                  <div class="target-line target-b"><b>B</b><div class="pieces"><i class="fragment"></i><i class="fragment wide"></i><i class="fragment"></i></div></div>
+                </div>
+              </div>
+              <figcaption>Each color follows one target through the experiment. The fragments are schematic.</figcaption>
+            </figure>
+          </section>
+
+          <section class="scene" id="selection" aria-labelledby="selection-title">
+            <h2 id="selection-title">Select a subpool</h2>
+            <figure>
+              <div class="diagram diagram-flow" role="img" aria-label="A large mixed pool contains fragments from many targets. A smaller subpool contains fragments from the two illustrated targets, A and B.">
+                <div class="figure-node">
+                  <h3>Synthesized oligo pool</h3>
+                  <div class="pool">
+                    <i class="fragment target-other"></i><i class="fragment target-a"></i><i class="fragment target-other"></i><i class="fragment target-other"></i><i class="fragment target-b"></i><i class="fragment target-other"></i>
+                    <i class="fragment target-a"></i><i class="fragment target-other"></i><i class="fragment target-other"></i><i class="fragment target-b"></i><i class="fragment target-other"></i><i class="fragment target-other"></i>
+                    <i class="fragment target-other"></i><i class="fragment target-b"></i><i class="fragment target-other"></i><i class="fragment target-other"></i><i class="fragment target-other"></i><i class="fragment target-a"></i>
+                  </div>
+                </div>
+                <span class="arrow reveal" aria-hidden="true">→</span>
+                <div class="figure-node reveal-late">
+                  <h3>Selected subpool</h3>
+                  <div class="pool">
+                    <i class="fragment target-a"></i><i class="fragment target-b"></i><i class="fragment target-a"></i><i class="fragment target-b"></i><i class="fragment target-b"></i><i class="fragment target-a"></i>
+                  </div>
+                  <span class="figure-note">Targets A and B</span>
+                </div>
+              </div>
+              <figcaption>Polymerase chain reaction (PCR) selects one group of fragments from the short DNA pool.</figcaption>
+            </figure>
+          </section>
+
+          <section class="scene" id="assembly" aria-labelledby="assembly-title">
+            <h2 id="assembly-title">Assemble the targets</h2>
+            <figure>
+              <div class="diagram diagram-flow" role="img" aria-label="The illustrated fragments of targets A and B yield two distinct circular products, one labeled A and one labeled B.">
+                <div class="figure-node">
+                  <h3>Fragments in one group</h3>
+                  <div class="pool">
+                    <i class="fragment target-a"></i><i class="fragment target-b"></i><i class="fragment target-a"></i><i class="fragment target-b"></i><i class="fragment target-b"></i><i class="fragment target-a"></i>
+                  </div>
+                </div>
+                <span class="arrow reveal" aria-hidden="true">→</span>
+                <div class="figure-node reveal-late">
+                  <h3>Assembled products</h3>
+                  <div class="products"><span class="plasmid target-a">A</span><span class="plasmid target-b">B</span></div>
+                </div>
+              </div>
+              <figcaption>Golden Gate assembly brings each target’s fragments together. The next step depends on whether the experiment needs a pool or verified clones.</figcaption>
+            </figure>
+            <div class="scene-actions" role="group" aria-label="Choose a path after assembly">
+              <a href="#screen">Pooled screen →</a>
+              <a href="#dmx">DMX readback →</a>
+            </div>
+          </section>
+
+          <section class="scene" id="screen" aria-labelledby="screen-title">
+            <h2 id="screen-title">Screen the pool</h2>
+            <figure>
+              <div class="diagram diagram-flow" role="img" aria-label="Products A and B stay together for a pooled screen. The bars illustrate a screen readout and carry no measured values.">
+                <div class="figure-node">
+                  <h3>Assembled pool</h3>
+                  <div class="products"><span class="plasmid target-a">A</span><span class="plasmid target-b">B</span></div>
+                </div>
+                <span class="arrow reveal" aria-hidden="true">→</span>
+                <div class="figure-node">
+                  <h3>Screen readout</h3>
+                  <div class="screen-plot">
+                    <i style="--height: 30%; --delay: .1s"></i><i class="target-a" style="--height: 77%; --delay: .2s"></i><i style="--height: 41%; --delay: .3s"></i><i class="target-b" style="--height: 58%; --delay: .4s"></i><i style="--height: 24%; --delay: .5s"></i>
+                  </div>
+                  <span class="figure-note">Illustration</span>
+                </div>
+              </div>
+              <figcaption>The screen starts with mixed products. Its downstream readout can link signals to sequence identities.</figcaption>
+            </figure>
+          </section>
+
+          <section class="scene" id="dmx" aria-labelledby="dmx-title">
+            <h2 id="dmx-title">Verify clones with DMX</h2>
+            <figure>
+              <div class="diagram diagram-flow readback" role="img" aria-label="A labeled well is linked to its long reads. Each well receives a pass, fail, or no-verdict call. Clones from passing wells are copied to a new plate.">
+                <div class="figure-node">
+                  <h3>Picked wells</h3>
+                  <div class="plate">
+                    <i class="well"></i><i class="well"></i><i class="well picked"></i><i class="well"></i>
+                    <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i>
+                    <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i>
+                  </div>
+                  <span class="figure-note">Well 03 highlighted</span>
+                </div>
+                <span class="arrow reveal" aria-hidden="true">→</span>
+                <div class="figure-node reveal">
+                  <h3>Long reads</h3>
+                  <div class="reads"><i class="read" style="--width: 96%"></i><i class="read" style="--width: 80%"></i><i class="read" style="--width: 90%"></i></div>
+                  <span class="figure-note">Reads linked to well 03</span>
+                </div>
+                <span class="arrow reveal-late" aria-hidden="true">→</span>
+                <div class="figure-node reveal-late">
+                  <h3>Well calls</h3>
+                  <div class="calls"><strong>Pass</strong><span>Fail</span><span>No verdict</span></div>
+                  <div class="plate">
+                    <i class="well pass"></i><i class="well"></i><i class="well"></i><i class="well"></i>
+                    <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i>
+                    <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i>
+                  </div>
+                  <span class="figure-note">Passing clones copied to a new plate</span>
+                </div>
+              </div>
+              <figcaption>DMX links reads back to their source wells. Clones from passing wells move to the new plate.</figcaption>
+            </figure>
+          </section>
+
+          <section class="scene" id="igga" aria-labelledby="igga-title">
+            <h2 id="igga-title">Combine parts into a library</h2>
+            <figure>
+              <div class="diagram diagram-flow" role="img" aria-label="Three shapes represent choices for one position and two shapes represent choices for another. A grid shows the six possible pairs in this illustration.">
+                <div class="figure-node">
+                  <h3>Part choices</h3>
+                  <div class="choices"><span class="part target-a">1</span><span class="part target-a">2</span><span class="part target-a">3</span></div>
+                  <div class="choices"><span class="part target-b">X</span><span class="part target-other">Y</span></div>
+                </div>
+                <span class="arrow reveal" aria-hidden="true">→</span>
+                <div class="figure-node reveal-late">
+                  <h3>Possible combinations</h3>
+                  <div class="combinations">
+                    <span class="combination"><span class="part target-a">1</span><span class="part target-b">X</span></span>
+                    <span class="combination"><span class="part target-a">1</span><span class="part target-other">Y</span></span>
+                    <span class="combination"><span class="part target-a">2</span><span class="part target-b">X</span></span>
+                    <span class="combination"><span class="part target-a">2</span><span class="part target-other">Y</span></span>
+                    <span class="combination"><span class="part target-a">3</span><span class="part target-b">X</span></span>
+                    <span class="combination"><span class="part target-a">3</span><span class="part target-other">Y</span></span>
+                  </div>
+                </div>
+              </div>
+              <figcaption>Iterative Golden Gate assembly (iGGA) can reuse available parts across a library of possible combinations.</figcaption>
+            </figure>
+          </section>
+
+          <div class="controls" hidden>
+            <button type="button" id="replay">Replay animation</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="sources" id="sources">
+      <h2>Sources</h2>
+      <a href="https://doi.org/10.1021/acssynbio.3c00694">Lund et al. · Assembly design</a>
+      <a href="https://doi.org/10.1126/sciadv.ady2279">Freschlin et al. · OMEGA</a>
+      <a href="https://doi.org/10.1038/s41467-026-76740-9">Qian et al. · DMX</a>
+      <a href="https://doi.org/10.1016/j.cell.2026.07.054">Takacsi-Nagy et al. · Iterative assembly</a>
+    </footer>
+  </div>
+
+  <script>
+    const scenes = [...document.querySelectorAll('.scene')];
+    const sceneById = new Map(scenes.map(scene => [scene.id, scene]));
+    const sceneLinks = [...document.querySelectorAll('.scene-list a')];
+    const announcement = document.querySelector('#announcement');
+    const replay = document.querySelector('#replay');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let activeScene;
+
+    function play(scene) {
+      scene.classList.remove('playing');
+      if (!reducedMotion.matches) {
+        // Apply the reset before restarting the same keyframes.
+        scene.getBoundingClientRect();
+        scene.classList.add('playing');
+      }
+    }
+
+    function showScene(scene, focusHeading = false) {
+      activeScene = scene;
+      for (const item of scenes) {
+        item.hidden = item !== scene;
+      }
+      for (const link of sceneLinks) {
+        if (link.hash === `#${scene.id}`) {
+          link.setAttribute('aria-current', 'step');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+      const heading = scene.querySelector('h2');
+      if (focusHeading) {
+        heading.tabIndex = -1;
+        heading.focus();
+      } else {
+        announcement.textContent = heading.textContent;
+      }
+      play(scene);
+    }
+
+    function showLinkedScene() {
+      const linkedScene = sceneById.get(window.location.hash.slice(1));
+      if (linkedScene) {
+        showScene(linkedScene);
+      }
+    }
+
+    for (const link of document.querySelectorAll('.scene-list a, .scene-actions a')) {
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        showScene(sceneById.get(link.hash.slice(1)), Boolean(link.closest('.scene-actions')));
+      });
+    }
+
+    function updateReplay() {
+      replay.parentElement.hidden = reducedMotion.matches;
+    }
+
+    replay.addEventListener('click', () => play(activeScene));
+    reducedMotion.addEventListener('change', updateReplay);
+    window.addEventListener('hashchange', showLinkedScene);
+    updateReplay();
+    showScene(sceneById.get(window.location.hash.slice(1)) ?? scenes[0]);
+  </script>
+</body>
+</html>
