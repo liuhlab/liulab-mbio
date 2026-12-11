@@ -3,547 +3,523 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An illustrated walkthrough of pooled DNA assembly, pooled screening, and DMX readback.">
-  <title>From DNA designs to pools or verified clones</title>
+  <meta name="description" content="An illustrated explanation of pooled DNA assembly, pooled screening, DMX clone verification, and iterative Golden Gate assembly.">
+  <title>From pooled oligos to gene-length DNA</title>
   <style>
     :root {
       color-scheme: light;
-      --paper: #f6f5ef;
-      --ink: #142723;
-      --quiet: #4a6259;
-      --line: #cdd6cb;
-      --green: #145c48;
-      --field: #102920;
-      --panel: #19362d;
-      --field-text: #f2f8f3;
-      --field-muted: #b3cbbf;
-      --field-line: #4a6b5e;
-      --teal: #83e3c4;
-      --violet: #d8b5ff;
-      --gold: #f2cf92;
-      --soft: #78978a;
-      font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      --ink: #162b35;
+      --muted: #49616a;
+      --line: #cedbd9;
+      --paper: #f5f8f5;
+      --white: #fff;
+      --a: #006d66;
+      --a-bg: #d6efea;
+      --b: #913f21;
+      --b-bg: #fae8dc;
+      --tag: #54438a;
+      --tag-bg: #ede7f7;
+      --neutral: #40596a;
+      --neutral-bg: #e9eff3;
+      --radius: 14px;
     }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    body { margin: 0; background: var(--paper); color: var(--ink); }
-    a { color: inherit; }
-    button { font: inherit; }
-    :focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+    a { color: var(--a); text-underline-offset: .19em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--tag); outline-offset: 4px; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.07; text-wrap: balance; }
+    h1 { max-width: 16ch; font-size: clamp(2.65rem, 7vw, 5.1rem); letter-spacing: -.045em; }
+    h2 { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.028em; }
+    h3 { font-size: 1rem; line-height: 1.35; }
+    p + p { margin-top: .7rem; }
+    .wrap { width: min(100% - 2rem, 76rem); margin-inline: auto; }
+    .skip { position: absolute; top: 0; left: 1rem; translate: 0 -150%; padding: .5rem; background: white; z-index: 2; }
+    .skip:focus { translate: 0; }
+    header { background: #e5f1ec; border-bottom: 1px solid var(--line); padding: clamp(2rem, 7vw, 5rem) 0 2rem; }
+    .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: end; }
+    .hero p { margin-top: 1rem; max-width: 55ch; color: #334e58; }
+    .scope { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .scope > div { display: grid; border-top: 2px solid var(--a); padding-top: .65rem; }
+    .scope dt { grid-row: 2; font-size: .82rem; color: #334e58; }
+    .scope dd { margin: 0; font: 500 clamp(1.6rem, 4vw, 2.6rem)/1.1 Georgia, serif; }
+    nav { border-bottom: 1px solid var(--line); background: white; }
+    nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; margin-block: 0; padding: .7rem 0; }
+    nav a { display: inline-block; padding: .25rem 0; font-size: .88rem; font-weight: 650; }
+    main > section { padding-block: clamp(1.8rem, 5vw, 3.8rem); border-bottom: 1px solid var(--line); scroll-margin: 1rem; }
+    .section-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: .75rem 2rem; margin-bottom: 1.35rem; }
+    .section-intro p { max-width: 57ch; color: var(--muted); }
+    .figure { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(.85rem, 2.5vw, 1.5rem); }
+    .figure + .figure { margin-top: 1rem; }
+    figcaption { margin-top: .85rem; padding-top: .7rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+    .panel-title { margin-bottom: .65rem; }
+    .grid { display: grid; gap: .8rem; }
+    .inset { margin-top: .85rem; }
+    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panel { min-width: 0; border: 1px solid var(--line); background: #f9fbfa; border-radius: 9px; padding: .75rem; }
+    .panel p { margin-top: .35rem; color: var(--muted); font-size: .88rem; }
+    .flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: .55rem; }
+    .flow > .arrow { align-self: center; justify-self: center; color: var(--muted); font-size: 1.25rem; line-height: 1; }
+    .flow .panel { display: flex; flex-direction: column; }
+    .stack { display: grid; gap: .48rem; }
+    .tag, .unit { display: inline-flex; align-items: center; justify-content: center; text-align: center; font-weight: 650; border: 1px solid currentColor; border-radius: 5px; line-height: 1.25; }
+    .tag { min-height: 1.6rem; padding: .16rem .45rem; font-size: .75rem; }
+    .unit { min-height: 2rem; padding: .24rem .45rem; font-size: .8rem; }
+    .a { color: var(--a); background: var(--a-bg); }
+    .b { color: var(--b); background: repeating-linear-gradient(135deg, var(--b-bg), var(--b-bg) 6px, #f7dfd1 6px, #f7dfd1 9px); }
+    .mark { color: var(--tag); background: var(--tag-bg); }
+    .neutral { color: var(--neutral); background: var(--neutral-bg); }
+    .faded { border-style: dashed; color: var(--muted); background: #f0f3f1; }
+    .pieces { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+    .strip { display: flex; gap: .16rem; margin-top: .5rem; }
+    .strip > * { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+    .strip > .payload { flex-grow: 2.8; }
+    .molecule { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .55rem; align-items: center; }
+    .molecule + .molecule { margin-top: .5rem; }
+    .molecule .strip { margin: 0; }
+    .example { background: #f0f6f3; }
+    .routes { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: .85rem; }
+    .routes a { font-weight: 700; }
+    .label { display: block; margin-bottom: .3rem; font-size: .78rem; font-weight: 700; color: var(--muted); }
+    .group { display: grid; gap: .42rem; margin-top: .6rem; }
+    .group.pieces { display: flex; }
+    .group + .group { border-top: 1px dashed var(--line); padding-top: .5rem; }
+    .plasmid { display: grid; place-items: center; height: 4.3rem; width: 4.3rem; border: .52rem solid #8295a0; border-radius: 50%; font-size: .76rem; font-weight: 750; text-align: center; line-height: 1; flex: 0 0 auto; }
+    .plasmid.a { border-top-color: var(--a); border-right-color: var(--a); }
+    .plasmid.b { border-top-color: var(--b); border-right-style: dashed; border-right-color: var(--b); }
+    .plasmid.mark { border-top-color: var(--tag); border-right-color: var(--a); }
+    .products { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: .6rem; }
+    .products p { margin: 0; }
+    .state { border-left: 4px solid var(--line); }
+    .state.a { border-left-color: var(--a); }
+    .state.b { border-left-color: var(--b); }
+    .state.faded { border-left: 4px solid var(--neutral); }
+    .metric { font: 500 clamp(1.6rem, 4vw, 2.2rem)/1.1 Georgia, serif; margin: .5rem 0 .2rem; }
+    .meter { height: .5rem; background: var(--neutral-bg); border-radius: 1rem; overflow: hidden; margin-top: .6rem; }
+    .meter span { display: block; height: 100%; background: var(--a); }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { text-align: left; border-bottom: 1px solid var(--line); padding: .55rem .45rem; vertical-align: top; }
+    th { color: #38535b; }
+    tbody th { color: var(--ink); }
+    tbody tr:last-child > * { border-bottom: 0; }
+    .matrix { width: auto; margin-inline: auto; text-align: center; }
+    .matrix th, .matrix td { text-align: center; }
+    .plate { margin: .35rem 0; width: auto; border-spacing: .25rem; border-collapse: separate; }
+    .plate th, .plate td { padding: .18rem .28rem; text-align: center; border: 0; }
+    .plate tbody td { border: 1px solid var(--line); border-radius: 50%; width: 2rem; height: 2rem; font-weight: 700; }
+    .plate .active-well { outline: 2px solid var(--a); outline-offset: 1px; }
+    .join { display: flex; align-items: stretch; gap: .22rem; margin-top: .5rem; }
+    .join .unit { flex: 1; }
+    .join .join-mark { align-self: center; font-weight: 750; }
+    .join-mark.bad { color: var(--b); }
+    summary { cursor: pointer; color: var(--a); font-weight: 700; }
+    details p { margin-top: .55rem; color: var(--muted); font-size: .9rem; max-width: 70ch; }
+    footer { padding-block: 2rem 3rem; }
+    footer h2 { font-size: 1.85rem; }
+    footer li { margin-bottom: .4rem; }
+    @media (max-width: 850px) {
+      .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { gap: .3rem; }
     }
-
-    .wrap { width: min(76rem, calc(100% - 3rem)); margin-inline: auto; }
-    .topbar {
-      min-height: 4rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      border-bottom: 1px solid var(--line);
-      font-size: .875rem;
+    @media (max-width: 620px) {
+      .hero, .section-intro, .two, .three, .routes, .flow { grid-template-columns: minmax(0, 1fr); }
+      .hero { gap: 1.35rem; }
+      .flow { gap: .4rem; }
+      .flow > .arrow { rotate: 90deg; }
+      .strip .unit { padding-inline: .2rem; }
+      .molecule { grid-template-columns: 4.1rem minmax(0, 1fr); }
+      th, td { overflow-wrap: anywhere; padding-inline: .25rem; }
     }
-    .wordmark { display: flex; align-items: center; gap: .6rem; font-weight: 700; }
-    .wordmark i {
-      width: 1.3rem;
-      height: .8rem;
-      background: linear-gradient(90deg, var(--green) 44%, transparent 44% 55%, var(--green) 55%);
-      border-radius: .3rem;
-      transform: rotate(-22deg);
-    }
-    .topbar a { color: var(--quiet); text-underline-offset: .25em; }
-    .intro {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(11rem, 16rem);
-      align-items: end;
-      gap: 1.5rem 3rem;
-      margin-block: clamp(2rem, 5vw, 4rem) 2rem;
-    }
-    h1, h2, p, figure { margin: 0; }
-    h1, .scene h2 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 400;
-      letter-spacing: -.04em;
-    }
-    h1 { max-width: 17ch; font-size: clamp(2.65rem, 5.8vw, 5.75rem); line-height: .99; }
-    .intro p { max-width: 28ch; color: var(--quiet); line-height: 1.5; }
-
-    .explainer {
-      display: grid;
-      grid-template-columns: minmax(11.5rem, 14rem) minmax(0, 1fr);
-      gap: .75rem;
-      align-items: start;
-      margin-block-end: 2.25rem;
-    }
-    .scene-list {
-      display: grid;
-      gap: .28rem;
-      padding: .6rem;
-      border: 1px solid var(--line);
-      border-radius: 1rem;
-    }
-    .scene-list a {
-      display: flex;
-      align-items: center;
-      gap: .68rem;
-      min-height: 2.65rem;
-      padding: .5rem .65rem;
-      border-radius: .6rem;
-      font-size: .9rem;
-      font-weight: 650;
-      text-decoration: none;
-    }
-    .scene-list a:hover { background: #e8eee6; }
-    .scene-list a[aria-current="step"] { background: #dbece0; color: #104a39; }
-    .nav-mark { flex: 0 0 auto; width: .58rem; height: .58rem; border: 1px solid currentColor; border-radius: 50%; }
-    [aria-current="step"] .nav-mark { background: currentColor; }
-    .branches { display: grid; gap: .28rem; margin: .15rem 0 .35rem .85rem; padding-left: .4rem; border-left: 1px solid var(--line); }
-    .extension { border-top: 1px solid var(--line); padding-top: .4rem; }
-
-    .scene {
-      margin-block-end: .75rem;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 1rem;
-      background: #fffefa;
-    }
-    .scene h2 { padding: .8rem 1.25rem 1rem; font-size: clamp(1.8rem, 3vw, 2.7rem); line-height: 1.1; }
-    .diagram {
-      display: grid;
-      align-items: center;
-      min-height: 17rem;
-      padding: clamp(1rem, 4vw, 2.75rem);
-      background-color: var(--field);
-      background-image: radial-gradient(#56786955 1px, transparent 1px);
-      background-size: 1rem 1rem;
-      color: var(--field-text);
-    }
-    .diagram-flow { grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr); gap: clamp(.5rem, 2vw, 1.5rem); }
-    .diagram-flow.readback { grid-template-columns: minmax(0, 1fr) 1.4rem minmax(0, 1fr) 1.4rem minmax(0, 1fr); }
-    .figure-node {
-      display: grid;
-      align-content: start;
-      gap: .7rem;
-      min-width: 0;
-      padding: .9rem;
-      background: var(--panel);
-      border: 1px solid var(--field-line);
-      border-radius: .8rem;
-    }
-    .diagram-flow > .figure-node { min-height: 8.5rem; }
-    .diagram h3 { margin: 0; font-size: .82rem; font-weight: 650; line-height: 1.2; }
-    .arrow { color: var(--field-muted); font-size: 1.5rem; text-align: center; }
-    .target-a { --target: var(--teal); }
-    .target-b { --target: var(--violet); }
-    .target-other { --target: var(--soft); }
-    .target-line { display: grid; grid-template-columns: 1rem 1fr; gap: .55rem; align-items: center; }
-    .target-line b { color: var(--target); font: 700 .75rem ui-monospace, monospace; }
-    .pieces { display: flex; align-items: center; gap: .24rem; min-width: 0; }
-    .fragment {
-      display: block;
-      flex: 1;
-      height: .64rem;
-      min-width: .38rem;
-      background: var(--target);
-      border-radius: 1rem;
-    }
-    .target-b .fragment, .fragment.target-b {
-      background: repeating-linear-gradient(120deg, var(--violet) 0 .36rem, #a884d2 .36rem .53rem);
-    }
-    .fragment.wide { flex: 1.45; }
-    .pool {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      align-content: center;
-      gap: .65rem .42rem;
-      min-height: 4rem;
-    }
-    .pool .fragment { height: .36rem; transform: rotate(-23deg); }
-    .pool .fragment:nth-child(3n) { transform: rotate(26deg); }
-    .pool .fragment:nth-child(4n) { transform: rotate(-52deg); }
-    .pool .target-other { opacity: .5; }
-    .products { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .55rem; }
-    .plasmid {
-      display: grid;
-      place-items: center;
-      width: clamp(2rem, 6vw, 3.6rem);
-      aspect-ratio: 1;
-      border: .23rem solid var(--target);
-      border-right-color: var(--field-line);
-      border-radius: 50%;
-      color: var(--target);
-      font: 650 .85rem ui-monospace, monospace;
-    }
-    .plasmid.target-b { border-style: dashed; }
-    .screen-plot { display: flex; align-items: end; gap: .55rem; height: 4rem; border-bottom: 1px solid var(--field-line); }
-    .screen-plot i { flex: 1; height: var(--height); background: var(--target, var(--soft)); border-radius: .25rem .25rem 0 0; transform-origin: bottom; }
-    .figure-note { color: var(--field-muted); font-size: .75rem; line-height: 1.25; }
-    .plate {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      justify-items: center;
-      gap: .38rem;
-      width: min(100%, 6rem);
-      margin-inline: auto;
-    }
-    .well { width: min(100%, 1rem); aspect-ratio: 1; border: 1px solid var(--field-line); border-radius: 50%; }
-    .well.picked { background: var(--teal); outline: 1px solid var(--teal); outline-offset: 2px; }
-    .well.pass { background: var(--teal); }
-    .reads { display: grid; align-content: center; gap: .45rem; min-height: 3.5rem; }
-    .read {
-      display: block;
-      width: var(--width);
-      height: .35rem;
-      border-radius: 1rem;
-      background: linear-gradient(90deg, var(--teal) 0 14%, var(--field-line) 14% 100%);
-    }
-    .calls { display: flex; flex-wrap: wrap; gap: .3rem .55rem; color: var(--field-muted); font-size: .7rem; line-height: 1.25; }
-    .calls strong { color: var(--teal); }
-    .choices, .combination { display: flex; align-items: center; gap: .35rem; }
-    .part {
-      display: grid;
-      place-items: center;
-      width: 1.15rem;
-      height: 1.15rem;
-      background: var(--target);
-      border-radius: .3rem;
-      color: var(--field);
-      font: 750 .65rem ui-monospace, monospace;
-    }
-    .part.target-b { border-radius: 50%; }
-    .part.target-other { --target: var(--gold); }
-    .combinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
-    .combination { justify-content: center; border: 1px solid var(--field-line); border-radius: .36rem; padding: .25rem; }
-    figcaption { min-height: 3.3rem; padding: .85rem 1.25rem; color: var(--quiet); font-size: .875rem; line-height: 1.45; }
-
-    .scene-actions { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0 1.25rem .95rem; }
-    .scene-actions a, .controls button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 2.5rem;
-      padding: .35rem .8rem;
-      border: 1px solid var(--line);
-      border-radius: .55rem;
-      background: #fffefa;
-      color: var(--green);
-      font-size: .85rem;
-      font-weight: 680;
-      text-decoration: none;
-    }
-    .scene-actions a:hover, .controls button:hover { background: #e8eee6; }
-    .controls { display: flex; align-items: center; justify-content: flex-end; gap: .55rem; }
-    .controls button { cursor: pointer; }
-
-    .sources { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem 1.25rem; padding-block: 1rem 2rem; border-top: 1px solid var(--line); }
-    .sources h2 { font-size: .9rem; }
-    .sources a { font-size: .85rem; color: var(--quiet); text-underline-offset: .2em; }
-
-    @keyframes arrive { from { opacity: 0; translate: -.75rem 0; } }
-    @keyframes rise { from { opacity: 0; scale: 1 .08; } }
-    @keyframes split { from { gap: 0; } }
-    @keyframes form { from { opacity: 0; rotate: -45deg; scale: .65; } }
-    @keyframes scan { from { opacity: 0; scale: .1 1; } }
-    .playing .reveal { animation: arrive .46s .16s both; }
-    .playing .reveal-late { animation: arrive .46s .58s both; }
-    .playing#design .reveal-late .pieces { animation: split .5s .78s both; }
-    .playing#assembly .plasmid { animation: form .52s .7s both; }
-    .playing .read { animation: scan .5s .24s both; transform-origin: left; }
-    .playing .screen-plot i { animation: rise .5s calc(.2s + var(--delay)) both; }
-
-    @media (max-width: 54rem) {
-      .explainer { grid-template-columns: 1fr; }
-      .scene-list { display: flex; flex-wrap: wrap; gap: .22rem; }
-      .branches { display: flex; flex-wrap: wrap; margin: 0; padding-left: .22rem; }
-      .extension { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 .22rem; }
-    }
-    @media (max-width: 35rem) {
-      .wrap { width: calc(100% - 1.5rem); }
-      .intro { grid-template-columns: 1fr; gap: .85rem; }
-      .scene-list a { font-size: .8rem; gap: .35rem; padding-inline: .42rem; }
-      .diagram { min-height: auto; padding: .85rem; }
-      .diagram-flow { grid-template-columns: minmax(0, 1fr) 1rem minmax(0, 1fr); }
-      .diagram-flow.readback { grid-template-columns: 1fr; gap: .35rem; }
-      .diagram-flow.readback .arrow { rotate: 90deg; }
-      .diagram-flow.readback > .figure-node { min-height: 0; }
-      .figure-node { padding: .65rem; }
-      .scene h2, figcaption, .scene-actions { padding-inline: .85rem; }
-      .diagram h3 { font-size: .76rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .playing :is(.reveal, .reveal-late, .plasmid, .read, .screen-plot i),
-      .playing#design .reveal-late .pieces { animation: none; }
+    @media print {
+      body, header { background: white; }
+      nav, .skip { display: none; }
+      .figure, .panel { break-inside: avoid; }
+      main > section { padding-block: 1rem; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <span class="wordmark"><i aria-hidden="true"></i>liulab-mbio</span>
-      <a href="#sources">Sources</a>
-    </header>
+  <a class="skip" href="#workflow">Skip to the workflow</a>
+  <header>
+    <div class="wrap hero">
+      <div>
+        <h1>From pooled oligos to gene-length DNA</h1>
+        <p>Follow two example targets from sequence design to assembled plasmids. Then follow the data to a pooled screen or back to the original well of a verified clone.</p>
+      </div>
+      <dl class="scope" aria-label="Proposed design scope">
+        <div><dt>target designs in the brief</dt><dd>20,480</dd></div>
+        <div><dt>intended length per target</dt><dd>≤1 kb</dd></div>
+      </dl>
+    </div>
+  </header>
+  <nav aria-label="On this page">
+    <ul class="wrap">
+      <li><a href="#workflow">Workflow</a></li>
+      <li><a href="#design">Sequence design</a></li>
+      <li><a href="#selection">PCR selection</a></li>
+      <li><a href="#assembly">Golden Gate</a></li>
+      <li><a href="#screen">Pooled screen</a></li>
+      <li><a href="#dmx">DMX readback</a></li>
+      <li><a href="#igga">iGGA</a></li>
+      <li><a href="#evidence">Evidence</a></li>
+    </ul>
+  </nav>
 
-    <main>
-      <header class="intro">
-        <h1>From DNA designs to pools or verified clones</h1>
-        <p>Follow two designs through pooled assembly. At the split, choose a pooled screen or verify individual clones.</p>
-      </header>
-
-      <div class="explainer">
-        <nav class="scene-list" aria-label="Experiment scenes">
-          <a href="#design"><span class="nav-mark" aria-hidden="true"></span>Design fragments</a>
-          <a href="#selection"><span class="nav-mark" aria-hidden="true"></span>Select a subpool</a>
-          <a href="#assembly"><span class="nav-mark" aria-hidden="true"></span>Assemble</a>
-          <div class="branches" role="group" aria-label="Paths after assembly">
-            <a href="#screen"><span class="nav-mark" aria-hidden="true"></span>Pooled screen</a>
-            <a href="#dmx"><span class="nav-mark" aria-hidden="true"></span>DMX readback</a>
+  <main class="wrap">
+    <section id="workflow" aria-labelledby="workflow-title">
+      <div class="section-intro">
+        <h2 id="workflow-title">One synthesis path, two readouts</h2>
+        <p>The synthesis path rebuilds specified targets. The choice after assembly depends on whether the experiment needs a population of constructs or a living clone with a known sequence and address.</p>
+      </div>
+      <figure class="figure">
+        <div class="flow">
+          <div class="panel">
+            <h3>Design → oligo pool</h3>
+            <div class="group pieces"><span class="tag a">A1</span><span class="tag b">B1</span><span class="tag a">A3</span><span class="tag b">B2</span><span class="tag a">A2</span><span class="tag faded">Other fragments</span></div>
           </div>
-          <div class="extension">
-            <a href="#igga"><span class="nav-mark" aria-hidden="true"></span>iGGA library</a>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel">
+            <h3>Pool → selected group</h3>
+            <div class="group pieces"><span class="tag a">A1</span><span class="tag a">A2</span><span class="tag a">A3</span><span class="tag b">B1</span><span class="tag b">B2</span></div>
           </div>
-        </nav>
-
-        <div class="scenes">
-          <div class="sr-only" id="announcement" aria-live="polite"></div>
-          <section class="scene" id="design" aria-labelledby="design-title">
-            <h2 id="design-title">Design fragments</h2>
-            <figure>
-              <div class="diagram diagram-flow" role="img" aria-label="Two target sequences, marked A and B, become sets of shorter fragments. Fragments keep the label and color of their target.">
-                <div class="figure-node">
-                  <h3>Target sequences</h3>
-                  <div class="target-line target-a"><b>A</b><div class="pieces"><i class="fragment"></i></div></div>
-                  <div class="target-line target-b"><b>B</b><div class="pieces"><i class="fragment"></i></div></div>
-                </div>
-                <span class="arrow reveal" aria-hidden="true">→</span>
-                <div class="figure-node reveal-late">
-                  <h3>Fragment designs</h3>
-                  <div class="target-line target-a"><b>A</b><div class="pieces"><i class="fragment wide"></i><i class="fragment"></i><i class="fragment"></i></div></div>
-                  <div class="target-line target-b"><b>B</b><div class="pieces"><i class="fragment"></i><i class="fragment wide"></i><i class="fragment"></i></div></div>
-                </div>
-              </div>
-              <figcaption>Each color follows one target through the experiment. The fragments are schematic.</figcaption>
-            </figure>
-          </section>
-
-          <section class="scene" id="selection" aria-labelledby="selection-title">
-            <h2 id="selection-title">Select a subpool</h2>
-            <figure>
-              <div class="diagram diagram-flow" role="img" aria-label="A large mixed pool contains fragments from many targets. A smaller subpool contains fragments from the two illustrated targets, A and B.">
-                <div class="figure-node">
-                  <h3>Synthesized oligo pool</h3>
-                  <div class="pool">
-                    <i class="fragment target-other"></i><i class="fragment target-a"></i><i class="fragment target-other"></i><i class="fragment target-other"></i><i class="fragment target-b"></i><i class="fragment target-other"></i>
-                    <i class="fragment target-a"></i><i class="fragment target-other"></i><i class="fragment target-other"></i><i class="fragment target-b"></i><i class="fragment target-other"></i><i class="fragment target-other"></i>
-                    <i class="fragment target-other"></i><i class="fragment target-b"></i><i class="fragment target-other"></i><i class="fragment target-other"></i><i class="fragment target-other"></i><i class="fragment target-a"></i>
-                  </div>
-                </div>
-                <span class="arrow reveal" aria-hidden="true">→</span>
-                <div class="figure-node reveal-late">
-                  <h3>Selected subpool</h3>
-                  <div class="pool">
-                    <i class="fragment target-a"></i><i class="fragment target-b"></i><i class="fragment target-a"></i><i class="fragment target-b"></i><i class="fragment target-b"></i><i class="fragment target-a"></i>
-                  </div>
-                  <span class="figure-note">Targets A and B</span>
-                </div>
-              </div>
-              <figcaption>Polymerase chain reaction (PCR) selects one group of fragments from the short DNA pool.</figcaption>
-            </figure>
-          </section>
-
-          <section class="scene" id="assembly" aria-labelledby="assembly-title">
-            <h2 id="assembly-title">Assemble the targets</h2>
-            <figure>
-              <div class="diagram diagram-flow" role="img" aria-label="The illustrated fragments of targets A and B yield two distinct circular products, one labeled A and one labeled B.">
-                <div class="figure-node">
-                  <h3>Fragments in one group</h3>
-                  <div class="pool">
-                    <i class="fragment target-a"></i><i class="fragment target-b"></i><i class="fragment target-a"></i><i class="fragment target-b"></i><i class="fragment target-b"></i><i class="fragment target-a"></i>
-                  </div>
-                </div>
-                <span class="arrow reveal" aria-hidden="true">→</span>
-                <div class="figure-node reveal-late">
-                  <h3>Assembled products</h3>
-                  <div class="products"><span class="plasmid target-a">A</span><span class="plasmid target-b">B</span></div>
-                </div>
-              </div>
-              <figcaption>Golden Gate assembly brings each target’s fragments together. The next step depends on whether the experiment needs a pool or verified clones.</figcaption>
-            </figure>
-            <div class="scene-actions" role="group" aria-label="Choose a path after assembly">
-              <a href="#screen">Pooled screen →</a>
-              <a href="#dmx">DMX readback →</a>
-            </div>
-          </section>
-
-          <section class="scene" id="screen" aria-labelledby="screen-title">
-            <h2 id="screen-title">Screen the pool</h2>
-            <figure>
-              <div class="diagram diagram-flow" role="img" aria-label="Products A and B stay together for a pooled screen. The bars illustrate a screen readout and carry no measured values.">
-                <div class="figure-node">
-                  <h3>Assembled pool</h3>
-                  <div class="products"><span class="plasmid target-a">A</span><span class="plasmid target-b">B</span></div>
-                </div>
-                <span class="arrow reveal" aria-hidden="true">→</span>
-                <div class="figure-node">
-                  <h3>Screen readout</h3>
-                  <div class="screen-plot">
-                    <i style="--height: 30%; --delay: .1s"></i><i class="target-a" style="--height: 77%; --delay: .2s"></i><i style="--height: 41%; --delay: .3s"></i><i class="target-b" style="--height: 58%; --delay: .4s"></i><i style="--height: 24%; --delay: .5s"></i>
-                  </div>
-                  <span class="figure-note">Illustration</span>
-                </div>
-              </div>
-              <figcaption>The screen starts with mixed products. Its downstream readout can link signals to sequence identities.</figcaption>
-            </figure>
-          </section>
-
-          <section class="scene" id="dmx" aria-labelledby="dmx-title">
-            <h2 id="dmx-title">Verify clones with DMX</h2>
-            <figure>
-              <div class="diagram diagram-flow readback" role="img" aria-label="A labeled well is linked to its long reads. Each well receives a pass, fail, or no-verdict call. Clones from passing wells are copied to a new plate.">
-                <div class="figure-node">
-                  <h3>Picked wells</h3>
-                  <div class="plate">
-                    <i class="well"></i><i class="well"></i><i class="well picked"></i><i class="well"></i>
-                    <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i>
-                    <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i>
-                  </div>
-                  <span class="figure-note">Well 03 highlighted</span>
-                </div>
-                <span class="arrow reveal" aria-hidden="true">→</span>
-                <div class="figure-node reveal">
-                  <h3>Long reads</h3>
-                  <div class="reads"><i class="read" style="--width: 96%"></i><i class="read" style="--width: 80%"></i><i class="read" style="--width: 90%"></i></div>
-                  <span class="figure-note">Reads linked to well 03</span>
-                </div>
-                <span class="arrow reveal-late" aria-hidden="true">→</span>
-                <div class="figure-node reveal-late">
-                  <h3>Well calls</h3>
-                  <div class="calls"><strong>Pass</strong><span>Fail</span><span>No verdict</span></div>
-                  <div class="plate">
-                    <i class="well pass"></i><i class="well"></i><i class="well"></i><i class="well"></i>
-                    <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i>
-                    <i class="well"></i><i class="well"></i><i class="well"></i><i class="well"></i>
-                  </div>
-                  <span class="figure-note">Passing clones copied to a new plate</span>
-                </div>
-              </div>
-              <figcaption>DMX links reads back to their source wells. Clones from passing wells move to the new plate.</figcaption>
-            </figure>
-          </section>
-
-          <section class="scene" id="igga" aria-labelledby="igga-title">
-            <h2 id="igga-title">Combine parts into a library</h2>
-            <figure>
-              <div class="diagram diagram-flow" role="img" aria-label="Three shapes represent choices for one position and two shapes represent choices for another. A grid shows the six possible pairs in this illustration.">
-                <div class="figure-node">
-                  <h3>Part choices</h3>
-                  <div class="choices"><span class="part target-a">1</span><span class="part target-a">2</span><span class="part target-a">3</span></div>
-                  <div class="choices"><span class="part target-b">X</span><span class="part target-other">Y</span></div>
-                </div>
-                <span class="arrow reveal" aria-hidden="true">→</span>
-                <div class="figure-node reveal-late">
-                  <h3>Possible combinations</h3>
-                  <div class="combinations">
-                    <span class="combination"><span class="part target-a">1</span><span class="part target-b">X</span></span>
-                    <span class="combination"><span class="part target-a">1</span><span class="part target-other">Y</span></span>
-                    <span class="combination"><span class="part target-a">2</span><span class="part target-b">X</span></span>
-                    <span class="combination"><span class="part target-a">2</span><span class="part target-other">Y</span></span>
-                    <span class="combination"><span class="part target-a">3</span><span class="part target-b">X</span></span>
-                    <span class="combination"><span class="part target-a">3</span><span class="part target-other">Y</span></span>
-                  </div>
-                </div>
-              </div>
-              <figcaption>Iterative Golden Gate assembly (iGGA) can reuse available parts across a library of possible combinations.</figcaption>
-            </figure>
-          </section>
-
-          <div class="controls" hidden>
-            <button type="button" id="replay">Replay animation</button>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel">
+            <h3>Selected group → plasmids</h3>
+            <div class="products"><span class="plasmid a" aria-label="Plasmid with target A">A</span><span class="plasmid b" aria-label="Plasmid with target B">B</span></div>
           </div>
         </div>
+        <div class="routes">
+          <div class="panel"><h3><a href="#screen">Pooled screen</a></h3><p>Pool of constructs → assay → abundance or phenotype linked to sequence.</p></div>
+          <div class="panel"><h3><a href="#dmx">DMX clone readback</a></h3><p>Picked colonies → well-to-sequence calls → archive clones copied into a new plate.</p></div>
+        </div>
+        <figcaption>A and B are distinct targets in the same selected group. A has three illustrative fragments and B has two. The scale above is a planning goal. <a href="#igga">iGGA</a> is a further use of compatible parts when the goal is a new combinatorial library.</figcaption>
+      </figure>
+    </section>
+
+    <section id="design" aria-labelledby="design-title">
+      <div class="section-intro">
+        <h2 id="design-title">Design the insert from the finished product back</h2>
+        <p>The starting record is the intended insert and its vector context. That record anchors the fragment map and gives downstream sequencing a reference for the full insert and its junctions.</p>
       </div>
-    </main>
+      <figure class="figure">
+        <h3 class="panel-title">From intended inserts to ordered fragments</h3>
+        <div class="molecule">
+          <strong>Target A</strong>
+          <div class="strip"><span class="unit neutral">Vector</span><span class="unit a payload">A1</span><span class="unit a payload">A2</span><span class="unit a payload">A3</span><span class="unit neutral">Vector</span></div>
+        </div>
+        <div class="molecule">
+          <strong>Target B</strong>
+          <div class="strip"><span class="unit neutral">Vector</span><span class="unit b payload">B1</span><span class="unit b payload">B2</span><span class="unit neutral">Vector</span></div>
+        </div>
+        <div class="grid three inset">
+          <div class="panel"><h3>Insert and vector</h3><p>Internal restriction sites matter because a site in the retained payload can be cut along with the intended sites. The insert boundaries also define what sequencing can test.</p></div>
+          <div class="panel"><h3>Length budget</h3><p>The synthesis limit applies to the entire oligo. Temporary flanks and any padding take up space alongside the bases retained in the insert.</p></div>
+          <div class="panel"><h3>Fragment junctions</h3><p>Data-optimized assembly design (DAD) uses measured ligation behavior to judge intended joins and competing joins. Moving a split changes both the fragment lengths and the junction.</p></div>
+        </div>
+        <figcaption>Target color follows the payload. Each boundary in the figure stands for a junction in the finished construct. In a pooled reaction, competing joins can include fragments from a different target. <a href="#ref-lund">Lund et al.</a> · <a href="#ref-freschlin">Freschlin et al.</a></figcaption>
+      </figure>
+      <figure class="figure">
+        <h3 class="panel-title">What the ordered oligo carries</h3>
+        <div class="strip" aria-label="Conceptual components of an oligo, with temporary features shown on either side of its retained payload">
+          <span class="unit mark">PCR recognition</span><span class="unit neutral">Assembly features</span><span class="unit a payload">A2 payload</span><span class="unit faded">Padding if present</span><span class="unit mark">PCR recognition</span>
+        </div>
+        <figcaption>These blocks show molecular roles. PCR recognizes the temporary flanks, and assembly defines the boundaries of the retained fragment. Padding, when present, belongs to the pre-assembly molecule. The drawing shows functional categories without specifying the order or size of individual sites.</figcaption>
+      </figure>
+    </section>
 
-    <footer class="sources" id="sources">
-      <h2>Sources</h2>
-      <a href="https://doi.org/10.1021/acssynbio.3c00694">Lund et al. · Assembly design</a>
-      <a href="https://doi.org/10.1126/sciadv.ady2279">Freschlin et al. · OMEGA</a>
-      <a href="https://doi.org/10.1038/s41467-026-76740-9">Qian et al. · DMX</a>
-      <a href="https://doi.org/10.1016/j.cell.2026.07.054">Takacsi-Nagy et al. · Iterative assembly</a>
-    </footer>
-  </div>
+    <section id="selection" aria-labelledby="selection-title">
+      <div class="section-intro">
+        <h2 id="selection-title">PCR selects a group in two passes</h2>
+        <p>The first round selects a broad partition of the synthesized oligo pool. The second round uses that first-round material as its input and selects a narrower group for assembly.</p>
+      </div>
+      <figure class="figure">
+        <div class="flow">
+          <div class="panel">
+            <h3>Synthesized pool</h3>
+            <div class="group pieces"><span class="tag a">A1</span><span class="tag b">B2</span><span class="tag faded">C1</span><span class="tag a">A3</span><span class="tag faded">D1</span><span class="tag b">B1</span><span class="tag a">A2</span><span class="tag faded">C2</span><span class="tag faded">D2</span></div>
+            <p>Fragments of many targets share the same physical mixture.</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel example">
+            <h3>Round 1 · parent group</h3>
+            <div class="group">
+              <div class="pieces"><span class="tag a">A1–A3</span><span class="tag b">B1–B2</span><span class="tag faded">C1–C2</span></div>
+            </div>
+            <div class="group"><span class="label">Other parent group</span><div class="pieces"><span class="tag faded">D1–D2</span></div></div>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel example">
+            <h3>Round 2 · child group</h3>
+            <div class="group">
+              <div class="pieces"><span class="tag a">A1</span><span class="tag a">A2</span><span class="tag a">A3</span><span class="tag b">B1</span><span class="tag b">B2</span></div>
+            </div>
+            <div class="group"><span class="label">Sibling group from the same parent</span><div class="pieces"><span class="tag faded">C1–C2</span></div></div>
+          </div>
+        </div>
+        <figcaption>A and B stay together through both selections. Their fragments are still separate molecules at the end of PCR. A fragment missing from the parent group cannot reappear in its child group, and a strong bulk PCR signal can coexist with a missing fragment.</figcaption>
+      </figure>
+    </section>
 
-  <script>
-    const scenes = [...document.querySelectorAll('.scene')];
-    const sceneById = new Map(scenes.map(scene => [scene.id, scene]));
-    const sceneLinks = [...document.querySelectorAll('.scene-list a')];
-    const announcement = document.querySelector('#announcement');
-    const replay = document.querySelector('#replay');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let activeScene;
+    <section id="assembly" aria-labelledby="assembly-title">
+      <div class="section-intro">
+        <h2 id="assembly-title">Golden Gate separates joining from selection</h2>
+        <p>Type IIS enzymes cut outside their recognition sites and expose cohesive ends. Those ends and the entry vector define the intended product paths within the selected group.</p>
+      </div>
+      <figure class="figure">
+        <div class="flow">
+          <div class="panel">
+            <h3>Before digestion</h3>
+            <div class="strip"><span class="unit mark">Flank</span><span class="unit a payload">A2</span><span class="unit faded">Flank / pad</span></div>
+            <p>A PCR product carries the insert fragment and temporary DNA.</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel">
+            <h3>After digestion</h3>
+            <div class="strip"><span class="unit neutral">End</span><span class="unit a payload">A2</span><span class="unit neutral">End</span></div>
+            <p>The retained fragment now exposes assembly ends. Temporary flanks and padding are outside the intended insert.</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel">
+            <h3>After ligation</h3>
+            <div class="products"><span class="plasmid a" aria-label="Entry vector with assembled target A">A</span><span class="plasmid b" aria-label="Entry vector with assembled target B">B</span></div>
+            <p>Each intended circle contains one assembled insert and a vector backbone.</p>
+          </div>
+        </div>
+        <figcaption>Conceptual molecule states. Gray circles represent the shared backbone type; each accented arc represents the insert in that molecule.</figcaption>
+      </figure>
+      <figure class="figure">
+        <h3 class="panel-title">Two intended product paths in one reaction</h3>
+        <div class="molecule">
+          <strong>Product A</strong>
+          <div class="strip"><span class="unit neutral">Vector</span><span class="unit a payload">A1</span><span class="unit a payload">A2</span><span class="unit a payload">A3</span><span class="unit neutral">Vector</span></div>
+        </div>
+        <div class="molecule">
+          <strong>Product B</strong>
+          <div class="strip"><span class="unit neutral">Vector</span><span class="unit b payload">B1</span><span class="unit b payload">B2</span><span class="unit neutral">Vector</span></div>
+        </div>
+        <div class="grid two inset">
+          <div class="panel">
+            <h3>Intended junction</h3>
+            <div class="join" aria-label="A1 joins its intended neighbor A2"><span class="unit a">A1</span><span class="join-mark" aria-hidden="true">↔</span><span class="unit a">A2</span></div>
+            <p>The two vector–insert boundaries close each circular product.</p>
+          </div>
+          <div class="panel">
+            <h3>Example of a cross-join</h3>
+            <div class="join" aria-label="A1 and B2 form an unintended junction"><span class="unit a">A1</span><span class="join-mark bad" aria-hidden="true">×</span><span class="unit b">B2</span></div>
+            <p>A cross-join, partial insert, or empty backbone can also appear in the output. Products with the expected length can still contain a wrong junction.</p>
+          </div>
+        </div>
+        <figcaption>Each line unwraps one plasmid to show its insert order. PCR recognition determines which fragments meet in the tube. Cohesive ends determine which fragments can join. Freschlin et al. demonstrate multiple gene assemblies in a selected subpool. The combined design here applies that idea after two rounds of selection. <a href="#ref-freschlin">OMEGA study</a></figcaption>
+      </figure>
+    </section>
 
-    function play(scene) {
-      scene.classList.remove('playing');
-      if (!reducedMotion.matches) {
-        // Apply the reset before restarting the same keyframes.
-        scene.getBoundingClientRect();
-        scene.classList.add('playing');
-      }
-    }
+    <section id="screen" aria-labelledby="screen-title">
+      <div class="section-intro">
+        <h2 id="screen-title">A pooled screen measures a population</h2>
+        <p>Keep the assembled constructs together when the assay can link a phenotype or abundance change to the actual sequence carried by a pool member. An individual clone archive is a separate output.</p>
+      </div>
+      <figure class="figure">
+        <div class="flow">
+          <div class="panel">
+            <h3>Input pool</h3>
+            <div class="group pieces"><span class="tag a">A</span><span class="tag a">A</span><span class="tag b">B</span><span class="tag faded">Other product</span></div>
+            <p>Input sequencing can identify which constructs entered the screen and how unevenly they were represented.</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel"><h3>Assay or selection</h3><p>Members share an assay. The readout must preserve a link between the measured effect and the member that produced it.</p></div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel">
+            <h3>Output pool and readout</h3>
+            <div class="group pieces"><span class="tag a">A</span><span class="tag b">B</span><span class="tag b">B</span><span class="tag b">B</span></div>
+            <p>Compare observed members with the input baseline. The icons only illustrate a shift in abundance.</p>
+          </div>
+        </div>
+        <figcaption>If B is missing after screening, it matters whether B was present at the start. Sequencing can identify represented molecules within its resolution and depth. Missing designs, variants with ambiguous identities, and a broken phenotype-to-sequence link each limit interpretation.</figcaption>
+      </figure>
+    </section>
 
-    function showScene(scene, focusHeading = false) {
-      activeScene = scene;
-      for (const item of scenes) {
-        item.hidden = item !== scene;
-      }
-      for (const link of sceneLinks) {
-        if (link.hash === `#${scene.id}`) {
-          link.setAttribute('aria-current', 'step');
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      }
-      const heading = scene.querySelector('h2');
-      if (focusHeading) {
-        heading.tabIndex = -1;
-        heading.focus();
-      } else {
-        announcement.textContent = heading.textContent;
-      }
-      play(scene);
-    }
+    <section id="dmx" aria-labelledby="dmx-title">
+      <div class="section-intro">
+        <h2 id="dmx-title">DMX links a long read back to a living clone</h2>
+        <p>Pick colonies into a source plate. The sequencing copy acquires a well address while the original cultures stay in the archive for retrieval.</p>
+      </div>
+      <figure class="figure">
+        <h3 class="panel-title">Archive and sequencing copy follow different paths</h3>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Archive · living cultures</h3>
+            <table class="plate" aria-label="Detail of the source plate">
+              <thead><tr><td></td><th scope="col">03</th><th scope="col">04</th><th scope="col">05</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">A</th><td>·</td><td>·</td><td>·</td></tr>
+                <tr><th scope="row">B</th><td class="a active-well">A</td><td class="b">B</td><td class="a">A</td></tr>
+                <tr><th scope="row">C</th><td>·</td><td>·</td><td>·</td></tr>
+              </tbody>
+            </table>
+            <p>The physical address and the intended insert are recorded for each pick. Two wells can hold separate colonies of the same intended design.</p>
+          </div>
+          <div class="panel">
+            <h3>Index plate · DNA for sequencing</h3>
+            <div class="strip" aria-label="Four barcode components together encode one address">
+              <span class="unit mark">Tag 1</span><span class="unit mark">Tag 2</span><span class="unit mark">Tag 3</span><span class="unit mark">Tag 4</span>
+            </div>
+            <p>In the barcode-ligation route, four barcode-vector families contribute one tag each. The combination is registered to the position of the sample in the source archive. The index plate carries the barcode mix for each position.</p>
+          </div>
+        </div>
+        <div class="flow inset">
+          <div class="panel">
+            <h3>Barcode ligation</h3>
+            <div class="products"><span class="plasmid mark" aria-label="Circular barcoded reaction product">Index<br>+ A</span></div>
+            <p>The sequencing copy yields a circular reaction product carrying address and insert together.</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel">
+            <h3>Pooled long reads</h3>
+            <div class="strip"><span class="unit mark">Index</span><span class="unit a payload">A sequence</span></div>
+            <div class="strip"><span class="unit mark">Index</span><span class="unit b payload">B sequence</span></div>
+            <p>Reads retain the link between the barcode and the insert from the same molecule.</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel">
+            <h3>Demultiplex and call</h3>
+            <div class="group pieces"><span class="tag mark">B03 reads</span><span class="tag mark">B04 reads</span></div>
+            <p>Sort reads by decoded address, then compare each callable well consensus with its expected sequence and junctions.</p>
+          </div>
+        </div>
+        <figcaption>The index namespace sets the number of distinct addresses. Usable reads, read depth per well, and agreement among reads determine how many wells can actually be called. <a href="#ref-qian">Qian et al.</a> · <a href="#ref-kit">DMX barcode kit</a> · <a href="../projects/dmx.md">Repo DMX workflow</a></figcaption>
+      </figure>
+      <figure class="figure">
+        <h3 class="panel-title">A well address and an insert match answer different questions</h3>
+        <div class="molecule">
+          <strong>Expected</strong>
+          <div class="strip"><span class="unit neutral">Left junction</span><span class="unit a payload">A insert</span><span class="unit neutral">Right junction</span></div>
+        </div>
+        <div class="molecule">
+          <strong>Read 1</strong>
+          <div class="strip"><span class="unit neutral">Supported</span><span class="unit a payload">A insert</span><span class="unit neutral">Supported</span></div>
+        </div>
+        <div class="molecule">
+          <strong>Read 2</strong>
+          <div class="strip"><span class="unit neutral">Supported</span><span class="unit a payload">A insert</span><span class="unit faded">Uncovered</span></div>
+        </div>
+        <div class="molecule">
+          <strong>Read 3</strong>
+          <div class="strip"><span class="unit neutral">Supported</span><span class="unit b payload">Disagreement</span><span class="unit neutral">Supported</span></div>
+        </div>
+        <figcaption>These reads illustrate evidence types from one address. A short read can support part of the insert while leaving a junction uncovered. Agreement across reads supports a consensus, while a distinct second consensus can indicate a mixed well. This sketch does not represent a call or a depth threshold.</figcaption>
+      </figure>
+      <figure class="figure">
+        <h3 class="panel-title">A call determines what happens to the source well</h3>
+        <div class="grid three">
+          <div class="panel state a"><h3>B03 · Pass</h3><p>Adequate evidence and exact agreement in the expected regions. Copy the living clone from the archive into the new plate.</p></div>
+          <div class="panel state b"><h3>B04 · Fail</h3><p>Callable sequence disagrees with the expected record, or the well contains mixed consensuses.</p></div>
+          <div class="panel state faded"><h3>B05 · No verdict</h3><p>Too little usable sequencing evidence to call the well. The sequence status remains unknown.</p></div>
+        </div>
+        <div class="flow inset">
+          <div class="panel"><h3>Archive plate</h3><div class="group pieces"><span class="tag a">B03 · A</span><span class="tag b">B04 · B</span><span class="tag faded">B05 · A</span></div></div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel"><h3>Transfer record</h3><p>Source B03 → destination A01</p></div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel example"><h3>Verified plate</h3><div class="group pieces"><span class="tag a">A01 · A</span></div></div>
+        </div>
+        <figcaption>Addresses and calls are illustrative. The final verified plate contains copies of passing source cultures. The pooled sequencing molecules provide the evidence for the transfer. <a href="../projects/dmx.md#what-counts-as-a-pass">Repo pass criteria</a></figcaption>
+      </figure>
+    </section>
 
-    function showLinkedScene() {
-      const linkedScene = sceneById.get(window.location.hash.slice(1));
-      if (linkedScene) {
-        showScene(linkedScene);
-      }
-    }
+    <section id="igga" aria-labelledby="igga-title">
+      <div class="section-intro">
+        <h2 id="igga-title">iGGA multiplies the choices by position</h2>
+        <p>Iterative Golden Gate assembly starts from pools of compatible parts for specified positions. Each round extends the existing partial library with the choices for the next position.</p>
+      </div>
+      <figure class="figure">
+        <div class="flow">
+          <div class="panel">
+            <h3>First position</h3>
+            <div class="group pieces"><span class="tag a">X₁</span><span class="tag a">X₂</span></div>
+            <p>Two possible starting parts.</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel">
+            <h3>Second position</h3>
+            <table class="matrix">
+              <thead><tr><td></td><th scope="col">Y₁</th><th scope="col">Y₂</th></tr></thead>
+              <tbody><tr><th scope="row">X₁</th><td>X₁Y₁</td><td>X₁Y₂</td></tr><tr><th scope="row">X₂</th><td>X₂Y₁</td><td>X₂Y₂</td></tr></tbody>
+            </table>
+            <p>Four possible two-part members.</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="panel">
+            <h3>Third position</h3>
+            <div class="group"><div class="pieces"><span class="tag mark">Z₁</span><span class="tag neutral">4 possible prefixes</span></div><div class="pieces"><span class="tag mark">Z₂</span><span class="tag neutral">4 possible prefixes</span></div></div>
+            <p>Eight possible three-part members.</p>
+          </div>
+        </div>
+        <figcaption>With the same number of choices at each new position, the number of possible members grows exponentially. A missing early member removes every later combination that needs that prefix. <a href="#ref-takacsi">Takacsi-Nagy et al.</a> · <a href="../projects/igga.md">Repo iGGA workflow</a></figcaption>
+      </figure>
+      <figure class="figure">
+        <div class="grid three">
+          <div class="panel"><h3>Possible members</h3><p>Count position-wise combinations from the design. In the example, 2 × 2 × 2 = 8.</p></div>
+          <div class="panel"><h3>Observed members</h3><p>Count distinct combinations supported by the finished library reads. Uneven representation can hide rare members at finite depth.</p></div>
+          <div class="panel"><h3>Correct linkage</h3><p>Check that a member’s observed parts and their identities agree on the same molecule. A missing or mismatched link breaks assignment.</p></div>
+        </div>
+        <figcaption>An iGGA part barcode identifies a part carried in a library member. A DMX barcode identifies the well that contributed a sequencing sample. They answer different questions about different objects.</figcaption>
+      </figure>
+    </section>
 
-    for (const link of document.querySelectorAll('.scene-list a, .scene-actions a')) {
-      link.addEventListener('click', event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        showScene(sceneById.get(link.hash.slice(1)), Boolean(link.closest('.scene-actions')));
-      });
-    }
+    <section id="evidence" aria-labelledby="evidence-title">
+      <div class="section-intro">
+        <h2 id="evidence-title">Success has a different denominator at each step</h2>
+        <p>The references establish distinct capabilities. Their datasets do not give an end-to-end success rate for the proposed scale.</p>
+      </div>
+      <figure class="figure">
+        <div class="grid two">
+          <div class="panel">
+            <h3>Clone recovery · Lund</h3>
+            <div class="metric">343 / 458 designs</div>
+            <div class="meter" aria-hidden="true"><span style="width: 74.9%"></span></div>
+            <p>At least one sequence-correct isolate among the colonies examined for each design. The unit is a design recovered as a clone. <a href="#ref-lund">Source</a></p>
+          </div>
+          <div class="panel">
+            <h3>Pool recovery · Freschlin</h3>
+            <div class="metric">437 / 464 and 337 / 346</div>
+            <div class="meter" aria-hidden="true"><span style="width: 94.2%"></span></div>
+            <div class="meter" aria-hidden="true"><span style="width: 97.4%"></span></div>
+            <p>Exact design matches observed at least once in two fluorescent-protein libraries. The unit is a design detected in pooled reads. <a href="#ref-freschlin">Source</a></p>
+          </div>
+        </div>
+        <figcaption>Both studies count recovered designs, using different sampling and readouts. Pool recovery says how many designs appeared at least once. The fraction of correct reads and the abundance distribution describe separate properties of that same pool.</figcaption>
+      </figure>
+      <figure class="figure">
+        <h3 class="panel-title">What to measure for this workflow</h3>
+        <table>
+          <thead><tr><th scope="col">Checkpoint</th><th scope="col">Count or compare</th><th scope="col">What the result distinguishes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Selection</th><td>Expected fragments observed in each selected group / expected fragments in that group. Record their abundance spread.</td><td>Loss or imbalance before ligation.</td></tr>
+            <tr><th scope="row">Assembly</th><td>Expected full-length designs observed / expected designs. Separately count exact products among reads of interpretable constructs.</td><td>Missing targets versus incorrect products among molecules that are present.</td></tr>
+            <tr><th scope="row">Screen</th><td>Observed input and output abundance for each identifiable member.</td><td>A change during the screen versus a low or missing input.</td></tr>
+            <tr><th scope="row">DMX</th><td>Callable wells / sampled wells. Report passing wells and designs with at least one passing well as separate counts.</td><td>Insufficient read evidence versus an incorrect or mixed clone.</td></tr>
+            <tr><th scope="row">iGGA</th><td>Distinct supported combinations / possible combinations. Report the fraction of reads with verified part linkage separately.</td><td>Missing combinations versus wrong identities in the observed library.</td></tr>
+          </tbody>
+        </table>
+        <figcaption>Fragment completeness, cross-joins, uneven representation, well callability, and loss between rounds can each lower recovery at a different point. Report counts with their denominators and group them by checkpoint before estimating overall recovery.</figcaption>
+      </figure>
+      <details class="figure">
+        <summary>Why a clone pass rate cannot predict design recovery on its own</summary>
+        <p>Several colonies for the same design can share a failure upstream. For example, if one fragment was absent from the selected subpool, sampling more colonies from that assembly can still leave the design unrecovered. Reporting the fraction of passing wells alongside the fraction of designs with at least one passing well makes that difference visible.</p>
+      </details>
+    </section>
+  </main>
 
-    function updateReplay() {
-      replay.parentElement.hidden = reducedMotion.matches;
-    }
-
-    replay.addEventListener('click', () => play(activeScene));
-    reducedMotion.addEventListener('change', updateReplay);
-    window.addEventListener('hashchange', showLinkedScene);
-    updateReplay();
-    showScene(sceneById.get(window.location.hash.slice(1)) ?? scenes[0]);
-  </script>
+  <footer class="wrap" aria-labelledby="references">
+    <h2 id="references">References</h2>
+    <ol>
+      <li id="ref-lund">Lund et al. (2024). Data-optimized Golden Gate assembly from oligopools. <a href="https://doi.org/10.1021/acssynbio.3c00694">ACS Synthetic Biology</a></li>
+      <li id="ref-freschlin">Freschlin, Yang, and Romero (2026). OMEGA and pooled gene recovery. <a href="https://doi.org/10.1126/sciadv.ady2279">Science Advances</a></li>
+      <li id="ref-qian">Qian et al. (2026). DMX long-read verification and clone rearraying. <a href="https://doi.org/10.1038/s41467-026-76740-9">Nature Communications</a></li>
+      <li id="ref-kit">DMX barcoding kit and workflow diagram. <a href="https://www.addgene.org/kits/baker-dmx-barcoding/">Addgene</a></li>
+      <li id="ref-takacsi">Takacsi-Nagy et al. (2026). Iterative assembly of combinatorial libraries. <a href="https://doi.org/10.1016/j.cell.2026.07.054">Cell</a></li>
+    </ol>
+  </footer>
 </body>
 </html>
