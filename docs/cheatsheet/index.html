@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A one-page bench reference for Golden Gate assembly, DMX read-back, and iterative Golden Gate assembly in liulab-mbio.">
+  <title>Golden Gate, DMX, and iGGA cheatsheet</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17282e;
+      --muted: #53666b;
+      --line: #cbd8d6;
+      --paper: #edf2ef;
+      --teal: #087a70;
+      --teal-bg: #dcf1eb;
+      --blue: #3568a8;
+      --blue-bg: #e3edf8;
+      --amber: #9a5a12;
+      --amber-bg: #f9ecd6;
+      --violet: #71539b;
+      --violet-bg: #eee7f6;
+      --red: #a54137;
+      --red-bg: #f8e6e1;
+      --grey-bg: #edf1f1;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); }
+    body { margin: 0; color: var(--ink); font: 12px/1.32 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button { font: inherit; }
+    .sheet { width: min(1480px, calc(100% - 28px)); margin: 18px auto; background: white; box-shadow: 0 8px 32px #1b39351a; border: 1px solid var(--line); }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 20px 14px; color: white; background: #163b3d; }
+    .eyebrow { margin: 0 0 3px; color: #9ed9cb; font-size: 10px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: 25px; line-height: 1.1; letter-spacing: -.025em; }
+    .subtitle { margin: 5px 0 0; color: #d5e6e1; font-size: 11px; }
+    .header-actions { display: flex; align-items: center; gap: 12px; flex: none; }
+    .format { text-align: right; color: #c4dcd5; font-size: 10px; line-height: 1.45; }
+    #print { border: 1px solid #86b9ae; border-radius: 5px; padding: 7px 11px; color: white; background: #285456; cursor: pointer; }
+    #print:hover { background: #356668; }
+    main { display: grid; grid-template-columns: .93fr 1.12fr 1.25fr; }
+    .panel { min-width: 0; padding: 13px 15px 11px; }
+    .panel + .panel { border-left: 1px solid var(--line); }
+    .panel-heading { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+    .panel-heading .number { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: white; background: var(--teal); font-size: 11px; }
+    .panel:nth-child(2) .number { background: var(--blue); }
+    .panel:nth-child(3) .number { background: var(--violet); }
+    h2 { margin: 0; font-size: 17px; line-height: 1; letter-spacing: -.015em; }
+    .panel-heading small { margin-left: auto; color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .07em; }
+    h3 { margin: 10px 0 5px; font-size: 11px; line-height: 1.2; text-transform: uppercase; letter-spacing: .065em; color: var(--muted); }
+    p { margin: 4px 0; }
+    .lead { margin: 0 0 7px; font-size: 11px; color: var(--muted); }
+    .enzyme { display: grid; grid-template-columns: 54px 1fr; gap: 5px; align-items: center; padding: 5px 7px; margin-top: 5px; border: 1px solid var(--line); border-left: 4px solid var(--amber); border-radius: 4px; background: #fffdf9; }
+    .enzyme.bbsi { border-left-color: var(--violet); background: #fcfbfe; }
+    .enzyme.bsmbi { border-left-color: var(--blue); background: #fbfdff; }
+    .enzyme.pmei { border-left-color: #60777b; background: #fafcfc; }
+    .enzyme.srfi { border-left-color: var(--red); background: #fffafa; }
+    .enzyme-name { font-size: 15px; font-weight: 800; }
+    .enzyme-name small { display: block; margin-top: 1px; color: var(--muted); font-size: 8px; font-weight: 600; }
+    .cut { font: 10px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; letter-spacing: .035em; }
+    .cut .site { padding: 1px 2px; color: #704008; background: var(--amber-bg); font-weight: 800; }
+    .bbsi .cut .site { color: #563879; background: var(--violet-bg); }
+    .bsmbi .cut .site { color: #244f83; background: var(--blue-bg); }
+    .pmei .cut .site { color: #40575c; background: #e3e9e9; }
+    .srfi .cut .site { color: #8b352d; background: var(--red-bg); }
+    .cut .nick { color: var(--red); font-weight: 900; }
+    .cut-note { margin-top: 2px; color: var(--muted); font-size: 8px; }
+    .flow { display: flex; align-items: stretch; gap: 4px; }
+    .flow > .arrow { align-self: center; flex: none; color: var(--muted); font-size: 14px; }
+    .step { flex: 1; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--grey-bg); text-align: center; }
+    .step strong { display: block; font-size: 10px; }
+    .step span { display: block; margin-top: 2px; color: var(--muted); font-size: 8px; }
+    .junction { display: flex; align-items: center; justify-content: center; gap: 3px; margin: 6px 0; font: 800 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .junction span { padding: 5px 4px; border-radius: 3px; background: var(--teal-bg); color: #075e56; }
+    .junction .oh { color: #7a4410; background: var(--amber-bg); outline: 1px solid #d5a45f; }
+    .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 7px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 9px; }
+    .rules li { position: relative; padding-left: 12px; }
+    .rules li::before { content: "✓"; position: absolute; left: 0; color: var(--teal); font-weight: 900; }
+    .callout { margin-top: 7px; padding: 6px 7px; border-left: 3px solid var(--teal); background: var(--teal-bg); font-size: 9px; }
+    .callout strong { color: #075e56; }
+    code, .seq { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .command { display: block; margin-top: 8px; padding: 6px 7px; border-radius: 3px; color: #d7ebe5; background: #21383b; font: 8px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+    .chain { display: flex; align-items: center; gap: 2px; margin: 6px 0 4px; }
+    .chain .bc { flex: 1; padding: 7px 2px; border-radius: 3px; color: white; background: var(--blue); text-align: center; font-size: 9px; font-weight: 800; }
+    .chain .bc:nth-of-type(3) { background: #4a7eb6; }
+    .chain .bc:nth-of-type(5) { background: #637fa9; }
+    .chain .bc:nth-of-type(7) { background: var(--violet); }
+    .chain .design { flex: 1.5; padding: 7px 2px; border: 1px solid var(--teal); border-radius: 3px; color: #075e56; background: var(--teal-bg); text-align: center; font-size: 9px; font-weight: 800; }
+    .chain .overhang { flex: none; color: #77450d; font: 800 8px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .caption { color: var(--muted); font-size: 8px; }
+    .kit-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .mini { padding: 6px; border: 1px solid var(--line); border-radius: 4px; }
+    .mini strong { display: block; font-size: 9px; }
+    .mini span { color: var(--muted); font-size: 8px; }
+    .big-number { float: right; color: var(--blue); font-size: 18px; line-height: 1; }
+    .vector { margin-top: 6px; padding: 7px; border: 1px solid var(--line); border-radius: 4px; background: #fcfdfd; }
+    .vector-title { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 5px; font-size: 9px; font-weight: 800; }
+    .vector-title span { color: var(--muted); font-weight: 500; }
+    .dna { font: 8px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; overflow-wrap: anywhere; }
+    .dna .bsa { padding: 1px 0; color: #75450e; background: var(--amber-bg); font-weight: 800; }
+    .dna .bsm { padding: 1px 0; color: #244f83; background: var(--blue-bg); font-weight: 800; }
+    .dna .bbs { padding: 1px 0; color: #563879; background: var(--violet-bg); font-weight: 800; }
+    .dna .pme { padding: 1px 0; color: #47565b; background: #e3e9e9; font-weight: 800; }
+    .dna .srf { padding: 1px 0; color: #8b352d; background: var(--red-bg); font-weight: 800; }
+    .dna .cargo { color: #075e56; background: var(--teal-bg); font-weight: 800; }
+    .cassette-rows { display: grid; gap: 5px; }
+    .cassette-row { display: grid; grid-template-columns: 66px 1fr; column-gap: 6px; align-items: baseline; }
+    .cassette-label { color: var(--muted); font-size: 7px; font-weight: 750; line-height: 1.25; }
+    .cassette-sequence { font: 8px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; white-space: nowrap; }
+    .cassette-row .row-note { grid-column: 2; color: var(--muted); font-size: 7px; line-height: 1.3; }
+    .cassette-note { margin: 5px 0 0; color: var(--muted); font-size: 7px; line-height: 1.4; }
+    .legend { display: flex; flex-wrap: wrap; gap: 3px 7px; margin-top: 5px; color: var(--muted); font-size: 7px; }
+    .legend b { font-weight: 750; }
+    .route-table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: 8px; }
+    .route-table th, .route-table td { padding: 3px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+    .route-table th { color: var(--muted); font-weight: 700; }
+    .route-table tr:last-child td { border-bottom: 0; }
+    .igga-diagram { padding: 7px; border: 1px solid var(--line); border-radius: 4px; background: #fcfbfe; }
+    .donor { display: flex; align-items: center; gap: 3px; margin: 3px 0; }
+    .donor-label { width: 47px; flex: none; color: var(--muted); font-size: 8px; font-weight: 700; }
+    .block { flex: 1; min-width: 0; padding: 5px 2px; border-radius: 2px; text-align: center; font-size: 8px; font-weight: 750; }
+    .ext { color: #536166; background: #e5eaea; }
+    .part { color: #075e56; background: var(--teal-bg); }
+    .int { color: #563879; background: var(--violet-bg); }
+    .barcode { color: #244f83; background: var(--blue-bg); }
+    .round-line { display: flex; align-items: center; gap: 5px; margin: 4px 0 4px 50px; color: var(--muted); font-size: 8px; }
+    .round-line::before { content: "↓"; color: var(--violet); font-size: 14px; font-weight: 900; }
+    .product { display: flex; gap: 2px; margin-top: 6px; }
+    .product .block { padding-block: 7px; }
+    .enzyme-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0; }
+    .enzyme-pair > div { padding: 5px 6px; border-radius: 3px; font-size: 8px; }
+    .enzyme-pair .release { color: #75450e; background: var(--amber-bg); }
+    .enzyme-pair .open { color: #563879; background: var(--violet-bg); }
+    .enzyme-pair strong { display: block; font-size: 10px; }
+    .facts { margin: 5px 0 0; padding: 0; list-style: none; font-size: 8px; }
+    .facts li { margin-top: 3px; padding-left: 10px; position: relative; }
+    .facts li::before { content: "•"; position: absolute; left: 1px; color: var(--violet); font-weight: 900; }
+    .final-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-top: 6px; }
+    .final-flow div { position: relative; padding: 5px 3px; border-top: 2px solid var(--violet); background: var(--violet-bg); text-align: center; font-size: 7px; }
+    .final-flow strong { display: block; font-size: 8px; }
+    footer { display: flex; justify-content: space-between; gap: 16px; padding: 7px 15px; border-top: 1px solid var(--line); color: var(--muted); background: #f6f8f7; font-size: 8px; }
+    footer p { margin: 0; }
+    @media (max-width: 1000px) {
+      main { grid-template-columns: 1fr; }
+      .panel + .panel { border-left: 0; border-top: 1px solid var(--line); }
+      .header-actions .format { display: none; }
+    }
+    @page { size: A4 landscape; margin: 5mm; }
+    @media print {
+      html, body { width: 287mm; height: 200mm; background: white; }
+      body { font-size: 9pt; line-height: 1.25; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .sheet { width: 287mm; height: 200mm; margin: 0; border: 0; box-shadow: none; overflow: hidden; }
+      header { height: 17mm; padding: 2.4mm 4mm 2mm; }
+      h1 { font-size: 18pt; }
+      .eyebrow { font-size: 6.5pt; }
+      .subtitle { margin-top: 1mm; font-size: 7.5pt; }
+      .header-actions { display: none; }
+      main { height: 176mm; grid-template-columns: .93fr 1.12fr 1.25fr; }
+      .panel { padding: 2.2mm 3mm 1.5mm; }
+      .panel-heading { margin-bottom: 1.3mm; padding-bottom: 1mm; }
+      h2 { font-size: 12pt; }
+      h3 { margin: 1.5mm 0 .8mm; font-size: 7.5pt; }
+      .lead { margin-bottom: 1.2mm; font-size: 8pt; }
+      .enzyme { margin-top: 1.1mm; padding: 1.2mm; }
+      .panel:first-child .enzyme { margin-top: .6mm; padding: .75mm 1mm; }
+      .panel:first-child h3 { margin-top: 1.1mm; }
+      .blunt-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm; }
+      .blunt-pair .enzyme { grid-template-columns: 9mm 1fr; padding: .75mm 1mm; }
+      .cut { font-size: 8pt; }
+      .cut-note { font-size: 6.7pt; }
+      .step { padding: 1.4mm; }
+      .step strong { font-size: 7.5pt; }
+      .step span, .caption { font-size: 6.7pt; }
+      .rules { font-size: 7.5pt; gap: 1mm 1.5mm; }
+      .callout { margin-top: 1.5mm; padding: 1.4mm; font-size: 7.5pt; }
+      .command { margin-top: 1.5mm; padding: 1.4mm; font-size: 6.5pt; }
+      .chain { margin: 1.4mm 0 .8mm; }
+      .chain .bc, .chain .design { font-size: 7pt; }
+      .chain .overhang { font-size: 6.3pt; }
+      .kit-layout { margin-top: 1.3mm; }
+      .mini { padding: 1.4mm; }
+      .mini strong { font-size: 7pt; }
+      .mini span { font-size: 6.4pt; }
+      .vector { margin-top: 1.3mm; padding: 1.5mm; }
+      .vector-title { font-size: 7pt; }
+      .dna { font-size: 6.8pt; line-height: 1.65; }
+      .cassette-rows { gap: .8mm; }
+      .cassette-row { grid-template-columns: 15mm 1fr; column-gap: 1mm; }
+      .cassette-label, .cassette-row .row-note { font-size: 5.5pt; }
+      .cassette-sequence { font-size: 6pt; }
+      .cassette-note { font-size: 5.8pt; }
+      .legend { font-size: 6pt; }
+      .route-table { margin-top: 1.2mm; font-size: 6.7pt; }
+      .route-table th, .route-table td { padding: .7mm; }
+      .igga-diagram { padding: 1.5mm; }
+      .donor { margin: .8mm 0; }
+      .donor-label, .round-line { font-size: 6.5pt; }
+      .block { padding: 1.2mm .3mm; font-size: 6.5pt; }
+      .product .block { padding-block: 1.7mm; }
+      .round-line { margin: 1mm 0 1mm 12mm; }
+      .enzyme-pair { margin: 1.2mm 0; }
+      .enzyme-pair > div { font-size: 6.7pt; }
+      .enzyme-pair strong { font-size: 7.5pt; }
+      .facts { font-size: 6.7pt; }
+      .facts li { margin-top: 1mm; }
+      .final-flow { margin-top: 1.2mm; }
+      .final-flow div { font-size: 6pt; }
+      .final-flow strong { font-size: 6.5pt; }
+      footer { height: 7mm; padding: 1.2mm 3mm; font-size: 6pt; }
+      #print { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <article class="sheet">
+    <header>
+      <div>
+        <p class="eyebrow">liulab-mbio · bench reference</p>
+        <h1>Golden Gate, DMX &amp; iGGA</h1>
+        <p class="subtitle">Type IIS junctions, well-addressed sequencing, and iterative combinatorial assembly</p>
+      </div>
+      <div class="header-actions">
+        <div class="format">A4 landscape · one page<br>5′→3′ unless noted</div>
+        <button id="print" type="button" onclick="window.print()">Print cheatsheet</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="gga-title">
+        <div class="panel-heading"><span class="number">1</span><h2 id="gga-title">Golden Gate assembly</h2><small>3 Type IIS enzymes</small></div>
+        <p class="lead">Type IIS enzymes cut outside their recognition sites. The four-base overhangs set fragment order.</p>
+
+        <div class="enzyme">
+          <div class="enzyme-name">BsaI<small>1 / 5 · 4 nt 5′ end</small></div>
+          <div><div class="cut">5′ <span class="site">GGTCTC</span> N <span class="nick">↓</span> N N N N 3′<br>3′ CCAGAG N N N N N <span class="nick">↑</span> 5′</div><div class="cut-note">iGGA external enzyme: releases donor parts</div></div>
+        </div>
+        <div class="enzyme bbsi">
+          <div class="enzyme-name">BbsI<small>2 / 6 · 4 nt 5′ end</small></div>
+          <div><div class="cut">5′ <span class="site">GAAGAC</span> N N <span class="nick">↓</span> N N N N 3′<br>3′ CTTCTG N N N N N N <span class="nick">↑</span> 5′</div><div class="cut-note">iGGA internal enzyme: opens the growing library</div></div>
+        </div>
+        <div class="enzyme bsmbi">
+          <div class="enzyme-name">BsmBI<small>1 / 5 · 4 nt 5′ end</small></div>
+          <div><div class="cut">5′ <span class="site">CGTCTC</span> N <span class="nick">↓</span> N N N N 3′<br>3′ GCAGAG N N N N N <span class="nick">↑</span> 5′</div><div class="cut-note">DMX cargo entry; iGGA oligo-fragment release</div></div>
+        </div>
+        <h3>Why the intended product accumulates</h3>
+        <div class="flow">
+          <div class="step"><strong>Cut</strong><span>sites face inward</span></div><span class="arrow">→</span>
+          <div class="step"><strong>Anneal</strong><span>matching ends</span></div><span class="arrow">→</span>
+          <div class="step"><strong>Ligate</strong><span>sites stay out</span></div>
+        </div>
+        <div class="junction"><span>part A</span><span class="oh">A G G A</span><span>part B</span><span class="oh">T T C C</span><span>vector</span></div>
+        <p class="caption">Re-ligated recognition sites are cut again. A correct junction has no recognition site and remains ligated.</p>
+
+        <h3>Design checks</h3>
+        <ul class="rules">
+          <li>No internal enzyme sites</li>
+          <li>Unique, non-palindromic ends</li>
+          <li>Ends differ at the set's distance</li>
+          <li>Check whole-set ligation fidelity</li>
+          <li>Keep coding junctions in frame</li>
+          <li>Use the final 60 °C digest</li>
+        </ul>
+        <div class="callout"><strong>Overhangs are ends, not extra scars.</strong> A scarless junction uses the four bases already present in the final sequence.</div>
+        <code class="command">pixi run mbio cloning goldengate plan VECTOR INSERT... --out PLAN</code>
+      </section>
+
+      <section class="panel" aria-labelledby="dmx-title">
+        <div class="panel-heading"><span class="number">2</span><h2 id="dmx-title">DMX read-back</h2><small>one clone per well</small></div>
+        <p class="lead">Four barcodes flank the design in a head-to-tail chain. Their order forces all four groups into every marked well.</p>
+        <div class="chain" aria-label="AGGA, barcode 1, GTTC, barcode 2, CCTT, barcode 3, TCAG, barcode 4, TTCC, design">
+          <span class="overhang">AGGA</span><span class="bc">BC1</span><span class="overhang">GTTC</span><span class="bc">BC2</span><span class="overhang">CCTT</span><span class="bc">BC3</span><span class="overhang">TCAG</span><span class="bc">BC4</span><span class="overhang">TTCC</span><span class="design">DESIGN</span>
+        </div>
+        <p class="caption">The chain closes through the design: after the design, AGGA opens group 1 again. BC sequences come from the lab's kit.</p>
+        <div class="kit-layout">
+          <div class="mini"><span class="big-number">96</span><strong>4 groups × 24 plasmids</strong><span>25 nt UMI distinguishes members</span></div>
+          <div class="mini"><span class="big-number">3 + 1</span><strong>Well + plate address</strong><span>Groups 1–3: well; group 4: plate</span></div>
+        </div>
+
+        <h3>Blunt cutters for discarded DNA</h3>
+        <div class="blunt-pair">
+        <div class="enzyme pmei">
+          <div class="enzyme-name">PmeI<small>blunt chopper</small></div>
+          <div><div class="cut">5′ <span class="site">GTTT <span class="nick">↓</span> AAAC</span> 3′<br>3′ <span class="site">CAAA <span class="nick">↑</span> TTTG</span> 5′</div><div class="cut-note">Two outboard sites chop DMX-iGGA backbone fragments</div></div>
+        </div>
+        <div class="enzyme srfi">
+          <div class="enzyme-name">SrfI<small>blunt chopper</small></div>
+          <div><div class="cut">5′ <span class="site">GCCC <span class="nick">↓</span> GGGC</span> 3′<br>3′ <span class="site">CGGG <span class="nick">↑</span> CCCG</span> 5′</div><div class="cut-note">Cuts the excised iGGA internal stuffer core</div></div>
+        </div>
+        </div>
+
+        <h3>DMX0001 cargo entry and later release</h3>
+        <div class="vector">
+          <div class="vector-title">Nested cassette <span>BsmBI enters · BsaI exits</span></div>
+          <div class="dna">ATGG<span class="bsa">GGTCTC</span>A<span class="cargo">AGGA</span>G<span class="bsm">GAGACG</span> ··· ccdB ··· <span class="bsm">CGTCTC</span>G<span class="cargo">TTCC</span>G<span class="bsa">GAGACC</span></div>
+          <div class="legend"><span><b>AGGA / TTCC</b> cargo ends</span><span>BsaI survives for barcoding or transfer</span></div>
+        </div>
+
+        <h3>Rebuilt DMX-iGGA vector: exact cassette</h3>
+        <div class="vector">
+          <div class="vector-title">DMX-iGGA · 5,393 bp <span>Exact recognition sites · His run abbreviated</span></div>
+          <div class="cassette-rows">
+            <div class="cassette-row">
+              <span class="cassette-label">Cargo entry</span>
+              <div class="cassette-sequence"><span class="pme">GTTTAAAC</span>TATGG<span class="bsa">GGTCTC</span>A<span class="cargo">AGGA</span></div>
+              <span class="row-note">PmeI chops the backbone · BsaI releases the cassette · AGGA is the entry overhang</span>
+            </div>
+            <div class="cassette-row">
+              <span class="cassette-label">Internal stuffer</span>
+              <div class="cassette-sequence">AA<span class="bbs">GTCTTC</span>AG<span class="srf">GCCCGGGC</span>AG<span class="bbs">GAAGAC</span>AATTCC<span class="cargo">TTCC</span></div>
+              <span class="row-note">BbsI excises the 30 bp core · SrfI chops that core · TTCC is the cloning scar</span>
+            </div>
+            <div class="cassette-row">
+              <span class="cassette-label">Downstream flank</span>
+              <div class="cassette-sequence">G<span class="bsa">GAGACC</span> ··· 6×His (18 bp) ··· ACTGGTAG<span class="pme">GTTTAAAC</span></div>
+              <span class="row-note">BsaI and PmeI complete the pair of release and chopping sites</span>
+            </div>
+          </div>
+          <p class="cassette-note">BsaI releases the 34 bp AGGA/TTCC cassette. The two PmeI sites flank the whole insert.</p>
+        </div>
+
+        <h3>Mark, sequence, and call</h3>
+        <table class="route-table">
+          <thead><tr><th>Route</th><th>Address</th><th>Depth for a verdict</th></tr></thead>
+          <tbody>
+            <tr><td>Barcode ligation</td><td>24³ wells × 24 plates</td><td>pass above 150 reads</td></tr>
+            <tr><td>Index PCR</td><td>96 wells × 96 plates</td><td>pass above 20; warn at 10–20</td></tr>
+          </tbody>
+        </table>
+        <p class="caption">A passing well matches the whole designed region and has one consensus. Mixed or mismatched wells fail; shallow wells carry no verdict.</p>
+        <code class="command">pixi run synbio dmx plan BUILD --out READBACK</code>
+      </section>
+
+      <section class="panel" aria-labelledby="igga-title">
+        <div class="panel-heading"><span class="number">3</span><h2 id="igga-title">iGGA library build</h2><small>BsaI / BbsI swapped</small></div>
+        <p class="lead">Each round appends one part list and its barcode to every library member. Generic positions A, B, and C stand for any part lists.</p>
+
+        <div class="enzyme-pair">
+          <div class="release"><strong>BsaI cuts donors</strong>External stuffers leave with the vector.</div>
+          <div class="open"><strong>BbsI opens library</strong>The internal stuffer core is excised.</div>
+        </div>
+        <div class="igga-diagram" aria-label="Three generalized iGGA rounds">
+          <div class="donor"><span class="donor-label">Part A pool</span><span class="block ext">5′ ext</span><span class="block part">part A</span><span class="block int">internal stuffer</span><span class="block barcode">BC A</span><span class="block ext">3′ ext</span></div>
+          <div class="round-line"><strong>Round 1</strong> BsaI donor digest + BbsI destination digest</div>
+          <div class="donor"><span class="donor-label">Part B pool</span><span class="block ext">5′ ext</span><span class="block part">part B</span><span class="block int">internal stuffer</span><span class="block barcode">BC B</span><span class="block ext">3′ ext</span></div>
+          <div class="round-line"><strong>Round 2</strong> repeat on the round 1 pool</div>
+          <div class="donor"><span class="donor-label">Part C pool</span><span class="block ext">5′ ext</span><span class="block part">part C</span><span class="block int">internal stuffer</span><span class="block barcode">BC C</span><span class="block ext">3′ ext</span></div>
+          <div class="round-line"><strong>Round 3</strong> cap or continue to another position</div>
+          <div class="product"><span class="block part">A</span><span class="block part">B</span><span class="block part">C</span><span class="block int">terminal stuffer</span><span class="block barcode">BC C</span><span class="block ext">TTCC</span><span class="block barcode">BC B</span><span class="block ext">TTCC</span><span class="block barcode">BC A</span></div>
+        </div>
+        <p class="caption">New barcodes enter upstream of earlier ones. The barcode block reads in reverse round order and stays in one reading frame.</p>
+
+        <h3>Fixed cargo architecture</h3>
+        <ul class="facts">
+          <li><strong>Cargo overhangs:</strong> <code>AGGA</code> entry and <code>TTCC</code> cloning scar. Position-specific entry overhangs are chosen for each build.</li>
+          <li><strong>Internal stuffer, 34 bp:</strong> <code>AGGAAAGTCTTCAGCCCGGGCAGAAGACAATTCC</code>. BbsI removes the 30 bp core after the entry overhang.</li>
+          <li><strong>External stuffers:</strong> <code>GTTTAAACACATTCAGCGGGTCTCAAGGA</code> and <code>TTCCTGAGACCCGCTGAATGTGTTTAAAC</code>.</li>
+          <li><strong>Discarded-piece choppers:</strong> SrfI and PmeI. <strong>Reserved synthesis enzyme:</strong> BsmBI.</li>
+        </ul>
+
+        <h3>From parts to a pooled library</h3>
+        <div class="final-flow">
+          <div><strong>Design</strong>overhangs + barcodes</div>
+          <div><strong>Build cargo</strong>archive one per well</div>
+          <div><strong>Assemble rounds</strong>meet coverage each round</div>
+          <div><strong>Transfer</strong>working vector + pooled reads</div>
+        </div>
+        <div class="callout"><strong>Read the pool, not picked members.</strong> Representation asks which combinations are present and how evenly. Linkage asks which barcode combination travels with which cargo.</div>
+        <code class="command">pixi run synbio igga plan BUILD --out LIBRARY</code>
+      </section>
+    </main>
+
+    <footer>
+      <p><strong>Key:</strong> N = any base; BC = barcode; UMI = unique molecular identifier; ext = external stuffer. Arrowheads mark strand cuts.</p>
+      <p>Method constants and vector sequence: liulab-mbio · DMX kit sequences remain in the lab's own copy.</p>
+    </footer>
+  </article>
+</body>
+</html>
