@@ -162,6 +162,28 @@ def test_the_background_counts_the_plates_this_run_pools(planned):
     assert "this run pools 1 plate, and the marks tell 96 plates apart" in said
 
 
+def test_the_plan_passes_the_grouping_option_down_to_the_plates(tmp_path):
+    """The flag is the lab's to pass, so the plan hands it to the plates and nothing else does."""
+    path = written(tmp_path, route="barcode ligation", validate_from=0)
+    plain = plan_dmx(path).validation
+    grouped = plan_dmx(path, by_fragments=True).validation
+    assert (plain.by_fragments, plain.grouped) == (False, False)
+    assert (grouped.by_fragments, grouped.grouped) == (True, True)
+    assert [len(one) for one in grouped.groups] == [1, 1, 1]
+    assert (len(plain.picked), len(plain.compressed)) == (1, 1)
+    assert (len(grouped.picked), len(grouped.compressed)) == (3, 3)
+    assert [one.moves[0].destination.plate for one in grouped.compressions] == [
+        "lysate 1",
+        "lysate 2",
+        "lysate 3",
+    ]
+    assert [one.note.partition(";")[0] for one in grouped.compressed] == [
+        "designs in 2 fragments",
+        "designs in 4 fragments",
+        "designs in 8 fragments",
+    ]
+
+
 def test_the_same_build_writes_the_same_bytes(tmp_path, build):
     """A plan is a function of its inputs, so a second run over them writes the file again."""
     first = plan_dmx(build).write(tmp_path / "one")
@@ -177,7 +199,8 @@ def test_the_verb_writes_the_page_and_turns_a_refusal_into_an_error_line(tmp_pat
     A read-back is one protocol, so it is one page and never a folder: `docs/adr/0018`.
     """
     out = tmp_path / "out"
-    result = CliRunner().invoke(app, ["dmx", "plan", str(build), "--out", str(out)])
+    call = ["dmx", "plan", str(build), "--out", str(out), "--group-by-fragments"]
+    result = CliRunner().invoke(app, call)
     assert result.exit_code == 0, result.output
     assert sorted(path.name for path in out.iterdir()) == ["protocol.html", "protocol.json"]
     page = (out / "protocol.html").read_text(encoding="utf-8")
