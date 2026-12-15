@@ -311,6 +311,32 @@ def pooling(one) -> Step:
     return next(step for step in steps.validation_steps(one) if step.key == "pool-and-sequence")
 
 
+def barcoding(designs) -> Step:
+    """Return the step that barcodes every well of a plate in lysate."""
+    made = steps.validation_steps(sized(method.ROUTE_LIGATION, designs, 0))
+    return next(step for step in made if step.key == "barcode-wells")
+
+
+def test_the_barcode_ligation_cycles_on_the_pieces_the_well_joins():
+    """A multi-piece Golden Gate, so NEB's own tier steps up with the piece count."""
+    few = barcoding((method.Design("few", 2),)).programs
+    many = barcoding((method.Design("many", 3),)).programs
+    assert len(few) == len(many) == 1
+    assert [stage.cycles for stage in few[0].stages] == [30, 1]
+    assert [stage.cycles for stage in many[0].stages] == [30, 1]
+    assert [one.seconds for one in few[0].stages[0].incubations] == [60, 60]
+    assert [one.seconds for one in many[0].stages[0].incubations] == [300, 300]
+
+
+def test_the_barcode_ligations_cycling_names_the_protocol_it_was_read_from():
+    """Every number on the page resolves to a document, so a reader can check the manufacturer."""
+    program = barcoding((method.Design("one", 2),)).programs[0]
+    cited = [stage.citation for stage in program.stages]
+    assert all(one is not None for one in cited)
+    assert {one.source for one in cited} == {"M1100"}
+    assert all(one.source in method.SOURCES for one in cited)
+
+
 def test_the_pool_is_cleaned_up_before_it_is_amplified_on_the_kits_own_pairs():
     """Nothing counts the flanking pairs, so the page names them and prints no number."""
     said = pooling(sized(method.ROUTE_LIGATION, (method.Design("one", 2),), 0))
