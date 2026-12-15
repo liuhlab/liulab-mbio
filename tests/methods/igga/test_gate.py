@@ -24,6 +24,7 @@ from mbio.io import read_record
 from mbio.ligase import LigaseProfile
 from mbio.sequence import Segment, SequenceRecord, reverse_complement
 from mbio.sites import CutSite, released
+from synbio import dmx
 from synbio.igga.gate import (
     WELL_PRIMERS,
     Verdict,
@@ -164,6 +165,7 @@ def test_the_gate_judges_every_molecule_of_the_design(good, build):
         "cargo frame",
         "well primers",
         "blunt sites",
+        "barcode chain",
         "barcode spacing",
         "barcode reading",
         "barcode block",
@@ -331,7 +333,7 @@ def test_a_blunt_site_between_a_releasing_site_and_the_primer_is_where_it_belong
     bases = str(vector.sequence)
     forward = WELL_PRIMERS[0]
     clear = f"{bases.index(forward) + len(forward) + 1} .. {bases.index('GGTCTC')}"
-    (judged,) = check_dmx_vector(vector, build=build)
+    judged, _ = check_dmx_vector(vector, build=build)
     assert judged.status == "pass"
     assert "GCCCGGGC" in bases
     assert judged.check.value == bases.count("GTTTAAAC")
@@ -343,7 +345,7 @@ def test_a_blunt_site_inside_a_primers_footprint_is_caught(build):
     bases = str(vector.sequence)
     reads = WELL_PRIMERS[0][10:]
     clear = bases.index(reads) + len(reads) + 1
-    (judged,) = check_dmx_vector(vector, build=build)
+    judged, _ = check_dmx_vector(vector, build=build)
     assert judged.status == "fail"
     assert f"PmeI at {bases.index('GTTTAAAC') + 1} .." in judged.check.detail
     assert f"outside {clear} .." in judged.check.detail
@@ -354,11 +356,42 @@ def test_a_blunt_site_inside_a_primers_footprint_is_caught(build):
 
 def test_a_vector_a_primer_no_longer_reads_says_so_rather_than_passing(build):
     bases = str(_dmx_vector().sequence).replace(WELL_PRIMERS[0], FILLER[: len(WELL_PRIMERS[0])])
-    (judged,) = check_dmx_vector(
+    judged, _ = check_dmx_vector(
         SequenceRecord(bases, topology="circular", name="unread"), build=build
     )
     assert judged.status == "fail"
     assert "binds it in 0 places" in judged.check.detail
+
+
+def test_a_vector_releasing_the_kits_pair_is_one_barcode_ligation_can_mark(build):
+    """The chain's head at one end and its close at the other: what the kit needs to shut."""
+    _, chain = check_dmx_vector(_dmx_vector(), build=build)
+    assert chain.status == "pass"
+    assert chain.check.value == len(build.positions)
+    assert (
+        f"on {dmx.CHAIN[0]} and {dmx.CHAIN[-1]}, the pair the kit's barcode chain closes on"
+        in chain.check.detail
+    )
+
+
+def test_a_vector_releasing_another_pair_names_the_position_and_the_overhang(build):
+    """A design entering on an inner chain overhang is one no barcode ligation can mark."""
+    inner = dmx.CHAIN[1]
+    stuffer = IGGA.external_stuffer_5
+    bases = str(_dmx_vector().sequence).replace(
+        stuffer, stuffer[: -len(IGGA.entry_overhang)] + inner
+    )
+    _, chain = check_dmx_vector(
+        SequenceRecord(bases, topology="circular", name="off-chain"), build=build
+    )
+    assert chain.status == "fail"
+    assert chain.check.value == 0
+    assert (
+        f"on {inner} and {dmx.CHAIN[-1]}, where the kit's barcode chain closes on {dmx.CHAIN[0]}"
+        in chain.check.detail
+    )
+    for position in build.positions:
+        assert position in chain.check.detail.split(": ")[-1]
 
 
 def test_a_cargo_carrying_an_annealing_region_is_caught(judge, blocks):

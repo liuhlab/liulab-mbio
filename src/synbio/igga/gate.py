@@ -31,6 +31,7 @@ from mbio.sequence import (
 )
 from mbio.sites import CutSite, find_sites, released
 from mbio.translate import stop_codons
+from synbio import dmx
 from synbio.igga.parts import barcode_rules
 from synbio.igga.project import Build
 from synbio.igga.stages import LIGASE, LIGASE_BUFFER
@@ -370,7 +371,7 @@ def check_dmx_vector(
     annealing: Sequence[str] = WELL_PRIMERS,
     where: str = "the DMX vector",
 ) -> tuple[Judgement, ...]:
-    """Judge where the DMX vector's blunt sites sit: clear of the primers that read a well.
+    """Judge the DMX vector on two counts: where its blunt sites sit, and what it releases.
 
     The method asks for one blunt site outboard of each site the external enzyme reads, and says
     no more. Reading a well amplifies the cassette whole with one primer pair, so a blunt site in
@@ -380,6 +381,11 @@ def check_dmx_vector(
 
     Only the blunt sites beside the cassette are judged. One inside the cargo is the part's own,
     and one elsewhere in the backbone reaches no primer.
+
+    This vector is also the build's block vector, so what the external enzyme releases from it is
+    the design barcode ligation has to mark: `_barcode_chain` judges that pair. The two verdicts
+    are independent, and a vector whose primer site broke still carries a pair to read, so both
+    come back whatever the other says.
 
     Parameters
     ----------
@@ -393,6 +399,7 @@ def check_dmx_vector(
         What to call this vector in a message.
     """
     external = build.scheme.external
+    chain = _barcode_chain(vector, build, where)
     flanks, missing = _flanks(vector, external, annealing)
     if missing:
         return (
@@ -405,6 +412,7 @@ def check_dmx_vector(
                 ),
                 where,
             ),
+            chain,
         )
     judged: list[CutSite] = []
     stray: list[tuple[CutSite, Segment]] = []
@@ -436,6 +444,57 @@ def check_dmx_vector(
             where,
             tuple(one for one, _ in stray),
         ),
+        chain,
+    )
+
+
+def _barcode_chain(vector: SequenceRecord, build: Build, where: str) -> Judgement:
+    """Whether what this vector releases is a design the kit's barcode chain can close on.
+
+    The kit chains its four barcodes between two fixed overhangs and the design is the fifth
+    piece shutting the circle, so a design entering on anything but the chain's head cannot be
+    marked by barcode ligation at all: no amplicon, and no verdict on the well either. DMX
+    cannot say so, taking a design as a name and a fragment count, so it is said here.
+
+    The design is the released piece ending where the chain closes, as `_cargo` takes one from a
+    block: the backbone cut from around it carries the same two overhangs the other way round,
+    and that end is what tells the two apart.
+
+    One block vector serves a whole build, so every position is judged on this one record. The
+    walk over the positions is still what the verdict is counted and worded in, because a vector
+    held by hand need not open on the overhang a build's parts enter by.
+    """
+    head, tail = dmx.CHAIN[0], dmx.CHAIN[-1]
+    external = build.scheme.external
+    pieces = [one for one in released(vector, external) if one.right_overhang == tail]
+    if len(pieces) != 1:
+        return Judgement(
+            Check(
+                "barcode chain",
+                "fail",
+                0,
+                f"{external.name} frees {counted(len(pieces), 'piece')} of {where} ending on "
+                f"{tail}, where the kit's barcode chain closes, so barcode ligation can mark "
+                f"no design in it",
+            ),
+            where,
+        )
+    design = pieces[0]
+    off = () if design.left_overhang == head else tuple(build.positions)
+    return Judgement(
+        Check(
+            "barcode chain",
+            "pass" if not off else "fail",
+            len(build.positions) - len(off),
+            f"{where} releases the design at {counted(len(build.positions), 'position')} on "
+            f"{head} and {tail}, the pair the kit's barcode chain closes on"
+            if not off
+            else f"{where} releases the design at {counted(len(off), 'position')} on "
+            f"{design.left_overhang} and {tail}, where the kit's barcode chain closes on {head}, "
+            f"so barcode ligation marks none of them: {', '.join(off)}",
+        ),
+        where,
+        () if not off else (Segment(design.start, design.end),),
     )
 
 
