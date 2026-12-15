@@ -2,7 +2,6 @@
 
 import pytest
 
-from mbio.bench.goldengate import SOURCES as GOLDEN_GATE_SOURCES
 from mbio.bench.readback import reformat
 from mbio.protocol.model import Citation, Step, Well
 from synbio.dmx import kit, method, steps
@@ -335,7 +334,7 @@ def test_the_barcode_ligations_cycling_names_the_protocol_it_was_read_from():
     cited = [one.citation for one in program.stages if one.citation]
     assert len(cited) == len(program.stages)
     assert {one.source for one in cited} == {"M1100"}
-    assert all(one.source in GOLDEN_GATE_SOURCES for one in cited)
+    assert all(one.source in method.SOURCES for one in cited)
 
 
 def test_the_pool_is_cleaned_up_before_it_is_amplified_on_the_kits_own_pairs():
