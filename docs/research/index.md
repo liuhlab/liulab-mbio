@@ -20,7 +20,7 @@ a method's name, which inverts the package boundary. The grouping belongs in thi
 note can sit under two headings at once. Within the directory, a note in a family takes the
 family's name as a prefix, so `ls` clusters it at no cost.
 
-Forty notes, under ten headings. Three of them earn a second heading, listed at the end.
+Forty-one notes, under ten headings. Three of them earn a second heading, listed at the end.
 
 ## Shipped data and where it came from
 
@@ -71,6 +71,7 @@ Forty notes, under ten headings. Three of them earn a second heading, listed at 
 | [`synthesis-and-assembly-materials.md`](synthesis-and-assembly-materials.md) | what you need for each step, by the process that uses it |
 | [`protein-library-assembly.md`](protein-library-assembly.md) | the published method behind the pipeline, its numbers measured from the supplement, and its licence |
 | [`ap1-demo-project.md`](ap1-demo-project.md) | one real build specified end to end, so the pipeline had something concrete to build toward |
+| [`synthesis-and-assembly-entry-overhang.md`](synthesis-and-assembly-entry-overhang.md) | the fidelity scores and the split's clash rates behind giving every position one entry overhang, and what neither of them measures |
 
 ## Reading a library back
 
