@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "503feac9eff3fa59",
+  "key": "58176aa6ba85cae6",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -3500,7 +3500,7 @@
     },
     {
       "title": "Cargo validation: barcode ligation",
-      "key": "775c4c36bcf8f308",
+      "key": "8c4008052e322782",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -7229,7 +7229,7 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "288 wells of lysate, 4 picked plates to one."
+            "288 wells of lysate, up to 4 picked plates to one."
           ],
           "calculator": null,
           "troubleshooting": [],
