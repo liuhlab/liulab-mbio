@@ -205,6 +205,30 @@ def test_a_pinned_overhang_is_kept_and_charges_no_part_list_its_5_terminus(made)
     assert not [one for one in pinned.termini if one.position == "p1" and one.end == "5'"]
 
 
+def test_several_positions_pinned_to_one_overhang_settle_together(made):
+    """Two pinned overhangs may be the same bases, because neither is a designed junction."""
+    shared = design_standard(made, TWO, (FIRST, SECOND), pinned={"p1": ENTRY, "p2": ENTRY})
+
+    assert shared.entry_overhangs == (ENTRY, ENTRY)
+    assert shared.scar_overhang == SCAR
+
+
+def test_a_designed_junction_cannot_take_a_pinned_overhang_or_a_near_duplicate(made):
+    """What the narrowing leaves: a pinned overhang still binds every junction designed around it."""
+    designed = design_standard(made, TWO, (FIRST, SECOND), pinned={"p1": ENTRY})
+
+    assert designed.entry_overhangs[0] == ENTRY
+    assert (
+        refusal(
+            designed.entry_overhangs[1],
+            made.internal,
+            reserved=(ENTRY,),
+            avoid=(made.external, *made.blunt),
+        )
+        is None
+    )
+
+
 def test_no_cheaper_standard_is_available(made, standard):
     """Price every set the rules allow, and show none beats what the designer returned.
 
@@ -247,8 +271,15 @@ def test_no_cheaper_standard_is_available(made, standard):
 
 
 def test_a_pinned_overhang_is_held_to_every_rule(made):
+    """Its one exception is another pinned overhang, which has a test of its own.
+
+    A rule about the overhang alone still refuses it, and so does the caller's own reservation.
+    """
     with pytest.raises(ValueError, match="palindrome"):
         design_standard(made, TWO, (FIRST, SECOND), pinned={"p1": "GGCC"})
+
+    with pytest.raises(ValueError, match="reserved"):
+        design_standard(made, TWO, (FIRST, SECOND), pinned={"p1": ENTRY}, reserved=[ENTRY])
 
 
 def test_a_pinned_name_that_is_not_a_position_is_refused(made):
