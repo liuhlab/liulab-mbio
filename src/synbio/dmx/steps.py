@@ -58,7 +58,6 @@ from synbio.dmx.method import (
     WELL_UL,
     Design,
     Validation,
-    compression,
     index_pcr_program,
     index_pcr_reaction,
     sampling,
@@ -238,12 +237,7 @@ def _pick_step(one: Validation) -> Step:
 
 def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Step, ...]:
     """Compress into 1536, barcode in lysate, then pool and sequence."""
-    moves = tuple(
-        compression(one.picked[at : at + PLATES_COMPRESSED], plate)
-        for at, plate in zip(
-            range(0, len(one.picked), PLATES_COMPRESSED), one.compressed, strict=True
-        )
-    )
+    moves = one.compressions
     return (
         Step(
             f"Compress the picked plates into {counted(len(one.compressed), 'barcoding plate')}",
@@ -255,7 +249,9 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
             ),
             timers=(Timer("Plates inverted", INVERT_SECONDS),),
             transfers=moves,
-            expected=(f"{one.wells} wells of lysate, {PLATES_COMPRESSED} picked plates to one.",),
+            expected=(
+                f"{one.wells} wells of lysate, up to {PLATES_COMPRESSED} picked plates to one.",
+            ),
         ),
         Step(
             "Barcode each well in lysate",
