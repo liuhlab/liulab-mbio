@@ -332,8 +332,8 @@ def test_the_barcode_ligation_cycles_on_the_pieces_the_well_joins():
 def test_the_barcode_ligations_cycling_names_the_protocol_it_was_read_from():
     """Every number on the page resolves to a document, so a reader can check the manufacturer."""
     program = barcoding((method.Design("one", 2),)).programs[0]
-    cited = [stage.citation for stage in program.stages]
-    assert all(one is not None for one in cited)
+    cited = [one.citation for one in program.stages if one.citation]
+    assert len(cited) == len(program.stages)
     assert {one.source for one in cited} == {"M1100"}
     assert all(one.source in GOLDEN_GATE_SOURCES for one in cited)
 
