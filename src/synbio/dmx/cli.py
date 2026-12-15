@@ -27,9 +27,16 @@ def plan(
         Path,
         typer.Option("--out", "-o", file_okay=False, help="Directory to write the outputs into."),
     ],
+    group_by_fragments: Annotated[
+        bool,
+        typer.Option(
+            "--group-by-fragments",
+            help="Give every fragment count barcoding plates of its own, so a pool holds one.",
+        ),
+    ] = False,
 ) -> None:
     """Plan the read-back BUILD asks for, and write its protocol into OUT."""
-    plan_command(lambda: plan_dmx(build), out, _summary)
+    plan_command(lambda: plan_dmx(build, by_fragments=group_by_fragments), out, _summary)
 
 
 def _summary(made: ReadBackPlan) -> str:

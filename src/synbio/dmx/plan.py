@@ -185,7 +185,9 @@ class ReadBackPlan:
         )
 
 
-def plan_dmx(build: Build | str | os.PathLike[str]) -> ReadBackPlan:
+def plan_dmx(
+    build: Build | str | os.PathLike[str], *, by_fragments: bool = False
+) -> ReadBackPlan:
     """Plan the read-back `build` asks for: which designs, on which route, and what that takes.
 
     Parameters
@@ -193,6 +195,11 @@ def plan_dmx(build: Build | str | os.PathLike[str]) -> ReadBackPlan:
     build
         What this run chooses, or a path to the JSON holding it;
         `synbio.dmx.build.read_build` reads one. It names the designs sheet by path.
+    by_fragments
+        Whether each fragment count takes barcoding plates of its own, so that a plate is
+        pooled and amplified as one fragment count rather than as a mixture of them. A habit of
+        the lab running the verb rather than a number this package sourced, which is why it is
+        asked for on the command line: `docs/adr/0022-a-lab-habit-goes-in-the-skill.md`.
 
     Returns
     -------
@@ -217,6 +224,7 @@ def plan_dmx(build: Build | str | os.PathLike[str]) -> ReadBackPlan:
         one.validate_from,
         selection=one.selection,
         index_plate=one.index_plate,
+        by_fragments=by_fragments,
     )
     if sized is None:
         raise ValueError(
