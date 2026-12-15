@@ -156,10 +156,10 @@ class Run:
     none. With one, the blocks are not ordered: they are amplified out of the pool and
     assembled, so ordering and making the cargo are two protocols instead of one step.
 
-    `block_vectors` is what a block closes into, one a position: what each is called and the
-    file the plan wrote it to. `block_records` is the same vectors themselves, in that order,
-    which a step's figure is drawn over. `records_at` says where those records sit relative to
-    the pages, which is what every figure's path is written against.
+    `block_vectors` is what a block closes into, the one vector a build has: what it is called
+    and the file the plan wrote it to. `block_records` is that vector itself, which a step's
+    figure is drawn over. `records_at` says where those records sit relative to the pages, which
+    is what every figure's path is written against.
 
     `primer_plates` is how this lab lays the pool's primers out, and `None` for a build
     stating none.
@@ -264,12 +264,12 @@ class Run:
 
     @property
     def destinations(self) -> Sequence[tuple[str, str]]:
-        """What a block closes into, one a position, falling back to the round's destination."""
+        """What a block closes into, falling back to the round's destination."""
         return self.block_vectors or ((self.rounds[0].destination.name or "the destination", ""),)
 
     @property
     def block_vector(self) -> tuple[Destination, str, str] | None:
-        """The first block vector, what it is called and where its record sits, or nothing.
+        """The block vector, what it is called and where its record sits, or nothing.
 
         A build whose blocks are ordered whole writes no block vector, and nothing is drawn.
         """
@@ -310,7 +310,7 @@ class Run:
 
     @property
     def blocks(self) -> tuple[Handed, ...]:
-        """Each position's block vector, ready for the digest that opens it."""
+        """The one block vector, ready for the digest that opens it."""
         return tuple(
             Handed(BLOCK_VECTOR_ITEM.format(number=number), f"{name}, ready to open")
             for number, (name, _) in enumerate(self.block_vectors, 1)
@@ -436,11 +436,6 @@ class Run:
             Material(
                 self.destination_reagent,
                 storage="-20 °C",
-                amount=(
-                    ""
-                    if len(self.block_vectors) < 2
-                    else f"{len(self.block_vectors)}, one a position"
-                ),
                 note=_destination_note(self.block_vectors),
             )
         )
@@ -577,14 +572,11 @@ def marks_sentence(constructs: int, marks: RepresentationMarks, what: str) -> Ex
 
 
 def _destination_note(block_vectors: Sequence[tuple[str, str]]) -> str:
-    """Say what the destination is for, and that a later position has one of its own."""
+    """Say what the destination is for: round 1, and the cargo of a build that makes its own."""
     opened = "opened by the internal digest in round 1"
-    if len(block_vectors) < 2:
+    if not block_vectors:
         return opened
-    return (
-        f"{opened}, and to take each block's cargo. A part enters on its own position's entry "
-        f"overhang, so there is one a position: {listed(vector_names(block_vectors))}"
-    )
+    return f"{opened}, and to take each block's cargo: {listed(vector_names(block_vectors))}"
 
 
 def _selection_note(record: SequenceRecord, which: str) -> str:

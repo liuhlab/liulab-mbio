@@ -42,7 +42,7 @@ points at the price list this lab holds. The run states its design in one line, 
 file:
 
 ```text
-AP-1 DESynR round 3: 6435 bp, 72 parts in 3 lists, 13,824 constructs, 3 rounds, entry overhangs AGGA, AGAT, GCAT, scar TTCC, 27 amino acid changes, checks pass
+AP-1 DESynR round 3: 6435 bp, 72 parts in 3 lists, 13,824 constructs, 3 rounds, entry overhangs AGGA, AGGA, AGGA, scar TTCC, 50 amino acid changes, checks pass
 library/parts.tsv
 library/barcodes.tsv
 library/changes.tsv
@@ -50,8 +50,6 @@ library/round-1.dna
 library/round-2.dna
 library/product.dna
 library/block-vector-1.dna
-library/block-vector-2.dna
-library/block-vector-3.dna
 library/working-vector-ccdb.dna
 library/protocol/project.json
 library/protocol/index.html
@@ -71,9 +69,10 @@ library/oligo.dna
 library/library-read-primers.tsv
 ```
 
-Read that line first. 72 parts in three lists make 13,824 constructs. Each list enters on its
-own overhang and every part leaves the same `TTCC` scar. The planner picked that set because it
-costs the proteins fewest residues: the 27 changes in `changes.tsv` are what you pay for it.
+Read that line first. 72 parts in three lists make 13,824 constructs. Every list enters on the
+same `AGGA` overhang and every part leaves the same `TTCC` scar, which is what lets one vector
+hold every block and lets you swap the order of the domains. The 48 changes in `changes.tsv` are
+what you pay for it.
 
 A round opens the library with BbsI and releases one part list with BsaI, in separate tubes,
 then ligates, electroporates and preps the result as the next round's destination. A 34 bp
@@ -99,7 +98,7 @@ block spells cannot be the one that admits the library.
 | [changes.tsv](../examples/ap1-library/changes.tsv) | every amino acid the overhang standard moved, wild type beside synthesised |
 | [round-1.dna](../examples/ap1-library/round-1.dna), [round-2.dna](../examples/ap1-library/round-2.dna) | one annotated record a round. Opens in SnapGene |
 | [product.dna](../examples/ap1-library/product.dna) | one member of the library, 6,435 bases, before the move into the working vector. The product is the plasmid; an assembly product is a kit |
-| [block-vector-1.dna](../examples/ap1-library/block-vector-1.dna), [-2](../examples/ap1-library/block-vector-2.dna), [-3](../examples/ap1-library/block-vector-3.dna) | the vector each position's blocks are built in, one a position |
+| [block-vector-1.dna](../examples/ap1-library/block-vector-1.dna) | the vector every position's blocks are built in, one for the whole run |
 | [working-vector-ccdb.dna](../examples/ap1-library/working-vector-ccdb.dna) | the backbone with a ccdB cassette put in at `--working-site`, 10,284 bases: what the last sitting opens |
 | [library-read-primers.tsv](../examples/ap1-library/library-read-primers.tsv) | the pairs that read linkage and representation back, with each amplicon |
 | [protocol/round-1-map.html](../examples/ap1-library/protocol/round-1-map.html) and one like it for each record a figure draws | that record as a map you can explore, which the figure on the protocol page opens |
@@ -132,7 +131,7 @@ The run is not one sitting. The `protocol/` folder holds a page for each, in ord
 | [Part carrier](../examples/ap1-library/protocol/01-part-carrier.html) | the 72 parts | one carrier plasmid a part, one part a well |
 | [Primer plates](../examples/ap1-library/protocol/02-primer-plates.html) | nothing yet | a primer stock plate, and a working copy |
 | [Cargo ordering and pool preparation](../examples/ap1-library/protocol/03-cargo-ordering-and-pool-preparation.html) | nothing yet | the oligo pool |
-| [Cargo creation](../examples/ap1-library/protocol/04-cargo-creation.html) | the pool, the working plate, and a block vector a position | one archived well a design |
+| [Cargo creation](../examples/ap1-library/protocol/04-cargo-creation.html) | the pool, the working plate, and the block vector | one archived well a design |
 | [Cargo validation: barcode ligation](../examples/ap1-library/protocol/05-cargo-validation-barcode-ligation.html) | the archive plate, and the DMX barcode kit | clonal wells, and a call for each |
 | [Cargo validation: index PCR](../examples/ap1-library/protocol/05-cargo-validation-index-pcr.html) | the archive plate, and the index primer plate | clonal wells, and a call for each |
 | [Library assembly in rounds](../examples/ap1-library/protocol/06-library-assembly-in-rounds.html) | the carrier plate, and the clonal wells and their calls | the library after round 3 |

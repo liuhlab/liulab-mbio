@@ -6,24 +6,23 @@ destination, simulates every round, works out what each round takes at the bench
 colonies it needs, and hands the finished records to `synbio.igga.gate` to be judged.
 `LibraryPlan.write` puts one directory's worth of output in one place: the
 synthesis order sheet, the barcode table, the amino-acid change table, a record for every round,
-a block vector for every position, the protocol as JSON data, and the page rendered from it.
+the build's block vector, the protocol as JSON data, and the page rendered from it.
 
 The method is `synbio.igga.method.IGGA` and is not an argument. What a build chooses is
 `synbio.igga.project.Build`'s, and `docs/adr/0010-method-in-code.md` draws the line
 between them.
 
-**The vector and the standard have to agree about position one.** A vector already carrying an
-internal stuffer spells an entry overhang in DNA that exists, so position one's overhang is
-pinned to it and the standard designs around that. A vector that has to be retrofitted has its
-stuffer synthesised now, so the standard chooses position one freely and the stuffer put in
-carries what it chose. Nothing else in the method moves either way.
+**Every position enters on the method's own entry overhang.** The plan pins all of them to it,
+so the standard chooses no entry overhang at all and its remaining job is the terminus respelling
+and what that costs. A vector already carrying an internal stuffer spells those bases in DNA that
+exists; one that has to be retrofitted has the method's own stuffer put in.
+`docs/adr/0024-one-entry-overhang-every-position.md` records the decision and what it is paid in.
 
-**Every position needs a vector of its own.** A part enters on its own entry overhang, and one
-backbone offers one pair, so a block vector is this destination with those four bases respelt for
-the position whose cargo closes into it.
+**A build has one block vector.** One backbone offers one pair and every position now wants the
+same pair, so the vector a cargo closes into is this build's own destination, whatever its number
+of positions.
 """
 
-import dataclasses
 import os
 import re
 from collections.abc import Mapping, Sequence
@@ -44,7 +43,6 @@ from mbio.overhangs import MIN_DISTANCE
 from mbio.protocol.model import Project
 from mbio.protocol.render import write_run_files
 from mbio.sequence import SequenceRecord
-from mbio.sites import digest
 from mbio.snapgene import write_dna
 from mbio.translate import translate
 from synbio import dmx
@@ -87,7 +85,6 @@ from synbio.igga.vector import (
     Working,
     cargo_enzyme,
     destination_vector,
-    entry_destination,
     working_vector,
 )
 
@@ -109,8 +106,8 @@ POOL_FILE = "pool.tsv"
 POOL_PRIMER_FILE = "pool-primers.tsv"
 READ_PRIMER_FILE = "library-read-primers.tsv"
 
-#: What `LibraryPlan.write` calls one position's block vector, numbered by the position it
-#: serves, as the round records are numbered by their round.
+#: What `LibraryPlan.write` calls the build's block vector, numbered as the round records are
+#: numbered by their round.
 BLOCK_VECTOR_FILE = "block-vector-{number}.dna"
 
 #: What `LibraryPlan.write` calls the working vector the final assembly opens: the backbone the
@@ -153,9 +150,9 @@ class Files:
         The pairs that read the finished library back, designed against the simulated records:
         linkage, representation, and representation again after the move into a working vector.
     block_vectors
-        One position's block vector a file, in the build's order. Empty where the build names
-        no primer set, because a block ordered whole carries its own external stuffers and needs
-        no vector to supply them.
+        The build's one block vector, a file. Empty where the build names no primer set, because
+        a block ordered whole carries its own external stuffers and needs no vector to supply
+        them.
     working_vector
         The working vector the final assembly opens, cassette and all, or ``None`` where the
         build names none.
@@ -216,10 +213,10 @@ class LibraryPlan:
     destination
         The vector a round can open, and what making it one changed.
     block_vectors
-        The block vector a position's cargo closes into, one a position in the build's order. A
-        part enters on its own position's entry overhang, so each offers that overhang and nothing
-        else about them differs. Empty where the build names no primer set and the blocks are
-        ordered whole.
+        The block vector every position's cargo closes into, which is this build's own
+        destination: one entry overhang serves every position, so one backbone's one pair is
+        all a build needs. Empty where the build names no primer set and the blocks are ordered
+        whole.
     part_lists
         One per position, in the build's order: each member's name and the protein it codes for,
         whether it was given as protein or read off DNA.
@@ -588,13 +585,11 @@ def plan_igga(
         parts if parts is not None else read_part_lists(chosen.parts, positions, pattern=pattern)
     )
     lists, coded = _sequences(_checked(given, positions), kind)
-    compatible = _compatible(one, design)
-    pinned = {positions[0]: design.entry_overhang} if compatible else {}
     standard = design_standard(
         design,
         positions,
         lists,
-        pinned=pinned,
+        pinned=dict.fromkeys(positions, design.entry_overhang),
         usage=codon_usage(chosen.host),
         min_distance=min_distance,
         allow_uniform=allow_uniform,
@@ -621,13 +616,10 @@ def plan_igga(
         reserved=reserved,
     )
     seated = _seat(chosen, design, built, standard)
-    destination = destination_vector(
-        one,
-        design if compatible else _restandardised(design, standard.entry_overhangs[0]),
-        site=site,
-    )
+    destination = destination_vector(one, design, site=site)
     pool = _pool(chosen, built)
-    blocks = () if pool is None else _block_vectors(destination, design, standard, positions)
+    # Every position enters on the method's own overhang, so the destination is the block vector.
+    blocks = () if pool is None else (destination,)
     named = chosen.name or one.name
     rounds = assemble_rounds(
         destination.record, representative(built, positions), design, positions, name=named
@@ -706,28 +698,6 @@ def _profile(
     if value is None or isinstance(value, LigaseProfile):
         return value
     return read_profile(value, sheet=sheet)
-
-
-def _block_vectors(
-    destination: Destination, scheme: Scheme, standard: Standard, positions: Sequence[str]
-) -> tuple[Destination, ...]:
-    """Return the block vector a position's cargo closes into, one a position.
-
-    A part enters on its own position's entry overhang, so the vector its cargo closes into has
-    to offer that overhang: one backbone offers one pair, and the first position's alone would
-    leave every later one with nothing to close into. Each is this build's own destination with
-    those bases respelt, named for the position whose blocks it holds.
-    """
-    made: list[Destination] = []
-    for position, overhang in zip(positions, standard.entry_overhangs, strict=True):
-        one = entry_destination(destination, _restandardised(scheme, overhang))
-        made.append(dataclasses.replace(one, record=_named(one.record, position)))
-    return tuple(made)
-
-
-def _named(record: SequenceRecord, position: str) -> SequenceRecord:
-    """Return `record` named for the position whose blocks it holds."""
-    return dataclasses.replace(record, name=f"{record.name} {position}".strip())
 
 
 def _pool(build: Build, parts: Sequence[Part]) -> PoolPlan | None:
@@ -897,51 +867,6 @@ def _protein(name: str, dna: str) -> str:
             "a construct is read through in frame"
         )
     return spelled
-
-
-def _compatible(vector: SequenceRecord, scheme: Scheme) -> bool:
-    """Whether the internal enzyme already excises one piece of `vector` on the method's overhangs.
-
-    That piece is DNA that physically exists, so the overhang it spells cannot be re-chosen, and
-    position one's entry overhang is pinned to it.
-    """
-    entry, scar = scheme.entry_overhang, scheme.scar_overhang
-    return any(
-        (piece.left_overhang, piece.right_overhang) == (entry, scar)
-        for piece in digest(vector, scheme.internal)
-    )
-
-
-def _ending(bases: str, overhang: str) -> str:
-    """Return `bases` with its last bases replaced by `overhang`."""
-    return bases[: len(bases) - len(overhang)] + overhang
-
-
-def _restandardised(scheme: Scheme, overhang: str) -> Scheme:
-    """Return `scheme` with `overhang` written into its stuffers as the entry overhang.
-
-    A vector that has to be retrofitted has its internal stuffer synthesised now, so the stuffer
-    put in carries the overhang the standard chose rather than the one the method's own DNA
-    carries, and a position after the first asks the same of the vector its blocks close into.
-    Only the bases an overhang occupies move; every other base of every stuffer stays.
-
-    Raises
-    ------
-    ValueError
-        If the stuffers that overhang makes are not ones the method allows, naming the invariant
-        that refused them.
-    """
-    try:
-        return dataclasses.replace(
-            scheme,
-            internal_stuffer_prefix=_ending(scheme.internal_stuffer_prefix, overhang),
-            external_stuffer_5=_ending(scheme.external_stuffer_5, overhang),
-        )
-    except ValueError as error:
-        raise ValueError(
-            f"the internal stuffer carrying the entry overhang {overhang!r}, which this design "
-            f"chose for one of its positions, is not one method {scheme.name!r} allows: {error}"
-        ) from error
 
 
 def _blocks(parts: Sequence[Part], positions: Sequence[str]) -> dict[str, list[SequenceRecord]]:

@@ -242,18 +242,19 @@ def test_write_puts_every_file_in_one_directory_and_the_protocol_reads_back(writ
     assert all(path.read_text(encoding="utf-8") for path in files.protocol)
 
 
-def test_a_pool_writes_the_block_vector_each_position_closes_into(pooled_files):
-    """Only the cargo is synthesised, so a vector has to supply the stuffers either side of it."""
+def test_a_pool_writes_the_one_block_vector_every_position_closes_into(pooled_files):
+    """Only the cargo is synthesised, so a vector has to supply the stuffers either side of it.
+
+    One overhang admits a part at every position, so one backbone's one pair serves a build of
+    any width and there is a single block vector however many positions it fills.
+    """
     made, files = pooled_files
 
-    assert [path.name for path in files.block_vectors] == [
-        BLOCK_VECTOR_FILE.format(number=number) for number in (1, 2, 3)
-    ]
-    assert [one.record.name for one in made.block_vectors] == [
-        f"carrier {position}" for position in POSITIONS
-    ]
-    for one, path in zip(made.block_vectors, files.block_vectors, strict=True):
-        assert read_record(path).sequence == one.record.sequence
+    assert len(made.build.positions) == len(POSITIONS)
+    assert [path.name for path in files.block_vectors] == [BLOCK_VECTOR_FILE.format(number=1)]
+    assert [one.record.name for one in made.block_vectors] == ["carrier"]
+    assert made.block_vectors[0].record.sequence == made.destination.record.sequence
+    assert read_record(files.block_vectors[0]).sequence == made.block_vectors[0].record.sequence
     assert set(files.block_vectors) <= set(files.paths)
 
 
@@ -392,13 +393,11 @@ def test_every_sheet_the_run_writes_is_one_its_pages_can_link(plan, pooled):
         "../library-read-primers.tsv",
     )
     assert [one.files for one in run.protocols] == [run.files] * len(run.protocols)
-    # A build with a pool writes the two pool sheets and a block vector a position besides.
+    # A build with a pool writes the two pool sheets and the one block vector besides.
     assert set(pooled.chain().files) - set(run.files) == {
         "../pool.tsv",
         "../pool-primers.tsv",
         "../block-vector-1.dna",
-        "../block-vector-2.dna",
-        "../block-vector-3.dna",
     }
 
 
@@ -416,17 +415,20 @@ def test_no_emitted_protocol_carries_the_read_primer_hole(protocol):
     assert "H27" not in [hole.id for step in protocol.steps for hole in step.holes]
 
 
-def test_a_compatible_vector_pins_position_one_to_the_overhang_its_stuffer_spells(
-    plan, scheme, carrier
-):
+def test_every_position_is_pinned_to_the_overhang_the_stuffer_spells(plan, scheme, carrier):
+    """A part enters on the method's own entry overhang whatever position it fills.
+
+    The vector spells that overhang in DNA that exists, and the one piece it gives up is still
+    the one piece, so a round stays unambiguous with every position sharing those bases.
+    """
     assert plan.destination.record.sequence == carrier.sequence
     assert plan.destination.edit is None
-    assert plan.standard.entry_overhangs[0] == scheme.entry_overhang
+    assert plan.standard.entry_overhangs == (scheme.entry_overhang,) * len(POSITIONS)
     excised = [
         piece
         for piece in digest(carrier, scheme.internal)
         if (piece.left_overhang, piece.right_overhang)
-        == (plan.standard.entry_overhangs[0], plan.standard.scar_overhang)
+        == (scheme.entry_overhang, plan.standard.scar_overhang)
     ]
     assert len(excised) == 1
 
