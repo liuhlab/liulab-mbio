@@ -65,7 +65,6 @@ from synbio.dmx.method import (
     selected_on,
 )
 
-
 #: The enzyme the barcode ligation runs, which is the one the kit's barcodes and the DMX vector
 #: both carry. ``docs/research/synthesis-and-assembly-barcode-kit.md``.
 LIGATION_ENZYME = "BsaI"
