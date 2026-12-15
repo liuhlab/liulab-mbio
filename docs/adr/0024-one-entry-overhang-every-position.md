@@ -44,8 +44,8 @@ sequence states.
 ## What is not covered
 
 DMX reads back anything the lab holds, and cargo iGGA did not make arrives on whatever overhangs it
-has, so it cannot be barcoded. The remedy, built when someone first points DMX at one:
-an annealed duplex per uncommon overhang, that overhang at one end and the chain's head at the
+has, so it cannot be barcoded. The remedy, built when someone first points DMX at one: two oligos
+annealed per uncommon overhang, carrying that overhang at one end and the chain's head at the
 other.
 
 ## Consequences
