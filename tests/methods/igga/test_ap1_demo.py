@@ -145,24 +145,21 @@ def test_every_cargo_reassembles_from_its_own_fragments(plan):
         assert split.reassembled() in part.sequence
 
 
-def test_every_position_has_a_block_vector_its_whole_part_list_closes_into(plan):
-    """A part enters on its own position's overhang, and one backbone presents one pair."""
-    assert [one.record.name for one in plan.block_vectors] == [
-        "DMX-iGGA N",
-        "DMX-iGGA DBD",
-        "DMX-iGGA C",
-    ]
-    for index, one in enumerate(plan.block_vectors):
-        backbone = next(
-            piece
-            for piece in digest(one.record, plan.scheme.internal)
-            if (piece.start, piece.end) != (one.stuffer.start, one.stuffer.end)
-        )
-        cargo = [cargo_record(part, plan.scheme) for part in plan.parts if part.index == index]
-        assert len(cargo) == 24
-        assert {(str(each.sequence)[:4], str(each.sequence)[-4:]) for each in cargo} == {
-            (backbone.right_overhang, backbone.left_overhang)
-        }
+def test_one_block_vector_takes_every_part_list_of_the_build(plan):
+    """A part enters on the method's own overhang wherever it sits, so one backbone serves all."""
+    assert [one.record.name for one in plan.block_vectors] == ["DMX-iGGA"]
+    one = plan.block_vectors[0]
+    backbone = next(
+        piece
+        for piece in digest(one.record, plan.scheme.internal)
+        if (piece.start, piece.end) != (one.stuffer.start, one.stuffer.end)
+    )
+    cargo = [cargo_record(part, plan.scheme) for part in plan.parts]
+
+    assert len(cargo) == 72
+    assert {(str(each.sequence)[:4], str(each.sequence)[-4:]) for each in cargo} == {
+        (backbone.right_overhang, backbone.left_overhang)
+    }
 
 
 def test_the_fragment_counts_sit_at_or_above_lund_s_measured_84_6_per_cent_point(plan):
@@ -482,10 +479,8 @@ def test_the_pulse_prints_on_the_row_that_names_the_cells_manual(protocol):
     assert {"MA133", "Qian SI"} <= set(protocol.sources)
 
 
-def test_the_assembly_step_names_a_destination_a_position_and_sizes_itself_from_nebs_table(
-    plan, protocol
-):
-    """Each cargo closes into its own position's vector, in NEB's own kit reaction."""
+def test_the_assembly_step_names_the_block_vector_and_sizes_itself_from_nebs_table(plan, protocol):
+    """Every cargo closes into the one block vector, in NEB's own kit reaction."""
     step = next(one for one in protocol.steps if one.title.startswith("Assemble"))
     opened = len(plan.rounds[0].destination) - plan.rounds[0].excised.length
 
@@ -500,10 +495,7 @@ def test_the_assembly_step_names_a_destination_a_position_and_sizes_itself_from_
     ]
     assert step.programs[0].stages[-1].incubations[0].temperature_c == 60.0
     assert not step.holes
-    assert step.instructions[0].startswith(
-        "Open DMX-iGGA N (block-vector-1.dna), DMX-iGGA DBD (block-vector-2.dna) and "
-        "DMX-iGGA C (block-vector-3.dna) with BbsI"
-    )
+    assert step.instructions[0].startswith("Open DMX-iGGA (block-vector-1.dna) with BbsI")
 
 
 def test_the_final_assembly_is_written_out_from_what_the_build_states(protocol):

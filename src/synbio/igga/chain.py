@@ -198,7 +198,7 @@ def _inputs(run: Run) -> tuple[Handed, ...]:
     made += [
         Handed(
             BLOCK_VECTOR_ITEM.format(number=number),
-            f"{name}, which a block of position {number} closes into",
+            f"{name}, which every position's block closes into",
             storage="-20 °C",
         )
         for number, (name, _) in enumerate(run.block_vectors, 1)

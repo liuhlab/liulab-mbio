@@ -4,22 +4,14 @@ The method here is laid out from the shipped enzyme definitions, as `test_method
 shipped one out, so nothing states an overhang that the DNA does not spell.
 """
 
-from itertools import product
-
 import pytest
 
-from mbio.codons import amino_acid, codon_usage
+from mbio.codons import amino_acid
 from mbio.enzymes import Enzyme, get_enzyme
 from mbio.overhangs import refusal
 from mbio.sequence import reverse_complement
 from synbio.igga.method import Scheme
-from synbio.igga.standard import (
-    _attempt,
-    _Reading,
-    _sites,
-    design_standard,
-    junction_residues,
-)
+from synbio.igga.standard import design_standard, junction_residues
 
 INTERNAL = "BsaI"
 EXTERNAL = "BbsI"
@@ -98,11 +90,6 @@ def scheme() -> Scheme:
     )
 
 
-def every_overhang(length: int) -> tuple[str, ...]:
-    """Every overhang of this length, in no particular order."""
-    return tuple("".join(bases) for bases in product("ACGT", repeat=length))
-
-
 def retained_codons(made: Scheme, candidate: str) -> tuple[str, ...]:
     """The codons a first entry overhang's own bases fall in, in the stuffer the product retains.
 
@@ -160,10 +147,16 @@ def test_no_overhang_spells_a_stop_where_the_product_reads_through_it(standard):
 
 
 def test_the_published_terminal_changes_are_reproduced():
+    """Every position pinned to one entry overhang, which is what a build now works to.
+
+    `ENTRY` spells ``TCC`` as the junction's own codon and leaves ``C`` as the last base of the
+    one before it, so each N domain ends in S and keeps whichever residue that base allows.
+    """
     made = scheme()
+    positions = ("N", "bZIP", "C")
 
     standard = design_standard(
-        made, ("N", "bZIP", "C"), (ENDINGS, FOLLOWING, LAST), pinned={"bZIP": "GGAG"}
+        made, positions, (ENDINGS, FOLLOWING, LAST), pinned=dict.fromkeys(positions, ENTRY)
     )
 
     charged = {
@@ -172,9 +165,9 @@ def test_the_published_terminal_changes_are_reproduced():
         if one.position == "N" and one.end == "3'"
     }
     assert charged == {
-        "ATF2": ("ED", "EE"),
-        "ATF4": ("EK", "EE"),
-        "ATF6": ("IA", "ME"),
+        "ATF2": ("ED", "DS"),
+        "ATF4": ("EK", "DS"),
+        "ATF6": ("IA", "IS"),
     }
 
 
@@ -229,45 +222,19 @@ def test_a_designed_junction_cannot_take_a_pinned_overhang_or_a_near_duplicate(m
     )
 
 
-def test_no_cheaper_standard_is_available(made, standard):
-    """Price every set the rules allow, and show none beats what the designer returned.
+def test_the_standard_a_build_works_to_is_fixed_and_nothing_is_searched(made):
+    """Every entry overhang pinned and the scar the method's own leaves no set to choose between.
 
-    A junction's cost never falls, so a set whose first junctions already cost more than the
-    answer cannot win and is not priced further. The cost model itself is pinned by
+    This is what the pinning is for: the designer prices the one reading each junction has and
+    refuses no candidate on the way to it, so the standard is the method's rather than a search
+    result. The cost model itself is pinned by
     `test_the_published_terminal_changes_are_reproduced`.
     """
-    lists = (FIRST, SECOND)
-    enzyme, avoid = made.internal, (made.external, *made.blunt)
-    usage = codon_usage()
-    sites = _sites(
-        made, TWO, lists, {}, junction_residues(enzyme.overhang_length)[1], enzyme.overhang_length
-    )
-    pool = [
-        one
-        for one in every_overhang(enzyme.overhang_length)
-        if refusal(one, enzyme, avoid=avoid) is None
-    ]
-    priced = [
-        {one: read.cost for one in pool if isinstance(read := _attempt(site, one, usage), _Reading)}
-        for site in sites[:-1]
-    ]
+    fixed = design_standard(made, TWO, (FIRST, SECOND), pinned=dict.fromkeys(TWO, ENTRY))
 
-    scar = made.cloning_scar
-    cheapest = None
-    for first, first_cost in priced[0].items():
-        if first_cost > standard.cost:
-            continue
-        if refusal(first, enzyme, taken=(scar,), avoid=avoid) is not None:
-            continue
-        for second, second_cost in priced[1].items():
-            total = first_cost + second_cost
-            if total > standard.cost:
-                continue
-            if refusal(second, enzyme, taken=(scar, first), avoid=avoid) is not None:
-                continue
-            cheapest = total if cheapest is None else min(cheapest, total)
-
-    assert cheapest == standard.cost
+    assert [one.overhang for one in fixed.choices] == [ENTRY, ENTRY, SCAR]
+    assert all(one.junction.overhang == one.overhang for one in fixed.choices)
+    assert not [one for choice in fixed.choices for one in choice.rejected]
 
 
 def test_a_pinned_overhang_is_held_to_every_rule(made):
