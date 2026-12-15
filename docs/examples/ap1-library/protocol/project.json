@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "2f0d06c5250f0941",
+  "key": "249f43d542bcf508",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -9,7 +9,7 @@
         "One round appends one part list to every member of the library at once, so 3 rounds make 13,824 constructs out of 72 synthesised parts.",
         "The product keeps BbsI's sites, which is what lets the next round open it, and loses BsaI's with the external stuffers.",
         "Your vector already carried an internal stuffer, so every part enters position N on AGGA, which is the overhang that stuffer spells: DNA that exists cannot be re-chosen.",
-        "The overhang standard changes 27 amino acids across 26 part ends; changes.tsv has wild type beside synthesised, and that is what you are about to pay for.",
+        "The overhang standard changes 50 amino acids across 48 part ends; changes.tsv has wild type beside synthesised, and that is what you are about to pay for.",
         "The last round needs 195,386 colonies for a 0.99 chance that none of its 13,824 products is missing, which is 14x its products. A round short of that floor loses members no later round can put back.",
         "The finished barcode block is 41 bp and reads in the reverse of the order the rounds ran; barcodes.tsv says which barcode names which part."
       ]
@@ -33,8 +33,6 @@
     "../pool-primers.tsv",
     "../library-read-primers.tsv",
     "../block-vector-1.dna",
-    "../block-vector-2.dna",
-    "../block-vector-3.dna",
     "../working-vector-ccdb.dna"
   ],
   "inputs": [
@@ -47,21 +45,7 @@
     },
     {
       "name": "block vector 1",
-      "what": "DMX-iGGA N, which a block of position 1 closes into",
-      "spec": [],
-      "storage": "-20 °C",
-      "rules": []
-    },
-    {
-      "name": "block vector 2",
-      "what": "DMX-iGGA DBD, which a block of position 2 closes into",
-      "spec": [],
-      "storage": "-20 °C",
-      "rules": []
-    },
-    {
-      "name": "block vector 3",
-      "what": "DMX-iGGA C, which a block of position 3 closes into",
+      "what": "DMX-iGGA, which every position's block closes into",
       "spec": [],
       "storage": "-20 °C",
       "rules": []
@@ -93,7 +77,7 @@
   "protocols": [
     {
       "title": "Part carrier",
-      "key": "1e37b944aa4106cd",
+      "key": "13262a0b88788394",
       "summary": "Put each of 72 parts in its own pCR-Blunt II-TOPO, one part a well, so the collection keeps and BsmBI can release any of them again.",
       "overview": {
         "Parts": "72, one a well",
@@ -164,8 +148,6 @@
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
         "../block-vector-1.dna",
-        "../block-vector-2.dna",
-        "../block-vector-3.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [],
@@ -312,7 +294,7 @@
     },
     {
       "title": "Primer plates",
-      "key": "fdb6a0650c5f9cbd",
+      "key": "dc91596bb06efaa4",
       "summary": "Order 74 primers as one 96-well plate, resuspend them to 100 µM, and split 1 working plate at 10 µM, one of them thawed for each run that needs these primers.",
       "overview": {
         "Primers": "74 in a 96-well plate",
@@ -1143,8 +1125,6 @@
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
         "../block-vector-1.dna",
-        "../block-vector-2.dna",
-        "../block-vector-3.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -2284,7 +2264,7 @@
     },
     {
       "title": "Cargo ordering and pool preparation",
-      "key": "1d55f66a11691cec",
+      "key": "9d5f7290bcfc1e69",
       "summary": "Order the synthesised material this library is built from, and put it away ready for the bench.",
       "overview": {},
       "highlights": [],
@@ -2337,8 +2317,6 @@
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
         "../block-vector-1.dna",
-        "../block-vector-2.dna",
-        "../block-vector-3.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [],
@@ -2430,7 +2408,7 @@
     },
     {
       "title": "Cargo creation",
-      "key": "21f2b86cf4a6b041",
+      "key": "e017ae5e5d82191e",
       "summary": "Pull every block out of the ordered pool and close each one's cargo into the vector for the position it fills, one archived well a design.",
       "overview": {},
       "highlights": [],
@@ -2465,21 +2443,7 @@
         },
         {
           "name": "block vector 1",
-          "what": "DMX-iGGA N, ready to open",
-          "spec": [],
-          "storage": "",
-          "rules": []
-        },
-        {
-          "name": "block vector 2",
-          "what": "DMX-iGGA DBD, ready to open",
-          "spec": [],
-          "storage": "",
-          "rules": []
-        },
-        {
-          "name": "block vector 3",
-          "what": "DMX-iGGA C, ready to open",
+          "what": "DMX-iGGA, ready to open",
           "spec": [],
           "storage": "",
           "rules": []
@@ -2553,8 +2517,8 @@
           "supplier": "",
           "catalog": "",
           "storage": "-20 °C",
-          "amount": "3, one a position",
-          "note": "opened by the internal digest in round 1, and to take each block's cargo. A part enters on its own position's entry overhang, so there is one a position: DMX-iGGA N (block-vector-1.dna), DMX-iGGA DBD (block-vector-2.dna) and DMX-iGGA C (block-vector-3.dna)",
+          "amount": "",
+          "note": "opened by the internal digest in round 1, and to take each block's cargo: DMX-iGGA (block-vector-1.dna)",
           "contains": [],
           "rules": [],
           "cautions": [],
@@ -2660,8 +2624,6 @@
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
         "../block-vector-1.dna",
-        "../block-vector-2.dna",
-        "../block-vector-3.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -3256,7 +3218,7 @@
           "key": "assemble-cargo",
           "section": "Close each cargo into its vector",
           "instructions": [
-            "Open DMX-iGGA N (block-vector-1.dna), DMX-iGGA DBD (block-vector-2.dna) and DMX-iGGA C (block-vector-3.dna) with BbsI and SrfI, the digest a round opens the library with, and clean each up.",
+            "Open DMX-iGGA (block-vector-1.dna) with BbsI and SrfI, the digest a round opens the library with, and clean each up.",
             "Set up one assembly a well, holding that block's own PCR2 pieces, the opened destination of the position that block fills, and nothing from another well.",
             "Transform, plate on 50 µg/mL kanamycin, and pick one colony a block."
           ],
@@ -3436,7 +3398,7 @@
               "records": [
                 "../block-vector-1.dna"
               ],
-              "caption": "The stuffer BbsI cuts out of DMX-iGGA N, which a cargo replaces. The cargo enters on the four bases its position spells here.",
+              "caption": "The stuffer BbsI cuts out of DMX-iGGA, which a cargo replaces. The cargo enters on the four bases its position spells here.",
               "span": [
                 346,
                 424
@@ -3538,7 +3500,7 @@
     },
     {
       "title": "Cargo validation: barcode ligation",
-      "key": "8ac90a12f8273b56",
+      "key": "775c4c36bcf8f308",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -3661,8 +3623,6 @@
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
         "../block-vector-1.dna",
-        "../block-vector-2.dna",
-        "../block-vector-3.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -7282,15 +7242,62 @@
           "instructions": [
             "Add one barcode from each of the 4 kit groups to every well, by the address that well's position gives.",
             "Make each well up to 3.5 µL with 0.5 µL barcodes, 0.5 µL water and 0.5 µL master mix.",
-            "Run the ligation, then pool."
+            "Seal the plate, spin it down, and run the program below."
           ],
           "cautions": [],
           "notes": [
             "The address is worked out from where the well is, not looked up: three groups name the well and the fourth goes across the whole plate from a reservoir.",
-            "The kit's sequences are not shipped. Read them from the copy you hold."
+            "The kit's sequences are not shipped. Read them from the copy you hold.",
+            "The cycling is the one the ligase master mix publishes for 9 pieces, which is what this well joins: one barcode a group, and the design at the pieces it took to build."
           ],
           "tables": [],
-          "programs": [],
+          "programs": [
+            {
+              "stages": [
+                {
+                  "incubations": [
+                    {
+                      "label": "Digest",
+                      "temperature_c": 37.0,
+                      "seconds": 300,
+                      "delta_c": null,
+                      "citation": null
+                    },
+                    {
+                      "label": "Ligate",
+                      "temperature_c": 16.0,
+                      "seconds": 300,
+                      "delta_c": null,
+                      "citation": null
+                    }
+                  ],
+                  "cycles": 30,
+                  "citation": {
+                    "source": "M1100",
+                    "locator": "cycling"
+                  }
+                },
+                {
+                  "incubations": [
+                    {
+                      "label": "End soak",
+                      "temperature_c": 60.0,
+                      "seconds": 300,
+                      "delta_c": null,
+                      "citation": null
+                    }
+                  ],
+                  "cycles": 1,
+                  "citation": {
+                    "source": "M1100",
+                    "locator": "cycling"
+                  }
+                }
+              ],
+              "title": "Golden Gate assembly",
+              "lid_temperature_c": null
+            }
+          ],
           "timers": [],
           "waits": [],
           "hands_on_seconds": null,
@@ -7300,7 +7307,7 @@
               "records": [
                 "../block-vector-1.dna"
               ],
-              "caption": "The cassette DMX-iGGA N carries, drawn empty: a picked well holds one with its design in place of the stuffer. The kit chains its 4 barcodes on, AGGA through TTCC, reading on the strand the cargo reads on.",
+              "caption": "The cassette DMX-iGGA carries, drawn empty: a picked well holds one with its design in place of the stuffer. The kit chains its 4 barcodes on, AGGA through TTCC, reading on the strand the cargo reads on.",
               "span": [
                 280,
                 490
@@ -7418,6 +7425,14 @@
           "read_as": "",
           "date": "",
           "note": "docs/research/synthesis-and-assembly.md"
+        },
+        "M1100": {
+          "document": "New England Biolabs, Protocol for NEBridge Ligase Master Mix (NEB #M1100)",
+          "edition": "capture 2023-03-31",
+          "url": "https://web.archive.org/web/20230331002719id_/https://www.neb.com/protocols/2021/09/14/protocol-for-nebridge-ligase-master-mix-neb-m1100",
+          "read_as": "Wayback Machine",
+          "date": "",
+          "note": "docs/research/golden-gate-assembly.md"
         }
       },
       "holes": [],
@@ -7425,7 +7440,7 @@
     },
     {
       "title": "Cargo validation: index PCR",
-      "key": "1941b8d7544f9991",
+      "key": "54ca4482288961ea",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -7600,8 +7615,6 @@
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
         "../block-vector-1.dna",
-        "../block-vector-2.dna",
-        "../block-vector-3.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -11781,7 +11794,7 @@
               "records": [
                 "../block-vector-1.dna"
               ],
-              "caption": "The cassette DMX-iGGA N carries, drawn empty: a picked well holds one with its design in place of the stuffer. The pair reads across it, and the band is that stretch plus the two marks the well's address names.",
+              "caption": "The cassette DMX-iGGA carries, drawn empty: a picked well holds one with its design in place of the stuffer. The pair reads across it, and the band is that stretch plus the two marks the well's address names.",
               "span": [
                 280,
                 490
@@ -11933,7 +11946,7 @@
     },
     {
       "title": "Library assembly in rounds",
-      "key": "5b5a787c7334834d",
+      "key": "ae84a79ef5760f58",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -11944,13 +11957,13 @@
         "Opened with": "BbsI-HF (R3539)",
         "Released with": "BsaI-HFv2 (R3733)",
         "Blunt enzymes": "SrfI and PmeI",
-        "Entry overhangs": "AGGA, AGAT and GCAT",
+        "Entry overhangs": "AGGA, AGGA and AGGA",
         "Cloning scar": "TTCC",
         "Barcode": "11 bp, block 41 bp",
         "Codon usage": "human",
         "Product": "AP-1 DESynR round 3, 6435 bp",
         "Completeness": "0.99 chance nothing is missing, 195,386 colonies at the end",
-        "Amino acids changed": "27 over 26 part ends",
+        "Amino acids changed": "50 over 48 part ends",
         "Designs read back": "72, every one"
       },
       "highlights": [],
@@ -11981,7 +11994,7 @@
         },
         {
           "name": "block vector 1",
-          "what": "DMX-iGGA N, ready to open",
+          "what": "DMX-iGGA, ready to open",
           "spec": [],
           "storage": "",
           "rules": []
@@ -12038,8 +12051,8 @@
           "supplier": "",
           "catalog": "",
           "storage": "-20 °C",
-          "amount": "3, one a position",
-          "note": "opened by the internal digest in round 1, and to take each block's cargo. A part enters on its own position's entry overhang, so there is one a position: DMX-iGGA N (block-vector-1.dna), DMX-iGGA DBD (block-vector-2.dna) and DMX-iGGA C (block-vector-3.dna)",
+          "amount": "",
+          "note": "opened by the internal digest in round 1, and to take each block's cargo: DMX-iGGA (block-vector-1.dna)",
           "contains": [],
           "rules": [],
           "cautions": [],
@@ -12246,8 +12259,6 @@
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
         "../block-vector-1.dna",
-        "../block-vector-2.dna",
-        "../block-vector-3.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -13028,7 +13039,7 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "AP-1 DESynR round 1 opens on AGAT and TTCC, leaving 6131 bp of backbone.",
+            "AP-1 DESynR round 1 opens on AGGA and TTCC, leaving 6131 bp of backbone.",
             "The 30 bp internal stuffer comes out, and SrfI cuts it so it cannot go back in."
           ],
           "calculator": null,
@@ -13285,7 +13296,7 @@
                 "../round-1.dna",
                 "../round-2.dna"
               ],
-              "caption": "Round 2 of 3 joins DBD_JUN at position DBD, entering on AGAT and leaving TTCC: what it opens above, what it makes below",
+              "caption": "Round 2 of 3 joins DBD_JUN at position DBD, entering on AGGA and leaving TTCC: what it opens above, what it makes below",
               "span": [
                 1033,
                 1454
@@ -13629,7 +13640,7 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "AP-1 DESynR round 2 opens on GCAT and TTCC, leaving 6338 bp of backbone.",
+            "AP-1 DESynR round 2 opens on AGGA and TTCC, leaving 6338 bp of backbone.",
             "The 30 bp internal stuffer comes out, and SrfI cuts it so it cannot go back in."
           ],
           "calculator": null,
@@ -13886,7 +13897,7 @@
                 "../round-2.dna",
                 "../product.dna"
               ],
-              "caption": "Round 3 of 3 joins C_JUN at position C, entering on GCAT and leaving TTCC: what it opens above, what it makes below",
+              "caption": "Round 3 of 3 joins C_JUN at position C, entering on AGGA and leaving TTCC: what it opens above, what it makes below",
               "span": [
                 1225,
                 1506
@@ -14335,7 +14346,7 @@
     },
     {
       "title": "Final cargo ligation",
-      "key": "0f35f4735f9390c0",
+      "key": "eba7a7ae22aa1dd9",
       "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
       "overview": {},
       "highlights": [],
@@ -14557,8 +14568,6 @@
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
         "../block-vector-1.dna",
-        "../block-vector-2.dna",
-        "../block-vector-3.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -15058,6 +15067,14 @@
           "date": "",
           "note": "docs/research/figure-sources.md"
         },
+        "M1100": {
+          "document": "New England Biolabs, Protocol for NEBridge Ligase Master Mix (NEB #M1100)",
+          "edition": "capture 2023-03-31",
+          "url": "https://web.archive.org/web/20230331002719id_/https://www.neb.com/protocols/2021/09/14/protocol-for-nebridge-ligase-master-mix-neb-m1100",
+          "read_as": "Wayback Machine",
+          "date": "",
+          "note": "docs/research/golden-gate-assembly.md"
+        },
         "takacsi-nagy-2026": {
           "document": "Takacsi-Nagy, O. et al. (2026) Synthetic transcription factors designed by domain recombination enhance CAR T cell antitumor function. Cell 189, 1-20",
           "edition": "STAR Methods, METHOD DETAILS pp. e4-e5",
@@ -15081,14 +15098,6 @@
           "read_as": "Wayback Machine",
           "date": "",
           "note": "docs/research/primer-design-and-pcr.md"
-        },
-        "M1100": {
-          "document": "New England Biolabs, Protocol for NEBridge Ligase Master Mix (NEB #M1100)",
-          "edition": "capture 2023-03-31",
-          "url": "https://web.archive.org/web/20230331002719id_/https://www.neb.com/protocols/2021/09/14/protocol-for-nebridge-ligase-master-mix-neb-m1100",
-          "read_as": "Wayback Machine",
-          "date": "",
-          "note": "docs/research/golden-gate-assembly.md"
         }
       },
       "holes": [],
@@ -15427,7 +15436,7 @@
       {
         "item": "DMX-iGGA vector",
         "quantity": null,
-        "unit": "3, one a position",
+        "unit": "",
         "key": "DMX-iGGA vector",
         "charge": "",
         "headroom": "",
