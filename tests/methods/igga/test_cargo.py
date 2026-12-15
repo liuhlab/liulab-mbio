@@ -12,7 +12,8 @@ from pathlib import Path
 import pytest
 
 from mbio.bench.pools import PrimerSite
-from mbio.sequence import Segment
+from mbio.overhangs import MIN_DISTANCE
+from mbio.sequence import Segment, reverse_complement
 from synbio.igga.cargo import (
     PRIMER_LENGTH,
     cargo_record,
@@ -27,15 +28,21 @@ from synbio.igga.project import Build
 INNER, FORWARD, OUTER = (count for _, count in ORTHOGONAL_SPLIT)
 TOTAL = INNER + FORWARD + OUTER
 
+# An entry overhang that is not the scheme's, and that the split picks as an internal junction
+# of the core below when nothing holds it out.
+OTHER_ENTRY = "CAGG"
+
 
 def bases(rng, length):
     """Draw a block with no T, so it spells no site of an enzyme the method reserves."""
     return "".join(rng.choice("ACG") for _ in range(length))
 
 
-def block(name, sequence, index=0):
-    """Wrap a core in the method's own stuffers, which is the shape a block is split from."""
-    head = IGGA.external_stuffer_5
+def block(name, sequence, index=0, head=IGGA.external_stuffer_5):
+    """Wrap a core in the method's own stuffers, which is the shape a block is split from.
+
+    `head` respells the 5' one, so a block can enter on an overhang that is not the scheme's.
+    """
     return Part(
         name,
         "N",
@@ -146,6 +153,33 @@ def test_no_internal_junction_spells_the_vector_s_two_overhangs(pooled, build):
     held = {build.scheme.entry_overhang, build.scheme.scar_overhang}
     for oligo in pooled.pool.oligos:
         assert not held & set(oligo.overhangs[1:-1])
+
+
+def apart(one, other):
+    """How many bases two overhangs differ in, counted against the nearer strand."""
+    return min(
+        sum(a != b for a, b in zip(one, partner, strict=True))
+        for partner in (other, reverse_complement(other))
+    )
+
+
+def test_a_block_entering_on_an_overhang_that_is_not_the_scheme_s_holds_its_own_pair_out(
+    build, primers
+):
+    """A block whose 5' external stuffer is respelt still joins nothing to its own two ends."""
+    head = IGGA.external_stuffer_5[: -len(IGGA.entry_overhang)] + OTHER_ENTRY
+    one = block("own", bases(random.Random(2), 600), head=head)
+    cargo = str(cargo_record(one, IGGA).sequence)
+    assert (cargo[: len(OTHER_ENTRY)], cargo[-len(IGGA.scar_overhang) :]) == (
+        OTHER_ENTRY,
+        IGGA.scar_overhang,
+    )
+    assert apart(OTHER_ENTRY, IGGA.entry_overhang) >= MIN_DISTANCE
+    split = design_pool([one], build, primers=primers).splits[0]
+    assert split.pieces == 3
+    for overhang in split.overhangs:
+        assert apart(overhang, OTHER_ENTRY) >= MIN_DISTANCE
+        assert apart(overhang, IGGA.scar_overhang) >= MIN_DISTANCE
 
 
 def test_the_same_seed_writes_the_same_oligos_and_another_draws_other_filler(
