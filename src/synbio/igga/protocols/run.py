@@ -310,7 +310,7 @@ class Run:
 
     @property
     def blocks(self) -> tuple[Handed, ...]:
-        """The block vector every position's cargo closes into, ready for the digest that opens it."""
+        """The one block vector, ready for the digest that opens it."""
         return tuple(
             Handed(BLOCK_VECTOR_ITEM.format(number=number), f"{name}, ready to open")
             for number, (name, _) in enumerate(self.block_vectors, 1)
@@ -572,7 +572,7 @@ def marks_sentence(constructs: int, marks: RepresentationMarks, what: str) -> Ex
 
 
 def _destination_note(block_vectors: Sequence[tuple[str, str]]) -> str:
-    """Say what the destination is for, and that a build making its own cargo closes it into this."""
+    """Say what the destination is for: round 1, and the cargo of a build that makes its own."""
     opened = "opened by the internal digest in round 1"
     if not block_vectors:
         return opened

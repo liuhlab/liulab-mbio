@@ -479,9 +479,7 @@ def test_the_pulse_prints_on_the_row_that_names_the_cells_manual(protocol):
     assert {"MA133", "Qian SI"} <= set(protocol.sources)
 
 
-def test_the_assembly_step_names_the_block_vector_and_sizes_itself_from_nebs_table(
-    plan, protocol
-):
+def test_the_assembly_step_names_the_block_vector_and_sizes_itself_from_nebs_table(plan, protocol):
     """Every cargo closes into the one block vector, in NEB's own kit reaction."""
     step = next(one for one in protocol.steps if one.title.startswith("Assemble"))
     opened = len(plan.rounds[0].destination) - plan.rounds[0].excised.length
