@@ -8,13 +8,13 @@ search:
 Every position enters on `AGGA`, the overhang iGGA's 5' external stuffer already carries, which is
 also the head of the DMX barcode chain. The cloning scar was already shared. This replaces one
 entry overhang a position. Barcode ligation then reaches every position, a build takes one block
-vector, and the oligo pool's split holds out the right bases by construction.
+vector, and the pool's split is correct by construction.
 
 ## Why
 
 Domain order stops being fixed at synthesis. A part carried its place in its stuffers, so another
 arrangement meant re-tailoring every block; interchangeable blocks let a round's part list set the
-order, which the product then reads back.
+order.
 
 The cost is paid in protein. An entry overhang is spelt by substituting the upstream part's last
 residue, so one overhang forces the same residue at every junction: 48 changed termini of 72 on the
@@ -35,16 +35,16 @@ clean: `docs/research/synthesis-and-assembly-entry-overhang.md` holds both measu
 
 ## The safeguard given up
 
-Distinct overhangs admitted a part only where it was synthesised for, so a block pipetted into the
-wrong round did not assemble. That is the mechanism of deliberate re-ordering: a block that can go
+Distinct overhangs admitted a part only at its own position, so a block pipetted into the wrong
+round did not assemble. That is the mechanism of deliberate re-ordering: a block that can go
 anywhere on purpose can go anywhere by mistake. It cannot be kept alongside what the lab wants, and
 nothing replaces it — a mis-pipetted block now yields a wrong arrangement, which the product's
 sequence states.
 
 ## What is not covered
 
-Cargo iGGA did not make arrives on whatever overhangs it has, and DMX reads back anything the lab
-holds, so such a block cannot be barcoded. The remedy, built when someone first points DMX at one:
+DMX reads back anything the lab holds, and cargo iGGA did not make arrives on whatever overhangs it
+has, so it cannot be barcoded. The remedy, built when someone first points DMX at one:
 an annealed duplex per uncommon overhang, that overhang at one end and the chain's head at the
 other.
 
@@ -52,9 +52,9 @@ other.
 
 Five glossary entries assert one entry overhang a position. Replacement wording:
 
-- **Entry overhang.** iGGA has one, `AGGA`, admitting a part at every position, and it is the DMX
+- **Entry overhang.** iGGA has one, `AGGA`, admitting a part at every position; it is also the DMX
   barcode chain's head. A 5' external stuffer ends with it and an internal stuffer begins with it,
-  so every block is interchangeable and a round's part list sets its place.
+  so blocks are interchangeable and a round's part list sets their place.
 - **Internal stuffer.** Its first bases are that one entry overhang.
 - **External stuffer.** The 5' one ends with that one entry overhang.
 - **Block vector.** One serves a whole build: every position's parts enter on the same overhang, so
