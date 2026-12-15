@@ -849,9 +849,7 @@ class Validation:
     @property
     def groups(self) -> tuple[tuple[Design, ...], ...]:
         """The designs each barcoding plate holds, a plate at a time, by `plate_groups`."""
-        return plate_groups(
-            self.designs, colonies=self.colonies, by_fragments=self.grouped
-        )
+        return plate_groups(self.designs, colonies=self.colonies, by_fragments=self.grouped)
 
     @property
     def picked(self) -> tuple[Plate, ...]:
@@ -902,9 +900,7 @@ class Validation:
         if self.grouped:
             return tuple(len(_picked_sizes(len(group) * self.colonies)) for group in self.groups)
         many = len(self.picked)
-        return tuple(
-            min(PLATES_COMPRESSED, many - at) for at in range(0, many, PLATES_COMPRESSED)
-        )
+        return tuple(min(PLATES_COMPRESSED, many - at) for at in range(0, many, PLATES_COMPRESSED))
 
     @property
     def index(self) -> tuple[Plate, ...]:

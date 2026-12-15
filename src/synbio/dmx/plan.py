@@ -185,9 +185,7 @@ class ReadBackPlan:
         )
 
 
-def plan_dmx(
-    build: Build | str | os.PathLike[str], *, by_fragments: bool = False
-) -> ReadBackPlan:
+def plan_dmx(build: Build | str | os.PathLike[str], *, by_fragments: bool = False) -> ReadBackPlan:
     """Plan the read-back `build` asks for: which designs, on which route, and what that takes.
 
     Parameters
