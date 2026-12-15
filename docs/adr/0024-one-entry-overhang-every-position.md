@@ -8,7 +8,7 @@ search:
 Every position enters on `AGGA`, the overhang iGGA's 5' external stuffer already carries, which is
 also the head of the DMX barcode chain. The cloning scar was already shared. This replaces one
 entry overhang a position. Barcode ligation then reaches every position, a build takes one block
-vector, and the pool's split is correct by construction.
+vector, and the split's reservation, fixed separately, has nothing left to diverge from.
 
 ## Why
 
