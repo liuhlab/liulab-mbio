@@ -97,9 +97,7 @@ def barcode_ligation_program(designs: Sequence[Design]) -> ThermocyclerProgram:
     >>> [stage.cycles for stage in barcode_ligation_program((Design("a", 2),)).stages]
     [30, 1]
     """
-    return assembly_program(
-        get_enzyme(LIGATION_ENZYME), fragments=barcode_ligation_pieces(designs)
-    )
+    return assembly_program(get_enzyme(LIGATION_ENZYME), fragments=barcode_ligation_pieces(designs))
 
 
 def chances(designs: Sequence[Design]) -> tuple[str, ...]:
