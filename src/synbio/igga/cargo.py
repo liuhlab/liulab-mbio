@@ -12,9 +12,9 @@ synthesising them would give every block two ends that anneal to each other and 
 assemble into. `cargo_record` cuts them off, so the outermost overhangs are the ones the part
 enters and leaves its destination on.
 
-The two reserved overhangs are the method's own interface, read off its stuffers rather than
-stated: a part enters the vector on one and leaves its cloning scar as the other, so an internal
-junction spelling either would ligate a fragment straight into the vector.
+The two reserved overhangs are each block's own interface, read off its cargo rather than
+stated: a block enters its vector on the first and leaves its cloning scar as the last, so an
+internal junction spelling either would ligate a fragment straight into the vector.
 
 **The pool's count is reported twice on purpose.** `PoolPlan.floor` is the arithmetic: the
 fewest oligos the length budget could ever need. `Pool.count` is the design: what the split
@@ -230,7 +230,7 @@ def design_pool(
         primers=len(ORTHOGONAL_SPLIT),
         primer_length=PRIMER_LENGTH,
     )
-    held = (scheme.entry_overhang, scheme.scar_overhang)
+    overhang = scheme.external.overhang_length
     avoid = tuple(one.name for one in build.reserved_enzymes)
     batches = _batches(len(parts), build.batch_size)
     inner, forward, outer = _allot(primers)
@@ -243,12 +243,15 @@ def design_pool(
         if not part.sequence:
             raise ValueError(f"block {part.name!r} is empty, so there is nothing to synthesise")
         record = cargo_record(part, scheme)
+        # The cargo begins on the overhang this block enters its vector on and ends on its
+        # cloning scar, which the scheme's pair need not spell.
+        cargo = str(record.sequence)
         try:
             split = split_cargo(
                 record,
                 layout.cutter,
                 budget=layout.budget,
-                reserved=held,
+                reserved=(cargo[:overhang], cargo[-overhang:]),
                 avoid=avoid,
             )
         except ValueError as refusal:
