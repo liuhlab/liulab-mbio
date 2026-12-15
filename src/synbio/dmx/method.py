@@ -15,6 +15,7 @@ from collections.abc import Sequence
 from dataclasses import KW_ONLY, dataclass, replace
 
 from mbio.bench import plates
+from mbio.bench.goldengate import SOURCES as GOLDEN_GATE_SOURCES
 from mbio.bench.materials import material
 from mbio.bench.readback import WellVerdict, clean_colony_chance
 from mbio.checks import Check, Status, counted
@@ -157,6 +158,9 @@ SOURCES: dict[str, Source] = {
         date="2026-10-08",
         note="docs/research/route-b-index-pcr.md",
     ),
+    # The barcode ligation cycles on the general package's Golden Gate program, so a page on
+    # that route cites a document this method never reads itself.
+    "M1100": GOLDEN_GATE_SOURCES["M1100"],
 }
 
 
