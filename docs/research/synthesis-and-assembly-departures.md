@@ -270,8 +270,8 @@ working vector.
 
 These do not conflict. Plate barcoding runs in heat-lysed cell lysate on a throwaway aliquot and
 the product is PCR-amplified for nanopore, so it never has to grow. The culture in the well is
-the stock and is untouched. Our document does not say this, and it belongs in the DMX pipeline
-steps.
+the stock and is untouched. The DMX pipeline steps say so: the route seals the compressed
+plate and lyses it before any barcode goes in.
 
 We have no equivalent of the paper's vector barcode, so our final read has fewer barcode
 positions than theirs.

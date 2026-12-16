@@ -75,9 +75,9 @@ WELL_UL = LYSATE_UL + BARCODE_UL + WATER_UL + MASTERMIX_UL
 INVERT_SECONDS = 1800
 
 #: What the compressed plate is sealed with, and the water bath that lyses it: the bath's
-#: temperature and how long it holds, in seconds as the inversion is. The paper's own figure
-#: shows 20 minutes and 95 °C; the protocol text is what this takes, so every DMX number comes
-#: from one document. Qian SI Day 4.1, and ``docs/research/figure-sources.md`` on the figure.
+#: temperature and how long it holds, in seconds as the inversion is. The source's protocol text
+#: and its figure disagree here, and the text is what this takes, so every DMX number comes from
+#: one document. Qian SI Day 4.1; ``docs/research/figure-sources.md`` holds the disagreement.
 SEAL_CATALOG = "Fisher #PCR-AS-600"
 LYSIS_C = 98.0
 LYSIS_SECONDS = 1800
