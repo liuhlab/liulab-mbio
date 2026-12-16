@@ -803,6 +803,26 @@ def sampling(picked: Plate, index: Sequence[Plate]) -> tuple[Transfer, ...]:
 
 
 @dataclass(frozen=True, slots=True)
+class _Layout:
+    """How one read's wells fall into plates: what each plate holds and what it pools.
+
+    Parameters
+    ----------
+    sizes
+        Colonies each picked plate takes, in picking order.
+    pooled
+        Picked plates each barcoding plate pools, in pouring order.
+    fragments
+        The one fragment count each barcoding plate holds, zero where it holds whatever was
+        picked into it.
+    """
+
+    sizes: tuple[int, ...]
+    pooled: tuple[int, ...]
+    fragments: tuple[int, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class Validation:
     """Which designs are read back, on which route, and the plates that takes.
 
@@ -866,36 +886,47 @@ class Validation:
         return plate_groups(self.designs, colonies=self.colonies, by_fragments=self.grouped)
 
     @property
-    def picked(self) -> tuple[Plate, ...]:
-        """The picked plates, each filled a quarter at a time and the last one part-filled.
+    def _layout(self) -> _Layout:
+        """Where this read's wells fall, which is the one place the grouping is decided.
 
-        Grouped, each group is picked into plates of its own, so no picked plate and no plate
-        compressed from it holds two fragment counts.
+        Grouped, each group is picked into plates of its own and pooled into one barcoding plate,
+        so no plate holds two fragment counts and a plate pools fewer picked plates where its
+        count fills fewer. Ungrouped, picking is sized across the read whole and every
+        `PLATES_COMPRESSED` picked plates make one barcoding plate.
         """
-        sizes = (
-            [size for group in self.groups for size in _picked_sizes(len(group) * self.colonies)]
-            if self.grouped
-            else _picked_sizes(self.wells)
-        )
+        if not self.grouped:
+            across = _picked_sizes(self.wells)
+            whole = [
+                min(PLATES_COMPRESSED, len(across) - at)
+                for at in range(0, len(across), PLATES_COMPRESSED)
+            ]
+            return _Layout(tuple(across), tuple(whole), (0,) * len(whole))
+        sizes: list[int] = []
+        pooled: list[int] = []
+        fragments: list[int] = []
+        for group in self.groups:
+            each = _picked_sizes(len(group) * self.colonies)
+            sizes += each
+            pooled.append(len(each))
+            fragments.append(group[0].fragments)
+        return _Layout(tuple(sizes), tuple(pooled), tuple(fragments))
+
+    @property
+    def picked(self) -> tuple[Plate, ...]:
+        """The picked plates, each filled a quarter at a time and the last one part-filled."""
         return tuple(
             picked_plate(f"picked {number}", size, self.selection)
-            for number, size in enumerate(sizes, start=1)
+            for number, size in enumerate(self._layout.sizes, start=1)
         )
 
     @property
     def compressed(self) -> tuple[Plate, ...]:
-        """The barcode ligation plates, `PLATES_COMPRESSED` picked plates compressed into one.
-
-        Grouped, one plate a group, which pools fewer picked plates where its count fills fewer.
-        """
+        """The barcode ligation plates, one for every pool `_layout` lays the picked plates in."""
         self._only(ROUTE_LIGATION)
-        if self.grouped:
-            return tuple(
-                compressed_plate(f"lysate {number}", group[0].fragments)
-                for number, group in enumerate(self.groups, start=1)
-            )
-        many = -(-len(self.picked) // PLATES_COMPRESSED)
-        return tuple(compressed_plate(f"lysate {number}") for number in range(1, many + 1))
+        return tuple(
+            compressed_plate(f"lysate {number}", fragments)
+            for number, fragments in enumerate(self._layout.fragments, start=1)
+        )
 
     @property
     def compressions(self) -> tuple[Transfer, ...]:
@@ -911,15 +942,8 @@ class Validation:
 
     @property
     def pooled(self) -> tuple[int, ...]:
-        """How many picked plates each barcoding plate pools, in the order they are poured.
-
-        Grouped, a barcoding plate takes only the picked plates of its own fragment count, which
-        is fewer than `PLATES_COMPRESSED` wherever that count fills fewer.
-        """
-        if self.grouped:
-            return tuple(len(_picked_sizes(len(group) * self.colonies)) for group in self.groups)
-        many = len(self.picked)
-        return tuple(min(PLATES_COMPRESSED, many - at) for at in range(0, many, PLATES_COMPRESSED))
+        """How many picked plates each barcoding plate pools, in the order they are poured."""
+        return self._layout.pooled
 
     @property
     def index(self) -> tuple[Plate, ...]:

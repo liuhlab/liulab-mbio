@@ -5,9 +5,9 @@ stuffer for its position, the barcode naming it, and the 3' external stuffer. Th
 releases the part from the block on the method's two overhangs, and the internal enzyme excises
 the stuffer the part carries, which is what the next round opens it on.
 
-The overhangs written into a block are the standard's rather than the method's own, because the
-method's stuffers carry the overhangs its shelved DNA was ordered with and `design_standard`
-chooses the set the part lists cost least. Nothing else in a stuffer moves.
+The overhangs written into a block are the standard's: the one entry overhang every position
+admits a part on, and the cloning scar every part's 3' end leaves. Both are the method's own, so
+a block fits any position, and nothing else in a stuffer moves.
 
 A block's coding bases stop where the overhang either side of it spells the rest: an overhang
 finishes the upstream part's last codon and spells whole codons of its own, so a part's own bases
@@ -159,8 +159,8 @@ def design_parts(
     part_lists
         One per position, in that order: each member's name and the protein it codes for.
     standard
-        The overhang standard the build works to, and what it charges each part. Design it with
-        `synbio.igga.standard.design_standard` over these same part lists.
+        The overhang standard the build works to, and what it charges each part.
+        `synbio.igga.standard.cost_standard` costs it over these same part lists.
     host
         The name of the codon usage table the coding bases are written for.
     rules
