@@ -438,10 +438,9 @@ def _assembly_step(run: Run, pool: PoolPlan) -> Step:
     """Clone each block's cargo into its position's opened destination, one well a block.
 
     The destination supplies the stuffers the cargo is no longer synthesised with, and its own
-    marker is what selects a well that closed. A part enters on its own position's entry
-    overhang, so there is one destination a position and a block goes into its own. The reaction
-    and its cycling are NEB's kit table for the most pieces any block takes, so one master mix
-    covers the plate.
+    marker is what selects a well that closed. Every part enters on the method's one entry
+    overhang, so one block vector takes every position's block. The reaction and its cycling are
+    NEB's kit table for the most pieces any block takes, so one master mix covers the plate.
     """
     scheme = run.scheme
     opened: Amount = run.opened
@@ -455,24 +454,23 @@ def _assembly_step(run: Run, pool: PoolPlan) -> Step:
         tuple((f"PCR2 piece {number}", piece_bp) for number in range(1, most + 1)),
     )
     named = listed(vector_names(run.destinations))
-    plated = run.selection or "the destinations' own marker, which this plan does not name"
+    plated = run.selection or "the destination's own marker, which this plan does not name"
     return Step(
-        f"Assemble each cargo into its position's destination, from its {min(pieces)} to "
-        f"{most} pieces",
+        f"Assemble each cargo into the block vector, from its {min(pieces)} to {most} pieces",
         key="assemble-cargo",
         instructions=(
             f"Open {named} with {scheme.internal.name} and "
             f"{listed([one.name for one in run.inside])}, the digest a round opens the "
             "library with, and clean each up.",
             "Set up one assembly a well, holding that block's own PCR2 pieces, the opened "
-            "destination of the position that block fills, and nothing from another well.",
+            "block vector, and nothing from another well.",
             f"Transform, plate on {plated}, and pick one colony a block.",
         ),
         tables=(assembly_reaction(enzyme, amounts, system=KIT, reactions=len(run.parts)),),
         programs=(assembly_program(enzyme, fragments=most + 1, system=KIT),),
         expected=(
-            f"{len(run.parts)} plasmids, one a block: its position's destination carrying that "
-            f"block's cargo, {min(cargo):,} to {max(cargo):,} bp of it.",
+            f"{len(run.parts)} plasmids, one a block: the block vector carrying that block's "
+            f"cargo, {min(cargo):,} to {max(cargo):,} bp of it.",
             f"Each cargo reads: the overhang its part enters on, its coding bases, the internal "
             f"stuffer, its barcode, and the {scheme.cloning_scar} cloning scar. The external "
             f"stuffers {run.sheet} spells either side of it are the destination's own bases.",
@@ -482,9 +480,9 @@ def _assembly_step(run: Run, pool: PoolPlan) -> Step:
             "recognition sites and the padding all stay outside the cargo.",
             "The table is sized at the most pieces any block takes, so one master mix covers "
             "the plate; a well with fewer pieces fills fewer of its DNA rows.",
-            f"A part enters on its own position's entry overhang, so there is one destination a "
-            f"position. They are one vector differing in the {len(scheme.entry_overhang)} bases "
-            "of that overhang; a block put in the wrong one cannot close.",
+            f"Every part enters on the same {len(scheme.entry_overhang)} bases, "
+            f"{scheme.entry_overhang}, so one block vector takes every block whatever position "
+            "it fills.",
         ),
         troubleshooting=(
             Troubleshooting(

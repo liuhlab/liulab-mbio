@@ -317,15 +317,15 @@ def barcoding(designs) -> Step:
     return next(step for step in made if step.key == "barcode-wells")
 
 
-def test_the_barcode_ligation_cycles_on_the_pieces_the_well_joins():
-    """A multi-piece Golden Gate, so NEB's own tier steps up with the piece count."""
+def test_the_barcode_ligation_cycles_on_the_five_pieces_every_well_joins():
+    """A well holds one closed plasmid, so the kit sets the program and the design never does."""
     few = barcoding((method.Design("few", 2),)).programs
-    many = barcoding((method.Design("many", 3),)).programs
+    many = barcoding((method.Design("many", 7),)).programs
     assert len(few) == len(many) == 1
     assert [stage.cycles for stage in few[0].stages] == [30, 1]
-    assert [stage.cycles for stage in many[0].stages] == [30, 1]
     assert [one.seconds for one in few[0].stages[0].incubations] == [60, 60]
-    assert [one.seconds for one in many[0].stages[0].incubations] == [300, 300]
+    assert many[0] == few[0]
+    assert method.barcode_ligation_pieces() == kit.GROUPS + 1
 
 
 def test_the_barcode_ligations_cycling_names_the_protocol_it_was_read_from():

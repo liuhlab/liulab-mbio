@@ -16,9 +16,11 @@ from dataclasses import KW_ONLY, dataclass, replace
 
 from mbio.bench import plates
 from mbio.bench.goldengate import SOURCES as GOLDEN_GATE_SOURCES
+from mbio.bench.goldengate import assembly_program
 from mbio.bench.materials import material
 from mbio.bench.readback import WellVerdict, clean_colony_chance
 from mbio.checks import Check, Status, counted
+from mbio.enzymes import get_enzyme
 from mbio.protocol.model import (
     Citation,
     Component,
@@ -894,13 +896,18 @@ class Validation:
         picked = self.picked
         made: list[Transfer] = []
         at = 0
-        for taken, plate in zip(self._pooled(), self.compressed, strict=True):
+        for taken, plate in zip(self.pooled, self.compressed, strict=True):
             made.append(compression(picked[at : at + taken], plate))
             at += taken
         return tuple(made)
 
-    def _pooled(self) -> tuple[int, ...]:
-        """How many picked plates each barcoding plate pools, in the order they are poured."""
+    @property
+    def pooled(self) -> tuple[int, ...]:
+        """How many picked plates each barcoding plate pools, in the order they are poured.
+
+        Grouped, a barcoding plate takes only the picked plates of its own fragment count, which
+        is fewer than `PLATES_COMPRESSED` wherever that count fills fewer.
+        """
         if self.grouped:
             return tuple(len(_picked_sizes(len(group) * self.colonies)) for group in self.groups)
         many = len(self.picked)
@@ -1128,6 +1135,51 @@ def index_pcr_program() -> ThermocyclerProgram:
     )
 
 
+#: The enzyme the barcode ligation runs, which is the one the kit's barcodes and the DMX vector
+#: both carry. ``docs/research/synthesis-and-assembly-barcode-kit.md``.
+LIGATION_ENZYME = "BsaI"
+
+
+def barcode_ligation_pieces() -> int:
+    """Return the pieces one barcode ligation joins: one barcode a kit group, and the design.
+
+    A well holds one colony's lysate, so its design is a single closed plasmid however many
+    fragments built it, and that plasmid is the piece shutting the circle the kit's barcodes
+    chain across. Every well of every plate joins the same count, which is the kit's.
+
+    Examples
+    --------
+    >>> barcode_ligation_pieces()
+    5
+    """
+    return GROUPS + 1
+
+
+def barcode_ligation_program() -> ThermocyclerProgram:
+    """Return the cycling every barcode ligation runs.
+
+    The reaction is a Golden Gate, so the cycling is `mbio.bench.goldengate`'s, tiered on the
+    piece count and carrying the manufacturer's own protocol as its citation. Nothing about it
+    is this method's: cycling reads the same whoever ligates.
+
+    Examples
+    --------
+    >>> [stage.cycles for stage in barcode_ligation_program().stages]
+    [30, 1]
+    """
+    return assembly_program(get_enzyme(LIGATION_ENZYME), fragments=barcode_ligation_pieces())
+
+
+def plates_pooled(one: Validation) -> str:
+    """Return how many picked plates one barcoding plate of this read pools, as a page says it.
+
+    Read off the run rather than off `PLATES_COMPRESSED`: grouped, a barcoding plate pools only
+    the picked plates of its own fragment count, which can be a single plate.
+    """
+    most = max(one.pooled)
+    return "one picked plate each" if most == 1 else f"up to {counted(most, 'picked plate')} to one"
+
+
 def validation_materials(one: Validation) -> tuple[Material, ...]:
     """Return what reading these designs back consumes, beyond the designs themselves."""
     made = [
@@ -1154,7 +1206,7 @@ def validation_materials(one: Validation) -> tuple[Material, ...]:
                 f"{COMPRESSED_WELLS}-well barcoding plate",
                 supplier="Greiner",
                 catalog=COMPRESSED_CATALOG.split("#")[-1],
-                amount=f"{len(one.compressed)}, one a {PLATES_COMPRESSED} picked plates",
+                amount=f"{len(one.compressed)}, {plates_pooled(one)}",
                 citation=Citation("Qian SI", "Day 4.1"),
             ),
             Material(
