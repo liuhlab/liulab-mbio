@@ -63,6 +63,7 @@ from synbio.dmx.method import (
     selected_on,
 )
 
+
 def chances(designs: Sequence[Design]) -> tuple[str, ...]:
     """Return one line a fragment count: how many designs it covers, and each one's chance.
 
