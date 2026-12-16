@@ -140,7 +140,7 @@ class Standard:
         return tuple(one for one in self.termini if one.changed)
 
 
-def design_standard(
+def cost_standard(
     scheme: Scheme,
     positions: Sequence[str],
     part_lists: Sequence[PartList],

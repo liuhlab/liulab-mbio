@@ -160,7 +160,7 @@ def design_parts(
         One per position, in that order: each member's name and the protein it codes for.
     standard
         The overhang standard the build works to, and what it charges each part.
-        `synbio.igga.standard.design_standard` costs it over these same part lists.
+        `synbio.igga.standard.cost_standard` costs it over these same part lists.
     host
         The name of the codon usage table the coding bases are written for.
     rules

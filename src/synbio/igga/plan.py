@@ -77,7 +77,7 @@ from synbio.igga.protocols import Run
 from synbio.igga.reads import ReadPairs, read_pairs, read_sheet
 from synbio.igga.rounds import Round, assemble_rounds, representative, write_records
 from synbio.igga.stages import selection_for
-from synbio.igga.standard import PartList, Standard, design_standard
+from synbio.igga.standard import PartList, Standard, cost_standard
 from synbio.igga.vector import (
     Destination,
     Site,
@@ -583,7 +583,7 @@ def plan_igga(
         parts if parts is not None else read_part_lists(chosen.parts, positions, pattern=pattern)
     )
     lists, coded = _sequences(_checked(given, positions), kind)
-    standard = design_standard(
+    standard = cost_standard(
         design,
         positions,
         lists,

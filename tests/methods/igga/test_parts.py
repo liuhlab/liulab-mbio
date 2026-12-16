@@ -22,7 +22,7 @@ from synbio.igga.parts import (
     design_parts,
     synthesis_sheet,
 )
-from synbio.igga.standard import design_standard, junction_residues
+from synbio.igga.standard import cost_standard, junction_residues
 
 HOST = "e-coli-k12"
 
@@ -62,7 +62,7 @@ def rules(scheme):
 
 @pytest.fixture(scope="module")
 def standard(scheme):
-    return design_standard(scheme, POSITIONS, LISTS, entry_overhang=scheme.entry_overhang)
+    return cost_standard(scheme, POSITIONS, LISTS, entry_overhang=scheme.entry_overhang)
 
 
 @pytest.fixture(scope="module")
@@ -73,7 +73,7 @@ def parts(scheme, standard, rules):
 @pytest.fixture(scope="module")
 def agreed(scheme):
     """The standard over the part lists that agree at every junction, which charges nobody."""
-    return design_standard(scheme, POSITIONS, AGREED, entry_overhang=scheme.entry_overhang)
+    return cost_standard(scheme, POSITIONS, AGREED, entry_overhang=scheme.entry_overhang)
 
 
 def enzymes(scheme):

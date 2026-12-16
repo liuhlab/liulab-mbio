@@ -29,7 +29,7 @@ from synbio.igga.rounds import (
     representative,
     write_records,
 )
-from synbio.igga.standard import design_standard
+from synbio.igga.standard import cost_standard
 
 #: The jobs the test scheme gives its enzymes.
 INTERNAL = "BsaI"
@@ -132,7 +132,7 @@ def build_of(made: Scheme) -> Build:
 
 def built(made: Scheme):
     """The standard and the parts one build works from, on the method's own entry overhang."""
-    one = design_standard(made, POSITIONS, LISTS, entry_overhang=ENTRY)
+    one = cost_standard(made, POSITIONS, LISTS, entry_overhang=ENTRY)
     rules = barcode_rules(made, BARCODE)
     return one, design_parts(made, POSITIONS, LISTS, one, host=HOST, rules=rules)
 

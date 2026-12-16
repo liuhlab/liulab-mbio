@@ -47,7 +47,7 @@ other.
 
 ## Consequences
 
-`design_standard` loses `pinned` and `reserved` together: the chain's own overhangs needed
+`cost_standard` loses `pinned` and `reserved` together: the chain's own overhangs needed
 reserving only while positions differed, and the gate's `barcode chain` verdict now catches on the
 finished design what reserving kept out of the candidate pool.
 

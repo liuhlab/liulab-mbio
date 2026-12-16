@@ -11,7 +11,7 @@ from mbio.enzymes import Enzyme, get_enzyme
 from mbio.overhangs import refusal
 from mbio.sequence import reverse_complement
 from synbio.igga.method import Scheme
-from synbio.igga.standard import design_standard, junction_residues
+from synbio.igga.standard import cost_standard, junction_residues
 
 INTERNAL = "BsaI"
 EXTERNAL = "BbsI"
@@ -113,7 +113,7 @@ def made():
 @pytest.fixture(scope="module")
 def standard(made):
     """What the designer returns over the two part lists, on the one entry overhang."""
-    return design_standard(made, TWO, (FIRST, SECOND), entry_overhang=ENTRY)
+    return cost_standard(made, TWO, (FIRST, SECOND), entry_overhang=ENTRY)
 
 
 def test_every_position_enters_on_the_one_overhang_and_leaves_the_method_s_scar(made, standard):
@@ -145,7 +145,7 @@ def test_the_published_terminal_changes_are_reproduced():
     made = scheme()
     positions = ("N", "bZIP", "C")
 
-    standard = design_standard(made, positions, (ENDINGS, FOLLOWING, LAST), entry_overhang=ENTRY)
+    standard = cost_standard(made, positions, (ENDINGS, FOLLOWING, LAST), entry_overhang=ENTRY)
 
     charged = {
         one.part: (one.wild_type, one.synthesised)
@@ -174,13 +174,13 @@ def test_the_first_entry_overhang_spells_no_stop_in_the_retained_stuffer(made, s
 
 def test_an_entry_overhang_spelling_a_retained_stop_is_refused(made):
     with pytest.raises(ValueError, match="stop"):
-        design_standard(made, TWO, (FIRST, SECOND), entry_overhang="AGGA")
+        cost_standard(made, TWO, (FIRST, SECOND), entry_overhang="AGGA")
 
 
 def test_the_entry_overhang_charges_no_part_list_its_5_terminus(made):
     starts_with_s = {"a": "SKTD", "b": "SKTK"}
 
-    kept = design_standard(made, TWO, (starts_with_s, SECOND), entry_overhang="CTCC")
+    kept = cost_standard(made, TWO, (starts_with_s, SECOND), entry_overhang="CTCC")
 
     assert kept.entry_overhangs[0] == "CTCC"
     assert not [one for one in kept.termini if one.position == "p1" and one.end == "5'"]
@@ -200,14 +200,14 @@ def test_the_standard_a_build_works_to_is_fixed_and_nothing_is_searched(standard
 
 def test_an_entry_overhang_breaking_a_rule_is_refused(made):
     with pytest.raises(ValueError, match="palindrome"):
-        design_standard(made, TWO, (FIRST, SECOND), entry_overhang="GGCC")
+        cost_standard(made, TWO, (FIRST, SECOND), entry_overhang="GGCC")
 
 
 def test_part_lists_must_match_the_positions(made):
     with pytest.raises(ValueError, match="part list"):
-        design_standard(made, TWO, (FIRST,), entry_overhang=ENTRY)
+        cost_standard(made, TWO, (FIRST,), entry_overhang=ENTRY)
 
 
 def test_a_protein_shorter_than_a_junction_spells_is_refused(made):
     with pytest.raises(ValueError, match="amino acid"):
-        design_standard(made, TWO, ({"tiny": "M"}, SECOND), entry_overhang=ENTRY)
+        cost_standard(made, TWO, ({"tiny": "M"}, SECOND), entry_overhang=ENTRY)
