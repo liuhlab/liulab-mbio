@@ -1,27 +1,27 @@
-"""Choosing the overhang standard a library build works to, and what it costs the proteins.
+"""The overhang standard a library build works to, and what it costs the proteins.
 
-One standard serves the whole library, so a position's entry overhang forces terminal codons on
-every member of the part lists either side of it. The standard is scored across every member
-rather than taken from the first set that passes, and it reports each part's wild-type residues
-beside the synthesised ones, which is the bookkeeping a change table is written from.
+One standard serves the whole library, so the entry overhang every position admits a part on
+forces terminal codons on every member of the part lists either side of it. The standard is
+priced across every member, and it reports each part's wild-type residues beside the synthesised
+ones, which is the bookkeeping a change table is written from.
 
 A junction spells whole codons. The coding sequence upstream donates what the overhang needs to
 finish the first of them, and the overhang's remaining bases spell codons of their own, which the
-part either side may own: that split is chosen with the overhang, for the fewest changes. The
-first position has the vector upstream rather than a part list, and a vector's stuffer is padding,
-so it absorbs those codons and charges no protein for them.
+part either side may own: that split is what is chosen here, for the fewest changes. The first
+position has the vector upstream rather than a part list, and a vector's stuffer is padding, so it
+absorbs those codons and charges no protein for them.
 
-The overhang rules are `mbio.overhangs`', reached through its `refusal`: length,
-palindrome, one base class, repeat, reserved, near-duplicate, and a tail spelling no further
-site. An overhang the method fixes, and one the caller reserves, are both held out by name, so a
-candidate colliding with either is refused as ``reserved`` and not as a repeat. One rule is this
-module's own: an overhang spelling a stop where the product reads through it is refused as
-``stop``, whichever part would own the codon. The first position's entry overhang is read
-twice — at the junction it admits a part on, and again at the end of the terminal stuffer, which
-is never excised and so is read in frame — so it is scored in both places.
+Every junction's overhang is given rather than searched for — the one entry overhang at each
+position, and the method's cloning scar at every part's 3' end — so this holds each to
+`mbio.overhangs`' rules through its `refusal` and prices what it spells, rather than choosing
+between candidates. One rule is this module's own: an overhang spelling a stop where the product
+reads through it is refused as ``stop``, whichever part would own the codon. The entry overhang is
+read twice at the first position — at the junction it admits a part on, and again at the end of
+the terminal stuffer, which is never excised and so is read in frame — so it is priced in both
+places.
 """
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass
 from functools import cache
 from itertools import product
@@ -29,15 +29,7 @@ from typing import Literal
 
 from mbio.codons import CodonUsage, amino_acid, codon_usage
 from mbio.enzymes import Enzyme
-from mbio.overhangs import (
-    MIN_DISTANCE,
-    Choice,
-    Junction,
-    Rejection,
-    ligation_matrix,
-    refusal,
-)
-from mbio.sequence import reverse_complement
+from mbio.overhangs import MIN_DISTANCE, Choice, Junction, Rejection, refusal
 from synbio.igga.method import Scheme
 
 #: One part list: the name each member is ordered under, and the protein it codes for.
@@ -122,14 +114,12 @@ class Standard:
     scar_overhang
         The overhang every part's 3' end leaves, shared by every position.
     choices
-        What each junction took and what was refused before it, the positions in order and the
-        cloning scar last.
+        What each junction took, the positions in order and the cloning scar last.
     termini
         Every part's wild-type and synthesised residues at a junction, so a change table is
         written from this alone.
     forced
-        The junctions whose cheapest candidate still changes a residue, reported rather than
-        changed in silence. For a junction left free that is every overhang the rules allow.
+        The junctions whose overhang changes a residue, reported rather than changed in silence.
     """
 
     entry_overhangs: tuple[str, ...]
@@ -155,37 +145,30 @@ def design_standard(
     positions: Sequence[str],
     part_lists: Sequence[PartList],
     *,
-    pinned: Mapping[str, str] | None = None,
-    reserved: Iterable[str] = (),
+    entry_overhang: str,
     usage: CodonUsage | None = None,
     min_distance: int = MIN_DISTANCE,
     allow_uniform: bool = False,
 ) -> Standard:
-    """Choose the overhang standard costing these part lists the fewest amino acids.
+    """Price the overhang standard these part lists are built to, and say what it charges them.
 
-    Every junction is scored across every member of the part lists either side of it, and the
-    set with the lowest total is the one chosen, so the standard is the cheapest for the actual
-    sequences rather than the first that passes. The cloning scar is the method's own and is held
-    to the same rules as the overhangs designed around it.
+    Every junction's overhang is the method's own, so nothing is chosen between candidates: each
+    is held to the overhang rules, and what it spells is priced across every member of the part
+    lists either side of it, the cheapest reading of it taken.
 
     Parameters
     ----------
     scheme
-        The method the standard is written into: its enzymes and the overhang length they leave.
-        Its stuffers are not read for overhangs, which is what this chooses.
+        The method the standard is written into: its enzymes and the overhang length they leave,
+        and the cloning scar every part's 3' end leaves.
     positions
         The positions, in the order the rounds fill them.
     part_lists
         One per position, in that order: each member's name and the protein it codes for, as
         one-letter amino acids.
-    pinned
-        Entry overhangs fixed by hand, keyed by position name. A pinned overhang is held to every
-        rule except a pair of it with another pinned overhang, so several positions may share one,
-        and a refusal names the rule that refused it.
-    reserved
-        Overhangs a step outside the rounds spends, which no junction here may take: the cargo
-        junction of the vector the product goes on to, for one. They are held out by name, so a
-        candidate colliding with one is refused as ``reserved``.
+    entry_overhang
+        The one overhang every position admits its part on. The method's own, which its stuffers
+        already spell, so a build takes one block vector and a block fits any position.
     usage
         The host's codon usage, which settles which residue stands in where the wild-type one
         cannot be spelled. Defaults to the shipped table.
@@ -198,40 +181,30 @@ def design_standard(
     ------
     ValueError
         If the part lists do not match the positions, a protein is too short or holds a letter
-        that is not an amino acid, a pinned position is not one of them, or a junction has no
-        overhang left — which names the rules and the last candidate refused.
+        that is not an amino acid, or a junction's overhang breaks a rule — which names it.
     KeyError
         If the method names an enzyme this package does not ship.
     """
     table = usage if usage is not None else codon_usage()
     enzyme = scheme.internal
     avoid = (scheme.external, *scheme.blunt)
-    held = tuple(one.upper() for one in reserved)
     codons = junction_residues(enzyme.overhang_length)[1]
-    sites = _sites(scheme, positions, part_lists, pinned or {}, codons, enzyme.overhang_length)
-    pool = _pool(enzyme, avoid, held, min_distance, allow_uniform)
-    options = [
-        _readings(site, pool, table, enzyme, avoid, held, min_distance, allow_uniform)
-        for site in sites
-    ]
-    order = sorted(range(len(sites)), key=lambda index: sites[index].pinned is None)
-    chosen = _settle(options, order, sites, enzyme, avoid, min_distance, allow_uniform)
-    return _standard(
-        sites, options, order, chosen, enzyme, avoid, held, min_distance, allow_uniform
-    )
+    sites = _sites(scheme, positions, part_lists, entry_overhang, codons, enzyme.overhang_length)
+    readings = [_reading(site, table, enzyme, avoid, min_distance, allow_uniform) for site in sites]
+    return _standard(sites, readings)
 
 
 @dataclass(frozen=True, slots=True)
 class _Site:
-    """One junction a standard chooses an overhang for, and the part lists either side of it."""
+    """One junction of the standard: the overhang it takes, and the part lists either side of it."""
 
     name: str
     _: KW_ONLY
+    overhang: str
     upstream: PartList | None
     upstream_position: str
     downstream: PartList | None
     downstream_position: str
-    pinned: str | None
     retained: tuple[str, str] | None = None
 
 
@@ -239,7 +212,7 @@ def _sites(
     scheme: Scheme,
     positions: Sequence[str],
     part_lists: Sequence[PartList],
-    pinned: Mapping[str, str],
+    entry_overhang: str,
     codons: int,
     length: int,
 ) -> tuple[_Site, ...]:
@@ -248,8 +221,7 @@ def _sites(
     Raises
     ------
     ValueError
-        On a part list count, an empty list, an unreadable protein, or a pinned name that is not
-        one of the positions.
+        On a part list count, an empty list, or an unreadable protein.
     """
     names = list(positions)
     if len(part_lists) != len(names):
@@ -257,8 +229,6 @@ def _sites(
             f"this build has {len(names)} position(s) — {', '.join(names)} — and "
             f"{len(part_lists)} part list(s) were given"
         )
-    if strange := sorted(set(pinned) - set(names)):
-        raise ValueError(f"pinned name(s) {', '.join(strange)} are not positions of this build")
     for name, parts in zip(names, part_lists, strict=True):
         _checked(name, parts, codons)
     terminal = scheme.internal_stuffer_prefix
@@ -266,11 +236,11 @@ def _sites(
     made = [
         _Site(
             name,
+            overhang=entry_overhang.upper(),
             upstream=part_lists[index - 1] if index else None,
             upstream_position=names[index - 1] if index else "",
             downstream=part_lists[index],
             downstream_position=name,
-            pinned=pinned.get(name),
             retained=retained if index == 0 else None,
         )
         for index, name in enumerate(names)
@@ -278,11 +248,11 @@ def _sites(
     made.append(
         _Site(
             SCAR,
+            overhang=scheme.cloning_scar.upper(),
             upstream=None,
             upstream_position="",
             downstream=None,
             downstream_position="",
-            pinned=scheme.cloning_scar,
         )
     )
     return tuple(made)
@@ -312,125 +282,47 @@ def _checked(position: str, parts: PartList, codons: int) -> None:
             )
 
 
-def _pool(
-    enzyme: Enzyme,
-    avoid: Sequence[Enzyme],
-    reserved: Sequence[str],
-    min_distance: int,
-    allow_uniform: bool,
-) -> tuple[str, ...]:
-    """Every overhang the rules allow on its own, the best ligating first.
-
-    Ranked by the enzyme's own measured ligation where data covers it, so a tie on amino acids
-    is broken the way `design_overhangs` breaks one rather than by a rule of this module's own.
-    A reserved overhang binds the whole set rather than one branch of the search, so it is held
-    out here and never becomes a candidate.
-    """
-    matrix = ligation_matrix(enzyme)
-    every = ("".join(bases) for bases in product("ACGT", repeat=enzyme.overhang_length))
-    ranked = sorted(
-        every,
-        key=lambda one: (-(matrix.count(one, reverse_complement(one)) if matrix else 0), one),
-    )
-    return tuple(
-        one
-        for one in ranked
-        if refusal(
-            one,
-            enzyme,
-            reserved=reserved,
-            avoid=avoid,
-            min_distance=min_distance,
-            allow_uniform=allow_uniform,
-        )
-        is None
-    )
-
-
 @dataclass(frozen=True, slots=True)
 class _Reading:
-    """One candidate overhang at one junction: what it spells, and what that costs."""
+    """One junction's overhang: what it spells there, and what that costs."""
 
     overhang: str
     termini: tuple[Terminus, ...]
     cost: int
 
 
-@dataclass(frozen=True, slots=True)
-class _Options:
-    """Every overhang one junction could take: what each spells, and what a rule refused.
-
-    Parameters
-    ----------
-    readings
-        The candidates that spell something, cheapest first, which is the order to search in.
-    order
-        Every candidate tried, best ligating first, which is the order a trail reads in.
-    refused
-        The candidates no reading fits, by the rejection that says why.
-    """
-
-    readings: tuple[_Reading, ...]
-    order: tuple[str, ...]
-    refused: Mapping[str, Rejection]
-
-
-def _stuck(name: str, rejected: Sequence[Rejection]) -> ValueError:
-    """Return the error for a junction every candidate was refused for."""
-    if not rejected:
-        return ValueError(f"junction {name!r} has no candidate overhang at all")
-    last = rejected[-1]
-    rules = ", ".join(sorted({one.rule for one in rejected}))
-    return ValueError(
-        f"junction {name!r} has no overhang left: {rules} refused every candidate, "
-        f"the last being {last.overhang!r} because {last.detail}"
-    )
-
-
-def _readings(
+def _reading(
     site: _Site,
-    pool: Sequence[str],
     usage: CodonUsage,
     enzyme: Enzyme,
     avoid: Sequence[Enzyme],
-    reserved: Sequence[str],
     min_distance: int,
     allow_uniform: bool,
-) -> _Options:
-    """Every overhang this junction could take, and what a rule refused.
-
-    A pinned overhang is the only candidate, and is held to the rules here so that a refusal
-    names the rule rather than reporting an empty search.
+) -> _Reading:
+    """Return how this junction's overhang reads here, holding it to the rules first.
 
     Raises
     ------
     ValueError
-        If a pinned overhang breaks a rule or spells a stop, or nothing at all can be spelled —
-        which names the rules and the last candidate refused.
+        If the overhang breaks a rule or spells a stop the product reads through — which names
+        the rule and why it refused.
     """
-    if site.pinned is not None:
-        broken = refusal(
-            site.pinned,
-            enzyme,
-            reserved=reserved,
-            avoid=avoid,
-            min_distance=min_distance,
-            allow_uniform=allow_uniform,
-        )
-        if broken is not None:
-            raise ValueError(
-                f"the overhang {site.pinned.upper()!r} pinned at {site.name!r} is refused: "
-                f"{broken.rule}, because {broken.detail}"
-            )
-        candidates: Sequence[str] = (site.pinned.upper(),)
-    else:
-        candidates = pool
-    attempts = [(one, _attempt(site, one, usage)) for one in candidates]
-    made = [one for _, one in attempts if isinstance(one, _Reading)]
-    refused = {name: one for name, one in attempts if isinstance(one, Rejection)}
-    if not made:
-        raise _stuck(site.name, tuple(refused.values()))
-    return _Options(tuple(sorted(made, key=lambda one: one.cost)), tuple(candidates), refused)
+    broken: Rejection | None = refusal(
+        site.overhang,
+        enzyme,
+        avoid=avoid,
+        min_distance=min_distance,
+        allow_uniform=allow_uniform,
+    )
+    if broken is None:
+        read = _attempt(site, site.overhang, usage)
+        if isinstance(read, _Reading):
+            return read
+        broken = read
+    raise ValueError(
+        f"the overhang {site.overhang!r} at {site.name!r} is refused: {broken.rule}, "
+        f"because {broken.detail}"
+    )
 
 
 def _attempt(site: _Site, overhang: str, usage: CodonUsage) -> _Reading | Rejection:
@@ -582,160 +474,20 @@ def _codons_for() -> Mapping[str, tuple[str, ...]]:
     return {one: tuple(codons) for one, codons in families.items()}
 
 
-def _settle(
-    options: Sequence[_Options],
-    order: Sequence[int],
-    sites: Sequence[_Site],
-    enzyme: Enzyme,
-    avoid: Sequence[Enzyme],
-    min_distance: int,
-    allow_uniform: bool,
-) -> tuple[str, ...]:
-    """Return the overhang each junction takes, for the lowest total over every part list.
+def _standard(sites: Sequence[_Site], readings: Sequence[_Reading]) -> Standard:
+    """Gather what each junction takes, what it charges the part lists, and what it forces.
 
-    The search is exhaustive with a bound: every rule is either about one overhang or about a
-    pair of them, so a set is allowed exactly when each of its pairs is, and a branch whose
-    running total plus the cheapest possible remainder already matches the best set found can
-    hold nothing better.
-
-    One pair is exempt: two pinned junctions, which the caller fixed by hand. A pinned overhang
-    is not a designed one, so holding two of them apart would enforce a decision nobody made. It
-    still binds every junction this chooses.
-
-    Raises
-    ------
-    ValueError
-        If no set satisfies the rules at once.
+    Every junction's overhang is the method's own, so each choice carries an empty trail: there
+    was no candidate to refuse on the way to it.
     """
-    joins = _joiner(enzyme, avoid, min_distance, allow_uniform)
-    by_hand = [sites[index].pinned is not None for index in order]
-    floor = [0] * (len(order) + 1)
-    for at in reversed(range(len(order))):
-        floor[at] = floor[at + 1] + options[order[at]].readings[0].cost
-    best: list[str] | None = None
-    lowest = 0
-
-    def walk(at: int, taken: list[str], running: int) -> None:
-        nonlocal best, lowest
-        if best is not None and running + floor[at] >= lowest:
-            return
-        if at == len(order):
-            best, lowest = list(taken), running
-            return
-        apart_from = (
-            [one for one, pinned in zip(taken, by_hand[:at], strict=True) if not pinned]
-            if by_hand[at]
-            else taken
-        )
-        for reading in options[order[at]].readings:
-            if joins(reading.overhang, apart_from):
-                taken.append(reading.overhang)
-                walk(at + 1, taken, running + reading.cost)
-                taken.pop()
-
-    walk(0, [], 0)
-    if best is None:
-        raise ValueError(
-            "no overhang standard satisfies the rules at every junction at once: "
-            f"{', '.join(repr(sites[index].name) for index in order)} cannot be settled together"
-        )
-    chosen = [""] * len(options)
-    for at, index in enumerate(order):
-        chosen[index] = best[at]
-    return tuple(chosen)
-
-
-def _joiner(enzyme: Enzyme, avoid: Sequence[Enzyme], min_distance: int, allow_uniform: bool):
-    """Return a test of whether a candidate may join a partial set, remembering each pair.
-
-    A reserved overhang binds a candidate exactly as a taken one does, and this answers only
-    whether the pair is allowed, so the two need not be told apart here. `_standard` tells them
-    apart, because it reports the reason.
-    """
-    seen: dict[tuple[str, str], bool] = {}
-
-    def joins(candidate: str, taken: Sequence[str]) -> bool:
-        for other in taken:
-            pair = (candidate, other)
-            if pair not in seen:
-                seen[pair] = (
-                    refusal(
-                        candidate,
-                        enzyme,
-                        taken=(other,),
-                        avoid=avoid,
-                        min_distance=min_distance,
-                        allow_uniform=allow_uniform,
-                    )
-                    is None
-                )
-            if not seen[pair]:
-                return False
-        return True
-
-    return joins
-
-
-def _standard(
-    sites: Sequence[_Site],
-    options: Sequence[_Options],
-    order: Sequence[int],
-    chosen: Sequence[str],
-    enzyme: Enzyme,
-    avoid: Sequence[Enzyme],
-    reserved: Sequence[str],
-    min_distance: int,
-    allow_uniform: bool,
-) -> Standard:
-    """Gather the chosen overhangs, the trail of what each junction refused, and the termini.
-
-    An overhang the method fixed — a pinned entry overhang, or the cloning scar — is passed as
-    reserved rather than as taken, so the trail says a candidate was held out and not that it
-    duplicated a junction the design was free to move.
-    """
-    taken: list[str] = []
-    fixed = list(reserved)
-    trails: dict[int, tuple[Rejection, ...]] = {}
-    for index in order:
-        rejected: list[Rejection] = []
-        for candidate in options[index].order:
-            if candidate == chosen[index]:
-                break
-            held = options[index].refused.get(candidate)
-            if held is not None:
-                rejected.append(held)
-                continue
-            broken = refusal(
-                candidate,
-                enzyme,
-                taken=taken,
-                reserved=fixed,
-                avoid=avoid,
-                min_distance=min_distance,
-                allow_uniform=allow_uniform,
-            )
-            if broken is not None:
-                rejected.append(broken)
-        trails[index] = tuple(rejected)
-        (fixed if sites[index].pinned is not None else taken).append(chosen[index])
-    choices: list[Choice] = []
-    termini: list[Terminus] = []
-    forced: list[str] = []
-    for index, site in enumerate(sites):
-        junction = (
-            Junction(site.name, overhang=site.pinned)
-            if site.pinned is not None
-            else Junction(site.name)
-        )
-        choices.append(Choice(junction, chosen[index], 0, trails[index]))
-        taking = next(one for one in options[index].readings if one.overhang == chosen[index])
-        termini.extend(taking.termini)
-        if options[index].readings[0].cost:
-            forced.append(site.name)
+    pairs = list(zip(sites, readings, strict=True))
     return Standard(
-        tuple(chosen[: len(sites) - 1]),
-        scar_overhang=chosen[-1],
-        choices=tuple(choices),
-        termini=tuple(termini),
-        forced=tuple(forced),
+        tuple(one.overhang for one in readings[: len(sites) - 1]),
+        scar_overhang=readings[-1].overhang,
+        choices=tuple(
+            Choice(Junction(site.name, overhang=site.overhang), one.overhang, 0, ())
+            for site, one in pairs
+        ),
+        termini=tuple(one for reading in readings for one in reading.termini),
+        forced=tuple(site.name for site, one in pairs if one.cost),
     )

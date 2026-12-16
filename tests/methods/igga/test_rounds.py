@@ -2,8 +2,8 @@
 
 The method here is laid out from the shipped enzyme definitions: each stuffer puts an enzyme's
 site at the offset that enzyme's own cut offsets ask for, so every overhang a test asserts is read
-back off the DNA rather than copied from whatever wrote it. Position one's entry overhang is
-pinned, which is what keeps the vector's own stuffer and the parts speaking the same standard.
+back off the DNA rather than copied from whatever wrote it. Every position enters on the
+method's own overhang, which keeps the vector's stuffer and the parts speaking one standard.
 """
 
 from pathlib import Path
@@ -40,7 +40,7 @@ FLANK_CHOPPER = "PmeI"
 #: The positions one build fills, the overhang a part enters on, and the cloning scar its 3' end
 #: leaves. Every position carries the method's own stuffers, so one entry overhang is stated.
 POSITIONS = ("p1", "p2", "p3")
-ENTRY = ("CTCC",)
+ENTRY = "CTCC"
 SCAR = "AGCG"
 
 HOST = "e-coli-k12"
@@ -97,9 +97,9 @@ def scheme(**changes: Any) -> Scheme:
         "internal_enzyme": INTERNAL,
         "external_enzyme": EXTERNAL,
         "blunt_enzymes": (CORE_CHOPPER, FLANK_CHOPPER),
-        "internal_stuffer_prefix": pad(1) + ENTRY[0],
+        "internal_stuffer_prefix": pad(1) + ENTRY,
         "internal_stuffer_core": core(get_enzyme(INTERNAL), get_enzyme(CORE_CHOPPER)),
-        "external_stuffer_5": external_5(ENTRY[0], cutter, chopper),
+        "external_stuffer_5": external_5(ENTRY, cutter, chopper),
         "external_stuffer_3": external_3(cutter, chopper),
         "cloning_scar": SCAR,
     }
@@ -131,8 +131,8 @@ def build_of(made: Scheme) -> Build:
 
 
 def built(made: Scheme):
-    """The standard and the parts one build works from, position one's overhang pinned."""
-    one = design_standard(made, POSITIONS, LISTS, pinned={"p1": ENTRY[0]})
+    """The standard and the parts one build works from, on the method's own entry overhang."""
+    one = design_standard(made, POSITIONS, LISTS, entry_overhang=ENTRY)
     rules = barcode_rules(made, BARCODE)
     return one, design_parts(made, POSITIONS, LISTS, one, host=HOST, rules=rules)
 
@@ -179,7 +179,7 @@ def test_a_round_replaces_the_destination_s_stuffer_with_the_part(vector, parts,
     assert len(one.product) == len(vector) - one.excised.length + one.released.length
     assert one.product.extract(one.coding) == parts[0].coding_sequence
     assert one.product.extract(one.barcode) == parts[0].barcode
-    assert one.product.extract(one.entry) == one.entry_overhang == ENTRY[0]
+    assert one.product.extract(one.entry) == one.entry_overhang == ENTRY
     assert one.product.extract(one.scar) == one.scar_overhang == SCAR
 
 
@@ -199,15 +199,26 @@ def test_the_product_is_the_two_digest_fragments_joined(vector, parts, made):
     assert same_circle(one.product, SequenceRecord(joined, topology="circular"))
 
 
-def test_overhangs_that_do_not_match_are_refused_naming_both(vector, parts, made, standard):
-    # The vector opens on position one's overhangs; the second round's part enters on another.
+def test_overhangs_that_do_not_match_are_refused_naming_both(parts, made):
+    """One entry overhang a build leaves no mismatch to find inside one standard, so this is a
+    vector from elsewhere: its stuffer spells another overhang, and the part cannot enter it.
+    """
+    other = "CTGC"
+    cutter, chopper = get_enzyme(EXTERNAL), get_enzyme(FLANK_CHOPPER)
+    elsewhere = carrier(
+        scheme(
+            internal_stuffer_prefix=pad(1) + other,
+            external_stuffer_5=external_5(other, cutter, chopper),
+        )
+    )
+
     with pytest.raises(ValueError, match="ligates only where both overhangs match") as caught:
-        assemble_round(vector, parts[1], made, number=2)
+        assemble_round(elsewhere, parts[0], made)
 
     message = str(caught.value)
-    assert standard.entry_overhangs[1] in message
-    assert ENTRY[0] in message
-    assert parts[1].name in message
+    assert other in message
+    assert ENTRY in message
+    assert parts[0].name in message
 
 
 def test_each_round_appends_its_barcode_to_the_front_of_the_block(rounds, parts, made):
@@ -234,7 +245,7 @@ def test_the_retained_region_is_frame_correct_and_free_of_in_phase_stops(rounds,
 
 def test_a_stop_in_the_retained_region_is_the_gate_s_to_report_not_a_round_s():
     # A terminal prefix spelling TGA where the product reads through it, which nothing excises.
-    stopping = scheme(internal_stuffer_prefix="TGAT" + ENTRY[0])
+    stopping = scheme(internal_stuffer_prefix="TGAT" + ENTRY)
     parts = built(stopping)[1]
 
     made = assemble_rounds(carrier(stopping), representative(parts, POSITIONS), stopping, POSITIONS)

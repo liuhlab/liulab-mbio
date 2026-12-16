@@ -589,7 +589,7 @@ def plan_igga(
         design,
         positions,
         lists,
-        pinned=dict.fromkeys(positions, design.entry_overhang),
+        entry_overhang=design.entry_overhang,
         usage=codon_usage(chosen.host),
         min_distance=min_distance,
         allow_uniform=allow_uniform,

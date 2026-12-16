@@ -41,11 +41,12 @@ LISTS = (
     {"c1": "MKTQGH", "c2": "MKTQGY"},
 )
 
-#: Three part lists agreeing at every junction, so the standard need charge nobody.
+#: Three part lists agreeing at every junction, so the standard need charge nobody: each begins
+#: with the residue the entry overhang spells and ends in one a codon can spell before it.
 AGREED = (
     {"n1": "MKTAEK", "n2": "MKTCEK"},
-    {"z1": "WQAFAK", "z2": "WQAYAK"},
-    {"y1": "MKTHGK", "y2": "MKTWGK"},
+    {"z1": "GQAFAK", "z2": "GQAYAK"},
+    {"y1": "GKTHGK", "y2": "GKTWGK"},
 )
 
 
@@ -61,7 +62,7 @@ def rules(scheme):
 
 @pytest.fixture(scope="module")
 def standard(scheme):
-    return design_standard(scheme, POSITIONS, LISTS)
+    return design_standard(scheme, POSITIONS, LISTS, entry_overhang=scheme.entry_overhang)
 
 
 @pytest.fixture(scope="module")
@@ -72,7 +73,7 @@ def parts(scheme, standard, rules):
 @pytest.fixture(scope="module")
 def agreed(scheme):
     """The standard over the part lists that agree at every junction, which charges nobody."""
-    return design_standard(scheme, POSITIONS, AGREED)
+    return design_standard(scheme, POSITIONS, AGREED, entry_overhang=scheme.entry_overhang)
 
 
 def enzymes(scheme):
@@ -111,9 +112,9 @@ def test_a_part_is_its_stuffers_its_coding_bases_and_its_barcode_in_order(scheme
         assert part.length == len(part.sequence)
 
 
-def test_a_part_enters_on_the_standard_s_overhang_and_not_the_method_s(scheme, standard, parts):
-    # The method's own stuffers spell one overhang; the standard chooses for the proteins.
-    assert standard.entry_overhangs != (scheme.entry_overhang,) * len(POSITIONS)
+def test_a_part_enters_on_the_standard_s_overhang(scheme, standard, parts):
+    # Every position enters on the one overhang the method's own stuffers spell.
+    assert standard.entry_overhangs == (scheme.entry_overhang,) * len(POSITIONS)
     for part in parts:
         entry = standard.entry_overhangs[part.index]
         assert part.sequence[part.coding.start - len(entry) : part.coding.start] == entry
