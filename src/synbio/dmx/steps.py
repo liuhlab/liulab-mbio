@@ -46,7 +46,6 @@ from synbio.dmx.method import (
     MASTERMIX_UL,
     PICKED_WELLS,
     PICKER,
-    PLATES_COMPRESSED,
     POOL_COLUMNS,
     ROUTE_INDEX_PCR,
     ROUTE_LIGATION,
@@ -55,9 +54,11 @@ from synbio.dmx.method import (
     WELL_UL,
     Design,
     Validation,
-    compression,
+    barcode_ligation_pieces,
+    barcode_ligation_program,
     index_pcr_program,
     index_pcr_reaction,
+    plates_pooled,
     sampling,
     selected_on,
 )
@@ -201,12 +202,7 @@ def _pick_step(one: Validation) -> Step:
 
 def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Step, ...]:
     """Compress into 1536, barcode in lysate, then pool and sequence."""
-    moves = tuple(
-        compression(one.picked[at : at + PLATES_COMPRESSED], plate)
-        for at, plate in zip(
-            range(0, len(one.picked), PLATES_COMPRESSED), one.compressed, strict=True
-        )
-    )
+    moves = one.compressions
     return (
         Step(
             f"Compress the picked plates into {counted(len(one.compressed), 'barcoding plate')}",
@@ -218,7 +214,7 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
             ),
             timers=(Timer("Plates inverted", INVERT_SECONDS),),
             transfers=moves,
-            expected=(f"{one.wells} wells of lysate, {PLATES_COMPRESSED} picked plates to one.",),
+            expected=(f"{one.wells} wells of lysate, {plates_pooled(one)}.",),
         ),
         Step(
             "Barcode each well in lysate",
@@ -229,8 +225,9 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
                 "address that well's position gives.",
                 f"Make each well up to {WELL_UL:g} µL with {BARCODE_UL:g} µL barcodes, "
                 f"{WATER_UL:g} µL water and {MASTERMIX_UL:g} µL master mix.",
-                "Run the ligation, then pool.",
+                "Seal the plate, spin it down, and run the program below.",
             ),
+            programs=(barcode_ligation_program(),),
             expected=(
                 "One barcoded construct a well, carrying four barcodes chained head to tail.",
             ),
@@ -238,6 +235,9 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
                 "The address is worked out from where the well is, not looked up: three groups "
                 "name the well and the fourth goes across the whole plate from a reservoir.",
                 "The kit's sequences are not shipped. Read them from the copy you hold.",
+                f"The cycling is the one the ligase master mix publishes for "
+                f"{counted(barcode_ligation_pieces(), 'piece')}, which is what this well joins: "
+                "one barcode a group, and the colony's own plasmid closing the circle.",
             ),
         ),
         _sequencing_step(

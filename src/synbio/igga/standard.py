@@ -180,7 +180,8 @@ def design_standard(
         one-letter amino acids.
     pinned
         Entry overhangs fixed by hand, keyed by position name. A pinned overhang is held to every
-        rule, and a refusal names the rule that refused it.
+        rule except a pair of it with another pinned overhang, so several positions may share one,
+        and a refusal names the rule that refused it.
     reserved
         Overhangs a step outside the rounds spends, which no junction here may take: the cargo
         junction of the vector the product goes on to, for one. They are held out by name, so a
@@ -597,12 +598,17 @@ def _settle(
     running total plus the cheapest possible remainder already matches the best set found can
     hold nothing better.
 
+    One pair is exempt: two pinned junctions, which the caller fixed by hand. A pinned overhang
+    is not a designed one, so holding two of them apart would enforce a decision nobody made. It
+    still binds every junction this chooses.
+
     Raises
     ------
     ValueError
         If no set satisfies the rules at once.
     """
     joins = _joiner(enzyme, avoid, min_distance, allow_uniform)
+    by_hand = [sites[index].pinned is not None for index in order]
     floor = [0] * (len(order) + 1)
     for at in reversed(range(len(order))):
         floor[at] = floor[at + 1] + options[order[at]].readings[0].cost
@@ -616,8 +622,13 @@ def _settle(
         if at == len(order):
             best, lowest = list(taken), running
             return
+        apart_from = (
+            [one for one, pinned in zip(taken, by_hand[:at], strict=True) if not pinned]
+            if by_hand[at]
+            else taken
+        )
         for reading in options[order[at]].readings:
-            if joins(reading.overhang, taken):
+            if joins(reading.overhang, apart_from):
                 taken.append(reading.overhang)
                 walk(at + 1, taken, running + reading.cost)
                 taken.pop()

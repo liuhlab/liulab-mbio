@@ -15,9 +15,12 @@ from collections.abc import Sequence
 from dataclasses import KW_ONLY, dataclass, replace
 
 from mbio.bench import plates
+from mbio.bench.goldengate import SOURCES as GOLDEN_GATE_SOURCES
+from mbio.bench.goldengate import assembly_program
 from mbio.bench.materials import material
 from mbio.bench.readback import WellVerdict, clean_colony_chance
 from mbio.checks import Check, Status, counted
+from mbio.enzymes import get_enzyme
 from mbio.protocol.model import (
     Citation,
     Component,
@@ -157,6 +160,9 @@ SOURCES: dict[str, Source] = {
         date="2026-10-08",
         note="docs/research/route-b-index-pcr.md",
     ),
+    # The barcode ligation cycles on the general package's Golden Gate program, so a page on
+    # that route cites a document this method never reads itself.
+    "M1100": GOLDEN_GATE_SOURCES["M1100"],
 }
 
 
@@ -537,6 +543,53 @@ def validated(designs: Sequence[Design], floor: int | None) -> tuple[Design, ...
     return tuple(one for one in designs if one.fragments >= floor)
 
 
+def plate_groups(
+    designs: Sequence[Design],
+    *,
+    colonies: int = COLONIES_PER_DESIGN,
+    by_fragments: bool = False,
+) -> tuple[tuple[Design, ...], ...]:
+    """Return the designs one barcoding plate holds, a plate at a time, in picking order.
+
+    A barcoding plate is pooled whole and the pool is amplified in one reaction, so every well
+    on it competes with every other. `by_fragments` gives each fragment count its own plates,
+    the lowest count first, so a design built from two pieces never competes with one built from
+    seven; without it a plate is filled in the order the designs were given. Either way a design
+    keeps its colonies on one plate, and a count that overruns a plate takes a second.
+
+    Raises
+    ------
+    ValueError
+        If fewer than one colony a design is picked, or one design's colonies fill no plate.
+
+    Examples
+    --------
+    >>> some = (Design("a", 2), Design("b", 7), Design("c", 2))
+    >>> [[one.name for one in group] for group in plate_groups(some, by_fragments=True)]
+    [['a', 'c'], ['b']]
+    >>> [[one.name for one in group] for group in plate_groups(some)]
+    [['a', 'b', 'c']]
+    """
+    if colonies < 1:
+        raise ValueError(f"{colonies} colonies a design reads nothing back")
+    fits = COMPRESSED_WELLS // colonies
+    if fits < 1:
+        raise ValueError(
+            f"{colonies} colonies a design do not fit a {COMPRESSED_WELLS}-well barcoding plate"
+        )
+    counts = (
+        [
+            [one for one in designs if one.fragments == pieces]
+            for pieces in sorted({one.fragments for one in designs})
+        ]
+        if by_fragments
+        else [list(designs)]
+    )
+    return tuple(
+        tuple(count[at : at + fits]) for count in counts for at in range(0, len(count), fits)
+    )
+
+
 def refuse_unclonal(cargo: str, *, clonal: bool) -> None:
     """Refuse to read back cargo nobody can pick a colony from.
 
@@ -604,14 +657,27 @@ def picked_plate(name: str, colonies: int, selection: str = "") -> Plate:
     )
 
 
-def compressed_plate(name: str) -> Plate:
-    """Return the plate four picked plates are compressed into, where the barcoding runs."""
+def _picked_sizes(wells: int) -> list[int]:
+    """How many colonies each picked plate takes to hold `wells`, the last one part-filled."""
+    full, rest = divmod(wells, PICKED_WELLS)
+    return [PICKED_WELLS] * full + ([rest] if rest else [])
+
+
+def compressed_plate(name: str, fragments: int = 0) -> Plate:
+    """Return the plate four picked plates are compressed into, where the barcoding runs.
+
+    `fragments` is the one fragment count this plate holds, where a read groups its designs by
+    that count; zero leaves the note silent, as a plate holding whatever was picked into it is.
+    """
+    note = f"{PLATES_COMPRESSED} picked plates to one"
+    if fragments:
+        note = f"designs in {counted(fragments, 'fragment')}; up to {note}"
     return plates.plate(
         name,
         COMPRESSED_WELLS,
         catalog=COMPRESSED_CATALOG,
         holds=f"{WELL_UL:g} µL: {LYSATE_UL:g} µL lysate, barcodes, water and mastermix",
-        note=f"{PLATES_COMPRESSED} picked plates to one",
+        note=note,
     )
 
 
@@ -753,6 +819,11 @@ class Validation:
         What the lab calls the prepared plate of barcoded primer pairs the index PCR route takes
         one pair of per well. Empty, the step says no more than that a prepared plate is wanted,
         and `INDEX_MARKS` stands.
+    by_fragments
+        Whether each fragment count takes its own plates, which `plate_groups` works out. It
+        changes what the barcode ligation route pours, that being the route whose plate is
+        pooled and amplified whole; the index PCR route amplifies a well at a time and groups
+        nothing, so the flag is safe to pass whichever route a run names.
     """
 
     route: Route
@@ -762,6 +833,7 @@ class Validation:
     colonies: int = COLONIES_PER_DESIGN
     selection: str = ""
     index_plate: str = ""
+    by_fragments: bool = False
 
     def __post_init__(self) -> None:
         """Refuse a read of no design, or of no colony per design."""
@@ -776,10 +848,27 @@ class Validation:
         return len(self.designs) * self.colonies
 
     @property
+    def grouped(self) -> bool:
+        """Whether this read groups its plates: only the route pooling a plate whole does."""
+        return self.by_fragments and self.route is ROUTE_LIGATION
+
+    @property
+    def groups(self) -> tuple[tuple[Design, ...], ...]:
+        """The designs each barcoding plate holds, a plate at a time, by `plate_groups`."""
+        return plate_groups(self.designs, colonies=self.colonies, by_fragments=self.grouped)
+
+    @property
     def picked(self) -> tuple[Plate, ...]:
-        """The picked plates, each filled a quarter at a time and the last one part-filled."""
-        full, rest = divmod(self.wells, PICKED_WELLS)
-        sizes = [PICKED_WELLS] * full + ([rest] if rest else [])
+        """The picked plates, each filled a quarter at a time and the last one part-filled.
+
+        Grouped, each group is picked into plates of its own, so no picked plate and no plate
+        compressed from it holds two fragment counts.
+        """
+        sizes = (
+            [size for group in self.groups for size in _picked_sizes(len(group) * self.colonies)]
+            if self.grouped
+            else _picked_sizes(self.wells)
+        )
         return tuple(
             picked_plate(f"picked {number}", size, self.selection)
             for number, size in enumerate(sizes, start=1)
@@ -787,10 +876,42 @@ class Validation:
 
     @property
     def compressed(self) -> tuple[Plate, ...]:
-        """The barcode ligation plates, `PLATES_COMPRESSED` picked plates compressed into one."""
+        """The barcode ligation plates, `PLATES_COMPRESSED` picked plates compressed into one.
+
+        Grouped, one plate a group, which pools fewer picked plates where its count fills fewer.
+        """
         self._only(ROUTE_LIGATION)
+        if self.grouped:
+            return tuple(
+                compressed_plate(f"lysate {number}", group[0].fragments)
+                for number, group in enumerate(self.groups, start=1)
+            )
         many = -(-len(self.picked) // PLATES_COMPRESSED)
         return tuple(compressed_plate(f"lysate {number}") for number in range(1, many + 1))
+
+    @property
+    def compressions(self) -> tuple[Transfer, ...]:
+        """The acoustic move into each barcoding plate: the picked plates that plate pools."""
+        self._only(ROUTE_LIGATION)
+        picked = self.picked
+        made: list[Transfer] = []
+        at = 0
+        for taken, plate in zip(self.pooled, self.compressed, strict=True):
+            made.append(compression(picked[at : at + taken], plate))
+            at += taken
+        return tuple(made)
+
+    @property
+    def pooled(self) -> tuple[int, ...]:
+        """How many picked plates each barcoding plate pools, in the order they are poured.
+
+        Grouped, a barcoding plate takes only the picked plates of its own fragment count, which
+        is fewer than `PLATES_COMPRESSED` wherever that count fills fewer.
+        """
+        if self.grouped:
+            return tuple(len(_picked_sizes(len(group) * self.colonies)) for group in self.groups)
+        many = len(self.picked)
+        return tuple(min(PLATES_COMPRESSED, many - at) for at in range(0, many, PLATES_COMPRESSED))
 
     @property
     def index(self) -> tuple[Plate, ...]:
@@ -835,6 +956,7 @@ def validation(
     colonies: int = COLONIES_PER_DESIGN,
     selection: str = "",
     index_plate: str = "",
+    by_fragments: bool = False,
 ) -> Validation | None:
     """Return what reading `designs` back on `route` takes, or `None` where the floor reads none.
 
@@ -846,6 +968,9 @@ def validation(
 
     `index_plate` is what the lab calls its prepared plate of barcoded primer pairs, which only
     the index PCR route takes.
+
+    `by_fragments` gives each fragment count its own barcoding plates, so a pooled plate holds
+    one count. Left off, a plate is filled in the order the designs were given.
 
     Raises
     ------
@@ -871,6 +996,7 @@ def validation(
         colonies=colonies,
         selection=selection,
         index_plate=index_plate,
+        by_fragments=by_fragments,
     )
 
 
@@ -1009,6 +1135,51 @@ def index_pcr_program() -> ThermocyclerProgram:
     )
 
 
+#: The enzyme the barcode ligation runs, which is the one the kit's barcodes and the DMX vector
+#: both carry. ``docs/research/synthesis-and-assembly-barcode-kit.md``.
+LIGATION_ENZYME = "BsaI"
+
+
+def barcode_ligation_pieces() -> int:
+    """Return the pieces one barcode ligation joins: one barcode a kit group, and the design.
+
+    A well holds one colony's lysate, so its design is a single closed plasmid however many
+    fragments built it, and that plasmid is the piece shutting the circle the kit's barcodes
+    chain across. Every well of every plate joins the same count, which is the kit's.
+
+    Examples
+    --------
+    >>> barcode_ligation_pieces()
+    5
+    """
+    return GROUPS + 1
+
+
+def barcode_ligation_program() -> ThermocyclerProgram:
+    """Return the cycling every barcode ligation runs.
+
+    The reaction is a Golden Gate, so the cycling is `mbio.bench.goldengate`'s, tiered on the
+    piece count and carrying the manufacturer's own protocol as its citation. Nothing about it
+    is this method's: cycling reads the same whoever ligates.
+
+    Examples
+    --------
+    >>> [stage.cycles for stage in barcode_ligation_program().stages]
+    [30, 1]
+    """
+    return assembly_program(get_enzyme(LIGATION_ENZYME), fragments=barcode_ligation_pieces())
+
+
+def plates_pooled(one: Validation) -> str:
+    """Return how many picked plates one barcoding plate of this read pools, as a page says it.
+
+    Read off the run rather than off `PLATES_COMPRESSED`: grouped, a barcoding plate pools only
+    the picked plates of its own fragment count, which can be a single plate.
+    """
+    most = max(one.pooled)
+    return "one picked plate each" if most == 1 else f"up to {counted(most, 'picked plate')} to one"
+
+
 def validation_materials(one: Validation) -> tuple[Material, ...]:
     """Return what reading these designs back consumes, beyond the designs themselves."""
     made = [
@@ -1035,7 +1206,7 @@ def validation_materials(one: Validation) -> tuple[Material, ...]:
                 f"{COMPRESSED_WELLS}-well barcoding plate",
                 supplier="Greiner",
                 catalog=COMPRESSED_CATALOG.split("#")[-1],
-                amount=f"{len(one.compressed)}, one a {PLATES_COMPRESSED} picked plates",
+                amount=f"{len(one.compressed)}, {plates_pooled(one)}",
                 citation=Citation("Qian SI", "Day 4.1"),
             ),
             Material(

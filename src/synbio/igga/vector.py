@@ -272,11 +272,12 @@ def destination_vector(
 def entry_destination(destination: Destination, scheme: Scheme) -> Destination:
     """Return `destination` respelt so the piece it gives up enters on `scheme`'s entry overhang.
 
-    A part enters on its own position's overhang, so a build over several positions needs one
-    destination each. They differ in the bases that overhang spells and in nothing else: those
-    bases lie between the two cuts, not in the sites that make them, so the enzyme still opens
-    the vector there. Four new bases can still spell a site the backbone did not read before,
-    so the result goes back through `destination_vector` rather than being taken on trust.
+    Every position enters on the scheme's one entry overhang, so one block vector serves a whole
+    build; a vector held by hand may still spell another overhang there, and this respells it.
+    Those bases lie between the two cuts, not in the sites that make them, so the enzyme still
+    opens the vector there. Four new bases can still spell a site the backbone did not read
+    before, so the result goes back through `destination_vector` rather than being taken on
+    trust.
 
     Raises
     ------

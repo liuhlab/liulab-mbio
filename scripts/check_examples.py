@@ -129,8 +129,6 @@ GENERATORS: tuple[Generator, ...] = (
         writes=(
             "barcodes.tsv",
             "block-vector-1.dna",
-            "block-vector-2.dna",
-            "block-vector-3.dna",
             "changes.tsv",
             "library-read-primers.tsv",
             "oligo.dna",

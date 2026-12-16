@@ -813,7 +813,8 @@ is a pool that goes straight to a pooled screen or to a downstream experiment. N
 ever picked, and nothing in it is re-validated for identity. What judges it are representation and
 linkage reads over the whole pool — which combinations are there and how evenly, and which barcode
 combination goes with which cargo — never a read of one member. A bound taken from a gate whose
-purpose was pickable clones does not transfer to it.
+purpose was pickable clones does not transfer to it. Which part list a round takes sets the domain
+order, so the same blocks build any arrangement.
 _Avoid_: iterative assembly, library build, the library pipeline
 _Package_: synbio
 
@@ -838,10 +839,11 @@ _Package_: synbio
 
 ### Entry overhang
 
-The overhang that admits a part at one position, so that a part enters only where the scheme meant
-it to. Each position has its own: a part's 5' external stuffer begins with its own entry overhang
-and its internal stuffer begins with the next position's, which is how a part carries its place.
-Every member of a part list shares them, which is what lets one round take a whole list.
+The overhang that admits a part at a position. iGGA has one, `AGGA`, admitting a part at every
+position, and it is also the DMX barcode chain's head. A part's 5' external stuffer ends with it
+and its internal stuffer begins with it, so blocks are interchangeable and a round's part list sets
+their place. Every member of a part list shares it, which is what lets one round take a whole list.
+`docs/adr/0024-one-entry-overhang-every-position.md` records the decision and what it costs.
 _Avoid_: fusion site, position tag, adapter
 _Package_: synbio
 
@@ -849,8 +851,7 @@ _Package_: synbio
 
 The piece a part carries where the next part will go, which the internal enzyme excises to open
 it. It holds that enzyme's two sites facing inward and a blunt enzyme's site in its core, so the
-excised piece is cut again and cannot ligate back. Its first bases are the next position's entry
-overhang.
+excised piece is cut again and cannot ligate back. Its first bases are that one entry overhang.
 _Avoid_: filler, spacer, placeholder, dummy insert
 _Package_: synbio
 
@@ -858,18 +859,17 @@ _Package_: synbio
 
 The piece at each end of a synthesised part, outside what the part contributes to the product. The
 external enzyme cuts inside it to release the part as a digest fragment, and a blunt enzyme cuts
-further out so that what is left of the block cannot ligate back. The 5' one ends with the
-part's own entry overhang.
+further out so that what is left of the block cannot ligate back. The 5' one ends with that one
+entry overhang.
 _Avoid_: adapter, arm, flank, tail
 _Package_: synbio
 
 ### Block vector
 
-The vector one position's synthesised cargo closes into, which is then the donor a round
-releases that part from. It supplies the external stuffers the cargo is not synthesised with,
-so it has to be opened on the overhang that position's parts enter on: one backbone offers one
-pair, and a build over several positions needs one block vector each. They are the build's own
-destination vector, differing only in the bases of that overhang.
+The vector a synthesised cargo closes into, which is then the donor a round releases that part
+from. It supplies the external stuffers the cargo is not synthesised with, so it has to be opened
+on the overhang the parts enter on. One serves a whole build: every position's parts enter on the
+same overhang, so one backbone's pair opens for all. It is the build's own destination vector.
 _Avoid_: block backbone, donor plasmid, part vector
 _Package_: synbio
 

@@ -332,6 +332,12 @@ which a design is read back.
 | Option | Default | What it is |
 | --- | --- | --- |
 | `--out`, `-o` | required | Folder to write into |
+| `--group-by-fragments` | off | Give every fragment count barcoding plates of its own |
+
+A barcoding plate is pooled and amplified whole, so every well on it competes with every other.
+`--group-by-fragments` keeps a design built from two pieces out of a pool with designs built
+from seven, at the cost of a plate per count. It changes nothing on the index PCR route, which
+amplifies a well at a time.
 
 A read-back is one sitting, so the folder gets one page and its data: `protocol.html` and
 `protocol.json`. There is no sequence file and no order sheet, because a design is read back as

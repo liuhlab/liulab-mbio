@@ -149,8 +149,20 @@ bind the vector as published, but which 192 sequences sit on their 5' ends is th
 lab holds. And the route's second criterion, a mean error below 10%, is not judged here,
 because a well reaches this package as a read count and a call.
 
-`synbio dmx plan` takes one option, `--out`. Everything else a run chooses is in the build
-file.
+`synbio dmx plan` takes two options: `--out`, and `--group-by-fragments`. Everything else a run
+chooses is in the build file.
+
+A barcoding plate is pooled and amplified whole, so every well on it competes with every other,
+and a design built from many pieces wins fewer reads than one built from two. This lab runs
+every read-back with the grouping on, which gives each fragment count barcoding plates of its
+own and costs a plate per count:
+
+```bash
+pixi run synbio dmx plan build.json --out readback/ --group-by-fragments
+```
+
+A low-depth well is then traced to a pool of designs built from as many pieces as it was. The
+flag changes nothing on the index PCR route, where every well is amplified on its own.
 
 ## References
 
