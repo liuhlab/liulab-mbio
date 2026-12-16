@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "2f5c8c7a3e77e584",
+  "key": "ad7d7bba657f6172",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -3500,7 +3500,7 @@
     },
     {
       "title": "Cargo validation: barcode ligation",
-      "key": "c7242723a9d8b0a1",
+      "key": "65be52cd929902e6",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -3586,6 +3586,21 @@
           }
         },
         {
+          "name": "Axygen aluminium sealing foil",
+          "supplier": "Fisher Scientific",
+          "catalog": "PCR-AS-600",
+          "storage": "",
+          "amount": "two a barcoding plate: one for the lysis bath, one for the ligation",
+          "note": "the plate is vacuum-sealed in a bag over this foil for the lysis bath",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "Qian SI",
+            "locator": "Day 4.1"
+          }
+        },
+        {
           "name": "DMX barcode kit",
           "supplier": "",
           "catalog": "",
@@ -3628,6 +3643,8 @@
       "equipment": [
         "QPix XE Microbial Colony Picker",
         "ECHO 525 acoustic liquid handler",
+        "Vacuum sealer taking a plate",
+        "Water bath at 98 °C",
         "Incubator at 37 °C",
         "A sequencer, and a demultiplexer that can check an address"
       ],
@@ -7229,7 +7246,47 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "288 wells of lysate, one picked plate each."
+            "288 wells of culture, one picked plate each."
+          ],
+          "calculator": null,
+          "troubleshooting": [],
+          "holes": []
+        },
+        {
+          "title": "Seal the plate and lyse every well",
+          "key": "lyse-wells",
+          "section": "Mark every well",
+          "instructions": [
+            "Seal the plate with aluminium foil (Fisher #PCR-AS-600), then vacuum-seal it in a bag.",
+            "Hold the bagged plate in a 98 °C water bath for 30 minutes.",
+            "Let the plate come back to room temperature, then take it out of the bag and peel the foil off."
+          ],
+          "cautions": [],
+          "notes": [
+            {
+              "text": "The published figure shows a shorter, cooler lysis than the protocol text this page follows: 20 minutes in its caption and 95 °C in its icon.",
+              "citation": {
+                "source": "Qian SI",
+                "locator": "Day 4.1"
+              }
+            },
+            "The bag is what keeps the bath out of the wells, and the foil what keeps the wells apart."
+          ],
+          "tables": [],
+          "programs": [],
+          "timers": [
+            {
+              "label": "Lysis",
+              "seconds": 1800
+            }
+          ],
+          "waits": [],
+          "hands_on_seconds": null,
+          "transfers": [],
+          "figures": [],
+          "gels": [],
+          "expected": [
+            "Lysate in all 288 wells, each well's volume unchanged and the foil unbroken."
           ],
           "calculator": null,
           "troubleshooting": [],
@@ -7242,7 +7299,7 @@
           "instructions": [
             "Add one barcode from each of the 4 kit groups to every well, by the address that well's position gives.",
             "Make each well up to 3.5 µL with 0.5 µL barcodes, 0.5 µL water and 0.5 µL master mix.",
-            "Seal the plate, spin it down, and run the program below."
+            "Seal the plate with fresh foil, spin it down, and run the program below."
           ],
           "cautions": [],
           "notes": [
@@ -15567,6 +15624,22 @@
         }
       },
       {
+        "item": "Axygen aluminium sealing foil",
+        "quantity": null,
+        "unit": "two a barcoding plate: one for the lysis bath, one for the ligation",
+        "key": "PCR-AS-600",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P26",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "Axygen aluminium sealing foil, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
         "item": "DMX barcode kit",
         "quantity": null,
         "unit": "96 plasmids, 4 groups of 24",
@@ -15575,7 +15648,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P26",
+          "id": "P27",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMX barcode kit, money",
@@ -15591,7 +15664,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P27",
+          "id": "P28",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoding master mix, money",
@@ -15607,7 +15680,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P28",
+          "id": "P29",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "96-well half-skirted PCR plate, money",
@@ -15623,7 +15696,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P29",
+          "id": "P30",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoded index primer plate, money",
@@ -15639,7 +15712,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P30",
+          "id": "P31",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "ThermoPol Reaction Buffer, money",
@@ -15655,7 +15728,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P31",
+          "id": "P32",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Taq DNA Polymerase, money",
@@ -15671,7 +15744,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P32",
+          "id": "P33",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMSO, molecular biology grade, money",
@@ -15687,7 +15760,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P33",
+          "id": "P34",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "N part list, money",
@@ -15703,7 +15776,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P34",
+          "id": "P35",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DBD part list, money",
@@ -15719,7 +15792,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P35",
+          "id": "P36",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "C part list, money",
@@ -15735,7 +15808,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P36",
+          "id": "P37",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "T7 DNA Ligase, money",
@@ -15751,7 +15824,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P37",
+          "id": "P38",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "StickTogether DNA Ligase Buffer, money",
@@ -15767,7 +15840,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P38",
+          "id": "P39",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "pLVX-TetOne-dom vector, money",
@@ -15783,7 +15856,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P39",
+          "id": "P40",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "PaqCI, money",
@@ -15799,7 +15872,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P40",
+          "id": "P41",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Selective plates for the final transfer, money",
