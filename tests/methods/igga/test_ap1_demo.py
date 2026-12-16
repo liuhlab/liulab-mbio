@@ -613,7 +613,7 @@ def test_the_run_is_one_protocol_a_sitting_and_every_handover_resolves(plan):
         "Library assembly in rounds",
         "Final cargo ligation",
     ]
-    assert [len(one.steps) for one in chain.protocols] == [1, 5, 2, 3, 6, 6, 27, 5]
+    assert [len(one.steps) for one in chain.protocols] == [1, 5, 2, 3, 7, 6, 27, 5]
     assert [one.audit()[0].status for one in (chain,)] == ["pass"]
     handed = {item.name for item in chain.inputs}
     for one in chain.protocols:
