@@ -423,7 +423,7 @@ def test_the_protocol_builds_the_blocks_it_has_a_pool_for_rather_than_ordering_t
         "Resuspend the oligo pool",
         "PCR1: pull 1 batch out of the pool",
         "PCR2: pull each of the 72 blocks out of its batch",
-        "Assemble each cargo into its position's destination, from its 1 to 5 pieces",
+        "Assemble each cargo into the block vector, from its 1 to 5 pieces",
     ]
     note = next(one.note for one in protocol.materials if one.name == "N part list")
     assert note == "assembled from the oligo pool; pool.tsv says which oligos"

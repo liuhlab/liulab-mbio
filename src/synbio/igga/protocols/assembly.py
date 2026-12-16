@@ -178,7 +178,9 @@ class Assembly(Protocol):
             "Opened with": scheme.internal.supplier_label,
             "Released with": scheme.external.supplier_label,
             "Blunt enzymes": listed([one.name for one in scheme.blunt]),
-            "Entry overhangs": card(listed(standard.entry_overhangs), "one a position"),
+            "Entry overhang": card(
+                listed(list(dict.fromkeys(standard.entry_overhangs))), "shared by every position"
+            ),
             "Cloning scar": standard.scar_overhang,
             "Barcode": (
                 f"{run.barcode_length} bp, block "
