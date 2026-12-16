@@ -902,20 +902,39 @@ _Package_: synbio
 
 ### External stuffer
 
-The piece at each end of a synthesised part, outside what the part contributes to the product. The
-external enzyme cuts inside it to release the part as a digest fragment, and a blunt enzyme cuts
-further out so that what is left of the block cannot ligate back. The 5' one ends with that one
-entry overhang.
+The piece at each end of a part, outside what the part contributes to the product. The external
+enzyme cuts inside it to release the part as a digest fragment, and a blunt enzyme cuts further out
+so that what is left cannot ligate back. The 5' one ends with that one entry overhang. The **DMX
+entry vector** spells both of them, so they are not synthesised and never appear on a synthesis
+order sheet: a part ordered whole and a part built from an oligo pool are the same bases either way.
 _Avoid_: adapter, arm, flank, tail
 _Package_: synbio
 
-### Block vector
+### DMX entry vector
 
-The vector a synthesised cargo closes into, which is then the donor a round releases that part
-from. It supplies the external stuffers the cargo is not synthesised with, so it has to be opened
-on the overhang the parts enter on. One serves a whole build: every position's parts enter on the
-same overhang, so one backbone's pair opens for all. It is the build's own destination vector.
-_Avoid_: block backbone, donor plasmid, part vector
+The plasmid **DMX** admits a cargo into and the cargo then stays on. It is opened by the entry
+enzyme, which its own two sites face inward to offer; those sites leave with the counter-selection
+cassette, so the product cannot be opened again. Outboard of them sit the external enzyme's two
+sites, which survive every entry, and a blunt enzyme's outboard of those. That outer pair is what
+makes a loaded entry vector an **iGGA** donor: the external enzyme releases the cargo on the entry
+overhang and the cloning scar, and the blunt enzyme shreds the backbone left behind. So a part is
+synthesised without the external stuffers the vector already spells. It is not the thing a **round**
+opens — that is the **destination vector** — and holding one word for both is what makes a donor
+read as a destination.
+`docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` records the decision.
+_Avoid_: block vector, block backbone, donor plasmid, part vector
+_Package_: synbio
+
+### Destination vector
+
+The plasmid a **round** opens to receive that round's part list. In **iGGA** it carries an
+**internal stuffer** and is opened by the internal enzyme on the entry overhang and the cloning
+scar; each round's product is the next round's destination, so a build over _n_ positions runs _n_
+rounds. It carries no counter-selection and needs none, because nothing but the released part and
+the opened destination ends in those two overhangs. Not the **DMX entry vector**, which is the donor
+a part is released _from_, and not Gateway's destination vector, which is a different molecule in a
+different method and does carry ccdB.
+_Avoid_: block vector, library vector, round vector
 _Package_: synbio
 
 ### Barcode
