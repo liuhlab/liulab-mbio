@@ -39,7 +39,6 @@ from mbio.checks import Check, Status
 from mbio.cloning.plan import as_record, status
 from mbio.codons import codon_usage
 from mbio.ligase import LigaseProfile, read_profile
-from mbio.overhangs import MIN_DISTANCE
 from mbio.protocol.model import Project
 from mbio.protocol.render import write_run_files
 from mbio.sequence import SequenceRecord
@@ -490,7 +489,6 @@ def plan_igga(
     working_site: Site | None = None,
     pattern: str = NAME_PATTERN,
     rules: BarcodeRules | None = None,
-    min_distance: int = MIN_DISTANCE,
     allow_uniform: bool = False,
     prices: PriceRecord | str | os.PathLike[str] | None = None,
     profile: LigaseProfile | str | os.PathLike[str] | None = None,
@@ -529,8 +527,8 @@ def plan_igga(
     rules
         What every barcode holds to. Built from the build's own barcode length and distance by
         default; see `synbio.igga.parts.barcode_rules`.
-    min_distance, allow_uniform
-        How far apart the standard's overhangs must stand, and whether one base kind is allowed.
+    allow_uniform
+        Whether an overhang of one base kind is allowed.
     prices
         A price record the user holds, or a path to one;
         `mbio.bench.prices.read_prices` reads one. The protocol's bill computes its
@@ -591,7 +589,6 @@ def plan_igga(
         lists,
         entry_overhang=design.entry_overhang,
         usage=codon_usage(chosen.host),
-        min_distance=min_distance,
         allow_uniform=allow_uniform,
     )
     held = (

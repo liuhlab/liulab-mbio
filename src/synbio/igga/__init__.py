@@ -11,7 +11,7 @@ The submodules are the steps it is made of -- `method`, `project`, `standard`, `
 whoever composed it. `method` holds `IGGA`, the one method, checked when it is imported;
 `project` holds what one build chooses, checked as it is read, and keeps that name because
 the file it reads is the user's own `project.json`; `gate` judges each reaction's
-molecules by the method's rules; `standard` chooses the overhang set by what it costs the
+molecules by the method's rules; `standard` costs the method's own overhang set against the
 proteins; `parts` writes each part's synthesis sequence and `cargo` the oligo pool it is ordered
 as; `vector` accepts or retrofits the destination and holds the working vector's own ccdB
 cassette; `rounds` simulates each round and `reads` designs the reads that check what they

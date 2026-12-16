@@ -29,7 +29,7 @@ from typing import Literal
 
 from mbio.codons import CodonUsage, amino_acid, codon_usage
 from mbio.enzymes import Enzyme
-from mbio.overhangs import MIN_DISTANCE, Choice, Junction, Rejection, refusal
+from mbio.overhangs import Choice, Junction, Rejection, refusal
 from synbio.igga.method import Scheme
 
 #: One part list: the name each member is ordered under, and the protein it codes for.
@@ -147,10 +147,9 @@ def design_standard(
     *,
     entry_overhang: str,
     usage: CodonUsage | None = None,
-    min_distance: int = MIN_DISTANCE,
     allow_uniform: bool = False,
 ) -> Standard:
-    """Price the overhang standard these part lists are built to, and say what it charges them.
+    """Cost the overhang standard these part lists are built to, and report what it charges them.
 
     Every junction's overhang is the method's own, so nothing is chosen between candidates: each
     is held to the overhang rules, and what it spells is priced across every member of the part
@@ -172,8 +171,6 @@ def design_standard(
     usage
         The host's codon usage, which settles which residue stands in where the wild-type one
         cannot be spelled. Defaults to the shipped table.
-    min_distance
-        How many bases two overhangs of the standard must differ by.
     allow_uniform
         Accept an overhang of one base kind, as `design_overhangs` does.
 
@@ -190,7 +187,7 @@ def design_standard(
     avoid = (scheme.external, *scheme.blunt)
     codons = junction_residues(enzyme.overhang_length)[1]
     sites = _sites(scheme, positions, part_lists, entry_overhang, codons, enzyme.overhang_length)
-    readings = [_reading(site, table, enzyme, avoid, min_distance, allow_uniform) for site in sites]
+    readings = [_reading(site, table, enzyme, avoid, allow_uniform) for site in sites]
     return _standard(sites, readings)
 
 
@@ -296,7 +293,6 @@ def _reading(
     usage: CodonUsage,
     enzyme: Enzyme,
     avoid: Sequence[Enzyme],
-    min_distance: int,
     allow_uniform: bool,
 ) -> _Reading:
     """Return how this junction's overhang reads here, holding it to the rules first.
@@ -311,7 +307,6 @@ def _reading(
         site.overhang,
         enzyme,
         avoid=avoid,
-        min_distance=min_distance,
         allow_uniform=allow_uniform,
     )
     if broken is None:
