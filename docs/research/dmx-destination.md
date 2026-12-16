@@ -157,93 +157,104 @@ the ccdB cassette and decided that synbio ships the method's own DNA, with the i
 staying a build input. This record is the method's own molecule by that test, and it ships as
 the worked example's destination, written by the script rather than by hand.
 
-The entry vector of §5 ships for the same reason and on the same terms: two insertions into a
-deposited parent, and the lab's own molecule afterwards.
+The entry vector of §5 ships for the same reason and on the same terms, and as a reference
+rather than as the only molecule the method takes.
 
 ## 5. The DMX entry vector
 
 A round runs on two molecules, not one. The destination above is opened by BbsI and SrfI and
 takes a part in. The part itself is held on the **DMX entry vector**, which BsaI and PmeI
-release it from. `entry_vector` builds that record, and it is DMX0001 plus two PmeI sites and
-nothing else: the parent already reads
-`BsaI ▸ AGGA ◂ BsmBI … ccdB … BsmBI ▸ TTCC ◂ BsaI`, so there is nothing to put in and nothing to
-take out but the blunt sites.
+release it from. `docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` records the
+decision.
 
-### 5.1 Where the two blunt sites go
+### 5.1 The method owns the cassette, not the plasmid
 
-**The 5' site goes upstream of the ribosome binding site**, not outboard of the cassette. The
-parent leaves a 14-base spacer, `CCTCTAGAAATAAT` at `[307, 321)`, between the end of its `lac
-operator` and the start of its `RBS`, and the script halves it: `CCTCTAG`, `GTTTAAAC`,
-`AAATAAT`. `BLUNT_BEFORE` is 7 and is counted back from the binding site.
+What the method requires is the cassette between and including the two blunt sites. The
+backbone outside it is the lab's own, as the working vector, the ligase matrix and the barcode
+kit already are. `vector.entry_cassette` pins it, beside the three cassettes that were already
+there:
+
+```text
+external stuffer 5'          entry pair, inward, round ccdB          external stuffer 3'
+PmeI  spacer  BsaI ▸ AGGA  ◂ BsmBI    ccdB, 306 bases    BsmBI ▸  TTCC ◂ BsaI  spacer  PmeI
+```
+
+**378 bases.** Measured on it: BsmBI at 30 R and 342 F, BsaI at 18 F and 354 R, PmeI at 0 and
+370, one SrfI at 116 inside ccdB, no BbsI and no PaqCI. Put in a circle, both pairs cut in the
+same two places and give up the same **324 bp** piece on AGGA/TTCC, which is the nesting
+DMX0001 already carries: BsmBI is spent on entry, BsaI survives it.
+
+The arms are the method's own external stuffers, unchanged — `GTTTAAACACATTCAGCGGGTCTCAAGGA`
+and `TTCCTGAGACCCGCTGAATGTGTTTAAAC`. That is the whole of change 3: those 58 bases are what the
+vector spells, so a part is ordered without them.
+
+### 5.2 A vector is judged on shape, never on bases
+
+`gate.check_entry_vector` makes three counts, each read off a digest or off the record's own
+primer footprints, so a lab that orders its own backbone passes on the same terms as the
+reference:
+
+| Count | What it reads |
+| --- | --- |
+| `entry cassette` | the entry enzyme gives up one piece on the entry overhang and the cloning scar, and reads no site outside it |
+| `donor release` | the external enzyme frees that same piece, so a loaded vector is a donor |
+| `blunt sites` | one blunt site outboard of each releasing cut, inside the windows the primers that read a well leave clear |
+
+It takes the method and not a build: no choice a build makes bears on a vector's shape.
+
+### 5.3 The reference record
+
+`entry_vector` writes one: DMX0001's own entry cassette, the marker swapped to kanamycin by
+§2.3's step, and the two blunt sites put in. It is a reference, not the only molecule that
+passes.
+
+**The 5' site goes upstream of the ribosome binding site.** The parent leaves a 14-base spacer,
+`CCTCTAGAAATAAT` at `[307, 321)`, between the end of its `lac operator` and the start of its
+`RBS`, and the script halves it: `CCTCTAG`, `GTTTAAAC`, `AAATAAT`. `BLUNT_BEFORE` is 7 and is
+counted back from the binding site.
 
 The destination's own placement is unavailable here. It lands in the seven bases between the
-binding site and the start codon, and that start codon is in frame with ccdB 126 bases
-downstream with no binding site annotated of its own — so the spacing is what the toxin's
-expression rides on, and 7 bases is what the depositor left. Measured on the result: the start
-codon still sits 7 bases past the binding site, where the destination's placement puts it 15.
+binding site and the start codon, and that codon is in frame with ccdB 126 bases downstream
+with no binding site of its own — so the spacing is what the toxin's expression rides on.
+Measured on the result: the start codon still sits 7 bases past the binding site, where the
+destination's placement puts it 15.
 
 **The 3' site goes past the 6xHis tag**, at `BLUNT_AFTER`, the same 33 bases past the cassette
 the destination uses. It falls inside the parent's own stop codon and respells it: `TGG TAA` at
 `[828, 834)` becomes `TGG TAG`, the `G` being the blunt site's first base, so the tag still
-terminates. `mbio.translate.translate` reads `W*` either way.
+terminates. `mbio.translate.translate` reads `W*` either way. Every placement inside the spacer
+was measured clean of all seven enzymes, so halving the spacer is a choice and not the only one
+open.
 
-**Neither insertion spells a new site.** `_check_unchanged` compares the result against the
-parent enzyme by enzyme over BsaI, BsmBI, BbsI, PaqCI, PmeI, SrfI and SmaI, and refuses any
-count that moved by anything other than the two PmeI sites. Every placement inside the spacer
-was measured clean, so the halving is a choice and not the only one open.
-
-### 5.2 What no step does, and what is asserted instead
-
-No domestication pass and no marker swap. The four steps those two would have settled are
-asserted on the parent by `_check_parent`, which refuses a parent they do not hold for:
-
-| Asserted | Measured on DMX0001 | Why it is enough |
-| --- | --- | --- |
-| A cassette the external enzyme gives up | `BsaI 362-792 (430 bp) AGGA/TTCC` | the record is a donor already |
-| No blunt site outside that cassette | SrfI 557 F and SmaI 558 F are inside it; PmeI 0 | both leave with ccdB, so the backbone a round throws away carries no chopper |
-| Every internal-enzyme site clear of it | BbsI 4130 F, 4490 F, 4878 R, 5217 R | a released part carries no BbsI but its own stuffer's |
-| The marker that keeps an escaped donor off the plate | one `AmpR` CDS | the destination is KanR, so an intact donor cannot grow under a round's selection |
-
-### 5.3 What the result measures
-
-**5,855 bp circular**, named `DMX-entry`.
+**5,789 bp circular**, named `DMX-entry`.
 
 | | sites |
 | --- | --- |
-| BsaI | 3 — 363 F, 805 R, 1680 R (inside AmpR) |
+| BsaI | 2 — 363 F, 805 R |
 | BsmBI | 2 — 375 R, 793 F |
-| BbsI | 4 — 4146 F, 4506 F, 4894 R, 5233 R |
+| BbsI | 4 — 4080 F, 4440 F, 4828 R, 5167 R |
 | PaqCI | 0 |
 | PmeI | 2 — 314 F, 833 F |
 | SrfI | 1 — 565 F, inside the cassette |
 
-- `BsaI digest` → 370-800 (430 bp) AGGA/TTCC, and `BsmBI digest` the same piece: both pairs cut
-  at 370 and 800, as both pairs cut at 362 and 792 on the parent.
-- `vector.destination_vector(entry, IGGA, cassette=donor_cassette(IGGA))` takes it as a donor
-  and reads `Segment(370, 800)`.
-- `gate._flanks` puts the clear windows at **276..363 and 811..899**, with the two blunt sites at
-  314..322 and 833..841 inside them.
+- Both pairs cut at 370 and 800, giving up the same 430 bp piece on AGGA/TTCC, as both pairs
+  cut at 362 and 792 on the parent.
+- `gate.check_entry_vector` passes all three counts: 430, 430, and two blunt sites "in 277 ..
+  363 or 812 .. 899".
 - `gate._read_by_a_well_primer` is `True`: the LevSeq primers bind at 245 F and 899 R, flanking
   the cassette.
+- `KanR` is at `[1540, 2335)` reverse, with `KanR promoter` at `[2335, 2440)` reverse behind it,
+  and `bench.phenotype.selection_marker` reads it.
+- The parent's four BbsI sites are carried through to 4080, 4440, 4828 and 5167. Nothing
+  domesticates them: no tube this record is cut in holds BbsI, and all four lie outside the
+  cassette, so no released part carries one but its own stuffer's.
 
-### 5.4 The third BsaI site, measured
-
-The parent's third BsaI site is inside `AmpR` and the entry vector keeps it, at **1680**, because
-nothing here domesticates and the marker stays AmpR by design. So BsaI cuts a donor built on this
-record in three places, not two, and the digest leaves:
-
-```text
- 370-800   430 bp  AGGA / TTCC  the cargo
- 800-1675  875 bp  TTCC / ACCG  backbone
-1675-6225 4550 bp  ACCG / AGGA  backbone
-```
-
-`ACCG` is neither cargo overhang nor the reverse complement of either, so the third cut only
-halves the backbone the digest throws away and no fragment it leaves can bridge back to the
-cargo. `synbio.igga.gate` counts cuts per molecule rather than reading the ends, though, and its
-`CUTS = 2` refuses a donor on this record: measured, `check_reaction` on a `Pool("donor", …)`
-holding one returns *"BsaI leaves 1 of 1 donor of round 1 release uncut in the 2 places this
-method cuts them"*. Which of the two moves — the record or the count — is #632's open question.
+**The marker is why the releasing pair is two and not three.** DMX0001 reads a third BsaI site
+at 1664, inside `AmpR`. The swap replaces that coding sequence, so the site leaves with it, and
+`gate._cutting`'s `CUTS = 2` takes a donor built on this record without anything else changing.
+The entry vector keeps the parent's own ccdB payload rather than §5.1's canonical spelling: the
+payload holds ccdB 126 bases past the backbone's start codon and in frame with it, where the
+canonical arms carry no start codon of their own.
 
 ## 6. iGGA runs no counter-selection, by design
 

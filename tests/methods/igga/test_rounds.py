@@ -36,6 +36,7 @@ INTERNAL = "BsaI"
 EXTERNAL = "BbsI"
 CORE_CHOPPER = "SrfI"
 FLANK_CHOPPER = "PmeI"
+ENTRY_ENZYME = "BsmBI"
 
 #: The positions one build fills, the overhang a part enters on, and the cloning scar its 3' end
 #: leaves. Every position carries the method's own stuffers, so one entry overhang is stated.
@@ -96,6 +97,8 @@ def scheme(**changes: Any) -> Scheme:
     fields: dict[str, Any] = {
         "internal_enzyme": INTERNAL,
         "external_enzyme": EXTERNAL,
+        "entry_enzyme": ENTRY_ENZYME,
+        "reserved": (ENTRY_ENZYME,),
         "blunt_enzymes": (CORE_CHOPPER, FLANK_CHOPPER),
         "internal_stuffer_prefix": pad(1) + ENTRY,
         "internal_stuffer_core": core(get_enzyme(INTERNAL), get_enzyme(CORE_CHOPPER)),

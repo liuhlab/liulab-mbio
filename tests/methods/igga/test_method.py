@@ -20,6 +20,7 @@ INTERNAL = "BsaI"
 EXTERNAL = "BbsI"
 CORE_CHOPPER = "SrfI"
 FLANK_CHOPPER = "PmeI"
+ENTRY_ENZYME = "BsmBI"
 ENTRY = "CTCC"
 SCAR = "AGCG"
 
@@ -72,6 +73,8 @@ def scheme(**changes: Any) -> Scheme:
     fields: dict[str, Any] = {
         "internal_enzyme": INTERNAL,
         "external_enzyme": EXTERNAL,
+        "entry_enzyme": ENTRY_ENZYME,
+        "reserved": (ENTRY_ENZYME,),
         "blunt_enzymes": (CORE_CHOPPER, FLANK_CHOPPER),
         "internal_stuffer_prefix": pad(2) + ENTRY,
         "internal_stuffer_core": core(get_enzyme(INTERNAL), get_enzyme(CORE_CHOPPER)),
@@ -154,6 +157,21 @@ def test_a_blunt_enzyme_chopping_nothing_is_refused():
 def test_a_reserved_enzyme_reading_a_stuffer_is_refused():
     with pytest.raises(ValueError, match="enzyme-regions"):
         scheme(reserved=(FLANK_CHOPPER,))
+
+
+def test_an_entry_enzyme_sharing_a_site_with_the_rounds_own_enzymes_is_refused():
+    """A cargo admitted by either of those would cut what the rounds run on."""
+    for named in (INTERNAL, EXTERNAL):
+        with pytest.raises(ValueError, match="entry-enzyme"):
+            scheme(entry_enzyme=named)
+
+
+def test_an_entry_enzyme_no_part_is_kept_clear_of_is_refused():
+    """The entry enzyme is reserved, so a part spells it nowhere and enters its vector whole."""
+    with pytest.raises(ValueError, match="entry-enzyme") as refused:
+        scheme(reserved=())
+
+    assert "reserved" in str(refused.value)
 
 
 def test_an_internal_stuffer_leaving_no_scar_overhang_is_refused():

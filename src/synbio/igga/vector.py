@@ -143,6 +143,44 @@ def donor_cassette(scheme: Scheme = IGGA) -> Cassette:
     )
 
 
+def entry_cassette(scheme: Scheme = IGGA) -> Cassette:
+    """Return the cassette a DMX entry vector gives up when a cargo enters it.
+
+    The method's two external stuffers are the arms of that cassette — the 5' one reads
+    blunt site, external site, entry overhang, and the 3' one reads the same backwards from the
+    cloning scar — and between them sit the entry enzyme's two sites, facing inward, around the
+    counter-selection they leave with. So the piece this gives up is the one `CCDB` kills a well
+    for, and what stays behind is the external stuffers a part is no longer synthesised with.
+
+    Barred outside it is the entry enzyme alone: that is the one enzyme acting in the tube a
+    cargo enters by. The external enzyme and its blunt chopper act when a round releases the
+    loaded vector, and their sites are the arms, inside this cassette on purpose.
+
+    Raises
+    ------
+    ValueError
+        If the entry enzyme does not read exactly the two sites that give the cassette up.
+    """
+    entry = scheme.entry
+    reach = ("TA" * entry.top_cut)[: entry.top_cut - len(entry.site)]
+    bases = (
+        scheme.external_stuffer_5
+        + reach
+        + reverse_complement(entry.site)
+        + CCDB
+        + entry.site
+        + reach
+        + scheme.external_stuffer_3
+    )
+    read = find_sites(SequenceRecord(bases), entry)
+    if len(read) != len(INTERFACE_OVERHANGS["cargo"]):
+        raise ValueError(
+            f"{entry.name} reads {len(read)} site(s) in this entry cassette, where the two that "
+            "admit a cargo are all it may read: name another entry enzyme"
+        )
+    return Cassette(bases, entry, (entry,), "the digest that admits a cargo to a DMX entry vector")
+
+
 def ccdb_cassette(
     cargo: Enzyme, *, scheme: Scheme = IGGA, n_part: bool = True, c_part: bool = True
 ) -> Cassette:

@@ -29,6 +29,7 @@ from synbio.igga.gate import (
     WELL_PRIMERS,
     Verdict,
     check_dmx_vector,
+    check_entry_vector,
     check_library,
     check_reaction,
     final_assembly_reactions,
@@ -36,7 +37,7 @@ from synbio.igga.gate import (
 )
 from synbio.igga.method import IGGA
 from synbio.igga.project import read_build
-from synbio.igga.vector import Cassette
+from synbio.igga.vector import Cassette, entry_cassette
 
 DEMO = Path(__file__).parents[3] / "docs" / "examples" / "ap1-library"
 
@@ -118,6 +119,28 @@ def _codes(barcodes, position, index, code):
     changed = {name: list(found) for name, found in barcodes.items()}
     changed[position][index] = code
     return changed
+
+
+def _entry_vector(broken=""):
+    """An entry-shaped vector: the method's own entry cassette, read by the well primers.
+
+    The arms are the same two external stuffers a destination's cassette is flanked by, so what
+    tells the two apart is only what lies between them.
+    """
+    forward, reverse = WELL_PRIMERS
+    return SequenceRecord(
+        FILLER
+        + forward[:10]
+        + broken
+        + forward[10:]
+        + FILLER[:20]
+        + entry_cassette(IGGA).bases
+        + FILLER[:20]
+        + reverse_complement(reverse)
+        + FILLER,
+        topology="circular",
+        name="entry",
+    )
 
 
 def _dmx_vector(broken=""):
@@ -361,6 +384,24 @@ def test_a_vector_a_primer_no_longer_reads_says_so_rather_than_passing(build):
     )
     assert judged.status == "fail"
     assert "binds it in 0 places" in judged.check.detail
+
+
+def test_an_entry_vector_is_judged_on_shape_and_a_destination_is_not_one(build):
+    """The three counts, and the molecule they tell apart.
+
+    A destination carries an internal stuffer where an entry vector carries the entry pair and
+    the counter-selection, so the enzyme a cargo enters by reads nothing in it. One word for the
+    two is what let a donor be read as a destination.
+    """
+    entry = _entry_vector()
+    judged = check_entry_vector(entry)
+    assert [one.name for one in judged] == ["entry cassette", "donor release", "blunt sites"]
+    assert {one.status for one in judged} == {"pass"}
+
+    refused = check_entry_vector(_dmx_vector(), where="the destination")
+    (named,) = [one for one in refused if one.name == "entry cassette"]
+    assert named.status == "fail"
+    assert f"no cassette for {IGGA.entry.name} to excise" in named.check.detail
 
 
 def test_a_vector_releasing_the_kits_pair_is_one_barcode_ligation_can_mark(build):

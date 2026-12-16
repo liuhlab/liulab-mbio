@@ -69,28 +69,35 @@ def test_pcr_blunt_ii_topo_carries_the_marker_that_goes_in(
     assert [(one.start, one.end) for one in marker.segments] == [(1236, 2031)]
 
 
-def test_the_entry_vector_is_the_parent_plus_two_blunt_sites(dmx0001: SequenceRecord) -> None:
-    """Two insertions of eight bases, and no other site of any enzyme the method names."""
+def test_the_entry_vector_reads_the_cassette_outboard_of_two_blunt_sites(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """Two sites of each enzyme that acts on a donor, and a kanamycin backbone behind them.
+
+    The releasing pair is two and not three: the parent's third lies in the marker, which this
+    record does not carry.
+    """
     from mbio.enzymes import get_enzyme
     from mbio.sites import find_sites
 
     script = _script()
-    made = script.entry_vector(dmx0001)
+    made = script.entry_vector(dmx0001, pcr_blunt_ii_topo)
 
-    assert (len(made), made.topology, made.name) == (5855, "circular", script.ENTRY_NAME)
+    assert (len(made), made.topology, made.name) == (5789, "circular", script.ENTRY_NAME)
     counted = {
         enzyme.name: [(one.start, one.strand.name[0]) for one in find_sites(made, enzyme)]
         for enzyme in (*script.METHOD, get_enzyme("SmaI"))
     }
     assert counted["PmeI"] == [(314, "F"), (833, "F")]
-    assert counted["BsaI"] == [(363, "F"), (805, "R"), (1680, "R")]
+    assert counted["BsaI"] == [(363, "F"), (805, "R")]
     assert counted["BsmBI"] == [(375, "R"), (793, "F")]
-    assert counted["BbsI"] == [(4146, "F"), (4506, "F"), (4894, "R"), (5233, "R")]
+    assert counted["BbsI"] == [(4080, "F"), (4440, "F"), (4828, "R"), (5167, "R")]
     assert (counted["PaqCI"], counted["SrfI"], counted["SmaI"]) == ([], [(565, "F")], [(566, "F")])
+    assert _cds(made, script.MARKER_IN).name == "KanR"
 
 
 def test_the_entry_vectors_blunt_sites_spare_the_binding_site_and_the_stop(
-    dmx0001: SequenceRecord,
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
 ) -> None:
     """The 5' site sits in the spacer ahead of the ribosome binding site, the 3' past the tag.
 
@@ -100,7 +107,7 @@ def test_the_entry_vectors_blunt_sites_spare_the_binding_site_and_the_stop(
     """
     from mbio.translate import translate
 
-    made = _script().entry_vector(dmx0001)
+    made = _script().entry_vector(dmx0001, pcr_blunt_ii_topo)
     binding = next(one for one in made.features if one.type == "RBS")
     start = made.sequence.index("ATG", binding.segments[0].end)
 
@@ -110,37 +117,39 @@ def test_the_entry_vectors_blunt_sites_spare_the_binding_site_and_the_stop(
     assert translate(made.bases(tag.segments[0].end, tag.segments[0].end + 6)) == "W*"
 
 
-def test_the_entry_vector_is_a_donor_the_external_enzyme_opens(dmx0001: SequenceRecord) -> None:
-    """What BsaI frees is the parent's own cassette, on the two overhangs a part carries.
+def test_the_reference_entry_vector_passes_the_shape_the_method_asks_for(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """The three counts a lab's own backbone is held to, on the one this repo ships.
 
-    The chopper aimed at that piece leaves with it: the parent's one SrfI site is inside the
-    cassette, so the backbone a round throws away carries none.
+    The chopper aimed at the piece a round throws away leaves with it: the one SrfI site is
+    inside the cassette, so the backbone carries none.
     """
     from mbio.enzymes import get_enzyme
     from mbio.sites import find_sites
-    from synbio.igga.method import IGGA
-    from synbio.igga.vector import destination_vector, donor_cassette
+    from synbio.igga.gate import check_entry_vector
 
-    made = _script().entry_vector(dmx0001)
-    donor = destination_vector(made, IGGA, cassette=donor_cassette(IGGA))
+    made = _script().entry_vector(dmx0001, pcr_blunt_ii_topo)
+    judged = check_entry_vector(made)
 
-    assert (donor.stuffer.start, donor.stuffer.end) == (370, 800)
-    assert donor.record.sequence == made.sequence
+    assert [one.name for one in judged] == ["entry cassette", "donor release", "blunt sites"]
+    assert {one.status for one in judged} == {"pass"}
+    assert [one.check.value for one in judged] == [430, 430, 2]
     (srfi,) = find_sites(made, get_enzyme("SrfI"))
-    assert made.covers(donor.stuffer, srfi.span)
+    assert made.covers(judged[0].findings[0], srfi.span)
 
 
-def test_a_parent_the_entry_vector_would_have_to_domesticate_is_refused(
-    dmx0001: SequenceRecord,
+def test_a_parent_carrying_its_own_blunt_site_is_refused(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
 ) -> None:
-    """No domestication pass runs, so a parent needing one is named rather than quietly edited."""
+    """Nothing is taken out, so a parent already reading a chopper is named rather than edited."""
     import pytest
 
     from mbio.edits import insert
 
     stray, _ = insert(dmx0001, 3000, "GTTTAAAC")
     with pytest.raises(ValueError, match="PmeI"):
-        _script().entry_vector(stray)
+        _script().entry_vector(stray, pcr_blunt_ii_topo)
 
 
 def test_the_genbank_written_carries_each_feature_colour(tmp_path: Path) -> None:

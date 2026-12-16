@@ -67,9 +67,9 @@ DESCRIPTION = (
 
 ENTRY_NAME = "DMX-entry"
 ENTRY_DESCRIPTION = (
-    "DMX entry vector: DMX0001 (Addgene 247434) with one PmeI site ahead of its ribosome "
-    "binding site and one past its 6xHis tag, and nothing else changed. Built by "
-    "scripts/build_dmx_vector.py"
+    "DMX entry vector, a reference and not the only molecule the method takes: the entry "
+    "cassette of DMX0001 (Addgene 247434) with one PmeI site ahead of the ribosome binding site "
+    "and one past the 6xHis tag, on a KanR backbone. Built by scripts/build_dmx_vector.py"
 )
 
 #: Every enzyme the method names. No step may spell a new site of one of these.
@@ -137,49 +137,50 @@ def rebuild(
     return _annotated(record), changes
 
 
-def entry_vector(parent: SequenceRecord) -> SequenceRecord:
-    """Return the DMX entry vector: the parent plus two blunt sites, and nothing else.
+def entry_vector(parent: SequenceRecord, marker_source: SequenceRecord) -> SequenceRecord:
+    """Return a DMX entry vector: the method's entry cassette on a kanamycin backbone.
 
     A validated part is held here, and a round releases it with the external enzyme and this
-    record's two blunt sites. The parent already carries the releasing pair outboard of a
-    cassette it gives up on the method's two overhangs, so the whole build is where those two
-    blunt sites go: one in the spacer ahead of the ribosome binding site, one past the 6xHis tag.
+    record's two blunt sites. The parent already spells the cassette's inner three quarters —
+    the releasing pair outboard of an entry pair facing inward around ccdB — so the build is the
+    marker and the two blunt sites: one in the spacer ahead of the ribosome binding site, one
+    past the 6xHis tag.
 
-    No domestication pass and no marker swap. What those two steps would have settled is
-    asserted on the parent instead, by `_check_parent`, and the result is held to spelling no
-    site the parent did not spell.
+    This is a reference and not the only molecule that passes. What the method requires is the
+    cassette's shape, which `synbio.igga.gate.check_entry_vector` reads off a record, so a lab
+    ordering its own backbone is held to the same three counts as this one and to nothing else.
 
     Raises
     ------
     ValueError
-        If the parent is not one a part can be held on, or if an insertion spelled a new site.
+        If the parent is not one a cargo can enter, or if the result does not carry the shape.
     """
     _check_parent(parent)
-    binding = _one_binding_site(parent)
-    record, _ = insert(parent, binding.segments[0].start - BLUNT_BEFORE, PMEI_SITE)
+    record = _marked(parent, marker_source)
+    binding = _one_binding_site(record)
+    record, _ = insert(record, binding.segments[0].start - BLUNT_BEFORE, PMEI_SITE)
     record, _ = insert(record, _cassette(record).end + BLUNT_AFTER, PMEI_SITE)
-    _check_unchanged(parent, record)
+    _check_entry(record)
     return _annotated_entry(record)
 
 
 def _check_parent(parent: SequenceRecord) -> None:
-    """Refuse a parent the entry vector would have to edit rather than only insert into.
+    """Refuse a parent that is not one the entry cassette can be read off.
 
-    Four things the build takes rather than makes: the cassette the external enzyme gives up,
-    no blunt site of its own, every internal-enzyme site clear of that cassette, and the marker
-    that keeps an escaped donor off a round's plate.
+    Three things the build takes rather than makes: a cassette the external enzyme gives up,
+    no blunt site outside it, and the marker the swap replaces.
 
     Raises
     ------
     ValueError
-        Naming the first of the four that does not hold.
+        Naming the first of the three that does not hold.
     """
     named = parent.name or "the parent"
     cassette = released_cargo(parent)
     if cassette is None:
         raise ValueError(
             f"{named} gives up no piece on {IGGA.entry_overhang} and {IGGA.scar_overhang}: this "
-            "is not the DMX parent a part is held on"
+            "is not the DMX parent a cargo enters"
         )
     blunt = find_sites(parent, (*IGGA.blunt_for_the_destination, get_enzyme("PmeI"), SHADOWED))
     outside = [one for one in blunt if not parent.covers(cassette, one.span)]
@@ -188,17 +189,6 @@ def _check_parent(parent: SequenceRecord) -> None:
         raise ValueError(
             f"{named} already reads a blunt site outside the cassette it gives up: {where}. The "
             "entry vector puts PmeI in and takes nothing out"
-        )
-    inside = [
-        one
-        for one in find_sites(parent, (IGGA.internal,))
-        if parent.covers(cassette, one.span.start)
-    ]
-    if inside:
-        where = ", ".join(str(one.start) for one in inside)
-        raise ValueError(
-            f"{named} reads {IGGA.internal.name} inside the cassette it gives up, at {where}: a "
-            "part held here would lose its own stuffer to the digest that opens a round"
         )
     _one_cds(parent, MARKER_OUT)
 
@@ -214,23 +204,37 @@ def _one_binding_site(record: SequenceRecord) -> Feature:
     return found[0]
 
 
-def _check_unchanged(parent: SequenceRecord, record: SequenceRecord) -> None:
-    """Refuse a result reading any site the parent did not, bar the two blunt sites put in.
+def _check_entry(record: SequenceRecord) -> None:
+    """Refuse a result the method would not take as an entry vector, on shape and not on bases.
+
+    The same three counts `gate.check_entry_vector` makes, read here so the script never writes
+    a record the pipeline would turn away, and one more the gate has no reason to make: no
+    blunt chopper may read the backbone this record keeps, because a round throws that backbone
+    away and the chopper is what stops it ligating back.
 
     Raises
     ------
     ValueError
-        Naming the first enzyme whose count moved by anything else.
+        Naming the count that failed, in `check_entry_vector`'s own words.
     """
-    for enzyme in (*METHOD, SHADOWED):
-        was = len(find_sites(parent, enzyme))
-        now = len(find_sites(record, enzyme))
-        wanted = was + 2 if enzyme.name == "PmeI" else was
-        if now != wanted:
-            raise ValueError(
-                f"the entry vector reads {now} {enzyme.name} site(s) where the parent read "
-                f"{was}: an insertion spelled one. Move a blunt site"
-            )
+    from synbio.igga.gate import check_entry_vector
+
+    failed = [
+        one.check
+        for one in check_entry_vector(record, scheme=IGGA, where=ENTRY_NAME)
+        if one.status == "fail"
+    ]
+    if failed:
+        raise ValueError("; ".join(one.detail for one in failed))
+    chopper = find_sites(record, (*IGGA.blunt_for_the_destination, SHADOWED))
+    cassette = _cassette(record)
+    stray = [one for one in chopper if not record.covers(cassette, one.span)]
+    if stray:
+        where = ", ".join(f"{one.enzyme.name} at {one.start}" for one in stray)
+        raise ValueError(
+            f"{ENTRY_NAME} reads a blunt chopper outside the cassette it gives up: {where}. The "
+            "backbone a round throws away must carry none"
+        )
 
 
 def _annotated_entry(record: SequenceRecord) -> SequenceRecord:
@@ -516,7 +520,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  marker {marker.name} {at.start}-{at.end} {marker.strand.name.lower()}")
     for change in changes:
         print(f"  {change.enzyme} at {change.position}: {change.before} -> {change.after}")
-    entry = entry_vector(parent)
+    entry = entry_vector(parent, read_record(args.marker_from))
     write_genbank(entry, args.entry_out)
     _check_written(entry, args.entry_out)
     _report(entry, args.entry_out)

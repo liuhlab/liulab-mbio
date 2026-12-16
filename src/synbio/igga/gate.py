@@ -32,9 +32,11 @@ from mbio.sequence import (
 from mbio.sites import CutSite, find_sites, released
 from mbio.translate import stop_codons
 from synbio import dmx
+from synbio.igga.method import IGGA, Scheme
 from synbio.igga.parts import barcode_rules
 from synbio.igga.project import Build
 from synbio.igga.stages import LIGASE, LIGASE_BUFFER
+from synbio.igga.vector import destination_vector, entry_cassette, released_cargo
 
 #: What stands behind a check: a domain object `mbio` already returns, so `plot` can draw
 #: a failure on the record it occurred in. No finding type of its own.
@@ -398,25 +400,123 @@ def check_dmx_vector(
     where
         What to call this vector in a message.
     """
-    external = build.scheme.external
-    chain = _barcode_chain(vector, build, where)
+    return (
+        _blunt_sites(vector, build.scheme, annealing, where),
+        _barcode_chain(vector, build, where),
+    )
+
+
+def check_entry_vector(
+    vector: SequenceRecord,
+    *,
+    scheme: Scheme = IGGA,
+    annealing: Sequence[str] = WELL_PRIMERS,
+    where: str = "the DMX entry vector",
+) -> tuple[Judgement, ...]:
+    """Judge a DMX entry vector on the shape the method needs of it, not on its bases.
+
+    The method owns the cassette between and including the two blunt sites; the backbone outside
+    it is the lab's, and a lab that orders its own has to be able to pass. So nothing here
+    compares bases: the entry pair is read off a digest, the releasing pair off another, and the
+    blunt sites off the windows the primers that read a well leave clear.
+
+    Three counts. A cargo enters by the entry enzyme, whose two sites face inward around the
+    counter-selection they leave with. The external enzyme then frees that same piece, which is
+    what makes a loaded vector a donor rather than a plasmid with a cargo in it. And one blunt
+    site sits outboard of each releasing cut, where it strips the backbone of the overhangs that
+    would let it recapture its own cargo.
+
+    Parameters
+    ----------
+    vector
+        The entry vector, as the lab holds it, loaded or not.
+    scheme
+        The method, which names the enzymes and the two overhangs a cargo carries. A vector is
+        judged against the method and not against a build: no choice of one bears on its shape.
+    annealing
+        What each primer that reads a well anneals to, 5' to 3'.
+    where
+        What to call this vector in a message.
+    """
+    return (
+        _admits_a_cargo(vector, scheme, where),
+        _releases_a_cargo(vector, scheme, where),
+        _blunt_sites(vector, scheme, annealing, where),
+    )
+
+
+def _admits_a_cargo(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgement:
+    """Whether the entry enzyme opens this vector on the two overhangs a cargo carries."""
+    entry = scheme.entry
+    try:
+        admitted = destination_vector(vector, scheme, cassette=entry_cassette(scheme))
+    except ValueError as refused:
+        return Judgement(
+            Check("entry cassette", "fail", 0, f"{where}: {refused}"),
+            where,
+        )
+    return Judgement(
+        Check(
+            "entry cassette",
+            "pass",
+            admitted.stuffer.end - admitted.stuffer.start,
+            f"{entry.name} gives up {_printed(vector, admitted.stuffer)} of {where} on "
+            f"{scheme.entry_overhang} and {scheme.scar_overhang}, the pair a cargo carries",
+        ),
+        where,
+        (admitted.stuffer,),
+    )
+
+
+def _releases_a_cargo(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgement:
+    """Whether the external enzyme frees the same piece, so a loaded vector is a donor."""
+    freed = released_cargo(vector, scheme)
+    return Judgement(
+        Check(
+            "donor release",
+            "pass" if freed is not None else "fail",
+            0 if freed is None else freed.end - freed.start,
+            f"{scheme.external.name} frees {_printed(vector, freed)} of {where} on the same "
+            "pair, so a loaded one is a donor a round releases a part from"
+            if freed is not None
+            else f"{scheme.external.name} frees no piece of {where} on "
+            f"{scheme.entry_overhang} and {scheme.scar_overhang}: a cargo could enter it and "
+            "never come out",
+        ),
+        where,
+        () if freed is None else (freed,),
+    )
+
+
+def _blunt_sites(
+    vector: SequenceRecord, scheme: Scheme, annealing: Sequence[str], where: str
+) -> Judgement:
+    """Whether each blunt site beside the cassette sits where a well can still be read.
+
+    The method asks for one blunt site outboard of each site the external enzyme reads, and says
+    no more. Reading a well amplifies the cassette whole with one primer pair, so a blunt site in
+    either primer's footprint leaves that well no product and no verdict either, which no other
+    check would say. The bases such a site may take are therefore read off this record, never
+    stated: each primer's footprint and the releasing cut it faces bound them.
+
+    Only the blunt sites beside the cassette are judged. One inside the cargo is the part's own,
+    and one elsewhere in the backbone reaches no primer.
+    """
+    external = scheme.external
     flanks, missing = _flanks(vector, external, annealing)
     if missing:
-        return (
-            Judgement(
-                Check(
-                    "blunt sites",
-                    "fail",
-                    0,
-                    f"nothing in {where} says where a blunt site may sit: {missing}",
-                ),
-                where,
+        return Judgement(
+            Check(
+                "blunt sites",
+                "fail",
+                0,
+                f"nothing in {where} says where a blunt site may sit: {missing}",
             ),
-            chain,
+            where,
         )
     judged: list[CutSite] = []
     stray: list[tuple[CutSite, Segment]] = []
-    for site in find_sites(vector, build.scheme.blunt):
+    for site in find_sites(vector, scheme.blunt):
         for flank, clear in flanks:
             if not _meets(vector, flank, site.span):
                 continue
@@ -429,22 +529,19 @@ def check_dmx_vector(
         f"{one.enzyme.name} at {_printed(vector, one.span)}, outside {_printed(vector, clear)}"
         for one, clear in stray
     )
-    return (
-        Judgement(
-            Check(
-                "blunt sites",
-                "pass" if not stray else "fail",
-                len(judged),
-                f"{counted(len(judged), 'blunt site')} beside {where}'s cassette, each "
-                f"between a {external.name} site and the primer that reads a well, in {spans}"
-                if not stray
-                else f"{where} has {counted(len(stray), 'blunt site')} outside the bases a "
-                f"{external.name} site and the primer that reads a well leave clear: {named}",
-            ),
-            where,
-            tuple(one for one, _ in stray),
+    return Judgement(
+        Check(
+            "blunt sites",
+            "pass" if not stray else "fail",
+            len(judged),
+            f"{counted(len(judged), 'blunt site')} beside {where}'s cassette, each "
+            f"between a {external.name} site and the primer that reads a well, in {spans}"
+            if not stray
+            else f"{where} has {counted(len(stray), 'blunt site')} outside the bases a "
+            f"{external.name} site and the primer that reads a well leave clear: {named}",
         ),
-        chain,
+        where,
+        tuple(one for one, _ in stray),
     )
 
 
