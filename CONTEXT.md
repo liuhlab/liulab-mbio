@@ -808,7 +808,7 @@ _Package_: synbio
 ### Barcode ligation
 
 One of the two marking routes **DMX** reads a well back on, and the one the **barcode kit** marks.
-An aliquot of each picked well moves into the 1536-well barcoding plate, and four barcodes are
+An aliquot of each picked well moves into the 1536-well **barcoding plate**, and four barcodes are
 ligated into the construct there, one from each kit group. Three groups' marks factorise where the
 well sits and the fourth is the plate's own, poured across every well from one reservoir, so 24
 barcodes a group address more than 330,000 wells. A well is called above 150 reads; the route
@@ -833,6 +833,19 @@ of wells want many thermocyclers, and nothing published prices it or says where 
 other. Each index plate is pooled alone and nothing is grouped. A library **build** may name
 both routes, which writes a page for each; the bench still does one.
 _Avoid_: Route B, indexing PCR, barcode PCR
+### Barcoding plate
+
+The 1536-well plate **DMX**'s barcode ligation route marks its wells on, and the last plate that
+route pours. One well holds the lysate drawn from one picked colony, the four **barcode kit**
+barcodes its address names, water and master mix; it ends holding one barcoded construct whose
+four barcodes chain head to tail. The address is arithmetic rather than a recorded draw: three
+marks factorise where the well sits, one from each of three kit groups, and the fourth is the
+plate's own mark, added across every well of it from one reservoir. Colonies are picked into
+384-well plates, which one acoustic transfer compresses into this one — at most four of them, and
+fewer wherever fewer are left or a grouped **fragment count** fills fewer. A barcoding plate is
+pooled and amplified whole, so every well on it competes with every other for reads, which is why
+a read may give each fragment count plates of its own.
+_Avoid_: lysate plate, compression plate, barcode plate (the **barcode kit**'s own entry)
 _Package_: synbio
 
 ### iGGA
