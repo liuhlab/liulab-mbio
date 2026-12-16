@@ -328,7 +328,7 @@ def test_the_ligation_route_lyses_every_well_before_a_barcode_goes_in():
     assert f"{method.LYSIS_SECONDS // 60} minutes" in said
     assert method.SEAL_CATALOG in said
     assert lysis.timers == (Timer("Lysis", method.LYSIS_SECONDS),)
-    assert "lysate" in " ".join(one.text for one in lysis.expectations)
+    assert "lysate" in " ".join(one.text for one in lysis.expectations).lower()
     # The bath is sealed shut and the barcodes go in afterwards, so the plate is sealed twice.
     assert [line for line in lysis.instructions if "Seal" in line]
     assert [line for line in barcoding((method.Design("one", 2),)).instructions if "Seal" in line]
