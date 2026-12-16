@@ -805,6 +805,36 @@ makes them the two ways of a **choice**.
 _Avoid_: validation threshold, QC cutoff, validation level, Route A, Route B
 _Package_: synbio
 
+### Barcode ligation
+
+One of the two marking routes **DMX** reads a well back on, and the one the **barcode kit** marks.
+An aliquot of each picked well moves into the 1536-well barcoding plate, and four barcodes are
+ligated into the construct there, one from each kit group. Three groups' marks factorise where the
+well sits and the fourth is the plate's own, poured across every well from one reservoir, so 24
+barcodes a group address more than 330,000 wells. A well is called above 150 reads; the route
+states no mark below that, so it has no warn band and a well read more thinly carries no verdict.
+Its cost is fixed, paid once whatever the library's size, so each design's share falls the more
+designs a run reads. Marking needs no thermocycler: a whole plate ligates in one incubator. The
+plate is pooled and amplified whole, which is why a read may give each **fragment count** plates
+of its own.
+_Avoid_: Route A, DMX barcoding, barcode tagging (**index PCR** is the other route)
+_Package_: synbio
+
+### Index PCR
+
+The other marking route **DMX** reads a well back on, and the one that marks by amplifying rather
+than ligating. A sample of each picked well goes into a 96-well index plate, where one barcoded
+primer pair amplifies it, so both marks land on the amplicon itself. A well's place in the plate
+names its forward mark and the plate names the reverse, so 96 of each reach 9,216 wells on 192
+primers a lab holds. Those sequences are not shipped, and only this route names the plate holding
+them. A well is called above 20 reads and still carries a verdict at 10, warning between the two —
+a band **barcode ligation** has none of. Every well is its own thermocycled reaction, so thousands
+of wells want many thermocyclers, and nothing published prices it or says where it overtakes the
+other. Each index plate is pooled alone and nothing is grouped. A library **build** may name
+both routes, which writes a page for each; the bench still does one.
+_Avoid_: Route B, indexing PCR, barcode PCR
+_Package_: synbio
+
 ### iGGA
 
 The pooled experiment built from the parts DAD-GGA-DMX synthesised: **rounds** of Golden Gate,
