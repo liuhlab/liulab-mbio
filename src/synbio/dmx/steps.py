@@ -69,23 +69,23 @@ from synbio.dmx.method import (
 LIGATION_ENZYME = "BsaI"
 
 
-def barcode_ligation_pieces(designs: Sequence[Design]) -> int:
-    """Return the pieces the deepest barcode ligation on a plate joins.
+def barcode_ligation_pieces() -> int:
+    """Return the pieces one barcode ligation joins: one barcode a kit group, and the design.
 
-    One barcode from each kit group closes a circle round the design, and the design is counted
-    at the pieces it was built from, so the design that was hardest to join sets the number and
-    no well on the plate is cycled for less than it needs.
+    A well holds one colony's lysate, so its design is a single closed plasmid however many
+    fragments built it, and that plasmid is the piece shutting the circle the kit's barcodes
+    chain across. Every well of every plate joins the same count, which is the kit's.
 
     Examples
     --------
-    >>> barcode_ligation_pieces((Design("a", 2), Design("b", 3)))
-    7
+    >>> barcode_ligation_pieces()
+    5
     """
-    return GROUPS + max(one.fragments for one in designs)
+    return GROUPS + 1
 
 
-def barcode_ligation_program(designs: Sequence[Design]) -> ThermocyclerProgram:
-    """Return the cycling one plate of barcode ligations runs.
+def barcode_ligation_program() -> ThermocyclerProgram:
+    """Return the cycling every barcode ligation runs.
 
     The reaction is a Golden Gate, so the cycling is `mbio.bench.goldengate`'s, tiered on the
     piece count and carrying the manufacturer's own protocol as its citation. Nothing about it
@@ -93,10 +93,10 @@ def barcode_ligation_program(designs: Sequence[Design]) -> ThermocyclerProgram:
 
     Examples
     --------
-    >>> [stage.cycles for stage in barcode_ligation_program((Design("a", 2),)).stages]
+    >>> [stage.cycles for stage in barcode_ligation_program().stages]
     [30, 1]
     """
-    return assembly_program(get_enzyme(LIGATION_ENZYME), fragments=barcode_ligation_pieces(designs))
+    return assembly_program(get_enzyme(LIGATION_ENZYME), fragments=barcode_ligation_pieces())
 
 
 def chances(designs: Sequence[Design]) -> tuple[str, ...]:
@@ -264,7 +264,7 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
                 f"{WATER_UL:g} µL water and {MASTERMIX_UL:g} µL master mix.",
                 "Seal the plate, spin it down, and run the program below.",
             ),
-            programs=(barcode_ligation_program(one.designs),),
+            programs=(barcode_ligation_program(),),
             expected=(
                 "One barcoded construct a well, carrying four barcodes chained head to tail.",
             ),
@@ -273,9 +273,8 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
                 "name the well and the fourth goes across the whole plate from a reservoir.",
                 "The kit's sequences are not shipped. Read them from the copy you hold.",
                 f"The cycling is the one the ligase master mix publishes for "
-                f"{counted(barcode_ligation_pieces(one.designs), 'piece')}, which is what this "
-                f"well joins: one barcode a group, and the design at the pieces it took to "
-                "build.",
+                f"{counted(barcode_ligation_pieces(), 'piece')}, which is what this well joins: "
+                "one barcode a group, and the colony's own plasmid closing the circle.",
             ),
         ),
         _sequencing_step(
