@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "58176aa6ba85cae6",
+  "key": "2f5c8c7a3e77e584",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -2408,7 +2408,7 @@
     },
     {
       "title": "Cargo creation",
-      "key": "e017ae5e5d82191e",
+      "key": "63ae4bf1cd09828f",
       "summary": "Pull every block out of the ordered pool and close each one's cargo into the vector for the position it fills, one archived well a design.",
       "overview": {},
       "highlights": [],
@@ -3214,19 +3214,19 @@
           ]
         },
         {
-          "title": "Assemble each cargo into its position's destination, from its 1 to 5 pieces",
+          "title": "Assemble each cargo into the block vector, from its 1 to 5 pieces",
           "key": "assemble-cargo",
           "section": "Close each cargo into its vector",
           "instructions": [
             "Open DMX-iGGA (block-vector-1.dna) with BbsI and SrfI, the digest a round opens the library with, and clean each up.",
-            "Set up one assembly a well, holding that block's own PCR2 pieces, the opened destination of the position that block fills, and nothing from another well.",
+            "Set up one assembly a well, holding that block's own PCR2 pieces, the opened block vector, and nothing from another well.",
             "Transform, plate on 50 µg/mL kanamycin, and pick one colony a block."
           ],
           "cautions": [],
           "notes": [
             "BsmBI cuts each oligo back to its fragment, so the primer sites, the recognition sites and the padding all stay outside the cargo.",
             "The table is sized at the most pieces any block takes, so one master mix covers the plate; a well with fewer pieces fills fewer of its DNA rows.",
-            "A part enters on its own position's entry overhang, so there is one destination a position. They are one vector differing in the 4 bases of that overhang; a block put in the wrong one cannot close."
+            "Every part enters on the same 4 bases, AGGA, so one block vector takes every block whatever position it fills."
           ],
           "tables": [
             {
@@ -3418,7 +3418,7 @@
           ],
           "gels": [],
           "expected": [
-            "72 plasmids, one a block: its position's destination carrying that block's cargo, 83 to 1,099 bp of it.",
+            "72 plasmids, one a block: the block vector carrying that block's cargo, 83 to 1,099 bp of it.",
             "Each cargo reads: the overhang its part enters on, its coding bases, the internal stuffer, its barcode, and the TTCC cloning scar. The external stuffers parts.tsv spells either side of it are the destination's own bases."
           ],
           "calculator": null,
@@ -3500,7 +3500,7 @@
     },
     {
       "title": "Cargo validation: barcode ligation",
-      "key": "8c4008052e322782",
+      "key": "c7242723a9d8b0a1",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -3575,7 +3575,7 @@
           "supplier": "Greiner",
           "catalog": "782270",
           "storage": "",
-          "amount": "1, one a 4 picked plates",
+          "amount": "1, one picked plate each",
           "note": "",
           "contains": [],
           "rules": [],
@@ -7229,7 +7229,7 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "288 wells of lysate, up to 4 picked plates to one."
+            "288 wells of lysate, one picked plate each."
           ],
           "calculator": null,
           "troubleshooting": [],
@@ -7248,7 +7248,7 @@
           "notes": [
             "The address is worked out from where the well is, not looked up: three groups name the well and the fourth goes across the whole plate from a reservoir.",
             "The kit's sequences are not shipped. Read them from the copy you hold.",
-            "The cycling is the one the ligase master mix publishes for 9 pieces, which is what this well joins: one barcode a group, and the design at the pieces it took to build."
+            "The cycling is the one the ligase master mix publishes for 5 pieces, which is what this well joins: one barcode a group, and the colony's own plasmid closing the circle."
           ],
           "tables": [],
           "programs": [
@@ -7259,14 +7259,14 @@
                     {
                       "label": "Digest",
                       "temperature_c": 37.0,
-                      "seconds": 300,
+                      "seconds": 60,
                       "delta_c": null,
                       "citation": null
                     },
                     {
                       "label": "Ligate",
                       "temperature_c": 16.0,
-                      "seconds": 300,
+                      "seconds": 60,
                       "delta_c": null,
                       "citation": null
                     }
@@ -11946,7 +11946,7 @@
     },
     {
       "title": "Library assembly in rounds",
-      "key": "ae84a79ef5760f58",
+      "key": "0531d99970f1cdaa",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -11957,7 +11957,7 @@
         "Opened with": "BbsI-HF (R3539)",
         "Released with": "BsaI-HFv2 (R3733)",
         "Blunt enzymes": "SrfI and PmeI",
-        "Entry overhangs": "AGGA, AGGA and AGGA",
+        "Entry overhang": "AGGA",
         "Cloning scar": "TTCC",
         "Barcode": "11 bp, block 41 bp",
         "Codon usage": "human",
@@ -15553,7 +15553,7 @@
       {
         "item": "1536-well barcoding plate",
         "quantity": null,
-        "unit": "1, one a 4 picked plates",
+        "unit": "1, one picked plate each",
         "key": "782270",
         "charge": "",
         "headroom": "",
