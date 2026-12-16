@@ -342,7 +342,7 @@ def test_the_lysis_step_places_the_figure_that_disagrees_with_the_protocol_text(
     assert "20 minutes" in note.text
     assert "95 °C" in note.text
     assert note.citation == Citation("Qian SI", "Day 4.1")
-    assert note.citation.source in method.SOURCES
+    assert "Qian SI" in method.SOURCES
 
 
 def test_the_barcode_ligation_cycles_on_the_five_pieces_every_well_joins():
