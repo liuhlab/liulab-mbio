@@ -11,17 +11,14 @@ run and this module holds none.
 from collections import Counter
 from collections.abc import Sequence
 
-from mbio.bench.goldengate import assembly_program
 from mbio.bench.readback import clean_colony_chance
 from mbio.checks import counted
-from mbio.enzymes import get_enzyme
 from mbio.protocol.model import (
     Citation,
     Figure,
     Note,
     Plate,
     Step,
-    ThermocyclerProgram,
     Timer,
     Transfer,
     Troubleshooting,
@@ -58,46 +55,13 @@ from synbio.dmx.method import (
     WELL_UL,
     Design,
     Validation,
+    barcode_ligation_pieces,
+    barcode_ligation_program,
     index_pcr_program,
     index_pcr_reaction,
     sampling,
     selected_on,
 )
-
-#: The enzyme the barcode ligation runs, which is the one the kit's barcodes and the DMX vector
-#: both carry. ``docs/research/synthesis-and-assembly-barcode-kit.md``.
-LIGATION_ENZYME = "BsaI"
-
-
-def barcode_ligation_pieces() -> int:
-    """Return the pieces one barcode ligation joins: one barcode a kit group, and the design.
-
-    A well holds one colony's lysate, so its design is a single closed plasmid however many
-    fragments built it, and that plasmid is the piece shutting the circle the kit's barcodes
-    chain across. Every well of every plate joins the same count, which is the kit's.
-
-    Examples
-    --------
-    >>> barcode_ligation_pieces()
-    5
-    """
-    return GROUPS + 1
-
-
-def barcode_ligation_program() -> ThermocyclerProgram:
-    """Return the cycling every barcode ligation runs.
-
-    The reaction is a Golden Gate, so the cycling is `mbio.bench.goldengate`'s, tiered on the
-    piece count and carrying the manufacturer's own protocol as its citation. Nothing about it
-    is this method's: cycling reads the same whoever ligates.
-
-    Examples
-    --------
-    >>> [stage.cycles for stage in barcode_ligation_program().stages]
-    [30, 1]
-    """
-    return assembly_program(get_enzyme(LIGATION_ENZYME), fragments=barcode_ligation_pieces())
-
 
 def chances(designs: Sequence[Design]) -> tuple[str, ...]:
     """Return one line a fragment count: how many designs it covers, and each one's chance.

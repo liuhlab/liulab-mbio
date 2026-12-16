@@ -325,7 +325,7 @@ def test_the_barcode_ligation_cycles_on_the_five_pieces_every_well_joins():
     assert [stage.cycles for stage in few[0].stages] == [30, 1]
     assert [one.seconds for one in few[0].stages[0].incubations] == [60, 60]
     assert many[0] == few[0]
-    assert steps.barcode_ligation_pieces() == kit.GROUPS + 1
+    assert method.barcode_ligation_pieces() == kit.GROUPS + 1
 
 
 def test_the_barcode_ligations_cycling_names_the_protocol_it_was_read_from():
