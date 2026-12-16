@@ -71,8 +71,8 @@ library/library-read-primers.tsv
 
 Read that line first. 72 parts in three lists make 13,824 constructs. Every list enters on the
 same `AGGA` overhang and every part leaves the same `TTCC` scar, which is what lets one vector
-hold every block and lets you swap the order of the domains. The 48 changes in `changes.tsv` are
-what you pay for it.
+hold every block and lets you swap the order of the domains. What you pay for it is the 48 part
+ends `changes.tsv` lists, 50 substituted residues between them.
 
 A round opens the library with BbsI and releases one part list with BsaI, in separate tubes,
 then ligates, electroporates and preps the result as the next round's destination. A 34 bp
