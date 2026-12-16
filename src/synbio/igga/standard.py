@@ -608,7 +608,7 @@ def _settle(
         If no set satisfies the rules at once.
     """
     joins = _joiner(enzyme, avoid, min_distance, allow_uniform)
-    fixed = [sites[index].pinned is not None for index in order]
+    by_hand = [sites[index].pinned is not None for index in order]
     floor = [0] * (len(order) + 1)
     for at in reversed(range(len(order))):
         floor[at] = floor[at + 1] + options[order[at]].readings[0].cost
@@ -622,13 +622,13 @@ def _settle(
         if at == len(order):
             best, lowest = list(taken), running
             return
-        against = (
-            [one for one, held in zip(taken, fixed[:at], strict=True) if not held]
-            if fixed[at]
+        apart_from = (
+            [one for one, pinned in zip(taken, by_hand[:at], strict=True) if not pinned]
+            if by_hand[at]
             else taken
         )
         for reading in options[order[at]].readings:
-            if joins(reading.overhang, against):
+            if joins(reading.overhang, apart_from):
                 taken.append(reading.overhang)
                 walk(at + 1, taken, running + reading.cost)
                 taken.pop()

@@ -480,21 +480,21 @@ def _barcode_chain(vector: SequenceRecord, build: Build, where: str) -> Judgemen
             where,
         )
     design = pieces[0]
-    off = () if design.left_overhang == head else tuple(build.positions)
+    unmarkable = () if design.left_overhang == head else tuple(build.positions)
     return Judgement(
         Check(
             "barcode chain",
-            "pass" if not off else "fail",
-            len(build.positions) - len(off),
+            "pass" if not unmarkable else "fail",
+            len(build.positions) - len(unmarkable),
             f"{where} releases the design at {counted(len(build.positions), 'position')} on "
             f"{head} and {tail}, the pair the kit's barcode chain closes on"
-            if not off
-            else f"{where} releases the design at {counted(len(off), 'position')} on "
+            if not unmarkable
+            else f"{where} releases the design at {counted(len(unmarkable), 'position')} on "
             f"{design.left_overhang} and {tail}, where the kit's barcode chain closes on {head}, "
-            f"so barcode ligation marks none of them: {', '.join(off)}",
+            f"so barcode ligation marks none of them: {', '.join(unmarkable)}",
         ),
         where,
-        () if not off else (Segment(design.start, design.end),),
+        () if not unmarkable else (Segment(design.start, design.end),),
     )
 
 
