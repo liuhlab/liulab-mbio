@@ -20,7 +20,7 @@ a method's name, which inverts the package boundary. The grouping belongs in thi
 note can sit under two headings at once. Within the directory, a note in a family takes the
 family's name as a prefix, so `ls` clusters it at no cost.
 
-Forty-one notes, under ten headings. Three of them earn a second heading, listed at the end.
+Forty-two notes, under ten headings. Four of them earn a second heading, listed at the end.
 
 ## Shipped data and where it came from
 
@@ -72,6 +72,7 @@ Forty-one notes, under ten headings. Three of them earn a second heading, listed
 | [`protein-library-assembly.md`](protein-library-assembly.md) | the published method behind the pipeline, its numbers measured from the supplement, and its licence |
 | [`ap1-demo-project.md`](ap1-demo-project.md) | one real build specified end to end, so the pipeline had something concrete to build toward |
 | [`synthesis-and-assembly-entry-overhang.md`](synthesis-and-assembly-entry-overhang.md) | the fidelity scores and the split's clash rates behind giving every position one entry overhang, and what neither of them measures |
+| [`cargo-site-freedom.md`](cargo-site-freedom.md) | which enzymes a cargo must carry no site of, reaction by reaction and tube by tube, and why moving the stuffers into the vector does not excuse one |
 
 ## Reading a library back
 
@@ -80,6 +81,7 @@ Forty-one notes, under ten headings. Three of them earn a second heading, listed
 | [`route-choice.md`](route-choice.md) | how a reader picks between barcode ligation and index PCR, or neither, and what a run that reads nothing back holds |
 | [`route-b-index-pcr.md`](route-b-index-pcr.md) | the per-well numbers of LevSeq's index PCR, the one stage the bench-numbers inventory left out |
 | [`route-b-index-primers.md`](route-b-index-primers.md) | where the index primers bind and what marks a well, against a premise that turned out wrong |
+| [`cargo-site-freedom.md`](cargo-site-freedom.md) | why barcode ligation cannot read back a design whose cargo carries a BsaI site, measured |
 
 ## Judging a sequencing read
 
@@ -113,7 +115,7 @@ Forty-one notes, under ten headings. Three of them earn a second heading, listed
 | [`dnachisel-evaluation.md`](dnachisel-evaluation.md) | what DnaChisel and the Edinburgh Genome Foundry stack would replace here, and why little of it is worth adopting |
 | [`gantt-conventions.md`](gantt-conventions.md) | whether a ready convention charts a protocol whose durations are mostly unknown |
 
-## Three notes that belong under two headings
+## Four notes that belong under two headings
 
 This is the reason the directory has no subdirectories: a tree makes you pick one, and an index
 lists a note twice for nothing.
@@ -123,3 +125,5 @@ lists a note twice for nothing.
 - [`synthesis-and-assembly-barcode-kit.md`](synthesis-and-assembly-barcode-kit.md) is shipped
   data, and it is also how a well is marked for reading back.
 - [`figure-sources.md`](figure-sources.md) is about drawing, and it is also about the library.
+- [`cargo-site-freedom.md`](cargo-site-freedom.md) is what the library method asks of a cargo, and
+  it is also what barcode ligation does to one that does not comply.
