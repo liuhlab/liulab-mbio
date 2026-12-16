@@ -3,7 +3,7 @@
 import pytest
 
 from mbio.bench.readback import reformat
-from mbio.protocol.model import Citation, Step, Well
+from mbio.protocol.model import Citation, Step, Timer, Well
 from synbio.dmx import kit, method, steps
 
 KIT = """name\tgroup\tindex\toverhang5\tumi\toverhang3\tfinal_seq
@@ -315,6 +315,34 @@ def barcoding(designs) -> Step:
     """Return the step that barcodes every well of a plate in lysate."""
     made = steps.validation_steps(sized(method.ROUTE_LIGATION, designs, 0))
     return next(step for step in made if step.key == "barcode-wells")
+
+
+def test_the_ligation_route_lyses_every_well_before_a_barcode_goes_in():
+    """The route's material is lysate, so the page carries the step that makes it."""
+    made = steps.validation_steps(sized(method.ROUTE_LIGATION, (method.Design("one", 2),), 0))
+    keys = [step.key for step in made]
+    assert keys[keys.index("compress-plates") + 1 : keys.index("barcode-wells")] == ["lyse-wells"]
+    lysis = made[keys.index("lyse-wells")]
+    said = " ".join(lysis.instructions)
+    assert f"{method.LYSIS_C:g} °C water bath" in said
+    assert f"{method.LYSIS_SECONDS // 60} minutes" in said
+    assert method.SEAL_CATALOG in said
+    assert lysis.timers == (Timer("Lysis", method.LYSIS_SECONDS),)
+    assert "lysate" in " ".join(one.text for one in lysis.expectations)
+    # The bath is sealed shut and the barcodes go in afterwards, so the plate is sealed twice.
+    assert [line for line in lysis.instructions if "Seal" in line]
+    assert [line for line in barcoding((method.Design("one", 2),)).instructions if "Seal" in line]
+
+
+def test_the_lysis_step_places_the_figure_that_disagrees_with_the_protocol_text():
+    """A reader with the figure open sees a shorter, cooler lysis, so the page says so."""
+    made = steps.validation_steps(sized(method.ROUTE_LIGATION, (method.Design("one", 2),), 0))
+    lysis = next(step for step in made if step.key == "lyse-wells")
+    note = next(one for one in lysis.noted if "figure" in one.text)
+    assert "20 minutes" in note.text
+    assert "95 °C" in note.text
+    assert note.citation == Citation("Qian SI", "Day 4.1")
+    assert note.citation.source in method.SOURCES
 
 
 def test_the_barcode_ligation_cycles_on_the_five_pieces_every_well_joins():
