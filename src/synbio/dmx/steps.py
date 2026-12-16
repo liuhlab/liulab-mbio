@@ -43,6 +43,8 @@ from synbio.dmx.method import (
     INDEX_WELLS,
     INVERT_SECONDS,
     LYSATE_UL,
+    LYSIS_C,
+    LYSIS_SECONDS,
     MASTERMIX_UL,
     PICKED_WELLS,
     PICKER,
@@ -50,6 +52,7 @@ from synbio.dmx.method import (
     ROUTE_INDEX_PCR,
     ROUTE_LIGATION,
     SAMPLE_UL,
+    SEAL_CATALOG,
     WATER_UL,
     WELL_UL,
     Design,
@@ -201,7 +204,7 @@ def _pick_step(one: Validation) -> Step:
 
 
 def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Step, ...]:
-    """Compress into 1536, barcode in lysate, then pool and sequence."""
+    """Compress into 1536, lyse every well, barcode in the lysate, then pool and sequence."""
     moves = one.compressions
     return (
         Step(
@@ -214,7 +217,33 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
             ),
             timers=(Timer("Plates inverted", INVERT_SECONDS),),
             transfers=moves,
-            expected=(f"{one.wells} wells of lysate, {plates_pooled(one)}.",),
+            expected=(f"{one.wells} wells of culture, {plates_pooled(one)}.",),
+        ),
+        Step(
+            "Seal the plate and lyse every well",
+            key="lyse-wells",
+            instructions=(
+                f"Seal the plate with aluminium foil ({SEAL_CATALOG}), then vacuum-seal it in "
+                "a bag.",
+                f"Hold the bagged plate in a {LYSIS_C:g} °C water bath for "
+                f"{LYSIS_SECONDS // 60} minutes.",
+                "Let the plate come back to room temperature, then take it out of the bag and "
+                "peel the foil off.",
+            ),
+            timers=(Timer("Lysis", LYSIS_SECONDS),),
+            expected=(
+                f"Lysate in all {one.wells} wells, each well's volume unchanged and the foil "
+                "unbroken.",
+            ),
+            notes=(
+                Note(
+                    "The published figure shows a shorter, cooler lysis than the protocol text "
+                    "this page follows: 20 minutes in its caption and 95 °C in its icon.",
+                    citation=Citation("Qian SI", "Day 4.1"),
+                ),
+                "The bag is what keeps the bath out of the wells, and the foil what keeps the "
+                "wells apart.",
+            ),
         ),
         Step(
             "Barcode each well in lysate",
@@ -225,7 +254,7 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
                 "address that well's position gives.",
                 f"Make each well up to {WELL_UL:g} µL with {BARCODE_UL:g} µL barcodes, "
                 f"{WATER_UL:g} µL water and {MASTERMIX_UL:g} µL master mix.",
-                "Seal the plate, spin it down, and run the program below.",
+                "Seal the plate with fresh foil, spin it down, and run the program below.",
             ),
             programs=(barcode_ligation_program(),),
             expected=(
