@@ -1,10 +1,14 @@
-"""What the destination's rebuild reads off its two parents.
+"""What the two rebuilds read off their parents, and what the entry vector's two cuts leave.
 
-The rebuild itself runs under `pixi run examples-check`, which is a step of the `docs` CI job
-rather than of the gate. These are the parents' side of that promise: the two tracked GenBank
-files carry the bases, the topology and the one coding sequence each that
+The rebuilds themselves run under `pixi run examples-check`, which is a step of the `docs` CI
+job rather than of the gate. These are the parents' side of that promise: the two tracked
+GenBank files carry the bases, the topology and the one coding sequence each that
 `scripts/build_dmx_vector.py` takes, so a re-conversion that loses any of it fails here rather
 than in the example.
+
+The entry vector is the parent plus two blunt sites and nothing else, so what it measures is
+checked here rather than only in the example: where each site lands, what the parent still
+spells around it, and that the result is still a donor the external enzyme opens.
 """
 
 from __future__ import annotations
@@ -63,6 +67,80 @@ def test_pcr_blunt_ii_topo_carries_the_marker_that_goes_in(
     marker = _cds(pcr_blunt_ii_topo, "NeoR/KanR")
     assert marker.strand is Strand.FORWARD
     assert [(one.start, one.end) for one in marker.segments] == [(1236, 2031)]
+
+
+def test_the_entry_vector_is_the_parent_plus_two_blunt_sites(dmx0001: SequenceRecord) -> None:
+    """Two insertions of eight bases, and no other site of any enzyme the method names."""
+    from mbio.enzymes import get_enzyme
+    from mbio.sites import find_sites
+
+    script = _script()
+    made = script.entry_vector(dmx0001)
+
+    assert (len(made), made.topology, made.name) == (5855, "circular", script.ENTRY_NAME)
+    counted = {
+        enzyme.name: [(one.start, one.strand.name[0]) for one in find_sites(made, enzyme)]
+        for enzyme in (*script.METHOD, get_enzyme("SmaI"))
+    }
+    assert counted["PmeI"] == [(314, "F"), (833, "F")]
+    assert counted["BsaI"] == [(363, "F"), (805, "R"), (1680, "R")]
+    assert counted["BsmBI"] == [(375, "R"), (793, "F")]
+    assert counted["BbsI"] == [(4146, "F"), (4506, "F"), (4894, "R"), (5233, "R")]
+    assert (counted["PaqCI"], counted["SrfI"], counted["SmaI"]) == ([], [(565, "F")], [(566, "F")])
+
+
+def test_the_entry_vectors_blunt_sites_spare_the_binding_site_and_the_stop(
+    dmx0001: SequenceRecord,
+) -> None:
+    """The 5' site sits in the spacer ahead of the ribosome binding site, the 3' past the tag.
+
+    The spacing from the binding site to the start codon is what the 5' site must not stretch:
+    that codon reads ccdB in frame, and ccdB is what counter-selects a well. The 3' site falls
+    where the parent's own stop codon was, and leaves one.
+    """
+    from mbio.translate import translate
+
+    made = _script().entry_vector(dmx0001)
+    binding = next(one for one in made.features if one.type == "RBS")
+    start = made.sequence.index("ATG", binding.segments[0].end)
+
+    assert made.bases(307, 329) == "CCTCTAG" + "GTTTAAAC" + "AAATAAT"
+    assert start - binding.segments[0].end == 7
+    tag = next(one for one in made.features if one.name == "6xHis")
+    assert translate(made.bases(tag.segments[0].end, tag.segments[0].end + 6)) == "W*"
+
+
+def test_the_entry_vector_is_a_donor_the_external_enzyme_opens(dmx0001: SequenceRecord) -> None:
+    """What BsaI frees is the parent's own cassette, on the two overhangs a part carries.
+
+    The chopper aimed at that piece leaves with it: the parent's one SrfI site is inside the
+    cassette, so the backbone a round throws away carries none.
+    """
+    from mbio.enzymes import get_enzyme
+    from mbio.sites import find_sites
+    from synbio.igga.method import IGGA
+    from synbio.igga.vector import destination_vector, donor_cassette
+
+    made = _script().entry_vector(dmx0001)
+    donor = destination_vector(made, IGGA, cassette=donor_cassette(IGGA))
+
+    assert (donor.stuffer.start, donor.stuffer.end) == (370, 800)
+    assert donor.record.sequence == made.sequence
+    (srfi,) = find_sites(made, get_enzyme("SrfI"))
+    assert made.covers(donor.stuffer, srfi.span)
+
+
+def test_a_parent_the_entry_vector_would_have_to_domesticate_is_refused(
+    dmx0001: SequenceRecord,
+) -> None:
+    """No domestication pass runs, so a parent needing one is named rather than quietly edited."""
+    import pytest
+
+    from mbio.edits import insert
+
+    stray, _ = insert(dmx0001, 3000, "GTTTAAAC")
+    with pytest.raises(ValueError, match="PmeI"):
+        _script().entry_vector(stray)
 
 
 def test_the_genbank_written_carries_each_feature_colour(tmp_path: Path) -> None:

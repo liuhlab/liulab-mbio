@@ -95,10 +95,13 @@ GENERATORS: tuple[Generator, ...] = (
         ),
     ),
     Generator(
-        what="the iGGA destination",
+        what="the iGGA destination and the DMX entry vector",
         directory=REPO / AP1,
-        commands=(f"python scripts/build_dmx_vector.py --out {OUT}/vector.gb",),
-        writes=("vector.gb",),
+        commands=(
+            f"python scripts/build_dmx_vector.py --out {OUT}/vector.gb "
+            f"--entry-out {OUT}/entry-vector.gb",
+        ),
+        writes=("entry-vector.gb", "vector.gb"),
     ),
     Generator(
         what="the domesticated working vector and its protocol",
