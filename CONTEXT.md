@@ -805,6 +805,21 @@ makes them the two ways of a **choice**.
 _Avoid_: validation threshold, QC cutoff, validation level, Route A, Route B
 _Package_: synbio
 
+### Barcoding plate
+
+The 1536-well plate **DMX**'s barcode ligation route marks its wells on, and the last plate that
+route pours. One well holds the lysate drawn from one picked colony, the four **barcode kit**
+barcodes its address names, water and master mix; it ends holding one barcoded construct whose
+four barcodes chain head to tail. The address is arithmetic rather than a recorded draw: three
+marks factorise where the well sits, one from each of three kit groups, and the fourth is the
+plate's own mark, added across every well of it from one reservoir. Colonies are picked into
+384-well plates, which one acoustic transfer compresses into this one — at most four of them, and
+fewer wherever fewer are left or a grouped **fragment count** fills fewer. A barcoding plate is
+pooled and amplified whole, so every well on it competes with every other for reads, which is why
+a read may give each fragment count plates of its own.
+_Avoid_: lysate plate, compression plate, barcode plate (the **barcode kit**'s own entry)
+_Package_: synbio
+
 ### iGGA
 
 The pooled experiment built from the parts DAD-GGA-DMX synthesised: **rounds** of Golden Gate,
