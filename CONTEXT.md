@@ -833,6 +833,8 @@ of wells want many thermocyclers, and nothing published prices it or says where 
 other. Each index plate is pooled alone and nothing is grouped. A library **build** may name
 both routes, which writes a page for each; the bench still does one.
 _Avoid_: Route B, indexing PCR, barcode PCR
+_Package_: synbio
+
 ### Barcoding plate
 
 The 1536-well plate **DMX**'s barcode ligation route marks its wells on, and the last plate that
