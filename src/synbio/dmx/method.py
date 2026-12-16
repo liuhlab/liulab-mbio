@@ -896,13 +896,18 @@ class Validation:
         picked = self.picked
         made: list[Transfer] = []
         at = 0
-        for taken, plate in zip(self._pooled(), self.compressed, strict=True):
+        for taken, plate in zip(self.pooled, self.compressed, strict=True):
             made.append(compression(picked[at : at + taken], plate))
             at += taken
         return tuple(made)
 
-    def _pooled(self) -> tuple[int, ...]:
-        """How many picked plates each barcoding plate pools, in the order they are poured."""
+    @property
+    def pooled(self) -> tuple[int, ...]:
+        """How many picked plates each barcoding plate pools, in the order they are poured.
+
+        Grouped, a barcoding plate takes only the picked plates of its own fragment count, which
+        is fewer than `PLATES_COMPRESSED` wherever that count fills fewer.
+        """
         if self.grouped:
             return tuple(len(_picked_sizes(len(group) * self.colonies)) for group in self.groups)
         many = len(self.picked)
@@ -1165,6 +1170,16 @@ def barcode_ligation_program() -> ThermocyclerProgram:
     return assembly_program(get_enzyme(LIGATION_ENZYME), fragments=barcode_ligation_pieces())
 
 
+def plates_pooled(one: Validation) -> str:
+    """Return how many picked plates one barcoding plate of this read pools, as a page says it.
+
+    Read off the run rather than off `PLATES_COMPRESSED`: grouped, a barcoding plate pools only
+    the picked plates of its own fragment count, which can be a single plate.
+    """
+    most = max(one.pooled)
+    return "one picked plate each" if most == 1 else f"up to {counted(most, 'picked plate')} to one"
+
+
 def validation_materials(one: Validation) -> tuple[Material, ...]:
     """Return what reading these designs back consumes, beyond the designs themselves."""
     made = [
@@ -1191,7 +1206,7 @@ def validation_materials(one: Validation) -> tuple[Material, ...]:
                 f"{COMPRESSED_WELLS}-well barcoding plate",
                 supplier="Greiner",
                 catalog=COMPRESSED_CATALOG.split("#")[-1],
-                amount=f"{len(one.compressed)}, one a {PLATES_COMPRESSED} picked plates",
+                amount=f"{len(one.compressed)}, {plates_pooled(one)}",
                 citation=Citation("Qian SI", "Day 4.1"),
             ),
             Material(

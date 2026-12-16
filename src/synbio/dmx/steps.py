@@ -46,7 +46,6 @@ from synbio.dmx.method import (
     MASTERMIX_UL,
     PICKED_WELLS,
     PICKER,
-    PLATES_COMPRESSED,
     POOL_COLUMNS,
     ROUTE_INDEX_PCR,
     ROUTE_LIGATION,
@@ -59,6 +58,7 @@ from synbio.dmx.method import (
     barcode_ligation_program,
     index_pcr_program,
     index_pcr_reaction,
+    plates_pooled,
     sampling,
     selected_on,
 )
@@ -213,9 +213,7 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
             ),
             timers=(Timer("Plates inverted", INVERT_SECONDS),),
             transfers=moves,
-            expected=(
-                f"{one.wells} wells of lysate, up to {PLATES_COMPRESSED} picked plates to one.",
-            ),
+            expected=(f"{one.wells} wells of lysate, {plates_pooled(one)}.",),
         ),
         Step(
             "Barcode each well in lysate",
