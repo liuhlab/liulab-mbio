@@ -74,6 +74,14 @@ WELL_UL = LYSATE_UL + BARCODE_UL + WATER_UL + MASTERMIX_UL
 #: How long the picked plates stand inverted before they are compressed. Qian SI Day 4.1.
 INVERT_SECONDS = 1800
 
+#: What the compressed plate is sealed with, and the water bath that lyses it: the bath's
+#: temperature and how long it holds, in seconds as the inversion is. The paper's own figure
+#: shows 20 minutes and 95 °C; the protocol text is what this takes, so every DMX number comes
+#: from one document. Qian SI Day 4.1, and ``docs/research/figure-sources.md`` on the figure.
+SEAL_CATALOG = "Fisher #PCR-AS-600"
+LYSIS_C = 98.0
+LYSIS_SECONDS = 1800
+
 #: What moves the liquid, and what the colonies are picked with, both Qian's. The handler is
 #: cited on the move it makes; the picker is equipment, which carries no citation, so the page
 #: reaches it through the Qian reference alone.
@@ -1210,6 +1218,14 @@ def validation_materials(one: Validation) -> tuple[Material, ...]:
                 citation=Citation("Qian SI", "Day 4.1"),
             ),
             Material(
+                "Axygen aluminium sealing foil",
+                supplier="Fisher Scientific",
+                catalog=SEAL_CATALOG.split("#")[-1],
+                amount="two a barcoding plate: one for the lysis bath, one for the ligation",
+                note="the plate is vacuum-sealed in a bag over this foil for the lysis bath",
+                citation=Citation("Qian SI", "Day 4.1"),
+            ),
+            Material(
                 "DMX barcode kit",
                 storage="-20 °C",
                 amount=f"{GROUPS * GROUP_SIZE} plasmids, {GROUPS} groups of {GROUP_SIZE}",
@@ -1283,7 +1299,7 @@ def validation_materials(one: Validation) -> tuple[Material, ...]:
 def validation_equipment(one: Validation) -> tuple[str, ...]:
     """Return the hardware reading these designs back needs and no reagent table covers."""
     route = (
-        (ACOUSTIC,)
+        (ACOUSTIC, "Vacuum sealer taking a plate", f"Water bath at {LYSIS_C:g} °C")
         if one.route is ROUTE_LIGATION
         else (
             f"{MULTICHANNEL} on {INDEX_WELLS}-well spacing",
