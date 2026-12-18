@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "ff1f21c8f97275ad",
+  "key": "6e709449b9f93e23",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -3500,7 +3500,7 @@
     },
     {
       "title": "Cargo validation: barcode ligation",
-      "key": "c579178000285eee",
+      "key": "ca1524337a289703",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -3646,6 +3646,7 @@
         "ECHO 525 acoustic liquid handler",
         "Vacuum sealer taking a plate",
         "Water bath at 98 °C",
+        "Thermocycler taking a 1536-well plate",
         "Incubator at 37 °C",
         "A sequencer, and a demultiplexer that can check an address"
       ],

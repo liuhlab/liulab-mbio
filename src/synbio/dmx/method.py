@@ -1325,8 +1325,15 @@ def validation_materials(one: Validation) -> tuple[Material, ...]:
 
 def validation_equipment(one: Validation) -> tuple[str, ...]:
     """Return the hardware reading these designs back needs and no reagent table covers."""
+    # The barcode ligation is cycled here, so its whole plate needs an instrument that cycles
+    # that format; the published route holds the reaction at one temperature and needs none.
     route = (
-        (ACOUSTIC, "Vacuum sealer taking a plate", f"Water bath at {LYSIS_C:g} °C")
+        (
+            ACOUSTIC,
+            "Vacuum sealer taking a plate",
+            f"Water bath at {LYSIS_C:g} °C",
+            f"Thermocycler taking a {COMPRESSED_WELLS}-well plate",
+        )
         if one.route is ROUTE_LIGATION
         else (
             f"{MULTICHANNEL} on {INDEX_WELLS}-well spacing",

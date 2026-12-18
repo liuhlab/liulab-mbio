@@ -411,9 +411,10 @@ sets one.
 - The barcode ligation says where its cycling comes from. The published method holds that
   reaction at one temperature for an hour; this plan cycles it, as any Golden Gate is run. The
   step now carries both, the published hold and the ligase master mix's own program, each with
-  the document it is read from. The page comparing the two read-back routes no longer credits
-  this one with needing no thermocycler, which is the published route's advantage and not this
-  plan's.
+  the document it is read from. The equipment the route asks for names a thermocycler that takes
+  the 1536-well barcoding plate, which a cycled plate needs and a one-temperature hold does not.
+  The page comparing the two read-back routes no longer credits this one with needing no
+  thermocycler, which is the published route's advantage and not this plan's.
 - A round's destination is judged on the digest that opens it. It used to be judged on blunt
   sites beside the cuts the releasing enzyme makes, and that digest runs on the donor rather
   than on the destination, so a destination correct for the round it runs in was refused
