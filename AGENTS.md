@@ -176,6 +176,7 @@ Where a fact has to survive, it has a home that is checked:
 | When | Read |
 | --- | --- |
 | Before changing code | `CONTEXT.md`, then any ADR covering the area |
+| Touching a DMX or an iGGA step, enzyme or ligase | `docs/reference/dmx-vectors.md`. **Never describe the two methods' chemistry as one.** DMX: Type IIS in, T4 ligase, ccdB stops an empty clone. iGGA: no ccdB, so PmeI and SrfI cut what must not survive and T7 ligase, which joins no blunt end, is what makes that work. PmeI and SrfI have no part in DMX; the entry vector carries them only so iGGA can take it as a donor |
 | Writing or moving a test | `docs/agents/testing.md` |
 | Recording vocabulary or a decision | `docs/agents/domain.md` |
 | Filing or working an issue | `docs/agents/issue-tracker.md` |

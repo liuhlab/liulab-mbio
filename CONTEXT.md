@@ -918,11 +918,11 @@ The plasmid **DMX** admits a cargo into and the cargo then stays on. It is opene
 enzyme, which its own two sites face inward to offer; those sites leave with the counter-selection
 cassette, so the product cannot be opened again. Outboard of them sit the external enzyme's two
 sites, which survive every entry, and a blunt enzyme's outboard of those. That outer pair is what
-makes a loaded entry vector an **iGGA** donor: the external enzyme releases the cargo on the entry
-overhang and the cloning scar, and the blunt enzyme shreds the backbone left behind. So a part is
-synthesised without the external stuffers the vector already spells. It is not the thing a **round**
-opens — that is the **destination vector** — and holding one word for both is what makes a donor
-read as a destination.
+makes a loaded entry vector an **iGGA** donor, the external enzyme releasing the cargo and the
+blunt enzyme shredding the backbone left behind. The blunt sites are iGGA's alone: **DMX** cuts by
+the entry enzyme, joins with T4 ligase and rests on the counter-selection.
+`docs/reference/dmx-vectors.md` sets the two methods' chemistry side by side. It is not the thing a
+**round** opens — that is the **destination vector**.
 It names a shape and not one molecule: any plasmid carrying that shape is one, on any marker and any
 backbone, and the marker is free in both directions. A lab holds several.
 `docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` records the decision.
@@ -944,8 +944,10 @@ _Package_: synbio
 The plasmid a **round** opens to receive that round's part list. In **iGGA** it carries an
 **internal stuffer** and is opened by the internal enzyme on the entry overhang and the cloning
 scar; each round's product is the next round's destination, so a build over _n_ positions runs _n_
-rounds. It carries no counter-selection and needs none, because nothing but the released part and
-the opened destination ends in those two overhangs. Not the **DMX entry vector**, which is the donor
+rounds. It carries no counter-selection, and what stands in its place is two blunt enzymes and a
+ligase: the blunt pair cuts the spent donor backbone and the excised stuffer, and T7 ligase joins
+no blunt end, so neither can re-form. A blunt-joining ligase would leave the round no selection at
+all, which is why a round never runs **DMX**'s T4 mix. Not the **DMX entry vector**, which is the donor
 a part is released _from_, and not Gateway's destination vector, which is a different molecule in a
 different method and does carry ccdB.
 _Avoid_: block vector, library vector, round vector

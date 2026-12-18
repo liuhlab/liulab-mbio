@@ -433,8 +433,8 @@ def check_entry_vector(
 
     Two things the principles deliberately say nothing about. The **marker is free**: a donor
     sharing the destination's marker is no longer told apart by selection, which the blunt sites
-    and the end soak do instead, so a shared marker is a consequence to know and not a rule to
-    break. And the enzymes of the round's other tube, which never act on this molecule, may read
+    do instead, so a shared marker is a consequence to know and not a rule to break. No round
+    runs an end soak; `docs/research/dmx-destination.md` §6 holds what each chopper reaches. And the enzymes of the round's other tube, which never act on this molecule, may read
     it anywhere.
 
     Principle 4 is asked only where a primer that reads a well binds this record. A backbone no

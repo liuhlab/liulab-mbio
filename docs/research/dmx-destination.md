@@ -6,7 +6,10 @@ search:
 # The two vectors rebuilt from DMX0001
 
 What `scripts/build_dmx_vector.py` does to DMX0001, why each step is there, and what each
-result measures. One parent, two records: the **destination vector** a round opens (§2, §3) and
+result measures. `docs/reference/dmx-vectors.md` is the published summary of the
+same comparison, written for a reader who is about to order one.
+
+One parent, two records: the **destination vector** a round opens (§2, §3) and
 the **DMX entry vector** a validated part is held on (§5). Written for #358, which is #331
 absorbing #334 and #353; #374 added the marker swap of §2.3, and #632 the entry vector. Every
 number below was produced by running the script; none was typed in from somewhere else.
@@ -360,15 +363,26 @@ The destination keeps its count too, holding everything outside the piece it giv
 
 ## 6. iGGA runs no counter-selection, by design
 
-The blunt enzymes and the end soak are the selection. After a round the only `AGGA`/`TTCC` ends
-in the tube belong to the released part and the opened destination, so the only circle they can
-form is the product:
+The blunt enzymes are the selection, and they do not reach every species. After a round the
+only `AGGA`/`TTCC` ends in the tube belong to the released part and the opened destination, so
+the only *new* circle they can form is the product — which says nothing about a circle that was
+never opened:
 
 | Non-product species | What removes it |
 | --- | --- |
-| Donor backbone | PmeI cuts it either side of the part, leaving blunt ends that take no `AGGA`/`TTCC` end; a re-ligated PmeI junction restores `GTTTAAAC` and is cut again |
-| Excised internal stuffer core | SrfI cuts the 30-base core and re-cuts any core that re-forms, so it cannot drop back into the destination |
-| Destination that never opened, or re-ligated | the 60 °C end soak, which `mbio.bench.goldengate` already describes as exactly that |
+| Donor backbone | PmeI cuts it either side of the part in the release tube, leaving blunt ends that take no `AGGA`/`TTCC` end |
+| Excised internal stuffer core | SrfI cuts the 30-base core in the tube it leaves, so it cannot drop back into the destination |
+| Destination that never opened | **nothing in a round.** It is a circle already and transforms, so it is background to be counted: `stages.titre_plates` gives every round a dilution and a no-donor control, and the page has the reader subtract the one from the other before judging the round against its floor |
+
+Two corrections this table used to carry. **A round runs no end soak**: `protocols/assembly`
+builds each round as two 37 °C digests, a clean-up, and a room-temperature ligation hold.
+`END_SOAK_CELSIUS` reaches `assembly_program`, which the cargo assembly and the final transfer
+run and a round does not. The cargo assembly is DMX's chemistry and not a round's — Type IIS in,
+T4 ligase, ccdB — and a round cannot borrow its mix, T4 joining the blunt ends the choppers leave — `docs/adr/0027` records the same finding against the cheatsheet
+and `tests/scripts/test_build_cheatsheets.py` pins it. **A re-cut of a re-ligated junction is
+not available either**, PmeI and SrfI leaving with the clean-up before the ligation, so each
+chopper acts in its own digest and nowhere else. `gate.check_entry_vector`'s docstring carried
+the soak too, and now says what the blunt sites do alone.
 
 ccdB would be redundant, which is why the method spends two blunt enzymes instead of carrying a
 toxin into every round. The toxin's own job is in DMX, not in a round: it counter-selects a well

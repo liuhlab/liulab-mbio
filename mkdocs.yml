@@ -52,6 +52,7 @@ nav:
       - Python reference: reference/python.md
       - How fidelity is predicted: reference/ligation-fidelity.md
       - The DMX barcode kit: reference/dmx-barcode-kit.md
+      - The vectors built from DMX0001: reference/dmx-vectors.md
       - What ships with it: reference/data.md
 
 # What `--strict` catches. Every row was built against the pinned zensical and watched, not
