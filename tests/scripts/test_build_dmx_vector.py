@@ -329,3 +329,40 @@ def test_the_entry_region_annotates_every_element_and_both_overlaps(
     assert drawn[script.ENTRY_OVERHANG_NAME] == ("misc_feature", [(56, 60)])
     assert drawn[script.SCAR_OVERHANG_NAME] == ("misc_feature", [(486, 490)])
     assert "overlap" in " ".join(region.notes["Description"].split()).lower()
+
+
+def test_the_entry_vector_draws_every_element_the_region_draws(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """A map of the plasmid should name the method's own parts, not only the parent's.
+
+    Someone opening the record picks a tube from it: which enzyme admits a cargo, which releases
+    it, and which overhang each cut leaves. The region drew all of it and the plasmid drew none,
+    so the two maps named different things.
+    """
+    script = _script()
+    vector = script.entry_vector(dmx0001, pcr_blunt_ii_topo)
+    start, _ = script._region_span(vector)
+    drawn = {
+        one.name: [(s.start, s.end) for s in one.segments]
+        for one in vector.features
+        if one.name not in {"PmeI"}
+    }
+    region = {
+        one.name: [(s.start, s.end) for s in one.segments]
+        for one in script.entry_region(vector).features
+        if one.name not in {"PmeI"}
+    }
+
+    assert set(drawn) >= {
+        "BsaI",
+        "BsmBI",
+        "SrfI",
+        "ccdB leader",
+        "start codon",
+        "stop codon",
+        script.ENTRY_OVERHANG_NAME,
+        script.SCAR_OVERHANG_NAME,
+    }
+    for name, segments in region.items():
+        assert drawn[name] == [(one + start, other + start) for one, other in segments]

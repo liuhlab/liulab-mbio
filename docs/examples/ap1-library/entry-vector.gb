@@ -57,6 +57,26 @@ FEATURES             Location/Qualifiers
                      /label="PmeI"
      protein_bind    834..841
                      /label="PmeI"
+     protein_bind    364..369
+                     /label="BsaI"
+     protein_bind    complement(806..811)
+                     /label="BsaI"
+     protein_bind    complement(376..381)
+                     /label="BsmBI"
+     protein_bind    794..799
+                     /label="BsmBI"
+     protein_bind    566..573
+                     /label="SrfI"
+     misc_feature    371..374
+                     /label="entry overhang"
+     misc_feature    801..804
+                     /label="cloning scar"
+     misc_feature    360..362
+                     /label="start codon"
+     misc_feature    382..485
+                     /label="ccdB leader"
+     misc_feature    832..834
+                     /label="stop codon"
 ORIGIN
         1 cagtagtagg ttgaggccgt tgagcaccgc cgccgcaagg aatggtgcat gcaaggagat
        61 ggcgcccaac agtcccccgg ccacggggcc tgccaccata cccacgccga aacaagcgct
