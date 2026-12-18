@@ -19,10 +19,14 @@ says what belongs in one and where each fact lives when it does not.
 
 | Files | Cap |
 | --- | --- |
-| `AGENTS.md`, `docs/agents/*`, every `.md` under `skills/` | 1000 (`Lab.LengthDoc`) |
-| `docs/adr/*` | 500 (`Lab.LengthAdr`) |
-| `CONTEXT.md` | 200 words per glossary entry, checked by `conformance` |
+| `AGENTS.md` | 1000 |
+| every `.md` under `skills/` | 1200 |
+| `docs/agents/*` | 1500 — reference, where a table is the right form |
+| `docs/adr/*` | 600 |
+| `CONTEXT.md` | 200 words per glossary entry |
 | `docs/research/*` | none — research notes are long by nature |
+
+Every number is in `[tool.liulab.agent-docs]` and every one is checked by `conformance`.
 
 `CONTEXT.md` has no file cap. A glossary grows one term at a time and never shrinks, so a
 file-level count measures how big the domain is, not how well the entries are written — a cap
@@ -30,15 +34,18 @@ set for fourteen terms fires again at sixteen. The per-entry cap is the unit tha
 it is the only one. What can go wrong with a long glossary is the number of entries, which no
 word cap was going to catch.
 
-**Measure with the gate, not with `wc`.** `wc -w` counts table pipes, link targets and
-shell flags as words; vale does not, and vale is what enforces the cap. Vale's `words` metric
-counts a table's content as zero rather than as less, so a table row costs the cap nothing
-while the same words in a paragraph cost it every one, and `wc` will tell you a reference
-page is near a cap it is nowhere near. Run `pixi run vale` and believe it.
+**The count is the whole file, tables included.** A table is prose an agent reads and pays
+for, so it costs the cap every word. Fenced code does not: it is a command to run or a record
+to copy, and cutting prose does not shorten it. Front matter does not either. This is why the
+caps left vale, which reads a table as zero words — #662 found a 2,250-word `AGENTS.md`
+measured at 999 against a cap of 1,000, so a cap that could not see half the file held that
+file to nothing. Run `pixi run conformance` and believe it; `wc -w` is close but counts
+fences.
 
-The caps are dials with tight defaults. Raising one is a one-line diff in `styles/Lab/` —
+The caps are dials with tight defaults. Raising one is a one-line diff in `pyproject.toml` —
 do that deliberately, and say why in the commit message. Do not raise a cap because a
-document ran long; that is the cap working.
+document ran long; that is the cap working. The two instruction numbers differ for the same
+reason the table above splits them, and not because one kind of document matters less.
 
 ## 3. Human-facing prose avoids jargon and stays readable
 
@@ -88,7 +95,7 @@ belongs in `instructions`, `cautions`, `expected` or `troubleshooting`.
 
 The explanation you delete has a home already. A decision true for this run goes in the
 protocol's own `overview` and `highlights`; a fact about the method goes to `docs/research/` or
-the method's `METHOD.md`; a trade-off goes to an ADR.
+the method's page under `docs/projects/`; a trade-off goes to an ADR.
 
 ## Which is which
 

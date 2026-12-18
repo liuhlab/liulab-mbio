@@ -1169,8 +1169,12 @@ def index_pcr_program() -> ThermocyclerProgram:
     )
 
 
-#: The enzyme the barcode ligation runs, which is the one the kit's barcodes and the DMX vector
-#: both carry. ``docs/research/synthesis-and-assembly-barcode-kit.md``.
+#: The enzyme the barcode ligation runs: the kit's barcodes and the entry vector's own BsaI pair
+#: both carry it, and that pair is what the chain closes the circle on. The pair is this method's,
+#: not iGGA's — the vector carried it before iGGA asked for anything, and releasing the cargo into
+#: the working vector is the same pair's other job. iGGA added the PmeI sites and nothing else,
+#: so no read-back depends on it. ``docs/research/synthesis-and-assembly-barcode-kit.md``, and
+#: ``docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md`` for what iGGA did add.
 LIGATION_ENZYME = "BsaI"
 
 
