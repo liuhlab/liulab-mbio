@@ -30,7 +30,7 @@ from synbio.igga import plan_igga
 from synbio.igga.bench import CUTSMART, SPRI_BEADS, STRAIN
 from synbio.igga.cargo import cargo_record, carrier_part
 from synbio.igga.method import IGGA
-from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES
+from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES, VALIDATION
 from synbio.igga.protocols.run import (
     CARRIER_ITEM,
     CUVETTES,
@@ -324,6 +324,13 @@ def test_the_demo_carries_both_read_back_routes_as_the_two_ways_of_one_job(plan)
         "the lab's own index primers, prepared once and called for by a run, for the index PCR "
         "way only",
     ]
+
+
+def test_no_step_of_either_read_back_way_draws_a_figure(plan):
+    """Reading a well neither cuts nor joins, so no step of it has a change to light up."""
+    ways = [one for one in plan.chain().protocols if one.title.startswith(VALIDATION)]
+    assert len(ways) == 2
+    assert [step.title for one in ways for step in one.steps if step.figures] == []
 
 
 def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
