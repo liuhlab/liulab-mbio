@@ -282,23 +282,17 @@ def entry_region(vector: SequenceRecord) -> SequenceRecord:
     supply. The two shorter readings are in the description, named so nobody orders one by
     mistake.
 
-    Every element inside is drawn: both blunt sites, the releasing and the entry pairs, the two
-    overhangs their cuts leave, the binding site, the start codon, the leader the parent left
-    unannotated, the counter-selection and its own blunt site, the tag and the stop. The region
-    is linear, being DNA to order rather than a molecule.
+    Every element inside is drawn, the vector having drawn it: both blunt sites, the releasing
+    and the entry pairs, the two overhangs their cuts leave, the binding site, the start codon,
+    the leader the parent left unannotated, the counter-selection and its own blunt site, the tag
+    and the stop. The region is linear, being DNA to order rather than a molecule.
 
     Raises
     ------
     ValueError
         If `vector` does not read exactly two blunt sites, which is what the span runs between.
     """
-    blunt = find_sites(vector, get_enzyme("PmeI"))
-    if len(blunt) != BLUNT_SITES:
-        raise ValueError(
-            f"{vector.name or 'this vector'} reads {len(blunt)} PmeI site(s), where the entry "
-            f"region runs between {BLUNT_SITES}"
-        )
-    start, end = blunt[0].start, blunt[-1].end
+    start, end = _region_span(vector)
     drawn: list[Feature] = []
     for one in vector.features:
         held = [
@@ -312,13 +306,30 @@ def entry_region(vector: SequenceRecord) -> SequenceRecord:
         vector.bases(start, end),
         topology="linear",
         name=REGION_NAME,
-        features=(*drawn, *_elements(vector, start, end)),
+        features=tuple(drawn),
         notes={"Description": REGION_DESCRIPTION},
     )
 
 
+def _region_span(vector: SequenceRecord) -> tuple[int, int]:
+    """Return the entry region's span on `vector`: one blunt site's first base through the other's.
+
+    Raises
+    ------
+    ValueError
+        If `vector` does not read exactly two blunt sites, which is what the span runs between.
+    """
+    blunt = find_sites(vector, get_enzyme("PmeI"))
+    if len(blunt) != BLUNT_SITES:
+        raise ValueError(
+            f"{vector.name or 'this vector'} reads {len(blunt)} PmeI site(s), where the entry "
+            f"region runs between {BLUNT_SITES}"
+        )
+    return blunt[0].start, blunt[-1].end
+
+
 def _elements(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ...]:
-    """Draw what the parent's own map leaves undrawn inside the region.
+    """Draw what the parent's own map leaves undrawn inside the region, in `vector`'s coordinates.
 
     The sites of every enzyme that acts on the molecule, each overhang their cuts leave, the
     start codon reading into the counter-selection, the leader between the entry site and it,
@@ -333,7 +344,7 @@ def _elements(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ..
                     Feature(
                         enzyme.name,
                         "protein_bind",
-                        (Segment(site.start - start, site.end - start),),
+                        (Segment(site.start, site.end),),
                         strand=site.strand,
                     )
                 )
@@ -348,7 +359,7 @@ def _elements(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ..
             Feature(
                 name,
                 "misc_feature",
-                (Segment(at - start, at - start + len(IGGA.entry_overhang)),),
+                (Segment(at, at + len(IGGA.entry_overhang)),),
             )
         )
     opening = vector.sequence.index("ATG", _one_binding_site(vector).segments[0].end)
@@ -358,17 +369,17 @@ def _elements(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ..
             Feature(
                 "start codon",
                 "misc_feature",
-                (Segment(opening - start, opening - start + 3),),
+                (Segment(opening, opening + 3),),
             ),
             Feature(
                 "ccdB leader",
                 "misc_feature",
-                (Segment(_first_entry_site(vector).end - start, ccdb.start - start),),
+                (Segment(_first_entry_site(vector).end, ccdb.start),),
             ),
             Feature(
                 "stop codon",
                 "misc_feature",
-                (Segment(end - start - len(PMEI_SITE) - 2, end - start - len(PMEI_SITE) + 1),),
+                (Segment(end - len(PMEI_SITE) - 2, end - len(PMEI_SITE) + 1),),
             ),
         )
     )
@@ -381,7 +392,14 @@ def _first_entry_site(vector: SequenceRecord) -> CutSite:
 
 
 def _annotated_entry(record: SequenceRecord) -> SequenceRecord:
-    """Name the entry vector and draw the two blunt sites the build put in."""
+    """Name the entry vector and draw the two blunt sites and every element between them.
+
+    What the parent's own map draws stays. On top of it go the blunt sites the build put in and
+    the elements `_elements` reads off the region: the releasing and entry pairs, the two
+    overhangs their cuts leave, the start codon, the leader into the counter-selection and the
+    stop. `entry_region` then carries all of it into the span a lab orders, so a map of the
+    plasmid and a map of the region name the same things.
+    """
     sites = tuple(
         Feature("PmeI", "protein_bind", (one.span,))
         for one in find_sites(record, get_enzyme("PmeI"))
@@ -390,7 +408,7 @@ def _annotated_entry(record: SequenceRecord) -> SequenceRecord:
         record.sequence,
         topology=record.topology,
         name=ENTRY_NAME,
-        features=(*record.features, *sites),
+        features=(*record.features, *sites, *_elements(record, *_region_span(record))),
         primers=record.primers,
         notes={"Description": ENTRY_DESCRIPTION},
     )

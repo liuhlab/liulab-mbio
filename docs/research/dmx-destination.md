@@ -274,6 +274,12 @@ open.
   domesticates them: no tube this record is cut in holds BbsI, and all four lie outside the
   cassette, so no released part carries one but its own stuffer's.
 
+- Every element §5.5 draws on the region is drawn on the plasmid too, in its own coordinates:
+  both releasing and both entry sites, SrfI, the two overhangs, the start codon, the ccdB leader
+  and the stop. `entry_region` now carries them in rather than drawing its own, so a map of the
+  plasmid and a map of the region name the same things, and a SnapGene file of either shows the
+  method's own parts beside the parent's.
+
 The entry vector keeps the parent's own ccdB payload rather than §5.1's canonical spelling: the
 payload holds ccdB 126 bases past the backbone's start codon and in frame with it, where the
 canonical arms carry no start codon of their own.
