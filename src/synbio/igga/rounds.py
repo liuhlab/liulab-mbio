@@ -198,16 +198,17 @@ def assemble_round(
     crossing = across_the_origin(Segment(excised.start, excised.end), len(destination))
     at = total - len(bases) if crossing else excised.start
     inner = _inner(donor, released, part, scheme)
+    # `_inner` reads the donor, so this is the one coordinate here to convert; the part's own
+    # coding bases and its barcode are offsets in its block already.
+    stuffer_at = inner.start - released.start
 
-    def moved(index: int) -> int:
-        """Where a base of the donor lands in the product."""
-        return at + index - released.start
+    def placed(offset: int) -> int:
+        """Where an offset in the part's block lands in the product."""
+        return at + offset
 
-    coding = product.span(
-        moved(released.start + part.coding.start), part.coding.end - part.coding.start
-    )
-    stuffer = product.span(moved(inner.start), inner.end - inner.start)
-    barcode = product.span(moved(released.start + barcode_at), len(part.barcode))
+    coding = product.span(placed(part.coding.start), part.coding.end - part.coding.start)
+    stuffer = product.span(placed(stuffer_at), inner.end - inner.start)
+    barcode = product.span(placed(barcode_at), len(part.barcode))
     block = product.span(
         barcode.start, number * len(part.barcode) + (number - 1) * len(scheme.cloning_scar)
     )
