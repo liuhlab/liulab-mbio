@@ -408,6 +408,15 @@ sets one.
 
 ### Fixed
 
+- A barcode is held clear of stop codons in every frame a construct reads it in, not one.
+  `BarcodeRules.phase` now takes the frames a barcode is read in, and `--phase` repeats once per
+  frame. An iGGA barcode is read twice: at phase 1 in the assembled library, and at phase 0 on
+  the DMX entry vector a part is validated on. Four of the AP-1 example's 72 barcodes spelled a
+  stop in that second frame, and there the stop stood between the vector's start codon and its
+  6xHis tag, so the validated clone made an untagged protein and nothing said why. The worked
+  example's barcodes are redrawn, and 48 of its 72 blocks now read the tag — the other 24 end a
+  chain, which the method holds one base past whole codons, so no tag on that vector can read
+  both them and the rest.
 - An assembly well is weighed at its own block. A build that orders its blocks whole used to
   weigh every well from the mean of all the block lengths. A short block then got far too much
   DNA, and a long one far too little. The step now prints one reaction table for each block

@@ -287,13 +287,21 @@ The entry vector keeps the parent's own ccdB payload rather than §5.1's canonic
 payload holds ccdB 126 bases past the backbone's start codon and in frame with it, where the
 canonical arms carry no start codon of their own.
 
-**The 6xHis tag is not in frame with that start codon, and cannot be.** The tag opens at 810 and
-the codon at 359, so 451 bases separate them. The tag comes into frame only when the cargo between
-the two overhangs is a length congruent to 2 modulo 3. Nothing in the method states or enforces
-this: `gate.check_cargo` holds a cargo to whole codons and to one base past them where it ends the
-chain, which is the product's own frame and not the vector's tag. The tag reads on a validated
-clone only by arithmetic nobody checks. Left as a finding; a check belongs with whoever wants the
-tag, and nothing in iGGA reads it.
+**The 6xHis tag is in frame with that start codon for a cargo of whole codons.** The tag opens at
+810 and the codon at 359, and the cargo takes the place of the cassette between them at
+`[370, 800)`, so 21 vector bases stand in the reading path, the start codon among them: 11 from
+that codon to the cargo and 10 from the cargo to the tag. A whole number of codons, so the frame
+survives a cargo that is one too.
+`gate.check_cargo` holds every cargo but the chain's last to exactly that, which makes the tag
+read on 48 of the 72 blocks the worked example designs. The 24 that end a chain are one base past
+whole codons by the method's own rule, and no tag on this vector reads both them and the rest.
+
+Nothing in the method states this and nothing in iGGA reads the tag, so it stays arithmetic rather
+than a check — but it is arithmetic the tests hold: `tests/methods/igga/test_gate.py` reads
+`HHHHHH` off every block, which is what keeps those 21 bases from moving quietly. The barcodes
+were the other half. Four of the first draw spelled a stop at phase 0, the frame this vector reads
+a barcode in, and truncated the read ahead of the tag; `igga.parts.barcode_frames` now holds a
+barcode clear of stops in that frame and in the library's alike.
 
 ### 5.4 The marker is free, and a shared one costs a safeguard
 

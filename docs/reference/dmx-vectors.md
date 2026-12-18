@@ -121,14 +121,15 @@ stand in its place:
 
 ## Does it all hold up?
 
-Three claims are measured on the files, one is reasoning nobody has tested at the bench, and four
-points are open.
+Four claims are measured on the files, one is reasoning nobody has tested at the bench, and
+three points are open.
 
 | Claim | Standing |
 | --- | --- |
 | Both plasmids give up their piece on AGGA and TTCC | **Measured** from a simulated digest of each file |
 | The blunt sites sit clear of the primers that read a well | **Measured** on the files, from the primer footprints |
 | No part carries a site the enzyme that frees it cuts | **Measured**: no BsaI site in any of the 72 parts. Each part does carry two BbsI sites, which is the spacer it hands on, by design |
+| The tag reads on a validated clone whose cargo is whole codons | **Measured** on the 72 loaded donors: 48 read `HHHHHH`, and the 24 that end a chain cannot |
 | A round leaves the wanted product as the only new circle | **Reasoned, not measured.** Nobody has counted colonies with and without the blunt cutters |
 
 **DMX's own selection is the straightforward half.** ccdB is a published counter-selection doing
@@ -141,13 +142,16 @@ never opened at all is still a circle, carries no toxin, and transforms. Nothing
 removes it. That is why every round plates a no-donor control, so the background can be
 subtracted before the round is judged against its colony floor.
 
-And four open points on the plasmids themselves:
+One measured point and three open ones on the plasmids themselves:
 
-**The 6xHis tag is out of frame.** On the entry vector the start codon and the tag are 451 bases
-apart, so the tag only reads if the cargo between the two overhangs has a length that works out
-to the right multiple of three. This comes from the parent, where the same two sit the same 451
-bases apart; the rebuild neither caused it nor fixed it. Nothing checks it and nothing reads the
-tag. If you want a tagged protein off a validated clone, check the arithmetic yourself.
+**The 6xHis tag reads on every block but the one that ends a chain.** Once a cargo goes in, 21
+bases of the vector stand in the reading path, the start codon among them: 11 from that codon to
+the cargo and 10 from the cargo to the tag. A whole number of codons, so a cargo of whole codons
+leaves the tag in frame, and 48 of the worked example's 72 blocks read `HHHHHH`. The other 24 end
+a chain, and the method holds those one base past whole codons, so no tag on this vector can read
+both them and the rest. Nothing in iGGA needs the tag, and nothing but the arithmetic puts it in
+frame — but a barcode is held clear of stops in the frame this vector reads it in as well as the
+library's, so a validated clone's read is not cut short by the barcode in front of the tag.
 
 **Both plasmids carry kanamycin resistance.** An ampicillin entry vector against a kanamycin
 destination would keep a stray entry vector off an iGGA plate. No version of this design ever had
@@ -165,5 +169,5 @@ terminates, but the two now overlap: move that site and the tag stops terminatin
 region has a second overlap, where the 3' BsaI site covers the tag's first base. Both are drawn
 on the map, so that an edit cannot break one quietly.
 
-None of the four is a reason to hold up an order. They are the things to watch once the plasmids
+None of them is a reason to hold up an order. They are the things to watch once the plasmids
 are in hand.

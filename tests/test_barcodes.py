@@ -103,7 +103,7 @@ def test_no_barcode_spells_a_stop_in_the_frame_the_construct_reads() -> None:
 def test_a_stop_only_the_cloning_scar_completes_is_found() -> None:
     rules = BarcodeRules(len(JUNCTION_STOP), scar=SCAR)
     (problem,) = check_barcodes([JUNCTION_STOP], rules)
-    assert problem == f"{JUNCTION_STOP} spells TAA, a stop, in the frame the construct reads"
+    assert problem == f"{JUNCTION_STOP} spells TAA, a stop, at phase 0"
     # Nothing translates it, so neither the frame rule nor the stop rule applies.
     assert check_barcodes([JUNCTION_STOP], BarcodeRules(len(JUNCTION_STOP), phase=None)) == ()
 
@@ -281,6 +281,26 @@ def test_the_published_block_is_read_one_base_into_a_codon(
         stops[phase] = sum("a stop" in problem for problem in check_barcodes(every, rules))
     assert stops == {0: 16, 1: 0, 2: 30}
     assert PHASE == 1
+
+
+def test_a_barcode_read_in_two_frames_is_checked_in_both_and_told_which(
+    published: dict[str, list[str]],
+) -> None:
+    # A construct can read one barcode in more than one frame: the published set is clean at
+    # phase 1 and carries 16 stops at phase 0, measured above, and holding it to both frames
+    # together finds those 16 and names the frame each falls in.
+    every = [one for barcodes in published.values() for one in barcodes]
+    both = BarcodeRules(LENGTH, scar=SCAR, phase=(0, 1), max_homopolymer=None, distance=1)
+    stops = [problem for problem in check_barcodes(every, both) if "a stop" in problem]
+    assert len(stops) == 16
+    assert all("at phase 0" in problem for problem in stops)
+    # And a set drawn under both frames spells no stop in either, read independently here.
+    for barcode in design_barcodes(12, both):
+        block = SCAR + barcode + SCAR
+        for phase in (0, 1):
+            opened = block[len(SCAR) - phase :]
+            codons = [opened[at : at + 3] for at in range(0, LENGTH + len(SCAR), 3)]
+            assert not {"TAA", "TAG", "TGA"} & set(codons), (barcode, phase)
 
 
 def test_how_far_apart_a_set_stands_is_the_closest_pair_in_it() -> None:

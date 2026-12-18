@@ -13,7 +13,7 @@ description: >-
 # Barcode design
 
 `mbio.barcodes` designs the set and judges it. Your job is to state the length, the
-cloning scar, the reading frame and the enzymes. Never write a barcode from your own knowledge:
+cloning scar, every reading frame and the enzymes. Never write a barcode from your own knowledge:
 nothing checks a base you invented, and the package draws each one
 (`docs/adr/0002-editable-protocols.md`).
 
@@ -22,7 +22,7 @@ nothing checks a base you invented, and the package draws each one
 ```python
 from mbio.barcodes import BarcodeRules, check_barcodes, design_barcodes
 
-rules = BarcodeRules(11, scar="AGCG", phase=0, forbidden=["BsaI", "BbsI"])
+rules = BarcodeRules(11, scar="AGCG", phase=(0, 1), forbidden=["BsaI", "BbsI"])
 design_barcodes(24, rules)
 ```
 
@@ -37,9 +37,12 @@ pixi run python -c "from mbio.barcodes import design_barcodes; help(design_barco
 
 - **Length**, and the **cloning scar** the ligation leaves between one barcode and the next.
   Pass `scar=""` where a barcode stands alone.
-- **The frame.** `phase` is how many bases of the first codon were read before the barcode, 0
-  where it starts one. Pass `phase=None` where the construct never translates the barcode — a
-  lineage or screen barcode outside any coding sequence — which takes away both frame rules.
+- **The frames.** `phase` is how many bases of the first codon were read before the barcode, 0
+  where it starts one, and it takes every frame a construct reads the barcode in: pass several
+  where more than one molecule translates it, as an iGGA barcode is read at phase 1 in the
+  library and at phase 0 on the entry vector a part was validated on. Pass `phase=None` where
+  nothing translates the barcode — a lineage or screen barcode outside any coding sequence —
+  which takes away both frame rules.
 - **The enzymes** the cloning uses, every one in a single `forbidden` list.
 - **How many** each part list needs.
 

@@ -249,8 +249,9 @@ def check_barcode_set(
 ) -> tuple[Judgement, ...]:
     """Judge one part list's barcodes: how far apart they stand, and what each one reads as.
 
-    The rules are the build's length and distance with the method's cloning scar, the frame the
-    finished block reads the barcode in, and the enzymes a block is kept clear of.
+    The rules are the build's length and distance with the method's cloning scar, the frames
+    the finished block and the DMX entry vector read the barcode in, and the enzymes a block is
+    kept clear of.
     `mbio.barcodes` holds all of them; this names them for this method.
     """
     rules = barcode_rules(

@@ -979,8 +979,9 @@ _Package_: synbio
 A short stretch of DNA naming one part, so that sequencing a product says which member of each
 part list it carries. Its length is the scheme's, chosen with the cloning scar so that the two
 together are a whole number of codons, and the barcodes of one part list stand far enough apart,
-by the set's distance metric, that no two read as one. It lies in the product's reading frame, so
-it spells no stop.
+by the set's distance metric, that no two read as one. It lies in a reading frame of every
+construct that carries it, so it spells no stop in any of them: the product's own frame, and the
+entry vector's where a part is validated one well at a time.
 _Avoid_: index, tag, UMI, identifier
 
 ### Barcode kit

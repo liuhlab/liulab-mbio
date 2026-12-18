@@ -15,6 +15,7 @@ from synbio.igga.parts import (
     BARCODE_COLUMNS,
     CHANGE_COLUMNS,
     SHEET_COLUMNS,
+    barcode_frames,
     barcode_phase,
     barcode_rules,
     barcode_table,
@@ -198,8 +199,19 @@ def test_the_barcode_block_begins_one_base_into_a_codon(scheme, parts):
     assert barcode_phase(scheme) == 1
     # The method's own two frame invariants make this the same number as the scar's length.
     assert barcode_phase(scheme) == len(scheme.cloning_scar) % 3
-    assert barcode_rules(scheme, BARCODE).phase == 1
     assert check_barcodes([one.barcode for one in parts], barcode_rules(scheme, BARCODE)) == ()
+
+
+def test_a_barcode_is_held_to_the_frame_of_the_library_and_to_the_donor_s(scheme):
+    """Two molecules read one barcode, so a stop in either frame is a stop.
+
+    The library reads the block at `barcode_phase`. The DMX entry vector a part is validated on
+    reads the same barcode at phase 0, a cargo entering it on whole codons, and a stop there
+    falls ahead of that vector's own tag: `tests/methods/igga/test_gate.py` reads the tag off
+    every block. The test above holds the designed set to whatever frames these name.
+    """
+    assert barcode_frames(scheme) == (0, barcode_phase(scheme)) == (0, 1)
+    assert barcode_rules(scheme, BARCODE).frames == (0, 1)
 
 
 def test_the_sheet_holds_one_row_a_part(parts):

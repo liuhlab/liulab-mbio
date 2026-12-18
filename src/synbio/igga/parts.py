@@ -106,6 +106,18 @@ def barcode_phase(scheme: Scheme) -> int:
     return len(scheme.internal_stuffer) % 3
 
 
+def barcode_frames(scheme: Scheme) -> tuple[int, ...]:
+    """Every frame a barcode is read in, on the two molecules that carry it.
+
+    The assembled library reads the block at `barcode_phase`. The DMX entry vector reads the
+    same barcode at phase 0: a cargo goes in on whole codons, so a block's own bases open a
+    codon there. A barcode clean in one frame can spell a stop in the other, and on the default
+    entry vector that stop stands between the start codon and the vector's own tag, so both
+    frames are held to the stop-codon rule.
+    """
+    return tuple(sorted({0, barcode_phase(scheme)}))
+
+
 def barcode_rules(
     scheme: Scheme,
     length: int,
@@ -116,16 +128,16 @@ def barcode_rules(
     gc_band: tuple[float, float] | None = GC_BAND,
     metric: Metric = METRIC,
 ) -> BarcodeRules:
-    """Return the rules a barcode of `length` holds to, its phase read off the method's geometry.
+    """Return the rules a barcode of `length` holds to, its frames read off the method's geometry.
 
-    The dials are `mbio.barcodes`' own; the scar, the phase and the forbidden enzymes are
+    The dials are `mbio.barcodes`' own; the scar, the frames and the forbidden enzymes are
     the method's and are not for a caller to restate. `reserved` names the further enzymes a
     build keeps a block clear of.
     """
     return BarcodeRules(
         length,
         scar=scheme.cloning_scar,
-        phase=barcode_phase(scheme),
+        phase=barcode_frames(scheme),
         forbidden=_enzymes(scheme, reserved),
         distance=distance,
         max_homopolymer=max_homopolymer,

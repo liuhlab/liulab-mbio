@@ -25,11 +25,13 @@ from mbio.ligase import LigaseProfile
 from mbio.primers.placement import find_binding_sites
 from mbio.sequence import Segment, SequenceRecord, reverse_complement, span_text
 from mbio.sites import CutSite, find_sites, released
+from mbio.translate import translate
 from synbio import dmx
 from synbio.igga.bench import choppers
 from synbio.igga.gate import (
     WELL_PRIMERS,
     Verdict,
+    check_cargo,
     check_dmx_vector,
     check_entry_vector,
     check_library,
@@ -149,12 +151,35 @@ def _broken(donor, at, bases, *, cut=0):
     return one[:start] + bases + one[start + len(bases) + cut :]
 
 
-def _cargo_at(donor):
-    """Where the cargo begins in a donor: the first base of the piece BsaI frees from it."""
-    piece = next(
+def _piece(donor):
+    """The piece BsaI frees from a donor: the one leaving on the cloning scar, which is the cargo."""
+    return next(
         one for one in released(donor, IGGA.external) if one.right_overhang == IGGA.cloning_scar
     )
-    return piece.start
+
+
+def _cargo_at(donor):
+    """Where the cargo begins in a donor: the first base of the piece BsaI frees from it."""
+    return _piece(donor).start
+
+
+def _freed(donor):
+    """The cargo one round frees from a donor, as the molecule a cargo rule is read on."""
+    piece = _piece(donor)
+    return SequenceRecord(donor.bases(piece.start, piece.end), name=donor.name)
+
+
+def _feature_at(donor, name):
+    """Where the feature of that name begins, the loaded donor's coordinates being its own."""
+    return next(one for one in donor.features if one.name == name).segments[0].start
+
+
+def _from_the_start_codon(donor):
+    """What a donor spells from the vector's own start codon, read to the first stop."""
+    at = _feature_at(donor, "start codon")
+    bases = str(donor.sequence)
+    read = (bases[at:] + bases[:at])[: (len(bases) // 3) * 3]
+    return translate(read).partition("*")[0]
 
 
 def _codes(barcodes, position, index, code):
@@ -340,6 +365,39 @@ def test_the_gate_hands_back_the_findings_behind_its_checks(good):
     assert good.findings == (cassette, cassette)
 
 
+def test_a_cargo_of_whole_codons_reads_the_entry_vector_s_six_histidine_tag(build, blocks):
+    """What a validated well's clone makes: the part, and the tag the entry vector carries past it.
+
+    Once a cargo goes in, 21 bases of the default entry vector stand in the reading path, the
+    start codon among them: 11 from that codon to the cargo and 10 from the cargo to the tag. So
+    a cargo of whole codons — which is what `check_cargo` holds every block but the chain's last
+    to — leaves the tag in frame and reads it. The block that ends the chain is one base past whole codons by the method's own rule, and
+    reads no tag on this vector or any other. Nothing in iGGA needs the tag; a well that validates
+    a part is sequenced, and the protein it makes is what the bench sees.
+    """
+    last = build.positions[-1]
+    read: dict[str, int] = {}
+    for position, donors in blocks.items():
+        for donor in donors:
+            freed = _freed(donor)
+            frame = next(
+                one
+                for one in check_cargo(freed, build=build, ends_chain=position == last)
+                if one.name == "cargo frame"
+            )
+            assert frame.status == "pass", donor.name
+            assert len(freed) % 3 == (1 if position == last else 0), donor.name
+            read[position] = read.get(position, 0) + ("HHHHHH" in _from_the_start_codon(donor))
+
+    assert read == {position: 0 if position == last else 24 for position in build.positions}
+    assert sum(read.values()) == 48
+    # The 21 bases themselves, on one donor: what is left of the vector between the start codon
+    # and the tag once the cargo has taken the cassette's place.
+    donor = blocks[build.positions[0]][0]
+    start, tag = (_feature_at(donor, name) for name in ("start codon", "6xHis"))
+    assert tag - start - len(_freed(donor)) == 21
+
+
 # The known-bad half: one rule at a time.
 
 
@@ -381,7 +439,7 @@ def test_a_stop_codon_at_the_barcodes_frame_offset_is_caught(judge, barcodes):
     assert verdict.status == "fail"
     failed = verdict["barcode reading"]
     assert failed.status == "fail"
-    assert "a stop, in the frame the construct reads" in failed.check.detail
+    assert "a stop, at phase 1" in failed.check.detail
 
 
 def test_two_barcodes_inside_the_distance_rule_are_caught(judge, barcodes):

@@ -125,6 +125,8 @@ def test_the_barcode_design_verb_writes_the_set_and_its_checks(tmp_path: Path) -
             "AGCG",
             "--phase",
             "0",
+            "--phase",
+            "1",
             "--forbid",
             "BsaI",
             "--forbid",
@@ -159,6 +161,7 @@ def test_the_barcode_design_verb_writes_the_set_and_its_checks(tmp_path: Path) -
             BarcodeRules(
                 11,
                 scar="AGCG",
+                phase=(0, 1),
                 forbidden=["BsaI", "BbsI"],
                 max_homopolymer=4,
                 gc_band=(0.3, 0.7),
