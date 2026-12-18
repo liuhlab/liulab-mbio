@@ -38,6 +38,8 @@ from synbio.igga.plan import (
     PARTS_FILE,
     WORKING_VECTOR_FILE,
     Kind,
+    _blocks,
+    _donors,
     plan_igga,
     read_part_lists,
 )
@@ -289,6 +291,23 @@ def test_one_call_plans_every_round_and_every_part(plan):
     assert plan.constructs == 8
     assert [one.position for one in plan.rounds] == ["N", "bZIP", "C"]
     assert plan.status == "pass"
+
+
+def test_the_gate_judges_the_very_donors_the_rounds_were_simulated_from(plan):
+    """A part is seated once, so a change to how it is seated reaches both readers or neither.
+
+    The rounds take the representative part of each list and the gate takes every part keyed by
+    position. Both read one mapping, which is what identity here pins: a donor rebuilt for the
+    gate would let a seating change pass on one side and not the other, with nothing reporting
+    the mismatch.
+    """
+    donors = _donors(plan.parts, plan.entry)
+
+    blocks = _blocks(plan.parts, POSITIONS, donors)
+
+    for part in plan.representative_parts:
+        assert blocks[part.position][0] is donors[part.name]
+    assert [len(blocks[one]) for one in POSITIONS] == [len(one) for one in LISTS]
 
 
 def test_write_puts_every_file_in_one_directory_and_the_protocol_reads_back(written):
