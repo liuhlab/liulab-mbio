@@ -174,6 +174,23 @@ def test_a_pool_splits_ordering_from_making_the_cargo(pooled):
     assert [one.title for one in pooled.chain().protocols] == [ORDERING, CREATION, ASSEMBLY, FINAL]
 
 
+def test_a_well_weighs_its_own_block_and_never_the_mean_of_them_all(plan):
+    """The mass a well pipettes follows that well's own block, so one table holds one length.
+
+    A block ordered whole arrives as one piece, and what 0.05 pmol of it weighs follows its own
+    length. One row averaged over every block would be wrong in every well but the average one.
+    """
+    page = next(one for one in plan.chain().protocols if one.title == CREATION)
+    step = next(one for one in page.steps if one.key == "assemble-cargo")
+    lengths = sorted({part.length for part in plan.parts})
+    blocks = [[row for row in one.components if not row.master_mix][-1] for one in step.tables]
+
+    assert len(lengths) > 1
+    assert [one.name for one in blocks] == [f"the block, {one:,} bp" for one in lengths]
+    assert len({one.final for one in blocks}) == len(lengths)
+    assert sum(one.reactions for one in step.tables) == len(plan.parts)
+
+
 def test_a_run_without_a_pool_takes_its_blocks_from_the_vendors_tube(plan, pooled):
     """A run with no pool takes the blocks as the vendor shipped them and skips the two PCRs."""
     plain, with_pool = plan.chain(), pooled.chain()
@@ -309,9 +326,9 @@ def test_every_step_says_what_a_good_result_looks_like_and_carries_its_mixes(pla
         assert step.expected, step.title
         assert step.instructions, step.title
     # Two digests and one ligation a round, and a program for each digest and for the growth.
-    # The cargo assembly adds one table and one program of its own; without a working vector the
-    # final assembly names no other.
-    assert len(tables) == 3 * len(plan.rounds) + 1
+    # The cargo assembly adds one program and one table a block length, of which this build
+    # orders three; without a working vector the final assembly names no other.
+    assert len(tables) == 3 * len(plan.rounds) + 3
     assert len(programs) == 3 * len(plan.rounds) + 2
     for program in programs:
         assert program.stages
