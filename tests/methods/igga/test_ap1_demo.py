@@ -142,7 +142,7 @@ def test_every_oligo_traces_to_its_protein_and_its_fragment(plan):
 def test_every_cargo_reassembles_from_its_own_fragments(plan):
     """What is synthesised is the cargo; the stuffers either side are the destination's."""
     for split, part in zip(plan.pool.splits, plan.parts, strict=True):
-        assert split.reassembled() == str(cargo_record(part, plan.scheme).sequence)
+        assert split.reassembled() == str(cargo_record(part).sequence)
         assert split.reassembled() in part.sequence
 
 
@@ -155,7 +155,7 @@ def test_one_entry_vector_takes_every_part_list_of_the_build(plan):
         for piece in digest(one.record, plan.scheme.entry)
         if (piece.start, piece.end) != (one.stuffer.start, one.stuffer.end)
     )
-    cargo = [cargo_record(part, plan.scheme) for part in plan.parts]
+    cargo = [cargo_record(part) for part in plan.parts]
 
     assert len(cargo) == 72
     assert {(str(each.sequence)[:4], str(each.sequence)[-4:]) for each in cargo} == {
@@ -655,7 +655,7 @@ def test_a_part_is_seated_in_the_form_its_carrier_releases_it_from(plan):
     seated = carrier_part(part, IGGA)
 
     assert released(seated) == (plan.standard.entry_overhangs[0], IGGA.scar_overhang)
-    assert cargo_record(part, IGGA).sequence in seated.sequence
+    assert cargo_record(part).sequence in seated.sequence
 
 
 def test_a_repeated_caution_rides_its_material_and_no_step_of_the_run_stores_one(plan):
