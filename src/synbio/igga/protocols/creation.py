@@ -245,7 +245,15 @@ def arrival(run: Run) -> Arrival:
 
 
 class Creation(Protocol):
-    """Get every block in hand and close each one's cargo into the DMX entry vector."""
+    """Get every block in hand and close each one's cargo into the DMX entry vector.
+
+    The arrival is built once, for the page: every hook reads it, and building it builds the
+    two amplification steps and their figures.
+    """
+
+    def __init__(self, reached: Arrival) -> None:
+        """Hold how this run's blocks arrive, which is the whole of what the two routes differ in."""
+        self.reached = reached
 
     def title(self, run: Run) -> str:
         """Return the page's own heading."""
@@ -254,18 +262,17 @@ class Creation(Protocol):
     def summary(self, run: Run) -> str:
         """Return what the assembly, and the two PCRs ahead of it, come to."""
         return (
-            f"{arrival(run).opening} each one's cargo into the DMX entry vector, one archived "
+            f"{self.reached.opening} each one's cargo into the DMX entry vector, one archived "
             "well a design."
         )
 
     def steps(self, run: Run) -> tuple[Step, ...]:
         """Return the assembly, and the two amplifications ahead of it where there is a pool."""
-        reached = arrival(run)
         return (
-            *reached.ahead,
+            *self.reached.ahead,
             *sectioned(
                 "Close each cargo into its vector",
-                figured(_assembly_step(run, reached), _cargo_ligation_figure(run)),
+                figured(_assembly_step(run, self.reached), _cargo_ligation_figure(run)),
             ),
         )
 
@@ -279,7 +286,7 @@ class Creation(Protocol):
 
     def carried(self, run: Run) -> tuple[Material, ...]:
         """Return what the route buys, which the ordering protocol bought most of."""
-        return arrival(run).materials
+        return self.reached.materials
 
     def shares(self, run: Run) -> tuple[str, ...]:
         """Return the rounds' reagents this one digest, clean-up and transformation takes.
@@ -299,15 +306,15 @@ class Creation(Protocol):
 
     def equipment(self, run: Run) -> tuple[str, ...]:
         """Return what the route needs on top of a round's."""
-        return arrival(run).equipment
+        return self.reached.equipment
 
     def plates(self, run: Run) -> tuple[Plate, ...]:
         """Return the plates the route fills, which is the one PCR2 runs in where there is one."""
-        return arrival(run).plates
+        return self.reached.plates
 
     def sources(self, run: Run) -> dict[str, Source]:
         """Return the documents this page's reactions, gels and cycle count are cited to."""
-        return dict(arrival(run).sources)
+        return dict(self.reached.sources)
 
 
 def pool_cycles(length_nt: int) -> tuple[int, int]:
