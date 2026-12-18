@@ -31,6 +31,11 @@ sets one.
   design was built from. No sequence is read, so any frozen stock can be read back. The run
   designs no DNA, so a protocol folder is the whole of what it writes.
   `docs/examples/ap1-readback` is one such run, over the AP-1 library's own cargo.
+- A repo-local `dmx-readback` skill that calls `synbio dmx plan`, so a coding agent asked to
+  read a plate of clones back reaches the read-back rather than the library planner. It states
+  what the build file needs, the two marking routes and what each one costs, and it says in its
+  own words that DMX is not iGGA: no round, no chopper and no T7 ligase belongs on a page it
+  plans.
 - Three more commands write files. `barcode-design` writes a part list's barcodes and the checks
   on them, `primers design` writes the order sheet and, on a genome, every amplicon the pair
   makes there, and `codon-optimize --out` writes the coding sequence and the codons it moved.
@@ -288,6 +293,13 @@ sets one.
   pairs once rather than on every ask, a primer tail is built once an argument set, and the
   residue a junction shares with its host's codons is read once. Every library plan gains, and
   one writing its files or reading its chain twice gains most.
+- The word cap on an agent-facing document now counts the whole file — tables and headings
+  included, code fences and front matter not — and `conformance` counts it instead of vale,
+  which reads a table as zero words and so had held a 2,250-word `AGENTS.md` to a measured 999
+  against a cap of 1,000. Each cap is a number in `[tool.liulab.agent-docs]` rather than a rule
+  in `styles/Lab/`: 1,000 for `AGENTS.md`, 1,200 under `skills/`, 1,500 for `docs/agents/` and
+  600 for an ADR. The last two are higher than the caps they replace, because counted honestly
+  the old numbers failed 14 documents already in the repo. `docs/adr/0028` records the trade.
 - Tests now have time limits: 2 seconds for any one test and 45 seconds for the whole run,
   set in `pyproject.toml`. A test marked `slow` is exempt from both and runs only with
   `pixi run test-slow`. `pixi run check` now runs the tests even when an earlier step fails,
