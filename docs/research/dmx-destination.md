@@ -157,22 +157,27 @@ the ccdB cassette and decided that synbio ships the method's own DNA, with the i
 staying a build input. This record is the method's own molecule by that test, and it ships as
 the worked example's destination, written by the script rather than by hand.
 
-The entry vector of §5 ships for the same reason and on the same terms, and as a reference
-rather than as the only molecule the method takes.
+The default entry vector of §5 ships for the same reason and on the same terms, as one instance
+of a specification and not as the only molecule the method takes.
 
 ## 5. The DMX entry vector
 
 A round runs on two molecules, not one. The destination above is opened by BbsI and SrfI and
-takes a part in. The part itself is held on the **DMX entry vector**, which BsaI and PmeI
-release it from. `docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` records the
-decision.
+takes a part in. The part itself is held on a **DMX entry vector**, which BsaI and PmeI
+release it from. `docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` records what
+the vector carries, `docs/adr/0026-the-dmx-entry-vector-is-a-specification.md` the principles any
+plasmid serving as one satisfies, and
+`docs/adr/0027-a-donor-is-judged-on-what-the-digest-frees.md` the rule change §5.6 measures.
 
-### 5.1 The method owns the cassette, not the plasmid
+### 5.1 The method owns the region around the cut sites, not the plasmid
 
-What the method requires is the cassette between and including the two blunt sites. The
+What the method requires is the region between and including the two blunt sites. The
 backbone outside it is the lab's own, as the working vector, the ligase matrix and the barcode
-kit already are. `vector.entry_cassette` pins it, beside the three cassettes that were already
-there:
+kit already are. The lab will make many entry vectors on many markers, so "the DMX entry vector"
+names a shape and not a record. §5.5 holds the orderable span, and this section holds the
+synthetic cassette the package composes, which is a different length and a different thing.
+
+`vector.entry_cassette` pins the shape, beside the three cassettes that were already there:
 
 ```text
 external stuffer 5'          entry pair, inward, round ccdB          external stuffer 3'
@@ -185,28 +190,43 @@ same two places and give up the same **324 bp** piece on AGGA/TTCC, which is the
 DMX0001 already carries: BsmBI is spent on entry, BsaI survives it.
 
 The arms are the method's own external stuffers, unchanged — `GTTTAAACACATTCAGCGGGTCTCAAGGA`
-and `TTCCTGAGACCCGCTGAATGTGTTTAAAC`. That is the whole of change 3: those 58 bases are what the
-vector spells, so a part is ordered without them.
+and `TTCCTGAGACCCGCTGAATGTGTTTAAAC`. That is the whole of change 3: those two 29-base stuffers
+are what the vector spells, so a part is ordered without them. A row of the sheet drops 50 bases
+and not 58, because the entry overhang `AGGA` and the scar `TTCC` stay on the cargo. §7.1 measures
+it.
+
+**This cassette is not a thing to order.** It is 378 synthetic bases with no leader, no start
+codon, no ribosome binding site and no tag. The 527-base span §5.5 measures is what a vendor is
+sent. A lab that orders these 378 bases expecting a default entry vector gets a dead plasmid.
 
 ### 5.2 A vector is judged on shape, never on bases
 
-`gate.check_entry_vector` makes three counts, each read off a digest or off the record's own
-primer footprints, so a lab that orders its own backbone passes on the same terms as the
-reference:
+`gate.check_entry_vector` is the four principles as code, each read off a digest or off the
+record's own primer footprints, so a lab that orders its own backbone passes on the same terms as
+the default:
 
 | Count | What it reads |
 | --- | --- |
 | `entry cassette` | the entry enzyme gives up one piece on the entry overhang and the cloning scar, and reads no site outside it |
 | `donor release` | the external enzyme frees that same piece, so a loaded vector is a donor |
-| `blunt sites` | one blunt site outboard of each releasing cut, inside the windows the primers that read a well leave clear |
+| `barcode chain` | the pair it frees on is the pair the kit's barcode chain closes on, or barcode ligation marks nothing |
+| `blunt sites` | one blunt site outboard of each releasing cut, inside the windows the primers that read a well leave clear, and at least one in each window |
 
 It takes the method and not a build: no choice a build makes bears on a vector's shape.
 
-### 5.3 The reference record
+Two things the principles do not state. The **marker is free**, and the consequence of a shared one
+is in §5.4. The enzymes of the round's other tube never act on this molecule, so they may read it
+anywhere: the default record carries four BbsI sites and plans every round.
 
-`entry_vector` writes one: DMX0001's own entry cassette, the marker swapped to kanamycin by
-§2.3's step, and the two blunt sites put in. It is a reference, not the only molecule that
-passes.
+A **count of releasing sites is not one of them.** `donor releases` reads what the digest frees and
+`ends distinguishable` reads which ends can be told apart, because both counted before and both
+refused a correct molecule. §5.6 measures it.
+
+### 5.3 The default record
+
+`entry_vector` writes one: DMX0001's own entry region, the marker swapped to kanamycin by
+§2.3's step, and the two blunt sites put in. It is the default, one conforming instance and not
+the only molecule that passes.
 
 **The 5' site goes upstream of the ribosome binding site.** The parent leaves a 14-base spacer,
 `CCTCTAGAAATAAT` at `[307, 321)`, between the end of its `lac operator` and the start of its
@@ -239,8 +259,8 @@ open.
 
 - Both pairs cut at 370 and 800, giving up the same 430 bp piece on AGGA/TTCC, as both pairs
   cut at 362 and 792 on the parent.
-- `gate.check_entry_vector` passes all three counts: 430, 430, and two blunt sites "in 277 ..
-  363 or 812 .. 899".
+- `gate.check_entry_vector` passes all four principles: 430 for the entry cassette, the donor
+  release and the barcode chain alike, and two blunt sites "in 277 .. 363 or 812 .. 899".
 - `gate._read_by_a_well_primer` is `True`: the LevSeq primers bind at 245 F and 899 R, flanking
   the cassette.
 - `KanR` is at `[1540, 2335)` reverse, with `KanR promoter` at `[2335, 2440)` reverse behind it,
@@ -249,12 +269,82 @@ open.
   domesticates them: no tube this record is cut in holds BbsI, and all four lie outside the
   cassette, so no released part carries one but its own stuffer's.
 
-**The marker is why the releasing pair is two and not three.** DMX0001 reads a third BsaI site
-at 1664, inside `AmpR`. The swap replaces that coding sequence, so the site leaves with it, and
-`gate._cutting`'s `CUTS = 2` takes a donor built on this record without anything else changing.
 The entry vector keeps the parent's own ccdB payload rather than §5.1's canonical spelling: the
 payload holds ccdB 126 bases past the backbone's start codon and in frame with it, where the
 canonical arms carry no start codon of their own.
+
+**The 6xHis tag is not in frame with that start codon, and cannot be.** The tag opens at 810 and
+the codon at 359, so 451 bases separate them. The tag comes into frame only when the cargo between
+the two overhangs is a length congruent to 2 modulo 3. Nothing in the method states or enforces
+this: `gate.check_cargo` holds a cargo to whole codons and to one base past them where it ends the
+chain, which is the product's own frame and not the vector's tag. The tag reads on a validated
+clone only by arithmetic nobody checks. Left as a finding; a check belongs with whoever wants the
+tag, and nothing in iGGA reads it.
+
+### 5.4 The marker is free, and a shared one costs a safeguard
+
+§7.6 holds the measurement and the consequence. Nothing in the principles names a marker, and the
+default shares the destination's.
+
+### 5.5 The DMX entry region, which is what a lab orders
+
+`entry_region` writes `entry-region.gb`: the span that makes a plasmid an entry vector, drawn
+element by element. **527 bases linear**, `[314, 841)` of the default record, named
+`DMX-entry-region`.
+
+Three readings exist and only one is orderable:
+
+| Reading | Span | Length | What it builds |
+| --- | --- | --- | --- |
+| whole sites | `[314, 841)` | 527 | an entry vector |
+| between the blunt cuts | `[318, 837)` | 519 | a plasmid with no blunt site |
+| between the sites | `[322, 833)` | 511 | the same, 8 bases shorter |
+
+A vendor returns what it is sent, and PmeI cuts inside its own site, so only the whole-site
+reading rebuilds the two sites principle 4 asks for. Do not confuse any of the three with §5.1's
+378-base `entry_cassette`, which is a synthetic shape and not DNA to order.
+
+Measured on it, every coordinate 314 less than the record's own: PmeI at `[0, 8)` and `[519, 527)`,
+BsaI at `[49, 55)` forward and `[491, 497)` reverse, BsmBI at `[61, 67)` reverse and `[479, 485)`
+forward, one SrfI at `[251, 259)` inside ccdB, and no BbsI or PaqCI at all. Both pairs cut at 56
+and 486 and give up the same 430 bases on AGGA/TTCC.
+
+Two overlaps make the span fragile to edit, and `entry_region` draws both so a map shows them:
+
+- The stop codon `TAG` at `[517, 520)` shares its last base with the 3' PmeI site at `[519, 527)`.
+  Move the blunt site and the tag stops terminating.
+- The 3' BsaI site at `[491, 497)` covers the 6xHis tag's first base at 496.
+
+The 104 bases at `[67, 171)` carried no feature on the parent's map. They read in the start
+codon's frame into ccdB, and the record now draws them as `ccdB leader`.
+
+### 5.6 A count of releasing sites refused the molecule the lab holds
+
+DMX0001 reads three BsaI sites: 355 forward, 797 reverse, and 1664 reverse inside `AmpR`. The
+default record reads two because the marker swap takes `AmpR` out, which is this backbone's
+arithmetic and not a principle. A lab keeping AmpR holds a 5,855-base entry vector with three.
+
+Measured on a donor built on that AmpR record, BsaI frees three pieces:
+
+| Span | Length | Ends |
+| --- | --- | --- |
+| `[370, 494)` | 124 | AGGA / TTCC |
+| `[494, 1369)` | 875 | TTCC / ACCG |
+| `[1369, 5919)` | 4550 | ACCG / AGGA |
+
+`ACCG` is neither overhang a part carries nor the reverse complement of either, so the two
+backbone halves rejoin each other and nothing else, and the cargo comes out whole. The molecule
+passed all four principles and was then refused twice:
+
+- `gate._cutting` counted cuts against `CUTS = 2`, and reported "BsaI leaves 1 of 1 donor of round
+  1 release uncut in the 2 places this method cuts them".
+- `gate._ligation` counted the ends in the tube against `LIGATION_OVERHANGS = 2`, and the third
+  end `ACCG` made three.
+
+Both now read what the digest leaves. A donor passes where one freed piece carries the entry
+overhang at one end and the scar at the other, and a ligation passes where the method's own pair
+is present and no end anneals to another. The destination keeps its count, holding everything
+outside the piece it gives up.
 
 ## 6. iGGA runs no counter-selection, by design
 
@@ -291,8 +381,11 @@ The sheet now carries the cargo alone. Measured on the AP-1 demo, 72 rows either
 | --- | --- | --- |
 | `parts.tsv` block length | 133 to 1,149 | 83 to 1,099 |
 
-That is 58 bases off every row, the two 29-base external stuffers. Nothing else in the design
-moved: `pool.tsv` (131 oligos, every one 350 nt), `oligo.dna`, `barcodes.tsv`, `changes.tsv`,
+That is 50 bases off every row. Each 29-base external stuffer costs 25, not 29: the entry
+overhang `AGGA` and the cloning scar `TTCC` stay on the cargo, because a fragment's overhang is
+counted with the piece it joins. Two independent measurements agree. The row lengths above differ
+by 50 at both ends, and `N_JUN` goes from 852 to 802 bases with `N_JUNB` from 900 to 850, interiors
+byte-identical. Nothing else in the design moved: `pool.tsv` (131 oligos, every one 350 nt), `oligo.dna`, `barcodes.tsv`, `changes.tsv`,
 `round-1.dna`, `round-2.dna` and `product.dna` (6,435 bp) are byte-identical, and the bill still
 totals 3,130.59. The oligo route already split the cargo and not the block, which is why only
 the route that orders a block whole changes — the defect this closes.
@@ -346,11 +439,16 @@ round-1 ligation figure links the record it is drawn over either way.
 
 ### 7.6 Both molecules carry KanR
 
-The destination and the entry vector are both selected on kanamycin: the destination by §2.3's
-swap, and the entry vector because the lab is ordering it that way.
-`docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` says under "What this does not
-change" that AmpR on the donor against KanR on the destination keeps an escaped donor off the
-plate. **That sentence is now false.** No marker tells the two apart. What does the work is §6's
-table — PmeI on the donor backbone, SrfI on the excised stuffer core, and the 60 °C end soak —
-and none of it rests on a marker. The ADR's paragraph wants correcting; nothing in the code
-asserts a marker difference.
+The destination and the default entry vector are both selected on kanamycin, each by §2.3's own
+marker swap: `entry_vector` runs the same `_marked` step the destination's rebuild does. Departure
+D11 forces it on both, the final transfer moving cargo into an AmpR or CarbR working vector.
+
+Issue #628 recorded that AmpR on the donor against KanR on the destination keeps an escaped donor
+off the plate. **That is no longer true of the default pair.** No marker tells the two apart. What
+does the work is §6's table, which is PmeI on the donor backbone, SrfI on the excised stuffer core,
+and the 60 °C end soak. None of it rests on a marker.
+
+The principles say nothing about a marker, which is the point: a lab's own entry vector may carry
+any, and the one it carries changes nothing the method relies on. `gate._blunt_sites` now refuses a
+backbone with no blunt site beside a releasing cut, which is the part of §6's table the vector
+itself has to supply.

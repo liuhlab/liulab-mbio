@@ -923,8 +923,20 @@ overhang and the cloning scar, and the blunt enzyme shreds the backbone left beh
 synthesised without the external stuffers the vector already spells. It is not the thing a **round**
 opens — that is the **destination vector** — and holding one word for both is what makes a donor
 read as a destination.
+It names a shape and not one molecule: any plasmid carrying that shape is one, on any marker and any
+backbone, and the marker is free in both directions. A lab holds several.
 `docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` records the decision.
-_Avoid_: block vector, block backbone, donor plasmid, part vector
+_Avoid_: block vector, block backbone, donor plasmid, part vector, the DMX entry vector as one record
+_Package_: synbio
+
+### DMX entry region
+
+The span that makes a plasmid a **DMX entry vector**: one blunt site's first base through the
+other's last, with the releasing pair, the entry pair, the counter-selection and the reading frame
+between them. It is the DNA a lab orders, so it carries both blunt sites whole rather than the
+shorter span a digest leaves. A backbone is unconstrained, which is why the region and not the
+plasmid is what the method specifies.
+_Avoid_: entry cassette, entry block, insertion block, the PmeI fragment
 _Package_: synbio
 
 ### Destination vector (iGGA)

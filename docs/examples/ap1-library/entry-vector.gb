@@ -1,8 +1,10 @@
 LOCUS       DMX-entry               5789 bp    DNA     circular UNK 01-JAN-1980
-DEFINITION  DMX entry vector, a reference and not the only molecule the method
-            takes: the entry cassette of DMX0001 (Addgene 247434) with one PmeI
-            site ahead of the ribosome binding site and one past the 6xHis tag,
-            on a KanR backbone. Built by scripts/build_dmx_vector.py.
+DEFINITION  DMX entry vector, one instance of the specification and not the only
+            molecule the method takes: the DMX entry region of DMX0001 (Addgene
+            247434), with one PmeI site ahead of the ribosome binding site and
+            one past the 6xHis tag, on a KanR backbone. The marker is free and
+            this one shares the destination's. Built by
+            scripts/build_dmx_vector.py.
 ACCESSION   DMX-entry
 VERSION     DMX-entry
 KEYWORDS    .

@@ -130,8 +130,9 @@ def donor_cassette(scheme: Scheme = IGGA) -> Cassette:
     Nothing is barred outside it, because this is the one tube that keeps nothing outside it: the
     backbone is what the digest throws away. The releasing cuts lie outboard of the cassette, and
     so does the blunt chopper aimed at the backbone they leave. A third releasing site is caught
-    where it does harm, by the gate counting the cuts in the tube, and where a chopper may sit is
-    `synbio.igga.gate.check_dmx_vector`'s question.
+    where it does harm and nowhere else: the gate reads what the digest frees, so a cut inside the
+    cargo fails and one in the discarded backbone is free. Where a chopper may sit is
+    `synbio.igga.gate.check_entry_vector`'s question.
 
     The sites that excise this cassette lie in the backbone and not in the cassette, so a backbone
     carrying none cannot be made a donor by putting one in.

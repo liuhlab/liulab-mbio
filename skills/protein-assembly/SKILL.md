@@ -24,11 +24,21 @@ works each one out and checks it, and nothing checks a number you made up.
 pixi run synbio igga plan project.json --out library/
 ```
 
-`project.json` is what the user writes: `name`, `positions`, `parts` and `vector` by path,
-`host`, `oligo_length`, `batch_size`, `completeness`, and optionally `seed`, `reserved_extra`,
-`barcode`, `primers` and `bands` for the pool, `primer_plates` to lay those primers out as a
-stock plate and its copies, and `validate_from` with `routes` for the read back. It is checked
-where it is read, so a bad value fails before anything is designed.
+`project.json` is what the user writes. Required: `name`, `positions`, `host`, `oligo_length`,
+`batch_size`, `completeness`, and three paths — `parts`, `vector` for the vector a round opens, and
+`entry_vector` for the DMX entry vector every part is released from. Optional: `seed`,
+`reserved_extra`, `barcode`, `primers` and `bands` for the pool, `primer_plates` to lay those
+primers out as a stock plate and its copies, `working_vector`, `carrier`, and `validate_from` with
+`routes` for the read back. It is checked where it is read, so a bad value fails before anything is
+designed.
+
+The entry vector is a shape and not one molecule, so a lab names whichever one it holds. Ask the
+user for theirs; the method owns the region around its cut sites and nothing else, not the marker
+and not a base of the backbone. The plan judges that shape and reports it, and
+`docs/adr/0026-the-dmx-entry-vector-is-a-specification.md` holds the four principles. A lab
+with none orders
+[the default region](../../docs/examples/ap1-library/entry-region.gb), 527 bases, and puts it in a
+backbone.
 Copy [the AP-1 build](../../docs/examples/ap1-library/project.json), a whole run with its
 inputs and outputs beside it.
 
@@ -84,13 +94,18 @@ the plate layout are already in the pages, drawn beside the step that uses them.
   is paying for — show it to them before they order.
 - **More positions means more overhangs from one set**, so a long build is likelier to refuse.
 
-## The vector decides one overhang
+## What each vector has to be
 
-- **A vector already carrying an internal stuffer is taken as it stands**, and position one's
-  entry overhang is pinned to the one that stuffer spells. DNA that exists cannot be re-chosen.
-- **A vector carrying none is retrofitted** at the `--site` you name, and the stuffer put in
-  carries the overhang the design chose. `plan.destination.edit` says what the insertion changed;
-  report it as an edit rather than handing over a new file silently.
+- **Every position enters on one overhang, `AGGA`**, the method's own. Order is set by which part
+  list a round takes, not at synthesis, and
+  `docs/adr/0024-one-entry-overhang-every-position.md` records what that costs in protein.
+- **A vector already carrying an internal stuffer is taken as it stands.** DNA that exists cannot
+  be re-spelled, so a vector spelling another overhang there is respelt to `AGGA` and checked again.
+- **A vector carrying none is retrofitted** at the `--site` you name. `plan.destination.edit` says
+  what the insertion changed; report it as an edit rather than handing over a new file silently.
+- **The entry vector is judged, never retrofitted.** A cassette cannot be put into an arbitrary
+  backbone and make one, so the plan reads its shape and reports what fails. A build naming one no
+  cargo can enter still plans every round, with `entry cassette` failed.
 
 ## From Python
 
@@ -109,8 +124,9 @@ round needs, and `plan.bench` what each round takes in the tube.
 ## Before you hand it over
 
 Open `protocol/index.html` and read the pages back, as `build-protocol` asks. Then tell the user what the
-design chose and what it cost: the entry overhangs, the amino acids changed, the construct count,
-the colonies each round needs, and whether their vector was retrofitted. Say which checks warned
+design chose and what it cost: the amino acids changed, the construct count, the colonies each
+round needs, whether their vector was retrofitted, and what the gate said about their entry
+vector. Say which checks warned
 rather than hiding them.
 
 ## When it refuses
@@ -125,6 +141,8 @@ It raises rather than guessing, and the message names the cause.
 - **A part list is larger than its barcodes allow.** A longer barcode, or a dial turned off —
   `barcode-design` owns that call.
 - **The vector reads an enzyme site outside its stuffer.** A round would cut the backbone.
+- **The entry vector releases nothing.** Without the releasing pair there is no span to load a part
+  into. Every other fault in an entry vector is a failed check on a finished plan, not a refusal.
 
 ## The neighbouring skills
 
