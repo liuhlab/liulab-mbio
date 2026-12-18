@@ -342,7 +342,7 @@ matching overhangs when simulated on the published sequences.
 ### Can the package draw it
 
 Yes, bar one piece of layout. `synbio.igga.rounds` simulates each round and annotates the
-records; `write_records` writes one record per round, and `plan_igga` also writes a block vector
+records; `write_records` writes one record per round, and `plan_igga` also writes both vectors
 per position and the product. Each part block is built with its CDS, its stuffers and its barcode
 as features. The scheme's enzymes and entry overhangs are the method's own data. So every row of
 Figure S1A is a record the package already writes, `mbio.plot.linear` draws a record as a

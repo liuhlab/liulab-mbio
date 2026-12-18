@@ -122,15 +122,13 @@ class Assembly(Protocol):
     def consumes(self, run: Run) -> tuple[Handed, ...]:
         """Return the cargo, as the protocol before it left it, and the vector round 1 opens.
 
-        A run ordering its blocks whole archives nothing, so its cargo is the vendor's tube. A
+        The cargo comes in on its entry vector either way, so what the rounds are handed is the
+        archive plate the creation protocol left, or the clonal wells where it was read back. A
         run that seated its parts pools them out of their carrier, so the plate comes in too.
         """
-        if run.validations:
-            cargo = (run.picked, run.calls)
-        else:
-            cargo = (run.archive,) if run.pool else (run.ordered,)
+        cargo = (run.picked, run.calls) if run.validations else (run.archive,)
         seated = (run.carrier_plate,) if run.seated is not None else ()
-        return (*seated, *cargo, *run.blocks[:1])
+        return (*seated, *cargo, run.destination_handed)
 
     def produces(self, run: Run) -> tuple[Handed, ...]:
         """Return the pooled library after the last round, as a plasmid prep."""
@@ -333,14 +331,10 @@ def _len_of(one: Part) -> int:
 def _vector_record(run: Run) -> str:
     """Return what the plan calls the vector round 1 opens, or nothing where it writes none.
 
-    The first block vector is that vector: each is this build's own destination respelt for the
-    position whose blocks it holds, and position one's enters on the overhang it already spells.
-    The file is returned as the run names it, for a figure to say where the records sit.
+    That is the destination, with whatever the retrofit changed in it. The file is returned as
+    the run names it, for a figure to say where the records sit.
     """
-    if not run.block_vectors:
-        return ""
-    _, file = run.block_vectors[0]
-    return file
+    return run.destination_file
 
 
 def _round_steps(run: Run, one: Round, row: RoundBench, rows: Figure | None) -> list[Step]:

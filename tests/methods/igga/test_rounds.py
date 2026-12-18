@@ -6,6 +6,7 @@ back off the DNA rather than copied from whatever wrote it. Every position enter
 method's own overhang, which keeps the vector's stuffer and the parts speaking one standard.
 """
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,7 @@ from mbio.sites import digest, find_sites
 from mbio.translate import translate
 from synbio.igga.gate import check_product
 from synbio.igga.method import Scheme
-from synbio.igga.parts import barcode_rules, design_parts
+from synbio.igga.parts import Part, barcode_rules, design_parts
 from synbio.igga.project import Barcode, Build
 from synbio.igga.rounds import (
     PRODUCT_FILE,
@@ -36,6 +37,7 @@ INTERNAL = "BsaI"
 EXTERNAL = "BbsI"
 CORE_CHOPPER = "SrfI"
 FLANK_CHOPPER = "PmeI"
+ENTRY_ENZYME = "BsmBI"
 
 #: The positions one build fills, the overhang a part enters on, and the cloning scar its 3' end
 #: leaves. Every position carries the method's own stuffers, so one entry overhang is stated.
@@ -96,6 +98,8 @@ def scheme(**changes: Any) -> Scheme:
     fields: dict[str, Any] = {
         "internal_enzyme": INTERNAL,
         "external_enzyme": EXTERNAL,
+        "entry_enzyme": ENTRY_ENZYME,
+        "reserved": (ENTRY_ENZYME,),
         "blunt_enzymes": (CORE_CHOPPER, FLANK_CHOPPER),
         "internal_stuffer_prefix": pad(1) + ENTRY,
         "internal_stuffer_core": core(get_enzyme(INTERNAL), get_enzyme(CORE_CHOPPER)),
@@ -114,6 +118,25 @@ def carrier(made: Scheme, *, flank: int = 80) -> SequenceRecord:
     )
 
 
+def donor(made: Scheme, part: Part) -> SequenceRecord:
+    """A circular DMX entry vector carrying `part` between the external stuffers it spells.
+
+    The ordered DNA is the cargo alone, so the sites the external enzyme releases it on are the
+    vector's: this is `synbio.igga.vector.loaded_donor`'s molecule, built from the method's own
+    stuffers rather than from a record on disk.
+    """
+    head = made.external_stuffer_5[: -len(made.entry_overhang)]
+    tail = made.external_stuffer_3[len(made.cloning_scar) :]
+    return SequenceRecord(
+        pad(60) + head + part.sequence + tail + pad(60), topology="circular", name=part.name
+    )
+
+
+def donors(made: Scheme, parts: Sequence[Part]) -> list[SequenceRecord]:
+    """One donor a part, in the order the rounds run."""
+    return [donor(made, one) for one in parts]
+
+
 def build_of(made: Scheme) -> Build:
     """A build made under `made`, for the gate to read its own choices off."""
     return Build(
@@ -121,6 +144,7 @@ def build_of(made: Scheme) -> Build:
         positions=POSITIONS,
         parts=Path("parts.fasta"),
         vector=Path("vector.gb"),
+        entry_vector=Path("entry-vector.gb"),
         host=HOST,
         oligo_length=350,
         batch_size=96,
@@ -169,11 +193,13 @@ def vector(made):
 
 @pytest.fixture(scope="module")
 def rounds(vector, parts, made):
-    return assemble_rounds(vector, parts, made, POSITIONS, name="library")
+    return assemble_rounds(
+        vector, parts, made, POSITIONS, donors=donors(made, parts), name="library"
+    )
 
 
 def test_a_round_replaces_the_destination_s_stuffer_with_the_part(vector, parts, made):
-    one = assemble_round(vector, parts[0], made)
+    one = assemble_round(vector, parts[0], made, donor=donor(made, parts[0]))
 
     assert one.product.topology == "circular"
     assert len(one.product) == len(vector) - one.excised.length + one.released.length
@@ -184,15 +210,13 @@ def test_a_round_replaces_the_destination_s_stuffer_with_the_part(vector, parts,
 
 
 def test_the_product_is_the_two_digest_fragments_joined(vector, parts, made):
-    one = assemble_round(vector, parts[0], made)
+    one = assemble_round(vector, parts[0], made, donor=donor(made, parts[0]))
     keep = next(
         piece
         for piece in digest(vector, made.internal)
         if (piece.left_overhang, piece.right_overhang) == (one.scar_overhang, one.entry_overhang)
     )
-    released = SequenceRecord(parts[0].sequence).extract(
-        Segment(one.released.start, one.released.end)
-    )
+    released = donor(made, parts[0]).extract(Segment(one.released.start, one.released.end))
 
     joined = released + vector.extract(Segment(keep.start, keep.end))
 
@@ -213,7 +237,7 @@ def test_overhangs_that_do_not_match_are_refused_naming_both(parts, made):
     )
 
     with pytest.raises(ValueError, match="ligates only where both overhangs match") as caught:
-        assemble_round(elsewhere, parts[0], made)
+        assemble_round(elsewhere, parts[0], made, donor=donor(made, parts[0]))
 
     message = str(caught.value)
     assert other in message
@@ -248,7 +272,10 @@ def test_a_stop_in_the_retained_region_is_the_gate_s_to_report_not_a_round_s():
     stopping = scheme(internal_stuffer_prefix="TGAT" + ENTRY)
     parts = built(stopping)[1]
 
-    made = assemble_rounds(carrier(stopping), representative(parts, POSITIONS), stopping, POSITIONS)
+    chain = representative(parts, POSITIONS)
+    made = assemble_rounds(
+        carrier(stopping), chain, stopping, POSITIONS, donors=donors(stopping, chain)
+    )
 
     final = made[-1]
     assert translate(final.product.extract(final.retained)).startswith("*")
@@ -323,7 +350,7 @@ def test_a_stuffer_across_the_origin_is_opened_where_it_lies(vector, parts, made
     turned = rotate(vector, 90)
     assert turned.sequence != vector.sequence
 
-    made_rounds = assemble_rounds(turned, parts, made, POSITIONS)
+    made_rounds = assemble_rounds(turned, parts, made, POSITIONS, donors=donors(made, parts))
 
     assert same_circle(made_rounds[-1].product, rounds[-1].product)
     final = made_rounds[-1]
@@ -331,20 +358,22 @@ def test_a_stuffer_across_the_origin_is_opened_where_it_lies(vector, parts, made
 
 
 def test_parts_out_of_the_build_s_order_are_refused(vector, parts, made):
+    out_of_order = (parts[1], parts[0], parts[2])
+
     with pytest.raises(ValueError, match="the rounds run in the build's own order"):
-        assemble_rounds(vector, (parts[1], parts[0], parts[2]), made, POSITIONS)
+        assemble_rounds(vector, out_of_order, made, POSITIONS, donors=donors(made, out_of_order))
 
 
 def test_one_part_a_position_is_required(vector, parts, made):
     with pytest.raises(ValueError, match="one a round"):
-        assemble_rounds(vector, parts[:2], made, POSITIONS)
+        assemble_rounds(vector, parts[:2], made, POSITIONS, donors=donors(made, parts[:2]))
 
 
 def test_a_linear_destination_is_refused(vector, parts, made):
     linear = SequenceRecord(vector.sequence, name="linear")
 
     with pytest.raises(ValueError, match="circular destination"):
-        assemble_round(linear, parts[0], made)
+        assemble_round(linear, parts[0], made, donor=donor(made, parts[0]))
 
 
 def test_a_representative_needs_a_part_for_every_position(build, made):

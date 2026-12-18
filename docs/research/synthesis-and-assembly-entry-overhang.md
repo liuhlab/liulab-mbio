@@ -59,7 +59,7 @@ The oligo pool's split (`synbio.igga.cargo.design_pool`, through `mbio.split.spl
 the internal junctions a long cargo is cut on. A **clash** here is an internal junction within the
 distance rule — `mbio.overhangs.MIN_DISTANCE`, two bases, counted against the overhang and its
 reverse complement — of the block's own terminal overhang. A clashing fragment can ligate straight
-into the block vector instead of into its neighbour.
+into the DMX entry vector instead of into its neighbour.
 
 `design_pool` passed the *scheme's* entry overhang as the reservation, not the block's own. Under
 per-position entry overhangs those differ from the second position onward, so nothing held the

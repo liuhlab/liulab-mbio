@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "ad7d7bba657f6172",
+  "key": "bd356ff283569b71",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -32,7 +32,8 @@
     "../pool.tsv",
     "../pool-primers.tsv",
     "../library-read-primers.tsv",
-    "../block-vector-1.dna",
+    "../destination.dna",
+    "../entry-vector.dna",
     "../working-vector-ccdb.dna"
   ],
   "inputs": [
@@ -44,8 +45,15 @@
       "rules": []
     },
     {
-      "name": "block vector 1",
-      "what": "DMX-iGGA, which every position's block closes into",
+      "name": "DMX entry vector",
+      "what": "DMX-entry, which every position's block closes into and every round releases a part from",
+      "spec": [],
+      "storage": "-20 °C",
+      "rules": []
+    },
+    {
+      "name": "destination vector",
+      "what": "DMX-iGGA, which round 1 opens",
       "spec": [],
       "storage": "-20 °C",
       "rules": []
@@ -77,7 +85,7 @@
   "protocols": [
     {
       "title": "Part carrier",
-      "key": "13262a0b88788394",
+      "key": "bdd725174eee78cc",
       "summary": "Put each of 72 parts in its own pCR-Blunt II-TOPO, one part a well, so the collection keeps and BsmBI can release any of them again.",
       "overview": {
         "Parts": "72, one a well",
@@ -147,7 +155,8 @@
         "../pool.tsv",
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
-        "../block-vector-1.dna",
+        "../destination.dna",
+        "../entry-vector.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [],
@@ -294,7 +303,7 @@
     },
     {
       "title": "Primer plates",
-      "key": "dc91596bb06efaa4",
+      "key": "f752a616335cac6e",
       "summary": "Order 74 primers as one 96-well plate, resuspend them to 100 µM, and split 1 working plate at 10 µM, one of them thawed for each run that needs these primers.",
       "overview": {
         "Primers": "74 in a 96-well plate",
@@ -1124,7 +1133,8 @@
         "../pool.tsv",
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
-        "../block-vector-1.dna",
+        "../destination.dna",
+        "../entry-vector.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -2264,7 +2274,7 @@
     },
     {
       "title": "Cargo ordering and pool preparation",
-      "key": "9d5f7290bcfc1e69",
+      "key": "bf17cefb03f8255e",
       "summary": "Order the synthesised material this library is built from, and put it away ready for the bench.",
       "overview": {},
       "highlights": [],
@@ -2316,7 +2326,8 @@
         "../pool.tsv",
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
-        "../block-vector-1.dna",
+        "../destination.dna",
+        "../entry-vector.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [],
@@ -2408,8 +2419,8 @@
     },
     {
       "title": "Cargo creation",
-      "key": "63ae4bf1cd09828f",
-      "summary": "Pull every block out of the ordered pool and close each one's cargo into the vector for the position it fills, one archived well a design.",
+      "key": "009174127b9dafe4",
+      "summary": "Pull every block out of the ordered pool and close each one's cargo into the DMX entry vector, one archived well a design.",
       "overview": {},
       "highlights": [],
       "background": [],
@@ -2442,8 +2453,8 @@
           ]
         },
         {
-          "name": "block vector 1",
-          "what": "DMX-iGGA, ready to open",
+          "name": "DMX entry vector",
+          "what": "DMX-entry, ready to open",
           "spec": [],
           "storage": "",
           "rules": []
@@ -2513,36 +2524,24 @@
           }
         },
         {
-          "name": "DMX-iGGA vector",
+          "name": "DMX-entry vector",
           "supplier": "",
           "catalog": "",
           "storage": "-20 °C",
           "amount": "",
-          "note": "opened by the internal digest in round 1, and to take each block's cargo: DMX-iGGA (block-vector-1.dna)",
+          "note": "what each part sits on, and what the donor digest releases it from",
           "contains": [],
           "rules": [],
           "cautions": [],
           "citation": null
         },
         {
-          "name": "BbsI-HF",
+          "name": "BsmBI-v2",
           "supplier": "New England Biolabs",
-          "catalog": "R3539",
+          "catalog": "R0739",
           "storage": "-20 °C",
           "amount": "2.5 µL per digest",
-          "note": "opens the library, excising its stuffer",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "SrfI",
-          "supplier": "New England Biolabs",
-          "catalog": "R0629",
-          "storage": "-20 °C",
-          "amount": "2.5 µL per digest",
-          "note": "cuts the excised stuffer, so it cannot ligate back",
+          "note": "admits a cargo to the DMX entry vector",
           "contains": [],
           "rules": [],
           "cautions": [],
@@ -2623,7 +2622,8 @@
         "../pool.tsv",
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
-        "../block-vector-1.dna",
+        "../destination.dna",
+        "../entry-vector.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -3214,28 +3214,29 @@
           ]
         },
         {
-          "title": "Assemble each cargo into the block vector, from its 1 to 5 pieces",
+          "title": "Assemble each cargo into the entry vector, from its 1 to 5 pieces",
           "key": "assemble-cargo",
           "section": "Close each cargo into its vector",
           "instructions": [
-            "Open DMX-iGGA (block-vector-1.dna) with BbsI and SrfI, the digest a round opens the library with, and clean each up.",
-            "Set up one assembly a well, holding that block's own PCR2 pieces, the opened block vector, and nothing from another well.",
+            "Open DMX-entry (entry-vector.dna) with BsmBI, the digest that admits a cargo, and clean it up.",
+            "Set up one assembly a well, holding that block's own PCR2 pieces, the opened entry vector, and nothing from another well.",
             "Transform, plate on 50 µg/mL kanamycin, and pick one colony a block."
           ],
           "cautions": [],
           "notes": [
             "BsmBI cuts each oligo back to its fragment, so the primer sites, the recognition sites and the padding all stay outside the cargo.",
             "The table is sized at the most pieces any block takes, so one master mix covers the plate; a well with fewer pieces fills fewer of its DNA rows.",
-            "Every part enters on the same 4 bases, AGGA, so one block vector takes every block whatever position it fills."
+            "Every part enters on the same 4 bases, AGGA, so one entry vector takes every block whatever position it fills.",
+            "The cassette BsmBI cuts out carries the counter-selection, so it leaves with it: a vector that closed on no cargo is a vector that was never cut."
           ],
           "tables": [
             {
               "components": [
                 {
-                  "name": "DMX-iGGA, opened",
+                  "name": "DMX-entry, opened",
                   "volume_ul": 1.0,
                   "stock": "",
-                  "final": "0.05 pmol (165.17 ng)",
+                  "final": "0.05 pmol (165.04 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
@@ -3396,17 +3397,16 @@
           "figures": [
             {
               "records": [
-                "../block-vector-1.dna"
+                "../entry-vector.dna"
               ],
-              "caption": "The stuffer BbsI cuts out of DMX-iGGA, which a cargo replaces. The cargo enters on the four bases its position spells here.",
+              "caption": "The cassette BsmBI cuts out of DMX-entry, which a cargo replaces. The cargo enters on the four bases its position spells here.",
               "span": [
                 346,
-                424
+                824
               ],
               "linear": true,
               "sequence_view": true,
               "enzymes": [
-                "BbsI",
                 "BsmBI"
               ],
               "highlight": [],
@@ -3418,8 +3418,8 @@
           ],
           "gels": [],
           "expected": [
-            "72 plasmids, one a block: the block vector carrying that block's cargo, 83 to 1,099 bp of it.",
-            "Each cargo reads: the overhang its part enters on, its coding bases, the internal stuffer, its barcode, and the TTCC cloning scar. The external stuffers parts.tsv spells either side of it are the destination's own bases."
+            "72 plasmids, one a block: the entry vector carrying that block's cargo, 83 to 1,099 bp of it.",
+            "Each cargo reads: the overhang its part enters on, its coding bases, the internal stuffer, its barcode, and the TTCC cloning scar. That is the whole of what parts.tsv orders; the external stuffers either side of it in the closed plasmid are the entry vector's own bases."
           ],
           "calculator": null,
           "troubleshooting": [
@@ -3429,8 +3429,8 @@
               "citation": null
             },
             {
-              "problem": "Colonies carrying the destination with no cargo",
-              "solution": "The destination was not opened to completion. Run a little of its digest on a gel before setting the plate up again.",
+              "problem": "A plate comes up empty",
+              "solution": "The vector was not opened to completion, or the assembly did not close. Run a little of the digest on a gel before setting the plate up again: an uncut vector still carries its counter-selection and gives no colony either way.",
               "citation": null
             }
           ],
@@ -3500,7 +3500,7 @@
     },
     {
       "title": "Cargo validation: barcode ligation",
-      "key": "65be52cd929902e6",
+      "key": "e264ecdfdc1e6c6d",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -3637,7 +3637,8 @@
         "../pool.tsv",
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
-        "../block-vector-1.dna",
+        "../destination.dna",
+        "../entry-vector.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -7362,19 +7363,17 @@
           "figures": [
             {
               "records": [
-                "../block-vector-1.dna"
+                "../entry-vector.dna"
               ],
-              "caption": "The cassette DMX-iGGA carries, drawn empty: a picked well holds one with its design in place of the stuffer. The kit chains its 4 barcodes on, AGGA through TTCC, reading on the strand the cargo reads on.",
+              "caption": "The cassette DMX-entry carries, drawn empty: a picked well holds one with its design in place of the stuffer. The kit chains its 4 barcodes on, AGGA through TTCC, reading on the strand the cargo reads on.",
               "span": [
-                280,
-                490
+                0,
+                2090
               ],
               "linear": true,
               "sequence_view": false,
               "enzymes": null,
-              "highlight": [
-                "internal stuffer"
-              ],
+              "highlight": [],
               "citation": {
                 "source": "figure-sources",
                 "locator": "section 3, DMX"
@@ -7497,7 +7496,7 @@
     },
     {
       "title": "Cargo validation: index PCR",
-      "key": "54ca4482288961ea",
+      "key": "e0878b178ca84619",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -7671,7 +7670,8 @@
         "../pool.tsv",
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
-        "../block-vector-1.dna",
+        "../destination.dna",
+        "../entry-vector.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -11849,19 +11849,17 @@
           "figures": [
             {
               "records": [
-                "../block-vector-1.dna"
+                "../entry-vector.dna"
               ],
-              "caption": "The cassette DMX-iGGA carries, drawn empty: a picked well holds one with its design in place of the stuffer. The pair reads across it, and the band is that stretch plus the two marks the well's address names.",
+              "caption": "The cassette DMX-entry carries, drawn empty: a picked well holds one with its design in place of the stuffer. The pair reads across it, and the band is that stretch plus the two marks the well's address names.",
               "span": [
-                280,
-                490
+                0,
+                2090
               ],
               "linear": true,
               "sequence_view": false,
               "enzymes": null,
-              "highlight": [
-                "internal stuffer"
-              ],
+              "highlight": [],
               "citation": {
                 "source": "figure-sources",
                 "locator": "section 3, DMX"
@@ -12003,7 +12001,7 @@
     },
     {
       "title": "Library assembly in rounds",
-      "key": "0531d99970f1cdaa",
+      "key": "0c1edfff461606bd",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -12050,8 +12048,8 @@
           "rules": []
         },
         {
-          "name": "block vector 1",
-          "what": "DMX-iGGA, ready to open",
+          "name": "destination vector",
+          "what": "DMX-iGGA, which round 1 opens",
           "spec": [],
           "storage": "",
           "rules": []
@@ -12109,7 +12107,7 @@
           "catalog": "",
           "storage": "-20 °C",
           "amount": "",
-          "note": "opened by the internal digest in round 1, and to take each block's cargo: DMX-iGGA (block-vector-1.dna)",
+          "note": "opened by the internal digest in round 1",
           "contains": [],
           "rules": [],
           "cautions": [],
@@ -12133,7 +12131,7 @@
           "catalog": "R3733",
           "storage": "-20 °C",
           "amount": "2.5 µL per digest",
-          "note": "releases a part from its own block",
+          "note": "releases a part from its donor",
           "contains": [],
           "rules": [],
           "cautions": [],
@@ -12315,7 +12313,8 @@
         "../pool.tsv",
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
-        "../block-vector-1.dna",
+        "../destination.dna",
+        "../entry-vector.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -12350,9 +12349,9 @@
               }
             },
             "Every round's digest table is laid out at 22.3 ng/µL, which is the floor and not a target: at it the pool takes almost the whole tube and the buffer and water line all but disappears. Concentrate well above it and pipette less pool; the buffer and water line makes the volume up either way.",
-            "N: 0.11 pmol a member is 9.99 ng of its shortest at 147 bp and 78.1 ng of its longest at 1,149 bp.",
-            "DBD: 0.219 pmol a member is 39.2 ng of its shortest at 291 bp and 48.9 ng of its longest at 363 bp.",
-            "C: 0.193 pmol a member is 15.8 ng of its shortest at 133 bp and 125 ng of its longest at 1,048 bp."
+            "N: 0.0114 pmol a member is 0.683 ng of its shortest at 97 bp and 7.74 ng of its longest at 1,099 bp.",
+            "DBD: 0.012 pmol a member is 1.79 ng of its shortest at 241 bp and 2.32 ng of its longest at 313 bp.",
+            "C: 0.012 pmol a member is 0.612 ng of its shortest at 83 bp and 7.35 ng of its longest at 998 bp."
           ],
           "tables": [],
           "programs": [],
@@ -12363,9 +12362,9 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "N: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.11 pmol of each member.",
-            "DBD: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.219 pmol of each member.",
-            "C: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.193 pmol of each member."
+            "N: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.0114 pmol of each member.",
+            "DBD: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.012 pmol of each member.",
+            "C: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.012 pmol of each member."
           ],
           "calculator": null,
           "troubleshooting": [
@@ -12525,7 +12524,7 @@
                 "locator": ""
               }
             },
-            "The amounts are weighed at the pool's mean block length, 613 bp."
+            "The amounts are weighed at the pool's mean block length, 5918 bp."
           ],
           "tables": [
             {
@@ -12534,7 +12533,7 @@
                   "name": "N part list",
                   "volume_ul": 44.84,
                   "stock": "",
-                  "final": "2.65 pmol (1000 ng)",
+                  "final": "0.274 pmol (1000 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
@@ -12749,7 +12748,7 @@
           "figures": [
             {
               "records": [
-                "../block-vector-1.dna",
+                "../destination.dna",
                 "../round-1.dna"
               ],
               "caption": "Round 1 of 3 joins N_JUN at position N, entering on AGGA and leaving TTCC: what it opens above, what it makes below",
@@ -13126,7 +13125,7 @@
                 "locator": ""
               }
             },
-            "The amounts are weighed at the pool's mean block length, 309 bp."
+            "The amounts are weighed at the pool's mean block length, 5614 bp."
           ],
           "tables": [
             {
@@ -13135,7 +13134,7 @@
                   "name": "DBD part list",
                   "volume_ul": 44.84,
                   "stock": "",
-                  "final": "5.25 pmol (1000 ng)",
+                  "final": "0.289 pmol (1000 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
@@ -13727,7 +13726,7 @@
                 "locator": ""
               }
             },
-            "The amounts are weighed at the pool's mean block length, 350 bp."
+            "The amounts are weighed at the pool's mean block length, 5655 bp."
           ],
           "tables": [
             {
@@ -13736,7 +13735,7 @@
                   "name": "C part list",
                   "volume_ul": 44.84,
                   "stock": "",
-                  "final": "4.64 pmol (1000 ng)",
+                  "final": "0.287 pmol (1000 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
@@ -14403,7 +14402,7 @@
     },
     {
       "title": "Final cargo ligation",
-      "key": "eba7a7ae22aa1dd9",
+      "key": "c16aa51f8bb9d5c8",
       "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
       "overview": {},
       "highlights": [],
@@ -14466,7 +14465,7 @@
           "catalog": "R3733",
           "storage": "-20 °C",
           "amount": "2.5 µL per digest",
-          "note": "releases a part from its own block",
+          "note": "releases a part from its donor",
           "contains": [],
           "rules": [],
           "cautions": [],
@@ -14624,7 +14623,8 @@
         "../pool.tsv",
         "../pool-primers.tsv",
         "../library-read-primers.tsv",
-        "../block-vector-1.dna",
+        "../destination.dna",
+        "../entry-vector.dna",
         "../working-vector-ccdb.dna"
       ],
       "equipment": [
@@ -15496,10 +15496,10 @@
         }
       },
       {
-        "item": "DMX-iGGA vector",
+        "item": "DMX-entry vector",
         "quantity": null,
         "unit": "",
-        "key": "DMX-iGGA vector",
+        "key": "DMX-entry vector",
         "charge": "",
         "headroom": "",
         "citation": null,
@@ -15507,7 +15507,23 @@
           "id": "P18",
           "missing": "nothing prices this item",
           "kind": "price",
-          "where": "DMX-iGGA vector, money",
+          "where": "DMX-entry vector, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "BsmBI-v2",
+        "quantity": null,
+        "unit": "2.5 µL per digest",
+        "key": "R0739",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P19",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "BsmBI-v2, money",
           "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
         }
       },
@@ -15520,7 +15536,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P19",
+          "id": "P20",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "CutSmart Buffer, money",
@@ -15536,7 +15552,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P20",
+          "id": "P21",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "SPRI paramagnetic beads, money",
@@ -15552,7 +15568,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P21",
+          "id": "P22",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Recovery medium, money",
@@ -15568,7 +15584,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P22",
+          "id": "P23",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Selective broth and plates, money",
@@ -15584,7 +15600,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P23",
+          "id": "P24",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "25 cm BioAssay plate, money",
@@ -15600,7 +15616,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P24",
+          "id": "P25",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "384-well culture plate, money",
@@ -15616,7 +15632,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P25",
+          "id": "P26",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "1536-well barcoding plate, money",
@@ -15632,7 +15648,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P26",
+          "id": "P27",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Axygen aluminium sealing foil, money",
@@ -15648,7 +15664,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P27",
+          "id": "P28",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMX barcode kit, money",
@@ -15664,7 +15680,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P28",
+          "id": "P29",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoding master mix, money",
@@ -15680,7 +15696,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P29",
+          "id": "P30",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "96-well half-skirted PCR plate, money",
@@ -15696,7 +15712,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P30",
+          "id": "P31",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoded index primer plate, money",
@@ -15712,7 +15728,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P31",
+          "id": "P32",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "ThermoPol Reaction Buffer, money",
@@ -15728,7 +15744,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P32",
+          "id": "P33",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Taq DNA Polymerase, money",
@@ -15744,7 +15760,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P33",
+          "id": "P34",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMSO, molecular biology grade, money",
@@ -15760,7 +15776,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P34",
+          "id": "P35",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "N part list, money",
@@ -15776,7 +15792,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P35",
+          "id": "P36",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DBD part list, money",
@@ -15792,10 +15808,26 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P36",
+          "id": "P37",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "C part list, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "DMX-iGGA vector",
+        "quantity": null,
+        "unit": "",
+        "key": "DMX-iGGA vector",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P38",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "DMX-iGGA vector, money",
           "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
         }
       },
@@ -15808,7 +15840,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P37",
+          "id": "P39",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "T7 DNA Ligase, money",
@@ -15824,7 +15856,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P38",
+          "id": "P40",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "StickTogether DNA Ligase Buffer, money",
@@ -15840,7 +15872,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P39",
+          "id": "P41",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "pLVX-TetOne-dom vector, money",
@@ -15856,7 +15888,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P40",
+          "id": "P42",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "PaqCI, money",
@@ -15872,7 +15904,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P41",
+          "id": "P43",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Selective plates for the final transfer, money",

@@ -46,6 +46,7 @@ from synbio.igga.vector import (
     destination_vector,
     domesticate_vector,
     donor_cassette,
+    entry_cassette,
     entry_destination,
     released_cargo,
     round_cassette,
@@ -57,6 +58,7 @@ INTERNAL = "BbsI"
 EXTERNAL = "PaqCI"
 CORE_CHOPPER = "SrfI"
 FLANK_CHOPPER = "PmeI"
+ENTRY_ENZYME = "BsmBI"
 
 #: The overhang a part enters on, and the cloning scar every part's 3' end leaves.
 ENTRY = ("CTCC",)
@@ -116,6 +118,8 @@ def scheme(*, internal: str = INTERNAL, **changes: Any) -> Scheme:
     fields: dict[str, Any] = {
         "internal_enzyme": internal,
         "external_enzyme": EXTERNAL,
+        "entry_enzyme": ENTRY_ENZYME,
+        "reserved": (ENTRY_ENZYME,),
         "blunt_enzymes": (CORE_CHOPPER, FLANK_CHOPPER),
         "internal_stuffer_prefix": ENTRY[0],
         "internal_stuffer_core": core(get_enzyme(internal), get_enzyme(CORE_CHOPPER)),
@@ -502,6 +506,26 @@ def donor_carrier(made: Scheme, *, flank: int = 80) -> SequenceRecord:
         topology="circular",
         name="donor",
     )
+
+
+def test_the_entry_cassette_is_the_two_external_stuffers_round_an_inward_entry_pair():
+    """A cargo enters by one pair and leaves by the other, both reading the method's overhangs.
+
+    The arms are the external stuffers a part is no longer synthesised with, so what the
+    cassette spells outside the counter-selection is exactly what the vector supplies.
+    """
+    made = scheme()
+    held = entry_cassette(made)
+    vector = SequenceRecord(pad(40) + held.bases + pad(40), topology="circular")
+
+    assert held.bases.startswith(made.external_stuffer_5)
+    assert held.bases.endswith(made.external_stuffer_3)
+    assert held.enzyme == made.entry
+    assert held.free_of == (made.entry,)
+    admitted = destination_vector(vector, made, cassette=held)
+    assert vector.extract(admitted.stuffer).startswith(made.entry_overhang)
+    # Both pairs give up the same piece, which is what makes a loaded one a donor.
+    assert released_cargo(vector, made) == admitted.stuffer
 
 
 def test_each_cassette_bars_the_enzymes_of_its_own_tube_and_no_others():

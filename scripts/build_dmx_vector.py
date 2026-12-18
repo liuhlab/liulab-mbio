@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Rebuild the iGGA destination vector from its Addgene parent.
+"""Build the iGGA destination vector and the DMX entry vector from their Addgene parent.
 
     pixi run python scripts/build_dmx_vector.py [--from PATH] [--marker-from PATH] [--out PATH]
+        [--entry-out PATH]
 
-The method's rounds run in a DMX vector, which the lab builds from DMX0001 by the steps
-`docs/research/synthesis-and-assembly.md` lists under *Lab resources*. Those steps are this script, so the
-record ships as a measurement of the parent rather than as a sequence someone typed:
-`docs/research/dmx-destination.md` records what each one does and why, and every number the
-script prints is reproduced from the parent on each run.
+Two records, one parent. A round's **destination vector** is the stuffer-carrying rebuild of
+DMX0001, which `rebuild` makes in five steps. A validated part is held on the **DMX entry
+vector**, which `entry_vector` makes by putting two blunt sites into the same parent and
+changing nothing else. The lab builds both by the steps
+`docs/research/synthesis-and-assembly.md` lists under *Lab resources*. Those steps are this
+script, so each record ships as a measurement of the parent rather than as a sequence someone
+typed: `docs/research/dmx-destination.md` records what each one does and why, and every number
+the script prints is reproduced from the parent on each run.
 
 The parent and the plasmid the marker comes out of ship as GenBank in `tests/data/`, converted
 from the depositors' own SnapGene maps: a file a shipped record is built from is an input, not
@@ -51,6 +55,9 @@ MARKER_IN = "KanR"
 #: Where the rebuilt record goes: the destination the worked example is planned against.
 OUT = REPO / "docs/examples/ap1-library/vector.gb"
 
+#: Where the entry vector goes: the backbone a validated part is held on.
+ENTRY_OUT = REPO / "docs/examples/ap1-library/entry-vector.gb"
+
 NAME = "DMX-iGGA"
 DESCRIPTION = (
     "iGGA destination rebuilt from DMX0001 (Addgene 247434): the method's internal stuffer "
@@ -58,14 +65,35 @@ DESCRIPTION = (
     "AmpR was, and no BbsI left in the backbone. Built by scripts/build_dmx_vector.py"
 )
 
+ENTRY_NAME = "DMX-entry"
+ENTRY_DESCRIPTION = (
+    "DMX entry vector, a reference and not the only molecule the method takes: the entry "
+    "cassette of DMX0001 (Addgene 247434) with one PmeI site ahead of the ribosome binding site "
+    "and one past the 6xHis tag, on a KanR backbone. Built by scripts/build_dmx_vector.py"
+)
+
 #: Every enzyme the method names. No step may spell a new site of one of these.
 METHOD = tuple(get_enzyme(name) for name in ("BsaI", "BsmBI", "BbsI", "PaqCI", "PmeI", "SrfI"))
 
-#: Where each blunt site goes, as an offset from the cassette the parent gives up. The method
-#: asks for one PmeI site between each BsaI cut and the primer that reads a well, and no more.
+#: What else an inserted blunt site could spell: SmaI reads the inner six bases of SrfI's site,
+#: so a step that leaves SrfI alone can still hand a lab a blunt cutter it did not ask for.
+SHADOWED = get_enzyme("SmaI")
+
+#: How far upstream of the ribosome binding site the entry vector's 5' blunt site goes: the
+#: middle of the 14-base spacer the parent leaves between its lac operator and that site. It is
+#: not an offset from the cassette, because the start codon ahead of the cassette reads ccdB in
+#: frame and must keep the binding site's own spacing.
+BLUNT_BEFORE = 7
+
+#: Where the destination's 5' blunt site goes, as an offset from the cassette it gives up. That
+#: record keeps no ccdB, so nothing downstream of its start codon is read.
+CASSETTE_BLUNT_BEFORE = 12
+
+#: Where either record's 3' blunt site goes, as an offset from the cassette: past the 6xHis tag
+#: and over the stop codon, which the insertion respells rather than removing. The method asks
+#: for one PmeI site between each BsaI cut and the primer that reads a well, and no more.
 #: `gate.check_dmx_vector` computes those windows off the record and judges the result, which is
-#: what holds these two offsets honest; section 3 of the research note says why these two.
-BLUNT_BEFORE = 12
+#: what holds these offsets honest; section 3 of the research note says why these.
 BLUNT_AFTER = 33
 
 #: What a blunt chopper's site is spelled as when one is put in.
@@ -101,12 +129,128 @@ def rebuild(
         )
     record, _ = replace(parent, span.start, span.end, round_cassette().bases)
     stuffer = _cassette(record)
-    record, _ = insert(record, stuffer.start - BLUNT_BEFORE, PMEI_SITE)
+    record, _ = insert(record, stuffer.start - CASSETTE_BLUNT_BEFORE, PMEI_SITE)
     stuffer = _cassette(record)
     record, _ = insert(record, stuffer.end + BLUNT_AFTER, PMEI_SITE)
     record = _marked(record, marker_source)
     record, changes = _domesticated(record)
     return _annotated(record), changes
+
+
+def entry_vector(parent: SequenceRecord, marker_source: SequenceRecord) -> SequenceRecord:
+    """Return a DMX entry vector: the method's entry cassette on a kanamycin backbone.
+
+    A validated part is held here, and a round releases it with the external enzyme and this
+    record's two blunt sites. The parent already spells the cassette's inner three quarters —
+    the releasing pair outboard of an entry pair facing inward around ccdB — so the build is the
+    marker and the two blunt sites: one in the spacer ahead of the ribosome binding site, one
+    past the 6xHis tag.
+
+    This is a reference and not the only molecule that passes. What the method requires is the
+    cassette's shape, which `synbio.igga.gate.check_entry_vector` reads off a record, so a lab
+    ordering its own backbone is held to the same three counts as this one and to nothing else.
+
+    Raises
+    ------
+    ValueError
+        If the parent is not one a cargo can enter, or if the result does not carry the shape.
+    """
+    _check_parent(parent)
+    record = _marked(parent, marker_source)
+    binding = _one_binding_site(record)
+    record, _ = insert(record, binding.segments[0].start - BLUNT_BEFORE, PMEI_SITE)
+    record, _ = insert(record, _cassette(record).end + BLUNT_AFTER, PMEI_SITE)
+    _check_entry(record)
+    return _annotated_entry(record)
+
+
+def _check_parent(parent: SequenceRecord) -> None:
+    """Refuse a parent that is not one the entry cassette can be read off.
+
+    Three things the build takes rather than makes: a cassette the external enzyme gives up,
+    no blunt site outside it, and the marker the swap replaces.
+
+    Raises
+    ------
+    ValueError
+        Naming the first of the three that does not hold.
+    """
+    named = parent.name or "the parent"
+    cassette = released_cargo(parent)
+    if cassette is None:
+        raise ValueError(
+            f"{named} gives up no piece on {IGGA.entry_overhang} and {IGGA.scar_overhang}: this "
+            "is not the DMX parent a cargo enters"
+        )
+    blunt = find_sites(parent, (*IGGA.blunt_for_the_destination, get_enzyme("PmeI"), SHADOWED))
+    outside = [one for one in blunt if not parent.covers(cassette, one.span)]
+    if outside:
+        where = ", ".join(f"{one.enzyme.name} at {one.start}" for one in outside)
+        raise ValueError(
+            f"{named} already reads a blunt site outside the cassette it gives up: {where}. The "
+            "entry vector puts PmeI in and takes nothing out"
+        )
+    _one_cds(parent, MARKER_OUT)
+
+
+def _one_binding_site(record: SequenceRecord) -> Feature:
+    """Return the record's one ribosome binding site, which the 5' blunt site goes ahead of."""
+    found = [one for one in record.features if one.type == "RBS"]
+    if len(found) != 1:
+        raise ValueError(
+            f"{record.name or 'the record'} annotates {len(found)} ribosome binding sites, and "
+            "the entry vector's 5' blunt site goes in the spacer ahead of exactly one"
+        )
+    return found[0]
+
+
+def _check_entry(record: SequenceRecord) -> None:
+    """Refuse a result the method would not take as an entry vector, on shape and not on bases.
+
+    The same three counts `gate.check_entry_vector` makes, read here so the script never writes
+    a record the pipeline would turn away, and one more the gate has no reason to make: no
+    blunt chopper may read the backbone this record keeps, because a round throws that backbone
+    away and the chopper is what stops it ligating back.
+
+    Raises
+    ------
+    ValueError
+        Naming the count that failed, in `check_entry_vector`'s own words.
+    """
+    from synbio.igga.gate import check_entry_vector
+
+    failed = [
+        one.check
+        for one in check_entry_vector(record, scheme=IGGA, where=ENTRY_NAME)
+        if one.status == "fail"
+    ]
+    if failed:
+        raise ValueError("; ".join(one.detail for one in failed))
+    chopper = find_sites(record, (*IGGA.blunt_for_the_destination, SHADOWED))
+    cassette = _cassette(record)
+    stray = [one for one in chopper if not record.covers(cassette, one.span)]
+    if stray:
+        where = ", ".join(f"{one.enzyme.name} at {one.start}" for one in stray)
+        raise ValueError(
+            f"{ENTRY_NAME} reads a blunt chopper outside the cassette it gives up: {where}. The "
+            "backbone a round throws away must carry none"
+        )
+
+
+def _annotated_entry(record: SequenceRecord) -> SequenceRecord:
+    """Name the entry vector and draw the two blunt sites the build put in."""
+    sites = tuple(
+        Feature("PmeI", "protein_bind", (one.span,))
+        for one in find_sites(record, get_enzyme("PmeI"))
+    )
+    return SequenceRecord(
+        record.sequence,
+        topology=record.topology,
+        name=ENTRY_NAME,
+        features=(*record.features, *sites),
+        primers=record.primers,
+        notes={"Description": ENTRY_DESCRIPTION},
+    )
 
 
 def _marked(record: SequenceRecord, source: SequenceRecord) -> SequenceRecord:
@@ -346,13 +490,16 @@ def _check_written(record: SequenceRecord, path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Rebuild the destination and write it, printing what the result measures."""
+    """Build both records and write them, printing what each result measures."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from", dest="source", type=Path, default=PARENT, help="the parent")
     parser.add_argument(
         "--marker-from", type=Path, default=MARKER_SOURCE, help="where the marker comes from"
     )
-    parser.add_argument("--out", type=Path, default=OUT, help="where the record goes")
+    parser.add_argument("--out", type=Path, default=OUT, help="where the destination goes")
+    parser.add_argument(
+        "--entry-out", type=Path, default=ENTRY_OUT, help="where the entry vector goes"
+    )
     args = parser.parse_args(argv)
     missing = [path for path in (args.source, args.marker_from) if not path.exists()]
     if missing:
@@ -363,21 +510,31 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
         return 1
-    record, changes = rebuild(read_record(args.source), read_record(args.marker_from))
+    parent = read_record(args.source)
+    record, changes = rebuild(parent, read_record(args.marker_from))
     write_genbank(record, args.out)
     _check_written(record, args.out)
-    print(f"{args.out}: {record.name}, {len(record)} bp {record.topology}")
-    for enzyme in METHOD:
-        found = find_sites(record, enzyme)
-        where = ", ".join(f"{one.start} {one.strand.name[0]}" for one in found)
-        print(f"  {enzyme.name:6} {len(found)}  {where}")
-    print(f"  cassette {_cassette(record)}")
+    _report(record, args.out)
     marker = _one_cds(record, MARKER_IN)
     at = marker.segments[0]
     print(f"  marker {marker.name} {at.start}-{at.end} {marker.strand.name.lower()}")
     for change in changes:
         print(f"  {change.enzyme} at {change.position}: {change.before} -> {change.after}")
+    entry = entry_vector(parent, read_record(args.marker_from))
+    write_genbank(entry, args.entry_out)
+    _check_written(entry, args.entry_out)
+    _report(entry, args.entry_out)
     return 0
+
+
+def _report(record: SequenceRecord, path: Path) -> None:
+    """Print what one finished record measures: its length, its sites and its cassette."""
+    print(f"{path}: {record.name}, {len(record)} bp {record.topology}")
+    for enzyme in METHOD:
+        found = find_sites(record, enzyme)
+        where = ", ".join(f"{one.start} {one.strand.name[0]}" for one in found)
+        print(f"  {enzyme.name:6} {len(found)}  {where}")
+    print(f"  cassette {_cassette(record)}")
 
 
 if __name__ == "__main__":

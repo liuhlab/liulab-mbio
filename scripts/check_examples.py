@@ -95,10 +95,13 @@ GENERATORS: tuple[Generator, ...] = (
         ),
     ),
     Generator(
-        what="the iGGA destination",
+        what="the iGGA destination and the DMX entry vector",
         directory=REPO / AP1,
-        commands=(f"python scripts/build_dmx_vector.py --out {OUT}/vector.gb",),
-        writes=("vector.gb",),
+        commands=(
+            f"python scripts/build_dmx_vector.py --out {OUT}/vector.gb "
+            f"--entry-out {OUT}/entry-vector.gb",
+        ),
+        writes=("entry-vector.gb", "vector.gb"),
     ),
     Generator(
         what="the domesticated working vector and its protocol",
@@ -119,6 +122,7 @@ GENERATORS: tuple[Generator, ...] = (
         ),
         reads=(
             f"{AP1}/carrier.gb",
+            f"{AP1}/entry-vector.gb",
             f"{AP1}/parts.fasta",
             f"{AP1}/prices.csv",
             f"{AP1}/primers.tsv",
@@ -128,8 +132,9 @@ GENERATORS: tuple[Generator, ...] = (
         ),
         writes=(
             "barcodes.tsv",
-            "block-vector-1.dna",
             "changes.tsv",
+            "destination.dna",
+            "entry-vector.dna",
             "library-read-primers.tsv",
             "oligo.dna",
             "parts.tsv",
@@ -144,7 +149,8 @@ GENERATORS: tuple[Generator, ...] = (
             "protocol/05-cargo-validation-index-pcr.html",
             "protocol/06-library-assembly-in-rounds.html",
             "protocol/07-final-cargo-ligation.html",
-            "protocol/block-vector-1-map.html",
+            "protocol/destination-map.html",
+            "protocol/entry-vector-map.html",
             "protocol/index.html",
             "protocol/oligo-map.html",
             "protocol/product-map.html",

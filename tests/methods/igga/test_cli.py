@@ -15,6 +15,8 @@ from mbio.protocol import read_project
 from mbio.sequence import SequenceRecord
 from mbio.snapgene import write_dna
 from synbio.cli import app
+from synbio.igga.method import IGGA
+from synbio.igga.vector import entry_cassette
 
 from ...chains import whole
 
@@ -35,6 +37,7 @@ BUILD = {
     "positions": ["N", "bZIP", "C"],
     "parts": "parts.fasta",
     "vector": "vector.dna",
+    "entry_vector": "entry-vector.dna",
     "host": "e-coli-k12",
     "oligo_length": 350,
     "batch_size": 96,
@@ -49,16 +52,25 @@ def plain(text: str) -> str:
 
 
 def write_inputs(directory: Path, *, parts: str = "parts.fasta", working: bool = False) -> Path:
-    """Write a parts FASTA, a vector carrying no stuffer, and the build naming both.
+    """Write a parts FASTA, the two vectors a build runs on, and the build naming them.
 
-    With `working`, a second such vector is written and named as the one the library moves into.
-    It carries no ccdB cassette either, so the run has to be told where to put one.
+    The destination carries no stuffer, so the run has to be told where to put one; the DMX
+    entry vector carries its own cassette and is taken as it is.
+
+    With `working`, a third vector is written and named as the one the library moves into. It
+    carries no ccdB cassette either, so the run has to be told where to put one.
     """
     (directory / parts).write_text(
         "".join(f">{name}\n{protein}\n" for one in LISTS for name, protein in one.items())
     )
     write_dna(
         SequenceRecord("TA" * 100, topology="circular", name="bare"), directory / "vector.dna"
+    )
+    write_dna(
+        SequenceRecord(
+            "TA" * 40 + entry_cassette(IGGA).bases + "TA" * 40, topology="circular", name="entry"
+        ),
+        directory / "entry-vector.dna",
     )
     named = {}
     if working:
@@ -120,16 +132,21 @@ def test_one_command_plans_the_library_and_prints_the_paths(build, tmp_path):
         "parts.tsv",
         "barcodes.tsv",
         "changes.tsv",
+        "destination.dna",
+        "entry-vector.dna",
         "round-1.dna",
         "round-2.dna",
         "product.dna",
         "project.json",
         "index.html",
         "01-cargo-ordering-and-pool-preparation.html",
-        "02-library-assembly-in-rounds.html",
-        "03-final-cargo-ligation.html",
+        "02-cargo-creation.html",
+        "03-library-assembly-in-rounds.html",
+        "04-final-cargo-ligation.html",
         "reagents.html",
         "references.html",
+        "entry-vector-map.html",
+        "destination-map.html",
         "round-1-map.html",
         "round-2-map.html",
         "product-map.html",

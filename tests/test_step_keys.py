@@ -53,6 +53,7 @@ def igga_protocols(directory: Path) -> tuple[Protocol, ...]:
     from synbio.igga.method import IGGA
     from synbio.igga.plan import plan_igga
     from synbio.igga.project import Build, PrimerPlates
+    from synbio.igga.vector import entry_cassette
 
     pad = ("TA" * 80)[:80]
     (directory / "parts.fasta").write_text(
@@ -63,11 +64,16 @@ def igga_protocols(directory: Path) -> tuple[Protocol, ...]:
         SequenceRecord(pad + IGGA.internal_stuffer + pad, topology="circular", name="carrier"),
         directory / "carrier.dna",
     )
+    write_dna(
+        SequenceRecord(pad + entry_cassette(IGGA).bases + pad, topology="circular", name="entry"),
+        directory / "entry-vector.dna",
+    )
     build = Build(
         "library",
         positions=("N", "bZIP", "C"),
         parts=directory / "parts.fasta",
         vector=directory / "carrier.dna",
+        entry_vector=directory / "entry-vector.dna",
         host="e-coli-k12",
         oligo_length=350,
         batch_size=96,

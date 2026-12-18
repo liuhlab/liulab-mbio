@@ -356,7 +356,8 @@ every part carrying a barcode that names it.
 pixi run synbio igga plan BUILD --out DIR
 ```
 
-`BUILD` is a JSON file naming the positions, the part and vector files, and what one run
+`BUILD` is a JSON file naming the positions, the part file, the two vector files — `vector`,
+which a round opens, and `entry_vector`, which a part is released from — and what one run
 chooses.
 
 | Option | Default | What it is |
@@ -383,15 +384,16 @@ It writes the sheets, a record per round, and the run's protocols as a folder:
 | `changes.tsv` | every amino acid the overhang standard moved, wild type beside synthesised |
 | `round-N.dna` | one record per round, up to the last |
 | `product.dna` | the last round's product, the construct that stands for the library |
-| `block-vector-N.dna` | one block vector per position |
+| `destination.dna` | the vector a round opens, retrofit and all |
+| `entry-vector.dna` | the DMX entry vector every part is released from |
 | `working-vector-ccdb.dna` | the working vector the final assembly opens, cassette and all |
 | `pool.tsv`, `pool-primers.tsv`, `oligo.dna` | the oligo pool to order, the primers that amplify it, and one oligo drawn as a record |
 | `library-read-primers.tsv` | the pairs that read the finished library back |
 | `protocol/` | the run as a folder of linked pages, one per protocol |
 
-The block vectors, the pool and the oligo record are written only where the build names a primer
-set. Without one, each block is ordered whole and needs no vector to supply its stuffers. The
-working vector is written only where the build names one.
+The pool and the oligo record are written only where the build names a primer set. Without one,
+each block is ordered whole; it still closes into the entry vector, which is where its external
+stuffers come from either way. The working vector is written only where the build names one.
 
 ## Environment variables
 
