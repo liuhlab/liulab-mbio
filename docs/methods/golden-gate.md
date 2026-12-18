@@ -5,6 +5,10 @@ overhang you choose, and every fragment joined in one tube in a fixed order. One
 the enzyme, places the overhangs, designs the primers that carry the tails, builds the plasmid
 you should get, and writes the bench protocol.
 
+[The Golden Gate cheatsheet](../cheatsheet/golden-gate.html) is one A4 sheet to print and keep
+at the bench: every enzyme, how it cuts, how to run the reaction, and what a set of four-base
+overhangs has to satisfy.
+
 ## When to use it
 
 - Two to about a dozen fragments, joined in a defined order, in one reaction.
