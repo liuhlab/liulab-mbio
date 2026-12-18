@@ -5,6 +5,10 @@ that sequencing says which well a read came from, then calls each well a pass, a
 verdict at all. One command chooses the plates, the reaction and the cycling for the route you
 name, and writes the bench protocol.
 
+[The DMX cheatsheet](../cheatsheet/dmx.html) is one A4 sheet to print and keep at the bench:
+the whole run as a ledger of reactions, each row saying which vessel the step shares and what
+may run beside it.
+
 ## When to use it
 
 - You hold a plate of frozen clones and need to know which design is in each well.

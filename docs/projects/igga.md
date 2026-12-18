@@ -6,6 +6,10 @@ member says which protein sits at every position. One command designs the synthe
 draws the barcodes, simulates the rounds, sizes the colonies each round needs and writes the
 bench protocol.
 
+[The iGGA cheatsheet](../cheatsheet/igga.html) is one A4 sheet to print and keep at the bench:
+one round as a ledger of reactions, the three stuffers at base level, and how the barcode block
+reads.
+
 ## When to use it
 
 - Two or more lists of protein or DNA parts, and you want every combination as a plasmid.
