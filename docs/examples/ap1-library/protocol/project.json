@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "725832570a6cc1dc",
+  "key": "435f0b65578cad56",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -3500,7 +3500,7 @@
     },
     {
       "title": "Cargo validation: barcode ligation",
-      "key": "e264ecdfdc1e6c6d",
+      "key": "bca0a227dd000e16",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -7360,26 +7360,7 @@
           "waits": [],
           "hands_on_seconds": null,
           "transfers": [],
-          "figures": [
-            {
-              "records": [
-                "../entry-vector.dna"
-              ],
-              "caption": "The cassette DMX-entry carries, drawn empty: a picked well holds one with its design in place of the stuffer. The kit chains its 4 barcodes on, AGGA through TTCC, reading on the strand the cargo reads on.",
-              "span": [
-                0,
-                2090
-              ],
-              "linear": true,
-              "sequence_view": false,
-              "enzymes": null,
-              "highlight": [],
-              "citation": {
-                "source": "figure-sources",
-                "locator": "section 3, DMX"
-              }
-            }
-          ],
+          "figures": [],
           "gels": [],
           "expected": [
             "One barcoded construct a well, carrying four barcodes chained head to tail."
@@ -7458,14 +7439,6 @@
         }
       ],
       "sources": {
-        "figure-sources": {
-          "document": "liulab-mbio, Figure sources for four designs",
-          "edition": "",
-          "url": "",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/figure-sources.md"
-        },
         "Qian SI": {
           "document": "Qian et al. 2026, Supplementary Information",
           "edition": "Nat. Commun. 10.1038/s41467-026-76740-9",
@@ -7496,7 +7469,7 @@
     },
     {
       "title": "Cargo validation: index PCR",
-      "key": "e0878b178ca84619",
+      "key": "64ccffa2869a956f",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -11846,26 +11819,7 @@
           "waits": [],
           "hands_on_seconds": null,
           "transfers": [],
-          "figures": [
-            {
-              "records": [
-                "../entry-vector.dna"
-              ],
-              "caption": "The cassette DMX-entry carries, drawn empty: a picked well holds one with its design in place of the stuffer. The pair reads across it, and the band is that stretch plus the two marks the well's address names.",
-              "span": [
-                0,
-                2090
-              ],
-              "linear": true,
-              "sequence_view": false,
-              "enzymes": null,
-              "highlight": [],
-              "citation": {
-                "source": "figure-sources",
-                "locator": "section 3, DMX"
-              }
-            }
-          ],
+          "figures": [],
           "gels": [],
           "expected": [
             "One barcoded amplicon a well. A well's own place in the plate names its forward mark — the first well the first mark — and every well of one plate takes that plate's own reverse mark.",
@@ -11955,14 +11909,6 @@
         }
       ],
       "sources": {
-        "figure-sources": {
-          "document": "liulab-mbio, Figure sources for four designs",
-          "edition": "",
-          "url": "",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/figure-sources.md"
-        },
         "Qian SI": {
           "document": "Qian et al. 2026, Supplementary Information",
           "edition": "Nat. Commun. 10.1038/s41467-026-76740-9",
