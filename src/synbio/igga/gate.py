@@ -431,11 +431,17 @@ def check_entry_vector(
     4. **A blunt site sits outboard of each releasing cut**, where it strips the discarded
        backbone of the overhangs that would let it recapture its own cargo.
 
+    The four are not one method's. 1 and 3 are **DMX's own**: a cargo entering, and a well being
+    marked by barcode ligation, which DMX cannot ask for itself, taking a design as a name and a
+    fragment count. 2 and 4 are **iGGA's requirements on a DMX plasmid**: no DMX step cuts the
+    blunt sites principle 4 asks for.
+
     Two things the principles deliberately say nothing about. The **marker is free**: a donor
     sharing the destination's marker is no longer told apart by selection, which the blunt sites
     do instead, so a shared marker is a consequence to know and not a rule to break. No round
-    runs an end soak; `docs/research/dmx-destination.md` §6 holds what each chopper reaches. And the enzymes of the round's other tube, which never act on this molecule, may read
-    it anywhere.
+    runs an end soak; `docs/research/dmx-destination.md` §6 holds what each chopper reaches. And
+    the enzymes of the round's other tube, which never act on this molecule, may read it
+    anywhere.
 
     Principle 4 is asked only where a primer that reads a well binds this record. A backbone no
     such primer reads carries no blunt site any primer could reach, so there is no window to
