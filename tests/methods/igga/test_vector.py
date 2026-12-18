@@ -384,9 +384,47 @@ def test_a_skipped_side_of_the_working_cassette_carries_the_end_its_part_would_h
 
 
 def test_an_enzyme_reading_a_site_inside_the_payload_is_refused():
-    """SrfI's site is the one the payload carries, so it cannot be the enzyme that releases it."""
-    with pytest.raises(ValueError, match="reads 3 site\\(s\\) in this ccdB cassette"):
-        ccdb_cassette(get_enzyme(CORE_CHOPPER))
+    """The payload carries one SrfI site, so a cutter of that site reads three in the cassette.
+
+    Counted against the two that free the piece, and not against the length of anything else. No
+    shipped enzyme reads that site and cuts outside its own, which is why this one is written here.
+    """
+    far = Enzyme("a far-cutting SrfI", get_enzyme(CORE_CHOPPER).site, top_cut=12, bottom_cut=16)
+
+    with pytest.raises(
+        ValueError,
+        match="a far-cutting SrfI reads 3 site\\(s\\) in this ccdB cassette, where the 2 that "
+        "free it are all it may read: choose another cargo enzyme",
+    ):
+        ccdb_cassette(far)
+
+
+def test_an_enzyme_cutting_inside_its_own_site_is_refused_rather_than_padded():
+    """KpnI cuts at base 5 of its 6-base site, so no filler puts that cut at the cassette's end.
+
+    Both cassettes are built the same way, so both refuse it rather than spelling filler and
+    leaving the caller a cassette whose cuts land in the payload.
+    """
+    inside = "KpnI cuts inside its own site, at base 5 of 6"
+
+    with pytest.raises(ValueError, match=f"{inside}, .*: choose another cargo enzyme"):
+        ccdb_cassette(get_enzyme("KpnI"))
+    with pytest.raises(ValueError, match=f"{inside}, .*: name another entry enzyme"):
+        entry_cassette(scheme(entry_enzyme="KpnI", reserved=("KpnI",)))
+
+
+def test_each_cassette_is_the_payload_between_two_sites_with_the_filler_the_cut_reaches():
+    """The bases both cassettes carry, spelled out: filler as long as the cut reaches, no longer.
+
+    BsmBI cuts one base past its site and PaqCI four, which is what the filler between each site
+    and the end it leaves is for.
+    """
+    assert entry_cassette(IGGA).bases == (
+        IGGA.external_stuffer_5 + "T" + "GAGACG" + CCDB + "CGTCTC" + "T" + IGGA.external_stuffer_3
+    )
+    assert ccdb_cassette(get_enzyme(CARGO)).bases == (
+        "AGGA" + "TATA" + "GCAGGTG" + CCDB_PAYLOAD + "CACCTGC" + "TATA" + "TTCC"
+    )
 
 
 @pytest.fixture(scope="module")
