@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "0850330c1790bef4",
+  "key": "ff1f21c8f97275ad",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -15124,7 +15124,7 @@
     {
       "name": "blunt sites",
       "status": "pass",
-      "detail": "2 judged, worst: 2 blunt sites beside the DMX vector's cassette, each between a BsaI site and the primer that reads a well, in 277 .. 363 or 416 .. 503"
+      "detail": "2 judged, worst: 1 blunt site inside 371 .. 400, the piece the DMX vector gives up, where SrfI re-cuts a stuffer core that re-forms"
     },
     {
       "name": "entry cassette",

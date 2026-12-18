@@ -122,8 +122,8 @@ CASSETTE_BLUNT_BEFORE = 12
 #: Where either record's 3' blunt site goes, as an offset from the cassette: past the 6xHis tag
 #: and over the stop codon, which the insertion respells rather than removing. The method asks
 #: for one PmeI site between each BsaI cut and the primer that reads a well, and no more.
-#: `gate.check_dmx_vector` computes those windows off the record and judges the result, which is
-#: what holds these offsets honest; section 3 of the research note says why these.
+#: `gate.check_entry_vector` computes those windows off the entry vector and judges the result,
+#: which is what holds these offsets honest; section 3 of the research note says why these.
 BLUNT_AFTER = 33
 
 #: What a blunt chopper's site is spelled as when one is put in.
