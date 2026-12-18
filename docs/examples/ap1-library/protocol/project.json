@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "bd356ff283569b71",
+  "key": "28595ac61dac1857",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -15165,12 +15165,22 @@
     {
       "name": "blunt sites",
       "status": "pass",
-      "detail": "2 blunt sites beside the DMX vector's cassette, each between a BsaI site and the primer that reads a well, in 277 .. 363 or 416 .. 503"
+      "detail": "2 judged, worst: 2 blunt sites beside the DMX vector's cassette, each between a BsaI site and the primer that reads a well, in 277 .. 363 or 416 .. 503"
+    },
+    {
+      "name": "entry cassette",
+      "status": "pass",
+      "detail": "BsmBI gives up 371 .. 800 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
+    },
+    {
+      "name": "donor release",
+      "status": "pass",
+      "detail": "BsaI frees 371 .. 800 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
     },
     {
       "name": "barcode chain",
       "status": "pass",
-      "detail": "the DMX vector releases the design at 3 positions on AGGA and TTCC, the pair the kit's barcode chain closes on"
+      "detail": "BsaI frees the design of the DMX entry vector on AGGA and TTCC, the pair the kit's barcode chain closes on"
     },
     {
       "name": "destination opens",
@@ -15180,7 +15190,7 @@
     {
       "name": "donor releases",
       "status": "pass",
-      "detail": "4 judged, worst: BsaI cuts 24 donors of round 1 release, each in 2 places"
+      "detail": "4 judged, worst: BsaI frees the cargo whole from 24 donors of round 1 release, on AGGA and TTCC"
     },
     {
       "name": "ends distinguishable",
