@@ -143,6 +143,9 @@ class Arrival:
         The piece counts a block arrives in, fewest first. A block ordered whole is one piece.
     tables
         The DNA each assembly table takes, in the order they print.
+    counted
+        What the assembly step's title says each well is set up from: the spread of piece
+        counts, or that every block arrives whole.
     held
         What one well holds, as the instruction names it.
     opening
@@ -160,6 +163,7 @@ class Arrival:
     pieces: tuple[int, ...]
     _: KW_ONLY
     tables: tuple[Rows, ...]
+    counted: str
     held: str
     opening: str
     ahead: tuple[Step, ...] = ()
@@ -175,13 +179,6 @@ class Arrival:
         """The most pieces any block arrives in, which the cycling is sized for."""
         return self.pieces[-1]
 
-    @property
-    def counted(self) -> str:
-        """What the step's title says each well is set up from."""
-        if self.pieces == (1,):
-            return "one piece each"
-        return f"from its {self.pieces[0]} to {self.pieces[-1]} pieces"
-
 
 def arrival(run: Run) -> Arrival:
     """Return how this run's blocks reach their assembly.
@@ -194,6 +191,7 @@ def arrival(run: Run) -> Arrival:
         return Arrival(
             (1,),
             tables=block_rows([part.length for part in run.parts]),
+            counted="one piece each",
             held="that well's own block",
             opening="Close",
             notes=(
@@ -218,6 +216,10 @@ def arrival(run: Run) -> Arrival:
                 tuple((f"PCR2 piece {number}", piece_bp) for number in range(1, pieces[-1] + 1)),
                 len(run.parts),
             ),
+        ),
+        # A pool whose cargo fits one oligo gives every block in one piece, like an ordered block.
+        counted=(
+            "one piece each" if pieces == (1,) else f"from its {pieces[0]} to {pieces[-1]} pieces"
         ),
         held="that block's own PCR2 pieces",
         opening="Pull every block out of the ordered pool and close",
