@@ -697,12 +697,17 @@ def test_a_donor_held_in_a_circular_backbone_is_judged_on_its_cargo(judge, block
     """Two pieces come off a circular donor, and the cloning scar says which one is the part.
 
     Every donor is one: the external stuffers are the entry vector's bases, so the backbone cut
-    from around the cargo carries the same two overhangs the other way round.
+    from around the cargo carries the same two overhangs the other way round. The donor swapped
+    in is the same circle read from inside its cargo, so that cargo now ends past the record's
+    length and every rule holding it is read round the origin.
     """
-    circular = blocks["N"][0]
+    turned = _turned(blocks["N"][0], _cargo_at(blocks["N"][0]) + 10)
+    pieces = released(turned, IGGA.external)
+    (cargo,) = [one for one in pieces if one.right_overhang == IGGA.cloning_scar]
 
-    assert len(released(circular, IGGA.external)) == 2
-    assert judge(blocks=_swap_record(blocks, "N", 0, circular)).status == "pass"
+    assert len(pieces) == 2
+    assert cargo.end > len(turned)
+    assert judge(blocks=_swap_record(blocks, "N", 0, turned)).status == "pass"
 
 
 def test_a_releasing_site_in_the_backbone_a_round_throws_away_frees_the_cargo_anyway(judge, blocks):
@@ -750,6 +755,12 @@ def test_a_releasing_site_inside_the_cargo_leaves_no_piece_carrying_the_whole_de
         f"free no whole cargo from 1 of 24 donors of round 1 release, on "
         f"{IGGA.entry_overhang} and {IGGA.scar_overhang}" in failed.check.detail
     )
+
+
+def _turned(donor, at):
+    """Return that donor as the same circle read from `at`, which puts `at` at the origin."""
+    bases = str(donor.sequence)
+    return SequenceRecord(bases[at:] + bases[:at], topology="circular", name="turned donor")
 
 
 def _swap_record(blocks, position, index, record):
