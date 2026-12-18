@@ -485,8 +485,10 @@ ligase master mix's own protocol.
 
 Both are sourced, and the cycling is a chosen departure, recorded in `bench-numbers.md` (Day 4.1)
 and stated by the step's own note, which cites Qian. A cheatsheet claiming the route needs no
-thermocycler while printing a 30-cycle program would be wrong on its face. Print one, say whose it is, and if the page carries the "no thermocyclers"
-argument it should print Qian's isothermal hold beside it.
+thermocycler while printing a 30-cycle program would be wrong on its face. No page claims it: the
+step prints the cycled program with Qian's hold beside it, each cited to the document it is read
+from, the route comparison gives the no-thermocycler advantage to the published route, and the
+equipment a run asks for names a thermocycler taking the 1536-well plate.
 
 ## Numbers that must not go on the page
 
