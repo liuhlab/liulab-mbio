@@ -698,7 +698,7 @@ def _seat(
         return None
     pairs = {(one, scheme.scar_overhang) for one in standard.entry_overhangs}
     return seat_parts(
-        [carrier_part(one, scheme) for one in parts],
+        [carrier_part(one) for one in parts],
         carrier=as_record(build.carrier),
         name=CARRIER_PLATE,
         overhangs=pairs,

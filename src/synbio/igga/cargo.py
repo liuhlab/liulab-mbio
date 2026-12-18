@@ -43,7 +43,7 @@ from mbio.bench.readback import CLEAN_COLONY_CURVE
 from mbio.enzymes import get_enzyme
 from mbio.sequence import SequenceRecord, reverse_complement
 from mbio.split import CargoSplit, Fragment, fewest_pieces, split_cargo
-from synbio.igga.method import ORTHOGONAL_SPLIT, SYNTHESIS_ENZYME, Scheme
+from synbio.igga.method import ORTHOGONAL_SPLIT, SYNTHESIS_ENZYME
 from synbio.igga.parts import Part
 from synbio.igga.project import Build
 
@@ -296,7 +296,7 @@ def cargo_record(part: Part) -> SequenceRecord:
     return SequenceRecord(part.sequence, name=part.name)
 
 
-def carrier_part(part: Part, scheme: Scheme, *, spacer: str = SPACER) -> SequenceRecord:
+def carrier_part(part: Part, *, spacer: str = SPACER) -> SequenceRecord:
     """Return one part in the form its carrier takes it: its cargo between two inward sites.
 
     The method gives a part two usable forms, the carrier plasmid and a product carrying the
@@ -312,7 +312,7 @@ def carrier_part(part: Part, scheme: Scheme, *, spacer: str = SPACER) -> Sequenc
     >>> bases = IGGA.entry_overhang + "GGC" + IGGA.cloning_scar
     >>> part = Part("FLAG", "N", index=0, sequence=bases, barcode="", protein="G",
     ...             coding=Segment(4, 7))
-    >>> carrier_part(part, IGGA).sequence
+    >>> carrier_part(part).sequence
     'CGTCTCAAGGAGGCTTCCTGAGACG'
     """
     site = get_enzyme(SYNTHESIS_ENZYME).site
