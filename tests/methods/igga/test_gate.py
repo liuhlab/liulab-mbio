@@ -7,10 +7,10 @@ the BsmBI sites that reached designed coding regions before #220, a fragment out
 barcode spelling a stop where the construct reads it, two barcodes inside the distance rule, and
 a block one base short of the length convention it was built to.
 
-The rounds run in the DMX vector, so the gate judges the destination as one where a primer that
-reads a well binds it. The AP-1 destination is the rebuilt DMX vector, which both primers read;
-a DMX vector is also built here from the method's own stuffers, so a break can be laid in one
-without touching a committed record, and a stand-in no primer reads stands beside it.
+The rounds run in the DMX vector, so the gate judges every destination as one. The AP-1
+destination is the rebuilt DMX vector; a DMX vector is also built here from the method's own
+stuffers, so a break can be laid in one without touching a committed record, and a stand-in no
+well read reaches stands beside it.
 """
 
 import csv
@@ -22,6 +22,7 @@ import pytest
 from mbio.enzymes import Enzyme, get_enzyme
 from mbio.io import read_record
 from mbio.ligase import LigaseProfile
+from mbio.primers.placement import find_binding_sites
 from mbio.sequence import Segment, SequenceRecord, reverse_complement, span_text
 from mbio.sites import CutSite, find_sites, released
 from synbio import dmx
@@ -604,19 +605,33 @@ def test_a_cargo_carrying_an_annealing_region_is_caught(judge, blocks):
     assert isinstance(finding, Segment)
 
 
-def test_a_destination_no_well_primer_reads_is_not_judged_as_one(judge):
-    """A destination carrying a cassette and nothing else: no primer reads it, so nothing judges it."""
-    stand_in = SequenceRecord(
-        FILLER + IGGA.internal_stuffer + FILLER, topology="circular", name="stand-in"
+def test_a_destination_no_well_primer_reads_owes_the_rounds_geometry_too(judge):
+    """A stand-in carrying a cassette and nothing else: no well read reaches it, and it is judged.
+
+    The rule reads the piece the internal enzyme frees and no primer at all, so what a well read
+    reaches bears on nothing it asks. The stand-in answers for the geometry, and one whose
+    stuffer core nothing shreds fails.
+    """
+    bases = FILLER + IGGA.internal_stuffer + FILLER
+    stand_in = SequenceRecord(bases, topology="circular", name="stand-in")
+    chopperless = SequenceRecord(
+        bases.replace("GCCCGGGC", "GCCCAGGC"), topology="circular", name="chopperless stand-in"
     )
 
-    judged = judge(destination=stand_in).judgements
-    where = {one.where for one in judged if one.name == "blunt sites"}
+    assert not [one for region in WELL_PRIMERS for one in find_binding_sites(region, stand_in)]
+    judged = judge(destination=stand_in)
+    assert [one.where for one in judged.judgements if one.name == "blunt sites"] == [
+        "the DMX vector",
+        "the DMX entry vector",
+    ]
+    assert judged["blunt sites"].status == "pass"
 
-    assert where == {"the DMX entry vector"}
+    broken = judge(destination=chopperless)
+    assert broken.status == "fail"
+    assert "nothing re-cuts the excised stuffer" in broken["blunt sites"].check.detail
 
 
-def test_a_dmx_destination_is_judged_where_a_build_accepts_one(judge):
+def test_a_dmx_destination_is_judged_as_one_through_the_whole_build(judge):
     assert judge(destination=_dmx_vector())["blunt sites"].status == "pass"
 
 
