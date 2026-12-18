@@ -27,6 +27,8 @@ says what belongs in one and where each fact lives when it does not.
 | `docs/research/*` | none — research notes are long by nature |
 
 Every number is in `[tool.liulab.agent-docs]` and every one is checked by `conformance`.
+`docs/adr/0028-word-caps-count-the-whole-file.md` is why they are counted there and not by
+vale, and why two of them are higher than they were.
 
 `CONTEXT.md` has no file cap. A glossary grows one term at a time and never shrinks, so a
 file-level count measures how big the domain is, not how well the entries are written — a cap
