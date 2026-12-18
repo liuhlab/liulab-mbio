@@ -6,11 +6,13 @@ archived well a design comes out.
 
 Every run writes this page. The external stuffers are the entry vector's own bases, so a block
 carries no site the external enzyme reads however it was made, and a round can release it only
-once it sits on that vector. A build ordering its blocks whole skips the two PCRs and nothing
-else.
+once it sits on that vector. `arrival` holds everything the two routes differ in, and every hook
+of the page reads it rather than asking again which route this is.
 """
 
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import KW_ONLY, dataclass, field, replace
 
 from mbio.bench.gels import choose_ladder
 from mbio.bench.goldengate import (
@@ -94,8 +96,164 @@ POOL_EQUIPMENT: tuple[str, ...] = (
 )
 
 
+@dataclass(frozen=True, slots=True)
+class AssemblyTable:
+    """The DNA one assembly table takes besides the vector, and how many wells take it.
+
+    Parameters
+    ----------
+    dna
+        One row each: what the row is called, and how long that DNA is in base pairs.
+    wells
+        How many wells the table is set up for.
+    """
+
+    dna: tuple[tuple[str, int], ...]
+    wells: int
+
+
+def block_tables(lengths: Sequence[int]) -> tuple[AssemblyTable, ...]:
+    """Return one assembly table a block length, shortest first.
+
+    A block ordered whole arrives as one piece, and what a fixed molar amount of it weighs
+    follows its own length, so blocks of one length share a table and a block of another length
+    takes its own.
+
+    Examples
+    --------
+    >>> [(one.dna, one.wells) for one in block_tables([900, 300, 300])]
+    [((('the block, 300 bp', 300),), 2), ((('the block, 900 bp', 900),), 1)]
+    """
+    counted = Counter(lengths)
+    return tuple(
+        AssemblyTable(((f"the block, {length:,} bp", length),), counted[length])
+        for length in sorted(counted)
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Arrival:
+    """How this run's blocks reach their assembly, which is all the two routes differ in.
+
+    `arrival` is the one place the two are told apart; every hook of the page reads this.
+
+    Parameters
+    ----------
+    pieces
+        The piece counts a block arrives in, fewest first. A block ordered whole is one piece.
+    tables
+        The DNA each assembly table takes, in the order they print.
+    counted
+        What the assembly step's title says each well is set up from: the spread of piece
+        counts, or that every block arrives whole.
+    held
+        What one well holds, as the instruction names it.
+    opening
+        How the summary opens.
+    ahead
+        The steps that run before the assembly.
+    notes
+        What the assembly step says about this route alone.
+    troubles
+        What the assembly step troubleshoots that only this route can go wrong at.
+    materials, equipment, plates, sources
+        What the route adds to the page that the assembly itself does not.
+    """
+
+    pieces: tuple[int, ...]
+    _: KW_ONLY
+    tables: tuple[AssemblyTable, ...]
+    counted: str
+    held: str
+    opening: str
+    ahead: tuple[Step, ...] = ()
+    notes: tuple[Note | str, ...] = ()
+    troubles: tuple[Troubleshooting, ...] = ()
+    materials: tuple[Material, ...] = ()
+    equipment: tuple[str, ...] = ()
+    plates: tuple[Plate, ...] = ()
+    sources: Mapping[str, Source] = field(default_factory=dict)
+
+    @property
+    def most(self) -> int:
+        """The most pieces any block arrives in, which the cycling is sized for."""
+        return self.pieces[-1]
+
+
+def arrival(run: Run) -> Arrival:
+    """Return how this run's blocks reach their assembly.
+
+    A build ordering its blocks whole takes each as one piece. A build pulling them out of a
+    pool takes each as the pieces its cargo was split into, and runs two PCRs to pull them out.
+    """
+    pool = run.pool
+    if pool is None:
+        return Arrival(
+            (1,),
+            tables=block_tables([part.length for part in run.parts]),
+            counted="one piece each",
+            held="that well's own block",
+            opening="Close",
+            notes=(
+                "One table a block length: the same picomoles of a longer block weigh more, so "
+                "a well takes the table its own block's length prints.",
+            ),
+            troubles=(
+                Troubleshooting(
+                    "A block comes out short",
+                    "The well took the wrong block, or the vendor shipped it short. Check that "
+                    f"block's length against {run.sheet}, then set the well up again from its "
+                    "own tube; a well takes one block and no other.",
+                ),
+            ),
+        )
+    pieces = tuple(sorted({split.pieces for split in pool.splits}))
+    piece_bp = pool.pool.layout.length - pool.pool.layout.primer_length
+    return Arrival(
+        pieces,
+        tables=(
+            AssemblyTable(
+                tuple((f"PCR2 piece {number}", piece_bp) for number in range(1, pieces[-1] + 1)),
+                len(run.parts),
+            ),
+        ),
+        # A pool whose cargo fits one oligo gives every block in one piece, like an ordered block.
+        counted=(
+            "one piece each" if pieces == (1,) else f"from its {pieces[0]} to {pieces[-1]} pieces"
+        ),
+        held="that block's own PCR2 pieces",
+        opening="Pull every block out of the ordered pool and close",
+        ahead=_amplified(run, pool),
+        notes=(
+            f"{SYNTHESIS_ENZYME} cuts each oligo back to its fragment, so the primer sites, the "
+            "recognition sites and the padding all stay outside the cargo.",
+            "The table is sized at the most pieces any block takes, so one master mix covers "
+            "the plate; a well with fewer pieces fills fewer of its DNA rows.",
+        ),
+        troubles=(
+            Troubleshooting(
+                "A block comes out short",
+                "A piece was missing from the well. Check that well's PCR2 lane before "
+                "assembling it again; the pieces of one block are not interchangeable.",
+            ),
+        ),
+        materials=pool_materials(pool, run.pool_sheet, run.primer_sheet),
+        equipment=POOL_EQUIPMENT,
+        plates=(_pcr2_plate(pool),),
+        sources=dict(POOL_SOURCES) | dict(CYCLE_SOURCES),
+    )
+
+
 class Creation(Protocol):
-    """Get every block in hand and close each one's cargo into the DMX entry vector."""
+    """Get every block in hand and close each one's cargo into the DMX entry vector.
+
+    The arrival is built once, for the page: every hook reads it, and building it builds the
+    two amplification steps and their figures.
+    """
+
+    def __init__(self, reached: Arrival) -> None:
+        """Hold how this run's blocks arrive, which is the whole of what the two routes differ in."""
+        self.reached = reached
 
     def title(self, run: Run) -> str:
         """Return the page's own heading."""
@@ -103,43 +261,18 @@ class Creation(Protocol):
 
     def summary(self, run: Run) -> str:
         """Return what the assembly, and the two PCRs ahead of it, come to."""
-        pulled = "Pull every block out of the ordered pool and close" if run.pool else "Close"
-        return f"{pulled} each one's cargo into the DMX entry vector, one archived well a design."
+        return (
+            f"{self.reached.opening} each one's cargo into the DMX entry vector, one archived "
+            "well a design."
+        )
 
     def steps(self, run: Run) -> tuple[Step, ...]:
         """Return the assembly, and the two amplifications ahead of it where there is a pool."""
         return (
-            *(() if run.pool is None else self._amplified(run)),
+            *self.reached.ahead,
             *sectioned(
                 "Close each cargo into its vector",
-                figured(_assembly_step(run, run.pool), _cargo_ligation_figure(run)),
-            ),
-        )
-
-    def _amplified(self, run: Run) -> tuple[Step, ...]:
-        """Return the two PCRs that pull one block out of the pool, each showing what it makes."""
-        pool = _pool_of(run)
-        sequences = {one.name: one.sequence for one in pool.pool.primers}
-        layout = pool.pool.layout
-        batches = pool.batches
-        first = _annealing(((one.forward, one.outer) for one in batches), sequences)
-        second = _annealing(pool.inner_pairs, sequences)
-        made = (
-            _pcr1_step(batches, first, layout.length, run.pcr1_cycles),
-            _pcr2_step(
-                pool,
-                batches,
-                len(run.parts),
-                second,
-                layout.length - layout.primer_length,
-                run.pcr2_cycles,
-            ),
-        )
-        return sectioned(
-            "Amplify the pool",
-            *(
-                figured(one, pool_pcr_figure(pool, stage=stage, path=run.oligo))
-                for one, stage in zip(made, POOL_STAGES, strict=True)
+                figured(_assembly_step(run, self.reached), _cargo_ligation_figure(run)),
             ),
         )
 
@@ -152,10 +285,8 @@ class Creation(Protocol):
         return (run.archive,)
 
     def carried(self, run: Run) -> tuple[Material, ...]:
-        """Return what the pool route buys, which the ordering protocol bought most of."""
-        if run.pool is None:
-            return ()
-        return pool_materials(run.pool, run.pool_sheet, run.primer_sheet)
+        """Return what the route buys, which the ordering protocol bought most of."""
+        return self.reached.materials
 
     def shares(self, run: Run) -> tuple[str, ...]:
         """Return the rounds' reagents this one digest, clean-up and transformation takes.
@@ -174,18 +305,16 @@ class Creation(Protocol):
         )
 
     def equipment(self, run: Run) -> tuple[str, ...]:
-        """Return what the pool route needs on top of a round's."""
-        return () if run.pool is None else POOL_EQUIPMENT
+        """Return what the route needs on top of a round's."""
+        return self.reached.equipment
 
     def plates(self, run: Run) -> tuple[Plate, ...]:
-        """Return the plate PCR2 runs in, one block a well."""
-        return () if run.pool is None else (_pcr2_plate(run.pool),)
+        """Return the plates the route fills, which is the one PCR2 runs in where there is one."""
+        return self.reached.plates
 
     def sources(self, run: Run) -> dict[str, Source]:
         """Return the documents this page's reactions, gels and cycle count are cited to."""
-        if run.pool is None:
-            return {}
-        return dict(POOL_SOURCES) | dict(CYCLE_SOURCES)
+        return dict(self.reached.sources)
 
 
 def pool_cycles(length_nt: int) -> tuple[int, int]:
@@ -211,17 +340,31 @@ def pool_cycles(length_nt: int) -> tuple[int, int]:
     return (fewest, most)
 
 
-def _pool_of(run: Run) -> PoolPlan:
-    """Return the run's pool, which only the two amplification steps are written against.
-
-    Raises
-    ------
-    ValueError
-        If the run orders its blocks whole, where there is nothing to amplify.
-    """
-    if run.pool is None:
-        raise ValueError("this run orders its blocks whole and pulls none out of a pool")
-    return run.pool
+def _amplified(run: Run, pool: PoolPlan) -> tuple[Step, ...]:
+    """Return the two PCRs that pull one block out of the pool, each showing what it makes."""
+    sequences = {one.name: one.sequence for one in pool.pool.primers}
+    layout = pool.pool.layout
+    batches = pool.batches
+    first = _annealing(((one.forward, one.outer) for one in batches), sequences)
+    second = _annealing(pool.inner_pairs, sequences)
+    made = (
+        _pcr1_step(batches, first, layout.length, run.pcr1_cycles),
+        _pcr2_step(
+            pool,
+            batches,
+            len(run.parts),
+            second,
+            layout.length - layout.primer_length,
+            run.pcr2_cycles,
+        ),
+    )
+    return sectioned(
+        "Amplify the pool",
+        *(
+            figured(one, pool_pcr_figure(pool, stage=stage, path=run.oligo))
+            for one, stage in zip(made, POOL_STAGES, strict=True)
+        ),
+    )
 
 
 def _pcr2_plate(pool: PoolPlan) -> Plate:
@@ -441,7 +584,7 @@ def _pcr2_step(
     )
 
 
-def _assembly_step(run: Run, pool: PoolPlan | None) -> Step:
+def _assembly_step(run: Run, reached: Arrival) -> Step:
     """Clone each block's cargo into the opened DMX entry vector, one well a block.
 
     The entry vector supplies the external stuffers the cargo is not synthesised with, and its
@@ -449,39 +592,40 @@ def _assembly_step(run: Run, pool: PoolPlan | None) -> Step:
     overhang, so one entry vector takes every position's block. The reaction and its cycling are
     NEB's kit table for the most pieces any block takes, so one master mix covers the plate.
 
-    Without a pool a block arrives whole, so it is one piece and the table holds one DNA row
-    for it. The reaction is otherwise the same one: the vector and the cargo are the same bases
-    either way, which is what makes the two routes interchangeable.
+    `reached` is all the step reads of the route: how a block arrives, the tables that weighs it
+    in, and what the route alone has to say. The reaction is otherwise the same one, the vector
+    and the cargo being the same bases either way, which is what makes the two interchangeable.
     """
     scheme = run.scheme
     opened = run.entry_opened
     enzyme = get_enzyme(SYNTHESIS_ENZYME)
     cargo = [part.length for part in run.parts]
-    if pool is None:
-        pieces = {1}
-        rows = (("the block", round(sum(cargo) / len(cargo))),)
-    else:
-        pieces = {split.pieces for split in pool.splits}
-        piece_bp = pool.pool.layout.length - pool.pool.layout.primer_length
-        rows = tuple((f"PCR2 piece {number}", piece_bp) for number in range(1, max(pieces) + 1))
-    most = max(pieces)
-    amounts = assembly_amounts(opened, rows)
     named = listed(vector_names((run.entry_named,)))
     plated = run.entry_selection or "the entry vector's own marker, which this plan does not name"
-    held = "PCR2 pieces" if pool else "block"
-    counted = "one piece each" if pool is None else f"from its {min(pieces)} to {most} pieces"
+    mixed = [
+        assembly_reaction(
+            enzyme, assembly_amounts(opened, one.dna), system=KIT, reactions=one.wells
+        )
+        for one in reached.tables
+    ]
+    # Several tables of one step hold the same reaction and differ in the DNA row alone, so each
+    # is headed by that row; one table needs nothing to tell it from.
+    tables = tuple(
+        one if len(mixed) == 1 else replace(one, title=f"{one.title}: {takes.dna[0][0]}")
+        for one, takes in zip(mixed, reached.tables, strict=True)
+    )
     return Step(
-        f"Assemble each cargo into the entry vector, {counted}",
+        f"Assemble each cargo into the entry vector, {reached.counted}",
         key="assemble-cargo",
         instructions=(
             f"Open {named} with {scheme.entry.name}, the digest that admits a cargo, and clean "
             "it up.",
-            f"Set up one assembly a well, holding that block's own {held}, the opened entry "
-            "vector, and nothing from another well.",
+            f"Set up one assembly a well, holding {reached.held}, the opened entry vector, and "
+            "nothing from another well.",
             f"Transform, plate on {plated}, and pick one colony a block.",
         ),
-        tables=(assembly_reaction(enzyme, amounts, system=KIT, reactions=len(run.parts)),),
-        programs=(assembly_program(enzyme, fragments=most + 1, system=KIT),),
+        tables=tables,
+        programs=(assembly_program(enzyme, fragments=reached.most + 1, system=KIT),),
         expected=(
             f"{len(run.parts)} plasmids, one a block: the entry vector carrying that block's "
             f"cargo, {min(cargo):,} to {max(cargo):,} bp of it.",
@@ -491,16 +635,7 @@ def _assembly_step(run: Run, pool: PoolPlan | None) -> Step:
             "closed plasmid are the entry vector's own bases.",
         ),
         notes=(
-            *(
-                ()
-                if pool is None
-                else (
-                    f"{SYNTHESIS_ENZYME} cuts each oligo back to its fragment, so the primer "
-                    "sites, the recognition sites and the padding all stay outside the cargo.",
-                    "The table is sized at the most pieces any block takes, so one master mix "
-                    "covers the plate; a well with fewer pieces fills fewer of its DNA rows.",
-                )
-            ),
+            *reached.notes,
             f"Every part enters on the same {len(scheme.entry_overhang)} bases, "
             f"{scheme.entry_overhang}, so one entry vector takes every block whatever position "
             "it fills.",
@@ -508,11 +643,7 @@ def _assembly_step(run: Run, pool: PoolPlan | None) -> Step:
             "leaves with it: a vector that closed on no cargo is a vector that was never cut.",
         ),
         troubleshooting=(
-            Troubleshooting(
-                "A block comes out short",
-                "A piece was missing from the well. Check that well's PCR2 lane before "
-                "assembling it again; the pieces of one block are not interchangeable.",
-            ),
+            *reached.troubles,
             Troubleshooting(
                 "A plate comes up empty",
                 "The vector was not opened to completion, or the assembly did not close. Run a "

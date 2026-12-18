@@ -14,7 +14,7 @@ so an edit to a bases row slides every label after it on a diagram that still re
 `pixi run examples-check` holds the committed bytes to this script.
 
 A page carries its own style sheet and no script, and prints as one sheet. Rendering one to PDF
-is a separate step.
+is a separate step, `scripts/build_cheatsheet_pdfs.py`, which nothing checks.
 """
 
 from __future__ import annotations

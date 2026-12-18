@@ -37,7 +37,7 @@ from synbio.igga import stages
 from synbio.igga.bench import ENZYME_UL, STRAIN, STRAIN_CATALOG, choppers
 from synbio.igga.cargo import PoolPlan
 from synbio.igga.protocols.assembly import Assembly
-from synbio.igga.protocols.creation import Creation
+from synbio.igga.protocols.creation import Creation, arrival
 from synbio.igga.protocols.final import FinalLigation
 from synbio.igga.protocols.ordering import POOL_MATERIAL, Ordering
 from synbio.igga.protocols.primer_plates import PrimerPlating
@@ -78,7 +78,7 @@ def ordered(run: Run) -> tuple[Protocol, ...]:
     if run.plated:
         made.append(PrimerPlating())
     made.append(Ordering())
-    made.append(Creation())
+    made.append(Creation(arrival(run)))
     made += [ReadBack(one) for one in run.validations]
     made += [Assembly(), FinalLigation()]
     return tuple(made)

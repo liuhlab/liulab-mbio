@@ -4,8 +4,8 @@ The picking and the calling are shared, and between them sits the step that mark
 barcode ligation in lysate on one route, index PCR on the other. The numbers these steps print
 are `synbio.dmx.method`'s, so a page and the plates it pours cannot disagree.
 
-A caller supplies the figure the marking step draws, because the records it names belong to the
-run and this module holds none.
+No step here draws a figure: reading a well neither cuts nor joins anything, so no step has a
+change to light up.
 """
 
 from collections import Counter
@@ -15,7 +15,6 @@ from mbio.bench.readback import clean_colony_chance
 from mbio.checks import counted
 from mbio.protocol.model import (
     Citation,
-    Figure,
     Note,
     Plate,
     Step,
@@ -99,15 +98,11 @@ def pooled_plates(one: Validation) -> tuple[Plate, ...]:
     return one.compressed if one.route is ROUTE_LIGATION else one.index
 
 
-def validation_steps(one: Validation, *, marking: Figure | None = None) -> tuple[Step, ...]:
+def validation_steps(one: Validation) -> tuple[Step, ...]:
     """Return the steps that read these designs back, the route's own in the middle.
 
     The picking is shared and the calling is shared; between them sits the route's own marking.
     Each step carries the section it belongs under, so every caller labels them alike.
-
-    `marking` is drawn on the one step of the route that changes a molecule: the lysate ligation
-    on one route, the index PCR on the other. The records it names belong to the run, which this
-    module does not hold, so the caller chooses it.
 
     Examples
     --------
@@ -122,11 +117,7 @@ def validation_steps(one: Validation, *, marking: Figure | None = None) -> tuple
     Pool and sequence
     Call every well
     """
-    route = (
-        _ligation_steps(one, marking)
-        if one.route is ROUTE_LIGATION
-        else _index_pcr_steps(one, marking)
-    )
+    route = _ligation_steps(one) if one.route is ROUTE_LIGATION else _index_pcr_steps(one)
     return (
         *sectioned("Array and pick", _array_step(one), _pick_step(one)),
         *sectioned("Mark every well", *route),
@@ -203,7 +194,7 @@ def _pick_step(one: Validation) -> Step:
     )
 
 
-def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Step, ...]:
+def _ligation_steps(one: Validation) -> tuple[Step, ...]:
     """Compress into 1536, lyse every well, barcode in the lysate, then pool and sequence."""
     moves = one.compressions
     return (
@@ -248,7 +239,6 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
         Step(
             "Barcode each well in lysate",
             key="barcode-wells",
-            figures=() if marking is None else (marking,),
             instructions=(
                 f"Add one barcode from each of the {GROUPS} kit groups to every well, by the "
                 "address that well's position gives.",
@@ -264,9 +254,17 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
                 "The address is worked out from where the well is, not looked up: three groups "
                 "name the well and the fourth goes across the whole plate from a reservoir.",
                 "The kit's sequences are not shipped. Read them from the copy you hold.",
-                f"The cycling is the one the ligase master mix publishes for "
-                f"{counted(barcode_ligation_pieces(), 'piece')}, which is what this well joins: "
-                "one barcode a group, and the colony's own plasmid closing the circle.",
+                Note(
+                    "Qian holds this reaction at 37 °C for 60 minutes and cycles it nowhere. "
+                    "This page cycles it on purpose, as an ordinary Golden Gate is run.",
+                    citation=Citation("Qian SI", "Day 4.1"),
+                ),
+                Note(
+                    f"The cycling is the one the ligase master mix publishes for "
+                    f"{counted(barcode_ligation_pieces(), 'piece')}, which is what this well "
+                    "joins: one barcode a group, and the colony's own plasmid closing the circle.",
+                    citation=Citation("M1100", "cycling"),
+                ),
             ),
         ),
         _sequencing_step(
@@ -288,7 +286,7 @@ def _ligation_steps(one: Validation, marking: Figure | None = None) -> tuple[Ste
     )
 
 
-def _index_pcr_steps(one: Validation, marking: Figure | None = None) -> tuple[Step, ...]:
+def _index_pcr_steps(one: Validation) -> tuple[Step, ...]:
     """Sample a quarter at a time into index plates, amplify on the pair each well's address names."""
     at = 0
     moves: list[Transfer] = []
@@ -314,7 +312,6 @@ def _index_pcr_steps(one: Validation, marking: Figure | None = None) -> tuple[St
         Step(
             "Amplify each well with its own pair",
             key="index-pcr",
-            figures=() if marking is None else (marking,),
             instructions=(
                 f"Add {INDEX_MIX_UL:g} µL of the master mix below to each well, which already "
                 f"holds its {SAMPLE_UL:g} µL of culture.",

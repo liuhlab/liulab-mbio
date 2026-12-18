@@ -325,6 +325,13 @@ The mastermix volumes sum to 0.4 + enzyme + enzyme and are then filled to 0.5 µ
 buffer is 0.4 µL of a 0.5 µL mix — at 3.5 µL total that is a 1.14x buffer, not 1x. The source
 states it as written and this note does not correct it.
 
+**One difference from our design, and it is a chosen departure.** The source holds the
+ligation at 37 °C for an hour, then 60 °C for five minutes. `barcode_ligation_program()` runs
+30 cycles of 37 °C and 16 °C instead, the ligase master mix's own program for five pieces,
+because the reaction is an ordinary Golden Gate and cycling is how one is run. The cost is the
+route's instrument-count advantage: the source's "no thermocyclers" (`route-choice.md` §2.1) is
+the published route's and not ours, so no page of ours claims it.
+
 ### Day 4.1 — the three amplicon reactions
 
 | Number | Value | Source |

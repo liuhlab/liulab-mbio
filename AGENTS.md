@@ -112,7 +112,7 @@ src/synbio/        the lab's own named methods
 tests/             pytest, mirroring src/
 docs/              the published site; docs/adr/, docs/agents/ and docs/research/ are agent-facing
 skills/            repo-local agent skills
-scripts/           the gate runner, and the package-data builders
+scripts/           the gate runner, and the cheatsheet and package-data builders
 reference_docs/    reference material downloaded for a method — papers, manuals; git-ignored
 CONTEXT.md         the glossary — the words this repo uses
 ```

@@ -440,6 +440,8 @@ The paper, its supplement and Table S1 were read on 2026-09-14.
 - The same paper's STAR Methods: Key Resources Table (pp. e1-e2), METHOD DETAILS, *DNA
   Constructs and HDR Templates* (pp. e4-e5), *Barcode Abundance Analysis* (p. e7) and
   *Long-Read Sequencing* (p. e9).
+  The paper's own sectioning on pp. e4-e5 could not be checked, so the package's page locators
+  name that heading and describe the passage, and claim no subheading.
 - The same paper's *Resource availability* and *Supplemental information* (pp. 16-17).
 - Supplemental information `mmc1.pdf`: Figure S1, panel A and its legend.
 - `Table S1.xlsx`, ten sheets. The sequence and barcode measurements in sections 2, 3, 6 and 7

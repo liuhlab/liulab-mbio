@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "725832570a6cc1dc",
+  "key": "6e709449b9f93e23",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -20,7 +20,7 @@
         "Both routes mark every well so that sequencing says which well a read came from, and both end with a pass or a fail for each well. Do one of them, never both.",
         "How many wells each reaches is not what picks between them, and it does not rank them the way the bench's rule of thumb does. Barcode ligation addresses more than 330,000 wells from one plate of barcodes; index PCR addresses 9,216. Most runs sit well below either.",
         "Barcode ligation carries a fixed cost and a fixed delay, paid once whatever the library's size: $695 of sequencing, and five days. Because they are paid once, the whole route costs less for each design the more designs there are, falling from $19.52 a design over 100 designs to $3.38 over 2,000. Nobody has published the same table for index PCR, so no price for it, and no price per well for either route, is stated anywhere here.",
-        "Index PCR runs one thermocycled reaction in every well, so thousands of wells need many thermocyclers. Barcode ligation needs none: a whole 1536-well plate marks in a single incubator. That is the only direct comparison of the two in print, and the barcode ligation route's own authors wrote it about the route they replaced; no independent measurement of one against the other was found.",
+        "Index PCR runs one thermocycled reaction in every well, so thousands of wells need many thermocyclers. The barcode ligation route's own authors hold their ligation at 37 °C, so a whole 1536-well plate marks in a single incubator. The ligation in this plan is cycled like any Golden Gate, so that advantage belongs to their route and not to this one. Theirs is the only direct comparison of the two in print, and they wrote it about the route they replaced; no independent measurement of one against the other was found.",
         "Doing neither is also a choice. Every well is then enriched for the design it was built from, and nothing firmer than that can be said: the one published purity figure, 89.3% of 929 wells at 90% clonal purity or better, was measured on short arrayed fragments under 314 bases rather than on cargo from an oligo pool, and the same work found that polyclonality grows with length. Nothing measured says the material is even. To know what a well holds, read it back."
       ]
     }
@@ -3500,7 +3500,7 @@
     },
     {
       "title": "Cargo validation: barcode ligation",
-      "key": "e264ecdfdc1e6c6d",
+      "key": "ca1524337a289703",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -3646,6 +3646,7 @@
         "ECHO 525 acoustic liquid handler",
         "Vacuum sealer taking a plate",
         "Water bath at 98 °C",
+        "Thermocycler taking a 1536-well plate",
         "Incubator at 37 °C",
         "A sequencer, and a demultiplexer that can check an address"
       ],
@@ -7306,7 +7307,20 @@
           "notes": [
             "The address is worked out from where the well is, not looked up: three groups name the well and the fourth goes across the whole plate from a reservoir.",
             "The kit's sequences are not shipped. Read them from the copy you hold.",
-            "The cycling is the one the ligase master mix publishes for 5 pieces, which is what this well joins: one barcode a group, and the colony's own plasmid closing the circle."
+            {
+              "text": "Qian holds this reaction at 37 °C for 60 minutes and cycles it nowhere. This page cycles it on purpose, as an ordinary Golden Gate is run.",
+              "citation": {
+                "source": "Qian SI",
+                "locator": "Day 4.1"
+              }
+            },
+            {
+              "text": "The cycling is the one the ligase master mix publishes for 5 pieces, which is what this well joins: one barcode a group, and the colony's own plasmid closing the circle.",
+              "citation": {
+                "source": "M1100",
+                "locator": "cycling"
+              }
+            }
           ],
           "tables": [],
           "programs": [
@@ -7360,26 +7374,7 @@
           "waits": [],
           "hands_on_seconds": null,
           "transfers": [],
-          "figures": [
-            {
-              "records": [
-                "../entry-vector.dna"
-              ],
-              "caption": "The cassette DMX-entry carries, drawn empty: a picked well holds one with its design in place of the stuffer. The kit chains its 4 barcodes on, AGGA through TTCC, reading on the strand the cargo reads on.",
-              "span": [
-                0,
-                2090
-              ],
-              "linear": true,
-              "sequence_view": false,
-              "enzymes": null,
-              "highlight": [],
-              "citation": {
-                "source": "figure-sources",
-                "locator": "section 3, DMX"
-              }
-            }
-          ],
+          "figures": [],
           "gels": [],
           "expected": [
             "One barcoded construct a well, carrying four barcodes chained head to tail."
@@ -7458,14 +7453,6 @@
         }
       ],
       "sources": {
-        "figure-sources": {
-          "document": "liulab-mbio, Figure sources for four designs",
-          "edition": "",
-          "url": "",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/figure-sources.md"
-        },
         "Qian SI": {
           "document": "Qian et al. 2026, Supplementary Information",
           "edition": "Nat. Commun. 10.1038/s41467-026-76740-9",
@@ -7496,7 +7483,7 @@
     },
     {
       "title": "Cargo validation: index PCR",
-      "key": "e0878b178ca84619",
+      "key": "64ccffa2869a956f",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -11846,26 +11833,7 @@
           "waits": [],
           "hands_on_seconds": null,
           "transfers": [],
-          "figures": [
-            {
-              "records": [
-                "../entry-vector.dna"
-              ],
-              "caption": "The cassette DMX-entry carries, drawn empty: a picked well holds one with its design in place of the stuffer. The pair reads across it, and the band is that stretch plus the two marks the well's address names.",
-              "span": [
-                0,
-                2090
-              ],
-              "linear": true,
-              "sequence_view": false,
-              "enzymes": null,
-              "highlight": [],
-              "citation": {
-                "source": "figure-sources",
-                "locator": "section 3, DMX"
-              }
-            }
-          ],
+          "figures": [],
           "gels": [],
           "expected": [
             "One barcoded amplicon a well. A well's own place in the plate names its forward mark — the first well the first mark — and every well of one plate takes that plate's own reverse mark.",
@@ -11955,14 +11923,6 @@
         }
       ],
       "sources": {
-        "figure-sources": {
-          "document": "liulab-mbio, Figure sources for four designs",
-          "edition": "",
-          "url": "",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/figure-sources.md"
-        },
         "Qian SI": {
           "document": "Qian et al. 2026, Supplementary Information",
           "edition": "Nat. Commun. 10.1038/s41467-026-76740-9",
@@ -12001,7 +11961,7 @@
     },
     {
       "title": "Library assembly in rounds",
-      "key": "0c1edfff461606bd",
+      "key": "c2ca0ea15a640b79",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -12463,7 +12423,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -12479,7 +12439,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -12596,7 +12556,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -12612,7 +12572,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -12688,7 +12648,7 @@
               "text": "The 1:1 ratio is the method's, and it is a molar ratio: the shorter fragment weighs less at the same one.",
               "citation": {
                 "source": "takacsi-nagy-2026",
-                "locator": "p. e4, one-pot assembly"
+                "locator": "p. e4, DNA Constructs and HDR Templates: ligation"
               }
             },
             "The method names T7 DNA Ligase and StickTogether DNA Ligase Buffer and publishes neither the units nor the volume, so the last line of the table is the supplier's own."
@@ -12892,7 +12852,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 },
                 {
@@ -12908,7 +12868,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 }
               ],
@@ -13064,7 +13024,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -13080,7 +13040,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -13197,7 +13157,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -13213,7 +13173,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -13289,7 +13249,7 @@
               "text": "The 1:1 ratio is the method's, and it is a molar ratio: the shorter fragment weighs less at the same one.",
               "citation": {
                 "source": "takacsi-nagy-2026",
-                "locator": "p. e4, one-pot assembly"
+                "locator": "p. e4, DNA Constructs and HDR Templates: ligation"
               }
             },
             "The method names T7 DNA Ligase and StickTogether DNA Ligase Buffer and publishes neither the units nor the volume, so the last line of the table is the supplier's own."
@@ -13493,7 +13453,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 },
                 {
@@ -13509,7 +13469,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 }
               ],
@@ -13665,7 +13625,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -13681,7 +13641,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -13798,7 +13758,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -13814,7 +13774,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -13890,7 +13850,7 @@
               "text": "The 1:1 ratio is the method's, and it is a molar ratio: the shorter fragment weighs less at the same one.",
               "citation": {
                 "source": "takacsi-nagy-2026",
-                "locator": "p. e4, one-pot assembly"
+                "locator": "p. e4, DNA Constructs and HDR Templates: ligation"
               }
             },
             "The method names T7 DNA Ligase and StickTogether DNA Ligase Buffer and publishes neither the units nor the volume, so the last line of the table is the supplier's own."
@@ -14094,7 +14054,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 },
                 {
@@ -14110,7 +14070,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 }
               ],
@@ -14402,7 +14362,7 @@
     },
     {
       "title": "Final cargo ligation",
-      "key": "c16aa51f8bb9d5c8",
+      "key": "e8f450165acb1353",
       "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
       "overview": {},
       "highlights": [],
@@ -14998,7 +14958,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 },
                 {
@@ -15014,7 +14974,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 }
               ],
@@ -15165,7 +15125,7 @@
     {
       "name": "blunt sites",
       "status": "pass",
-      "detail": "2 judged, worst: 2 blunt sites beside the DMX vector's cassette, each between a BsaI site and the primer that reads a well, in 277 .. 363 or 416 .. 503"
+      "detail": "2 judged, worst: 1 blunt site inside 371 .. 400, the piece the DMX vector gives up, where SrfI re-cuts a stuffer core that re-forms"
     },
     {
       "name": "entry cassette",

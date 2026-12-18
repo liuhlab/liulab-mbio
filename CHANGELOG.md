@@ -396,6 +396,37 @@ sets one.
 
 ### Fixed
 
+- An assembly well is weighed at its own block. A build that orders its blocks whole used to
+  weigh every well from the mean of all the block lengths. A short block then got far too much
+  DNA, and a long one far too little. The step now prints one reaction table for each block
+  length, headed by that length, and a well takes the table its own block belongs to.
+- The fix for a short block now matches the route that made it. A build ordering its blocks whole
+  was sent to check a PCR2 lane, and that route runs no PCR. It is now told to check the block's
+  length against its order sheet and set the well up again from its own tube. A build pulling its
+  blocks out of a pool still reads its PCR2 lane.
+- No read-back step draws a figure any more. The marking step drew the entry vector's empty
+  cassette with the stuffer lit, and a picked well holds that stuffer no longer, so the caption
+  had to say so. Reading a well cuts and joins nothing, so no step of a read-back has a change
+  to show.
+- The barcode ligation says where its cycling comes from. The published method holds that
+  reaction at one temperature for an hour; this plan cycles it, as any Golden Gate is run. The
+  step now carries both, the published hold and the ligase master mix's own program, each with
+  the document it is read from. The equipment the route asks for names a thermocycler that takes
+  the 1536-well barcoding plate, which a cycled plate needs and a one-temperature hold does not.
+  The page comparing the two read-back routes no longer credits this one with needing no
+  thermocycler, which is the published route's advantage and not this plan's.
+- A round's destination is judged on the digest that opens it. It used to be judged on blunt
+  sites beside the cuts the releasing enzyme makes, and that digest runs on the donor rather
+  than on the destination, so a destination correct for the round it runs in was refused
+  outright. It is now judged on the piece the internal enzyme frees: one blunt site inside that
+  piece, and none outside it. Every destination is judged that way, not only one the primers
+  that read a well bind.
+- A cassette built on an enzyme whose cut falls inside its own site is refused, and the refusal
+  says why. Such an enzyme used to be padded with filler in silence, and the cassette was built
+  with that cut in the wrong place.
+- A library protocol's citations name the paper's own heading. The notes on the digest, the
+  ligation and the outgrowth pointed at a subheading nobody could check. Each now names the
+  heading that was read, and the passage inside it.
 - A primer design whose length band allows an annealing region over 60 nt, the longest primer3
   aligns, is refused at the call with an error naming the band. `design_primer`, `design_pair`
   and `ranked_pairs` all refuse it the same way. Before, such a design could end in a primer3

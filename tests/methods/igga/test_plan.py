@@ -38,6 +38,8 @@ from synbio.igga.plan import (
     PARTS_FILE,
     WORKING_VECTOR_FILE,
     Kind,
+    _blocks,
+    _donors,
     plan_igga,
     read_part_lists,
 )
@@ -174,6 +176,23 @@ def test_a_pool_splits_ordering_from_making_the_cargo(pooled):
     assert [one.title for one in pooled.chain().protocols] == [ORDERING, CREATION, ASSEMBLY, FINAL]
 
 
+def test_a_well_weighs_its_own_block_and_never_the_mean_of_them_all(plan):
+    """The mass a well pipettes follows that well's own block, so one table holds one length.
+
+    A block ordered whole arrives as one piece, and what 0.05 pmol of it weighs follows its own
+    length. One row averaged over every block would be wrong in every well but the average one.
+    """
+    page = next(one for one in plan.chain().protocols if one.title == CREATION)
+    step = next(one for one in page.steps if one.key == "assemble-cargo")
+    lengths = sorted({part.length for part in plan.parts})
+    blocks = [[row for row in one.components if not row.master_mix][-1] for one in step.tables]
+
+    assert len(lengths) > 1
+    assert [one.name for one in blocks] == [f"the block, {one:,} bp" for one in lengths]
+    assert len({one.final for one in blocks}) == len(lengths)
+    assert sum(one.reactions for one in step.tables) == len(plan.parts)
+
+
 def test_a_run_without_a_pool_takes_its_blocks_from_the_vendors_tube(plan, pooled):
     """A run with no pool takes the blocks as the vendor shipped them and skips the two PCRs."""
     plain, with_pool = plan.chain(), pooled.chain()
@@ -202,6 +221,35 @@ def test_a_run_without_a_pool_takes_its_blocks_from_the_vendors_tube(plan, poole
     assert "cargo archive plate" in {one.name for one in rounds[1].consumes}
     for chain in (plain, with_pool):
         assert chain.audit()[0].status == "pass", chain.audit()[0].detail
+
+
+def test_the_assembly_troubleshoots_the_blocks_the_route_actually_holds(plan, pooled):
+    """A short block is checked against what that route gives the reader to check it with.
+
+    Only a pooled build runs a PCR2, so only its reader can be sent to a PCR2 lane. A build
+    ordering its blocks whole is sent to the order sheet its page links instead.
+    """
+    steps = [
+        next(
+            one
+            for one in next(one for one in made.chain().protocols if one.title == CREATION).steps
+            if one.key == "assemble-cargo"
+        )
+        for made in (plan, pooled)
+    ]
+    whole_block, from_pool = (
+        {one.problem: one.solution for one in step.troubleshooting} for step in steps
+    )
+    short = "A block comes out short"
+    empty = "A plate comes up empty"
+
+    assert sorted(whole_block) == sorted(from_pool) == [short, empty]
+    assert "PCR2" in from_pool[short]
+    assert "PCR2" not in whole_block[short]
+    assert "piece" not in whole_block[short]
+    assert PARTS_FILE in whole_block[short]
+    # The vector is opened the same way on either route, so that row is the same row.
+    assert whole_block[empty] == from_pool[empty]
 
 
 def test_each_protocol_of_the_chain_answers_for_its_own_page(plan):
@@ -243,6 +291,23 @@ def test_one_call_plans_every_round_and_every_part(plan):
     assert plan.constructs == 8
     assert [one.position for one in plan.rounds] == ["N", "bZIP", "C"]
     assert plan.status == "pass"
+
+
+def test_the_gate_judges_the_very_donors_the_rounds_were_simulated_from(plan):
+    """A part is seated once, so a change to how it is seated reaches both readers or neither.
+
+    The rounds take the representative part of each list and the gate takes every part keyed by
+    position. Both read one mapping, which is what identity here pins: a donor rebuilt for the
+    gate would let a seating change pass on one side and not the other, with nothing reporting
+    the mismatch.
+    """
+    donors = _donors(plan.parts, plan.entry)
+
+    blocks = _blocks(plan.parts, POSITIONS, donors)
+
+    for part in plan.representative_parts:
+        assert blocks[part.position][0] is donors[part.name]
+    assert [len(blocks[one]) for one in POSITIONS] == [len(one) for one in LISTS]
 
 
 def test_write_puts_every_file_in_one_directory_and_the_protocol_reads_back(written):
@@ -309,9 +374,9 @@ def test_every_step_says_what_a_good_result_looks_like_and_carries_its_mixes(pla
         assert step.expected, step.title
         assert step.instructions, step.title
     # Two digests and one ligation a round, and a program for each digest and for the growth.
-    # The cargo assembly adds one table and one program of its own; without a working vector the
-    # final assembly names no other.
-    assert len(tables) == 3 * len(plan.rounds) + 1
+    # The cargo assembly adds one program and one table a block length, of which this build
+    # orders three; without a working vector the final assembly names no other.
+    assert len(tables) == 3 * len(plan.rounds) + 3
     assert len(programs) == 3 * len(plan.rounds) + 2
     for program in programs:
         assert program.stages

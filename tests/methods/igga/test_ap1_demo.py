@@ -30,7 +30,7 @@ from synbio.igga import plan_igga
 from synbio.igga.bench import CUTSMART, SPRI_BEADS, STRAIN
 from synbio.igga.cargo import cargo_record, carrier_part
 from synbio.igga.method import IGGA
-from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES
+from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES, VALIDATION
 from synbio.igga.protocols.run import (
     CARRIER_ITEM,
     CUVETTES,
@@ -142,7 +142,7 @@ def test_every_oligo_traces_to_its_protein_and_its_fragment(plan):
 def test_every_cargo_reassembles_from_its_own_fragments(plan):
     """What is synthesised is the cargo; the stuffers either side are the destination's."""
     for split, part in zip(plan.pool.splits, plan.parts, strict=True):
-        assert split.reassembled() == str(cargo_record(part, plan.scheme).sequence)
+        assert split.reassembled() == str(cargo_record(part).sequence)
         assert split.reassembled() in part.sequence
 
 
@@ -155,7 +155,7 @@ def test_one_entry_vector_takes_every_part_list_of_the_build(plan):
         for piece in digest(one.record, plan.scheme.entry)
         if (piece.start, piece.end) != (one.stuffer.start, one.stuffer.end)
     )
-    cargo = [cargo_record(part, plan.scheme) for part in plan.parts]
+    cargo = [cargo_record(part) for part in plan.parts]
 
     assert len(cargo) == 72
     assert {(str(each.sequence)[:4], str(each.sequence)[-4:]) for each in cargo} == {
@@ -324,6 +324,13 @@ def test_the_demo_carries_both_read_back_routes_as_the_two_ways_of_one_job(plan)
         "the lab's own index primers, prepared once and called for by a run, for the index PCR "
         "way only",
     ]
+
+
+def test_no_step_of_either_read_back_way_draws_a_figure(plan):
+    """Reading a well neither cuts nor joins, so no step of it has a change to light up."""
+    ways = [one for one in plan.chain().protocols if one.title.startswith(VALIDATION)]
+    assert len(ways) == 2
+    assert [step.title for one in ways for step in one.steps if step.figures] == []
 
 
 def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
@@ -632,7 +639,7 @@ def test_the_demo_seats_every_part_in_its_carrier_before_any_round_runs(plan):
     assert seated is not None
     assert (seated.products, seated.plate.wells) == (72, 96)
     assert seated.plate.labels["A1"] == plan.parts[0].name
-    assert len(seated.records[0]) == 3519 + len(carrier_part(plan.parts[0], IGGA))
+    assert len(seated.records[0]) == 3519 + len(carrier_part(plan.parts[0]))
     assert [step.key for step in page.steps] == ["seat-parts"]
     assert [one.name for one in page.produces] == [CARRIER_ITEM]
     # The rounds pool their donors out of it, so the chain reads across the new page.
@@ -652,10 +659,10 @@ def test_a_build_naming_no_carrier_seats_nothing_and_opens_where_it_did(plan):
 def test_a_part_is_seated_in_the_form_its_carrier_releases_it_from(plan):
     """A part goes in flanked, so BsmBI cuts it back out on the overhangs its cargo spells."""
     part = plan.parts[0]
-    seated = carrier_part(part, IGGA)
+    seated = carrier_part(part)
 
     assert released(seated) == (plan.standard.entry_overhangs[0], IGGA.scar_overhang)
-    assert cargo_record(part, IGGA).sequence in seated.sequence
+    assert cargo_record(part).sequence in seated.sequence
 
 
 def test_a_repeated_caution_rides_its_material_and_no_step_of_the_run_stores_one(plan):

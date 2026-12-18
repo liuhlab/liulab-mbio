@@ -628,12 +628,13 @@ def plan_igga(
     pool = _pool(chosen, built)
     named = chosen.name or one.name
     chain = representative(built, positions)
+    donors = _donors(built, entry)
     rounds = assemble_rounds(
         destination.record,
         chain,
         design,
         positions,
-        donors=[loaded_donor(entry, part.sequence, name=part.name) for part in chain],
+        donors=[donors[part.name] for part in chain],
         name=named,
     )
     rows = plan_coverage([len(each) for each in lists], completeness=chosen.completeness)
@@ -648,7 +649,7 @@ def plan_igga(
         chosen,
         destination=destination.record,
         entry=entry.record,
-        blocks=_blocks(built, positions, entry),
+        blocks=_blocks(built, positions, donors),
         products=[one.product for one in rounds],
         barcodes=_barcodes(built, positions),
         working=None if working is None else working.record,
@@ -697,7 +698,7 @@ def _seat(
         return None
     pairs = {(one, scheme.scar_overhang) for one in standard.entry_overhangs}
     return seat_parts(
-        [carrier_part(one, scheme) for one in parts],
+        [carrier_part(one) for one in parts],
         carrier=as_record(build.carrier),
         name=CARRIER_PLATE,
         overhangs=pairs,
@@ -906,20 +907,24 @@ def _protein(name: str, dna: str) -> str:
     return spelled
 
 
-def _blocks(
-    parts: Sequence[Part], positions: Sequence[str], entry: Destination
-) -> dict[str, list[SequenceRecord]]:
-    """Every part as the molecule a round releases it from, keyed by the position it fills.
+def _donors(parts: Sequence[Part], entry: Destination) -> dict[str, SequenceRecord]:
+    """Every part as the molecule a round releases it from, keyed by the part's own name.
 
     That is the part on its DMX entry vector and not the ordered DNA: the vector spells the
     external stuffers, so the block on its own carries no site the external enzyme reads.
+
+    This is where a part is seated, and the only place: the rounds are simulated from these
+    molecules and the gate judges these molecules, so neither can be changed without the other.
     """
+    return {part.name: loaded_donor(entry, part.sequence, name=part.name) for part in parts}
+
+
+def _blocks(
+    parts: Sequence[Part], positions: Sequence[str], donors: Mapping[str, SequenceRecord]
+) -> dict[str, list[SequenceRecord]]:
+    """Return the donors `_donors` built, keyed by the position each part fills."""
     return {
-        position: [
-            loaded_donor(entry, part.sequence, name=part.name)
-            for part in parts
-            if part.index == index
-        ]
+        position: [donors[part.name] for part in parts if part.index == index]
         for index, position in enumerate(positions)
     }
 

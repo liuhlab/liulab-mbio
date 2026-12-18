@@ -29,6 +29,7 @@ from mbio.overhangs import LigationMatrix, ligation_matrix, ligation_source
 from mbio.sequence import SequenceRecord
 from mbio.sites import CutSite, find_sites
 from synbio.dmx.kit import CHAIN
+from synbio.dmx.method import ROUTE_INDEX_PCR, ROUTE_LIGATION, Route
 from synbio.igga.bench import (
     DIGEST_CELSIUS,
     DIGEST_SECONDS,
@@ -121,7 +122,8 @@ FIDELITY: tuple[LigationMatrix, ...] = tuple(
 )
 
 #: M1100 totals, µL, and the kit's: the reaction and the mix in it. `mbio.bench.goldengate`
-#: keeps these private, so they are restated here rather than read.
+#: keeps these private, so they are copied here, and `tests/scripts/test_cheatsheet_facts.py`
+#: fails when a copy drifts.
 MASTER_MIX_VOLUMES = ((15.0, 5.0), (30.0, 10.0))
 KIT_VOLUME_UL = 20.0
 KIT_BUFFER_UL = 2.0
@@ -265,23 +267,40 @@ CHAIN_JOINS = tuple(
     )
 )
 
+
+def _address_space(route: Route) -> str:
+    """How many wells a route addresses: the wells on a plate, the plates, and the total."""
+    wells = " \u00d7 ".join(str(one) for one in route.well_axes) + " wells"
+    comma = "," if len(route.well_axes) > 1 else ""
+    return f"{wells}{comma} \u00d7 {route.plate_axis} plates = {route.capacity:,}"
+
+
+def _warn_band(route: Route) -> str:
+    """Say the band a well warns in, or that the route has none."""
+    if route.tolerable_reads is None:
+        return "no warn band"
+    return f"warns {route.tolerable_reads} to {route.wanted_reads}"
+
+
 #: The two marking routes: how a well is marked, how much address space that reaches, and how
-#: deeply it has to be read. From `synbio.dmx.method` and `docs/research/dmx-readback.md`.
+#: deeply it has to be read. The depths and the address space are `synbio.dmx.method`'s own; the
+#: wording of how a well is marked and what it costs is this page's, from
+#: `docs/research/dmx-readback.md`.
 ROUTES = (
     (
         "Barcode ligation",
         "1536-well plate, 4 barcodes ligated by BsaI in lysate",
-        "24 × 24 × 24 wells, × 24 plates = 331,776",
-        "called above 150 reads",
-        "no warn band",
+        _address_space(ROUTE_LIGATION),
+        f"called above {ROUTE_LIGATION.wanted_reads} reads",
+        _warn_band(ROUTE_LIGATION),
         "fixed cost, paid once whatever the library's size",
     ),
     (
         "Index PCR",
         "96-well index plate, one barcoded primer pair amplifies the well",
-        "96 wells × 96 plates = 9,216",
-        "called above 20 reads",
-        "warns 10 to 20",
+        _address_space(ROUTE_INDEX_PCR),
+        f"called above {ROUTE_INDEX_PCR.wanted_reads} reads",
+        _warn_band(ROUTE_INDEX_PCR),
         "one barcoded primer pair a well, so the oligo set grows with the plate format",
     ),
 )
@@ -324,9 +343,10 @@ NO_COUNTERSELECTION = (
         "PmeI",
         f"{DIGEST_CELSIUS:.0f} \u00b0C",
         "the release digest",
-        "cut either side of the part. The fragments are blunt, so they cannot take an AGGA or "
-        "TTCC end, and T7 ligase joins no blunt end, so they cannot even re-ligate to each "
-        "other. A PmeI junction that did re-form spells GTTTAAAC and is cut again.",
+        f"cut either side of the part. The fragments are blunt, so they cannot take an "
+        f"{IGGA.entry_overhang} or {IGGA.scar_overhang} end, and T7 ligase joins no blunt end, "
+        "so they cannot even re-ligate to each other. A PmeI junction that did re-form spells "
+        "GTTTAAAC and is cut again.",
     ),
     (
         "Excised stuffer core",

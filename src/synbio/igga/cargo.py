@@ -43,7 +43,7 @@ from mbio.bench.readback import CLEAN_COLONY_CURVE
 from mbio.enzymes import get_enzyme
 from mbio.sequence import SequenceRecord, reverse_complement
 from mbio.split import CargoSplit, Fragment, fewest_pieces, split_cargo
-from synbio.igga.method import ORTHOGONAL_SPLIT, SYNTHESIS_ENZYME, Scheme
+from synbio.igga.method import ORTHOGONAL_SPLIT, SYNTHESIS_ENZYME
 from synbio.igga.parts import Part
 from synbio.igga.project import Build
 
@@ -242,7 +242,7 @@ def design_pool(
         batch, place = batches[index]
         if not part.sequence:
             raise ValueError(f"block {part.name!r} is empty, so there is nothing to synthesise")
-        record = cargo_record(part, scheme)
+        record = cargo_record(part)
         # The cargo begins on the overhang this block enters its vector on and ends on its
         # cloning scar, which the scheme's pair need not spell.
         cargo = str(record.sequence)
@@ -285,20 +285,18 @@ def design_pool(
     )
 
 
-def cargo_record(part: Part, scheme: Scheme) -> SequenceRecord:
+def cargo_record(part: Part) -> SequenceRecord:
     """Return one block as a record named for its part: the cargo, which is the whole of it.
 
     A block is the cargo and nothing else, from the overhang the part enters on through the
     cloning scar. The external stuffers either side of it in the finished donor are the DMX
     entry vector's own bases and are not synthesised, so there is nothing here to cut off.
-
-    `scheme` is taken and unread: which overhangs a block ends on is read off the block, by
-    whatever is handed one, and never stated.
+    Which overhangs a block ends on is read off the block itself, and no method states them.
     """
     return SequenceRecord(part.sequence, name=part.name)
 
 
-def carrier_part(part: Part, scheme: Scheme, *, spacer: str = SPACER) -> SequenceRecord:
+def carrier_part(part: Part, *, spacer: str = SPACER) -> SequenceRecord:
     """Return one part in the form its carrier takes it: its cargo between two inward sites.
 
     The method gives a part two usable forms, the carrier plasmid and a product carrying the
@@ -314,11 +312,11 @@ def carrier_part(part: Part, scheme: Scheme, *, spacer: str = SPACER) -> Sequenc
     >>> bases = IGGA.entry_overhang + "GGC" + IGGA.cloning_scar
     >>> part = Part("FLAG", "N", index=0, sequence=bases, barcode="", protein="G",
     ...             coding=Segment(4, 7))
-    >>> carrier_part(part, IGGA).sequence
+    >>> carrier_part(part).sequence
     'CGTCTCAAGGAGGCTTCCTGAGACG'
     """
     site = get_enzyme(SYNTHESIS_ENZYME).site
-    cargo = cargo_record(part, scheme)
+    cargo = cargo_record(part)
     opening = site + spacer
     closing = reverse_complement(opening)
     return SequenceRecord(opening + cargo.sequence + closing, name=cargo.name)

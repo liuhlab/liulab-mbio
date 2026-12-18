@@ -370,24 +370,27 @@ def check_dmx_vector(
     vector: SequenceRecord,
     *,
     build: Build,
-    annealing: Sequence[str] = WELL_PRIMERS,
     where: str = "the DMX vector",
 ) -> tuple[Judgement, ...]:
     """Judge a round's destination on where its blunt sites sit, which is all a DMX backbone owes.
 
-    The method asks for one blunt site outboard of each site the external enzyme reads, and says
-    no more. Reading a well amplifies the cassette whole with one primer pair, so a blunt site in
-    either primer's footprint leaves that well no product and no verdict either, which no other
-    check would say. The bases such a site may take are therefore read off this record, never
-    stated: each primer's footprint and the releasing cut it faces bound them.
+    A round opens this molecule with the internal enzyme and shreds what it gives up with the
+    chopper that reads that stuffer's core, so those two are the enzymes the rule is stated
+    against: one blunt site inside the piece the round gives up, and none outside it. Inside, it
+    re-cuts a core that re-forms, which is the only thing holding the excised stuffer out of the
+    backbone the ligation closes; outside, that same digest would cut what the round keeps. It is
+    the geometry `vector.round_cassette` builds, and the bases are read off a digest rather than
+    stated.
 
-    Only the blunt sites beside the cassette are judged. One inside the cargo is the part's own,
-    and one elsewhere in the backbone reaches no primer.
+    The releasing enzyme acts on the donor, in the donor's tube, and a destination carries its
+    sites outboard of the cassette for the release the rounds end in, so nothing here reads them.
+    A blunt site beside one of those cuts is what `check_entry_vector` asks, of the molecule that
+    digest runs on.
 
-    What barcode ligation can mark is not asked here. The design the kit's chain shuts its circle
-    on is what the external enzyme frees from a **loaded DMX entry vector**, which is the molecule
-    a read-back well holds; `check_entry_vector` asks it of that one. A destination gives its own
-    stuffer up on the same pair and would answer for a molecule the read-back never sees.
+    What barcode ligation can mark is not asked here either. The design the kit's chain shuts its
+    circle on is what the external enzyme frees from a **loaded DMX entry vector**, which is the
+    molecule a read-back well holds. A destination gives its own stuffer up on the same pair and
+    would answer for a molecule the read-back never sees.
 
     Parameters
     ----------
@@ -395,12 +398,10 @@ def check_dmx_vector(
         The rebuilt DMX vector a round opens, as it is held.
     build
         What the build chose, which carries the method's enzymes.
-    annealing
-        What each primer that reads a well anneals to, 5' to 3'.
     where
         What to call this vector in a message.
     """
-    return (_blunt_sites(vector, build.scheme, annealing, where),)
+    return (_shredded_stuffer(vector, build.scheme, where),)
 
 
 def check_entry_vector(
@@ -459,8 +460,59 @@ def check_entry_vector(
         _barcode_chain(vector, scheme, where),
     ]
     if _read_by_a_well_primer(vector, annealing):
-        judged.append(_blunt_sites(vector, scheme, annealing, where))
+        judged.append(_blunt_sites(vector, scheme, scheme.external, annealing, where))
     return tuple(judged)
+
+
+def _shredded_stuffer(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgement:
+    """Whether a chopper cuts the piece a round gives up, and nothing the round keeps.
+
+    One has to be inside it: the excised stuffer leaves on the two overhangs the ligation closes,
+    so being cut again is all that keeps it out of the product. One outside it would cut the
+    backbone that has to receive the part. `check_dmx_vector` states the rule.
+    """
+    choppers = scheme.blunt_for_the_destination
+    given = _freed(vector, (scheme.internal,), scheme)
+    if len(given) != 1:
+        return Judgement(
+            Check(
+                "blunt sites",
+                "fail",
+                0,
+                f"{scheme.internal.name} frees {counted(len(given), 'piece')} of {where} on "
+                f"{scheme.entry_overhang} and {scheme.scar_overhang}, so nothing says which piece "
+                "a round gives up, or where a blunt site belongs in it",
+            ),
+            where,
+        )
+    stuffer = Segment(given[0].start, given[0].end)
+    inside: list[CutSite] = []
+    stray: list[CutSite] = []
+    for site in find_sites(vector, choppers):
+        (inside if vector.covers(stuffer, site.span) else stray).append(site)
+    named = listed([one.name for one in choppers])
+    spans = ", ".join(_printed(vector, one.span) for one in stray)
+    if not inside:
+        detail = (
+            f"{where} carries no blunt site inside {_printed(vector, stuffer)}, the piece a round "
+            "gives up, so nothing re-cuts the excised stuffer and it drops back in"
+        )
+    elif stray:
+        detail = (
+            f"{where} reads {named} in {counted(len(stray), 'place')} outside "
+            f"{_printed(vector, stuffer)}, the piece a round gives up: at {spans}, where the digest "
+            "that opens it would cut what the round keeps"
+        )
+    else:
+        detail = (
+            f"{counted(len(inside), 'blunt site')} inside {_printed(vector, stuffer)}, the piece "
+            f"{where} gives up, where {named} re-cuts a stuffer core that re-forms"
+        )
+    return Judgement(
+        Check("blunt sites", "pass" if inside and not stray else "fail", len(inside), detail),
+        where,
+        tuple(stray),
+    )
 
 
 def _admits_a_cargo(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgement:
@@ -507,16 +559,19 @@ def _releases_a_cargo(vector: SequenceRecord, scheme: Scheme, where: str) -> Jud
 
 
 def _blunt_sites(
-    vector: SequenceRecord, scheme: Scheme, annealing: Sequence[str], where: str
+    vector: SequenceRecord,
+    scheme: Scheme,
+    enzyme: Enzyme,
+    annealing: Sequence[str],
+    where: str,
 ) -> Judgement:
-    """Whether a blunt site sits beside each releasing cut, where a well can still be read.
+    """Whether a blunt site sits beside each cut `enzyme` releases on, where a well is still read.
 
-    One has to be there: the backbone a round discards is held off the plate by nothing else,
-    since a donor may share the destination's marker. `check_dmx_vector` states the rule and what
-    bounds the bases such a site may take.
+    One has to be there: the backbone that digest discards is held off the plate by nothing else,
+    since a donor may share the destination's marker. `check_entry_vector` states the rule and
+    what bounds the bases such a site may take.
     """
-    external = scheme.external
-    flanks, missing = _flanks(vector, external, annealing)
+    flanks, missing = _flanks(vector, enzyme, annealing)
     if missing:
         return Judgement(
             Check(
@@ -546,19 +601,19 @@ def _blunt_sites(
     )
     if bare:
         detail = (
-            f"{where} has no blunt site between a {external.name} site and the primer that reads "
+            f"{where} has no blunt site between a {enzyme.name} site and the primer that reads "
             f"a well in {counted(len(bare), 'place')} of {len(flanks)}, where the backbone a "
             "round discards is cut by nothing else"
         )
     elif stray:
         detail = (
             f"{where} has {counted(len(stray), 'blunt site')} outside the bases a "
-            f"{external.name} site and the primer that reads a well leave clear: {named}"
+            f"{enzyme.name} site and the primer that reads a well leave clear: {named}"
         )
     else:
         detail = (
             f"{counted(len(judged), 'blunt site')} beside {where}'s cassette, each between a "
-            f"{external.name} site and the primer that reads a well, in {spans}"
+            f"{enzyme.name} site and the primer that reads a well, in {spans}"
         )
     return Judgement(
         Check(
@@ -737,17 +792,16 @@ def check_library(
     so a design an agent wrote is judged exactly as one `plan_igga` wrote is.
 
     Two vectors, judged apart because they are two molecules. The rounds run in the DMX vector, so
-    the destination is where a build accepts one and `check_dmx_vector` judges it here. A part is
-    released from the DMX entry vector, which `check_entry_vector` holds to the principles. A
-    destination no primer that reads a well binds carries no DMX backbone -- a minimal stand-in --
-    and has no blunt site any primer could reach, so nothing judges it.
+    every destination answers for the geometry a round opens, which `check_dmx_vector` judges here.
+    A part is released from the DMX entry vector, which `check_entry_vector` holds to the
+    principles.
 
     Parameters
     ----------
     build
         What the build chose.
     destination
-        The vector the first round opens, judged as a rebuilt DMX vector where one is given.
+        The vector the first round opens, judged as the DMX vector the rounds run in.
     entry
         The DMX entry vector the parts are released from, unloaded, as the lab holds it. Given,
         it is judged against the principles; a design that names none is judged without it.
@@ -777,9 +831,7 @@ def check_library(
             "a final assembly is judged on a working vector and the enzyme that admits cargo to "
             "it: name both, or neither"
         )
-    made: list[Judgement] = []
-    if _read_by_a_well_primer(destination, WELL_PRIMERS):
-        made.extend(check_dmx_vector(destination, build=build))
+    made: list[Judgement] = list(check_dmx_vector(destination, build=build))
     if entry is not None:
         made.extend(check_entry_vector(entry, scheme=build.scheme))
     reactions = library_reactions(build, destination=destination, blocks=blocks, products=products)
@@ -834,9 +886,9 @@ def _opening(product: SequenceRecord, build: Build, where: str) -> Judgement:
 def _read_by_a_well_primer(record: SequenceRecord, annealing: Sequence[str]) -> bool:
     """Whether a primer that reads a well binds this record at all.
 
-    Both bind a rebuilt DMX vector, and neither binds a stand-in carrying a cassette and nothing
-    else. Where one binds and the other does not, the rebuild broke a primer site and
-    `check_dmx_vector` says so rather than passing.
+    A backbone neither primer reads leaves no window a blunt site has to sit clear of, so
+    `check_entry_vector` asks for none. Where one binds and the other does not, `_blunt_sites`
+    fails rather than passing.
     """
     return any(find_binding_sites(region, record) for region in annealing)
 

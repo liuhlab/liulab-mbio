@@ -161,25 +161,17 @@ def entry_cassette(scheme: Scheme = IGGA) -> Cassette:
     Raises
     ------
     ValueError
-        If the entry enzyme does not read exactly the two sites that give the cassette up.
+        If the entry enzyme cuts inside its own site, or reads a site in the cassette beyond the
+        two that give it up.
     """
     entry = scheme.entry
-    reach = ("TA" * entry.top_cut)[: entry.top_cut - len(entry.site)]
-    bases = (
-        scheme.external_stuffer_5
-        + reach
-        + reverse_complement(entry.site)
-        + CCDB
-        + entry.site
-        + reach
-        + scheme.external_stuffer_3
+    bases = _cassette_bases(
+        CCDB,
+        entry,
+        (scheme.external_stuffer_5, scheme.external_stuffer_3),
+        named="entry cassette",
+        remedy="name another entry enzyme",
     )
-    read = find_sites(SequenceRecord(bases), entry)
-    if len(read) != len(INTERFACE_OVERHANGS["cargo"]):
-        raise ValueError(
-            f"{entry.name} reads {len(read)} site(s) in this entry cassette, where the two that "
-            "admit a cargo are all it may read: name another entry enzyme"
-        )
     return Cassette(bases, entry, (entry,), "the digest that admits a cargo to a DMX entry vector")
 
 
@@ -210,27 +202,58 @@ def ccdb_cassette(
     Raises
     ------
     ValueError
-        If `cargo` does not read exactly the two sites that release the payload.
+        If `cargo` cuts inside its own site, or reads a site in the cassette beyond the two that
+        release the payload.
     """
     entry, scar = scheme.entry_overhang, scheme.scar_overhang
     start, end = INTERFACE_OVERHANGS["working cassette"]
-    reach = ("TA" * cargo.top_cut)[: cargo.top_cut - len(cargo.site)]
-    bases = (
-        entry + reach + reverse_complement(cargo.site) + CCDB_PAYLOAD + cargo.site + reach + scar
+    bases = _cassette_bases(
+        CCDB_PAYLOAD,
+        cargo,
+        (entry if n_part else start + "GG" + entry, scar if c_part else scar + "GG" + end),
+        named="ccdB cassette",
+        remedy="choose another cargo enzyme",
     )
-    if not n_part:
-        bases = start + "GG" + bases
-    if not c_part:
-        bases = bases + "GG" + end
-    read = find_sites(SequenceRecord(bases), cargo)
-    if len(read) != len(INTERFACE_OVERHANGS["cargo"]):
-        raise ValueError(
-            f"{cargo.name} reads {len(read)} site(s) in this ccdB cassette, where the two that "
-            "release the payload are all it may read: choose another cargo enzyme"
-        )
     return Cassette(
         bases, cargo, (cargo, *scheme.reserved_enzymes), "the digest that opens the working vector"
     )
+
+
+#: How many sites a cassette's enzyme may read in it: the two cuts that give the piece up.
+_CASSETTE_SITES = 2
+
+
+def _cassette_bases(
+    payload: str, enzyme: Enzyme, flanks: tuple[str, str], *, named: str, remedy: str
+) -> str:
+    """Return a cassette's bases: `payload` between two of `enzyme`'s sites, inside `flanks`.
+
+    The sites face out, each with as much filler between it and its flank as its cut reaches past
+    it, so the two cuts land at the ends of the piece and `flanks` is what stays behind. A refusal
+    names the cassette as `named` and ends with `remedy`.
+
+    Raises
+    ------
+    ValueError
+        If `enzyme` cuts the top strand inside its own site, so no filler puts that cut at a
+        flank, or if it reads any site in the result but the two that give it up.
+    """
+    beyond = enzyme.top_cut - len(enzyme.site)
+    if beyond < 0:
+        raise ValueError(
+            f"{enzyme.name} cuts inside its own site, at base {enzyme.top_cut} of "
+            f"{len(enzyme.site)}, so its cut cannot fall at the end of the {named}: {remedy}"
+        )
+    reach = ("TA" * beyond)[:beyond]
+    left, right = flanks
+    bases = left + reach + reverse_complement(enzyme.site) + payload + enzyme.site + reach + right
+    read = find_sites(SequenceRecord(bases), enzyme)
+    if len(read) != _CASSETTE_SITES:
+        raise ValueError(
+            f"{enzyme.name} reads {len(read)} site(s) in this {named}, where the "
+            f"{_CASSETTE_SITES} that free it are all it may read: {remedy}"
+        )
+    return bases
 
 
 @dataclass(frozen=True, slots=True)

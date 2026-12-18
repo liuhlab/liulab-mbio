@@ -15,6 +15,7 @@ from synbio.igga.bench import (
     DIGEST_VOLUME_UL,
     ENZYME_UL,
     GROWTH_CELSIUS,
+    LIGASE,
     LIGATION_VOLUME_UL,
     OUTGROWTH_SECONDS,
     RECOVERY_SECONDS,
@@ -135,6 +136,20 @@ def test_a_ligation_fills_its_volume_and_leaves_the_ligase_to_the_supplier() -> 
     assert round(sum(one.volume_ul for one in table.components), 2) == LIGATION_VOLUME_UL
     assert [one.master_mix for one in table.components] == [False, False, True]
     assert "T7 DNA Ligase" in table.components[-1].name
+
+
+def test_the_ligase_is_t7_because_the_blunt_fragments_the_choppers_leave_must_not_rejoin() -> None:
+    # T7 joins no blunt end, which holds the discarded backbone off the plate. A ligase that
+    # joins them leaves the method without its only selection, and no other check would notice.
+    amounts = (
+        dna_amount("library, opened", 5000, pmol=0.006),
+        dna_amount("part, released", 400, pmol=0.006),
+    )
+
+    ligase = ligation_reaction(amounts).components[-1].name
+
+    assert LIGASE in ligase
+    assert "T4" not in ligase
 
 
 def test_both_growth_steps_run_at_thirty_degrees() -> None:

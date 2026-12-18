@@ -401,6 +401,22 @@ def test_index_pcr_carries_a_hole_at_the_marks_and_ligation_carries_none():
     assert [hole.id for step in ligation for hole in step.holes] == []
 
 
+def test_every_route_names_an_instrument_that_cycles_the_plate_it_marks():
+    """A marking step prints a program, so the reader is given hardware that runs it.
+
+    Both routes cycle, on plates of different formats, and the equipment list is the only place
+    a reader learns what the bench has to have.
+    """
+    some = (method.Design("one", 2),)
+    for route in (method.ROUTE_LIGATION, method.ROUTE_INDEX_PCR):
+        one = sized(route, some, 0)
+        marking = [step for step in steps.validation_steps(one) if step.programs]
+        plate = steps.pooled_plates(one)[0]
+
+        assert len(marking) == 1
+        assert f"Thermocycler taking a {plate.wells}-well plate" in method.validation_equipment(one)
+
+
 def test_the_plates_a_pick_fills_name_where_their_numbers_were_read():
     """Both routes pick into these two, so a reader of either page can follow the numbers back."""
     some = (method.Design("one", 2),)
