@@ -10,7 +10,9 @@ once it sits on that vector. A build ordering its blocks whole skips the two PCR
 else.
 """
 
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 
 from mbio.bench.gels import choose_ladder
 from mbio.bench.goldengate import (
@@ -92,6 +94,41 @@ POOL_EQUIPMENT: tuple[str, ...] = (
     "Thermocycler taking a 96-well plate",
     "Gel tank and a transilluminator",
 )
+
+
+@dataclass(frozen=True, slots=True)
+class Rows:
+    """The DNA one assembly table takes besides the vector, and how many wells take it.
+
+    Parameters
+    ----------
+    dna
+        One row each: what the row is called, and how long that DNA is in base pairs.
+    wells
+        How many wells the table is set up for.
+    """
+
+    dna: tuple[tuple[str, int], ...]
+    wells: int
+
+
+def block_rows(lengths: Sequence[int]) -> tuple[Rows, ...]:
+    """Return one assembly table a block length, shortest first.
+
+    A block ordered whole arrives as one piece, and what a fixed molar amount of it weighs
+    follows its own length, so blocks of one length share a table and a block of another length
+    takes its own.
+
+    Examples
+    --------
+    >>> [(one.dna, one.wells) for one in block_rows([900, 300, 300])]
+    [((('the block, 300 bp', 300),), 2), ((('the block, 900 bp', 900),), 1)]
+    """
+    counted = Counter(lengths)
+    return tuple(
+        Rows(((f"the block, {length:,} bp", length),), counted[length])
+        for length in sorted(counted)
+    )
 
 
 class Creation(Protocol):
@@ -449,9 +486,11 @@ def _assembly_step(run: Run, pool: PoolPlan | None) -> Step:
     overhang, so one entry vector takes every position's block. The reaction and its cycling are
     NEB's kit table for the most pieces any block takes, so one master mix covers the plate.
 
-    Without a pool a block arrives whole, so it is one piece and the table holds one DNA row
-    for it. The reaction is otherwise the same one: the vector and the cargo are the same bases
-    either way, which is what makes the two routes interchangeable.
+    Without a pool a block arrives whole, so it is one piece and a table holds one DNA row for
+    it, one table a block length: a fixed molar amount of a longer block weighs more, and the
+    mass a well pipettes is its own block's. The reaction is otherwise the same one: the vector
+    and the cargo are the same bases either way, which is what makes the two routes
+    interchangeable.
     """
     scheme = run.scheme
     opened = run.entry_opened
@@ -459,16 +498,20 @@ def _assembly_step(run: Run, pool: PoolPlan | None) -> Step:
     cargo = [part.length for part in run.parts]
     if pool is None:
         pieces = {1}
-        rows = (("the block", round(sum(cargo) / len(cargo))),)
+        rows = block_rows(cargo)
     else:
         pieces = {split.pieces for split in pool.splits}
         piece_bp = pool.pool.layout.length - pool.pool.layout.primer_length
-        rows = tuple((f"PCR2 piece {number}", piece_bp) for number in range(1, max(pieces) + 1))
+        rows = (
+            Rows(
+                tuple((f"PCR2 piece {number}", piece_bp) for number in range(1, max(pieces) + 1)),
+                len(run.parts),
+            ),
+        )
     most = max(pieces)
-    amounts = assembly_amounts(opened, rows)
     named = listed(vector_names((run.entry_named,)))
     plated = run.entry_selection or "the entry vector's own marker, which this plan does not name"
-    held = "PCR2 pieces" if pool else "block"
+    held = "that block's own PCR2 pieces" if pool else "that well's own block"
     counted = "one piece each" if pool is None else f"from its {min(pieces)} to {most} pieces"
     return Step(
         f"Assemble each cargo into the entry vector, {counted}",
@@ -476,11 +519,16 @@ def _assembly_step(run: Run, pool: PoolPlan | None) -> Step:
         instructions=(
             f"Open {named} with {scheme.entry.name}, the digest that admits a cargo, and clean "
             "it up.",
-            f"Set up one assembly a well, holding that block's own {held}, the opened entry "
-            "vector, and nothing from another well.",
+            f"Set up one assembly a well, holding {held}, the opened entry vector, and nothing "
+            "from another well.",
             f"Transform, plate on {plated}, and pick one colony a block.",
         ),
-        tables=(assembly_reaction(enzyme, amounts, system=KIT, reactions=len(run.parts)),),
+        tables=tuple(
+            assembly_reaction(
+                enzyme, assembly_amounts(opened, one.dna), system=KIT, reactions=one.wells
+            )
+            for one in rows
+        ),
         programs=(assembly_program(enzyme, fragments=most + 1, system=KIT),),
         expected=(
             f"{len(run.parts)} plasmids, one a block: the entry vector carrying that block's "
@@ -492,7 +540,10 @@ def _assembly_step(run: Run, pool: PoolPlan | None) -> Step:
         ),
         notes=(
             *(
-                ()
+                (
+                    "One table a block length: the same picomoles of a longer block weigh more, "
+                    "so a well takes the table its own block's length prints.",
+                )
                 if pool is None
                 else (
                     f"{SYNTHESIS_ENZYME} cuts each oligo back to its fragment, so the primer "
