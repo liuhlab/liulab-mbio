@@ -5,25 +5,25 @@ search:
 
 # The DMX entry vector carries iGGA's external stuffers, and a part is synthesised without them
 
-Two PmeI sites go into DMX0001, outboard of the BsaI pair it already carries. That is the whole
-change to the vector. A loaded entry vector is then an iGGA donor, so a part is ordered as
-`AGGA`-coding-stuffer-barcode-`TTCC` and the 58 bases of external stuffer are never synthesised.
+DMX0001's cassette gains two PmeI sites, outboard of the BsaI pair it already carries. That is the
+whole change, and the lab orders the vector rather than editing the parent. A loaded entry vector is
+then an iGGA donor, so a part is ordered as `AGGA`-coding-stuffer-barcode-`TTCC` and the 58 bases of
+external stuffer are never synthesised.
 
 ## Why
 
-DMX is synthesis and validation. A cargo enters by BsmBI, those sites leave with ccdB, and the
+DMX is synthesis and validation: a cargo enters by BsmBI, those sites leave with ccdB, and the
 validated clone stays put. An iGGA part is a cargo like any other, so the donor iGGA wants is what
-DMX already hands back — if it spells the stuffers.
+DMX hands back — if it spells the stuffers.
 
 DMX0001 is already `BsaI-AGGA-BsmBI-…ccdB…-BsmBI-TTCC-BsaI`. Both pairs cut at the same two
-positions and give up the same 430 bp piece, so the nesting is the vector's own design: BsmBI is
-spent on entry, BsaI survives it. Adding the blunt pair outboard completes the external stuffer the
-part no longer carries.
+positions, so the nesting is the vector's own design: BsmBI is spent on entry, BsaI survives it.
+Adding the blunt pair outboard completes the external stuffer the part no longer carries.
 
 ## Where the 5' site goes
 
-Upstream of the RBS, in the 14-base spacer below the lac operator — not immediately before the start
-codon, where the earlier rebuild put it.
+Upstream of the RBS, in the 14-base spacer below the lac operator — not before the start codon,
+where the earlier rebuild put it.
 
 | Placement | RBS to start | New enzyme sites |
 | --- | --- | --- |
@@ -38,23 +38,23 @@ never faced it.
 
 - **Keep the stuffers on the block.** Orders 58 bases a part that the vector spells, and leaves
   BsaI in synthesised DNA.
-- **A separate stuffer-supplying backbone.** A third record to build and keep in step, for bases
-  DMX0001 can hold.
+- **A separate stuffer-supplying backbone.** A third record to keep in step, for bases DMX0001 can
+  hold.
 - **Replace ccdB with the internal stuffer**, as the earlier rebuild did. That makes a destination,
   not a donor: it admits no generic cargo, its BsmBI pair having left with ccdB.
 
 ## What this does not change
 
-No domestication and no marker swap. The donor is only ever cut by BsaI and PmeI; its BbsI sites sit
-far down the backbone, its one SrfI site leaves with ccdB, and AmpR against the destination's KanR
-keeps an escaped donor off the plate.
+No domestication. The donor is only ever cut by BsaI and PmeI; the parent's BbsI sites sit far down
+the backbone and its one SrfI site leaves with ccdB. Nothing rests on a marker either: donor and
+destination both carry KanR, and what keeps a non-product off the plate is the selection below, not
+a resistance gene.
 
 ## Consequences
 
 Donor and destination stop sharing a word and a record. `plan.py` set the donor backbones to the
 destination outright — defensible while one overhang meant one backbone served both, and now a donor
-read as a destination. The glossary retires **block vector** for **DMX entry vector** and
-**destination vector**.
+read as a destination. The glossary retires **block vector** for the two names.
 
 iGGA's lack of counter-selection stops being an open question. The blunt enzymes are the selection:
 PmeI shreds the donor backbone and re-cuts it if it re-ligates, SrfI does the same to the excised
