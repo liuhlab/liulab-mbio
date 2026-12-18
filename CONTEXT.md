@@ -905,8 +905,10 @@ _Package_: synbio
 The piece at each end of a part, outside what the part contributes to the product. The external
 enzyme cuts inside it to release the part as a digest fragment, and a blunt enzyme cuts further out
 so that what is left cannot ligate back. The 5' one ends with that one entry overhang. The **DMX
-entry vector** spells both of them, so they are not synthesised and never appear on a synthesis
-order sheet: a part ordered whole and a part built from an oligo pool are the same bases either way.
+entry vector** spells both of them, so each row of a synthesis order sheet is 50 bases shorter. The
+part still begins on the entry overhang and ends on the cloning scar, four bases each, and the other
+25 bases of each stuffer are the vector's. A part ordered whole and a part built from an oligo pool
+are the same bases either way.
 _Avoid_: adapter, arm, flank, tail
 _Package_: synbio
 

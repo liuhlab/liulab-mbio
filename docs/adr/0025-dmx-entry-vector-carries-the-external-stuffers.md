@@ -7,8 +7,8 @@ search:
 
 DMX0001's cassette gains two PmeI sites, outboard of the BsaI pair it already carries. That is the
 whole change, and the lab orders the vector rather than editing the parent. A loaded entry vector is
-then an iGGA donor, so a part is ordered as `AGGA`-coding-stuffer-barcode-`TTCC` and the 58 bases of
-external stuffer are never synthesised.
+then an iGGA donor, so a part is ordered as `AGGA`-coding-stuffer-barcode-`TTCC`. The vector spells
+25 bases of each 29-base external stuffer, so every row of the order sheet drops 50 bases.
 
 ## Why
 
@@ -36,7 +36,7 @@ never faced it.
 
 ## Considered options
 
-- **Keep the stuffers on the block.** Orders 58 bases a part that the vector spells, and leaves
+- **Keep the stuffers on the block.** Orders 50 bases a part that the vector spells, and leaves
   BsaI in synthesised DNA.
 - **A separate stuffer-supplying backbone.** A third record to keep in step, for bases DMX0001 can
   hold.
