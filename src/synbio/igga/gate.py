@@ -792,18 +792,16 @@ def check_library(
     so a design an agent wrote is judged exactly as one `plan_igga` wrote is.
 
     Two vectors, judged apart because they are two molecules. The rounds run in the DMX vector, so
-    the destination is where a build accepts one and `check_dmx_vector` judges it here. A part is
-    released from the DMX entry vector, which `check_entry_vector` holds to the principles. A
-    destination no primer that reads a well binds carries no DMX backbone -- a minimal stand-in --
-    so the rule a DMX backbone answers is not asked of it, and the round's own digest judges it
-    alone.
+    every destination answers for the geometry a round opens, which `check_dmx_vector` judges here.
+    A part is released from the DMX entry vector, which `check_entry_vector` holds to the
+    principles.
 
     Parameters
     ----------
     build
         What the build chose.
     destination
-        The vector the first round opens, judged as a rebuilt DMX vector where one is given.
+        The vector the first round opens, judged as the DMX vector the rounds run in.
     entry
         The DMX entry vector the parts are released from, unloaded, as the lab holds it. Given,
         it is judged against the principles; a design that names none is judged without it.
@@ -833,9 +831,7 @@ def check_library(
             "a final assembly is judged on a working vector and the enzyme that admits cargo to "
             "it: name both, or neither"
         )
-    made: list[Judgement] = []
-    if _read_by_a_well_primer(destination, WELL_PRIMERS):
-        made.extend(check_dmx_vector(destination, build=build))
+    made: list[Judgement] = list(check_dmx_vector(destination, build=build))
     if entry is not None:
         made.extend(check_entry_vector(entry, scheme=build.scheme))
     reactions = library_reactions(build, destination=destination, blocks=blocks, products=products)
@@ -890,9 +886,9 @@ def _opening(product: SequenceRecord, build: Build, where: str) -> Judgement:
 def _read_by_a_well_primer(record: SequenceRecord, annealing: Sequence[str]) -> bool:
     """Whether a primer that reads a well binds this record at all.
 
-    Both bind a rebuilt DMX vector, and neither binds a stand-in carrying a cassette and nothing
-    else. Where one binds and the other does not, the rebuild broke a primer site and
-    `check_dmx_vector` says so rather than passing.
+    A backbone neither primer reads leaves no window a blunt site has to sit clear of, so
+    `check_entry_vector` asks for none. Where one binds and the other does not, `_blunt_sites`
+    fails rather than passing.
     """
     return any(find_binding_sites(region, record) for region in annealing)
 
