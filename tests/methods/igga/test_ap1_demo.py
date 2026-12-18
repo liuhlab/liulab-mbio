@@ -963,3 +963,32 @@ def test_no_page_mixes_dmx_chemistry_with_igga_chemistry(plan):
     for title in dmx_pages:
         assert LIGASE not in pages[title], title
         assert not [one for one in blunt if one in pages[title]], title
+
+
+def test_the_transfer_never_heats_the_ligase_its_own_page_refuses_to_heat(plan):
+    """The one hybrid page: DMX's cargo enzyme and ccdB, joined by iGGA's ligase.
+
+    Because the release tube hands over blunt-ended backbone, the transfer has to run the ligase
+    that refuses a blunt end, in the buffer that carries PEG. The page renders the rule forbidding
+    heat on that pair, so it must not also prescribe the 60 °C soak NEB's T4 cycling ends with:
+    it told the reader to go straight to the clean-up and then to heat the tube.
+    """
+    final = next(one for one in plan.chain().protocols if one.title == FINAL)
+    step = next(one for one in final.steps if one.key == "assemble-into-working-vector")
+    labels = [
+        one.label
+        for program in step.programs
+        for stage in program.stages
+        for one in stage.incubations
+    ]
+    forbids = [
+        rule.detail
+        for material in final.materials
+        for rule in material.rules
+        if rule.kind == "forbids" and rule.when == "PEG"
+    ]
+
+    assert LIGASE in " ".join(step.instructions)
+    assert "End soak" not in labels, labels
+    assert forbids, "the page no longer carries the rule this test exists for"
+    assert any("heat-inactivate" in one for one in forbids)
