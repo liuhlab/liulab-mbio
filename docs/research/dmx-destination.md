@@ -287,13 +287,32 @@ The entry vector keeps the parent's own ccdB payload rather than §5.1's canonic
 payload holds ccdB 126 bases past the backbone's start codon and in frame with it, where the
 canonical arms carry no start codon of their own.
 
-**The 6xHis tag is not in frame with that start codon, and cannot be.** The tag opens at 810 and
-the codon at 359, so 451 bases separate them. The tag comes into frame only when the cargo between
-the two overhangs is a length congruent to 2 modulo 3. Nothing in the method states or enforces
-this: `gate.check_cargo` holds a cargo to whole codons and to one base past them where it ends the
-chain, which is the product's own frame and not the vector's tag. The tag reads on a validated
-clone only by arithmetic nobody checks. Left as a finding; a check belongs with whoever wants the
-tag, and nothing in iGGA reads it.
+**The 6xHis tag is in frame with that start codon on a loaded vector.** An earlier reading of this
+section said it was not and could not be; that was measured on the empty record and is wrong about
+a loaded one. The tag opens at 810 and the codon at 359, so 451 bases separate them — but 441 of
+those are the ccdB payload, which leaves with the cut. What survives is 11 bases of vector 5' of
+the entry overhang and 10 between the cloning scar and the tag, 21 in all, and 21 is seven whole
+codons. The tag therefore reads exactly when `gate.check_cargo`'s own cargo length is divisible by
+three, which is what that check already demands of a cargo another part follows. The old reading
+and this one are the same arithmetic: a cargo of `C` bases, counted from the first base of the
+entry overhang, leaves `C - 4` between the overhangs, so `C ≡ 0 (mod 3)` and a body `≡ 2 (mod 3)`
+say one thing.
+
+Measured by inserting each of `parts.tsv`'s 72 parts into the record and translating from 359:
+
+| Parts | Reads the tag | Why |
+| --- | --- | --- |
+| 44, every N and DBD part but four | yes | `MGSQG` … `SGD-HHHHHH-W`, then the stop at 831 |
+| 24 C parts | no | these end a chain, so `check_cargo` holds them one base past whole codons |
+| `N_MAFF`, `N_MAFG`, `DBD_ATF6`, `DBD_FOSL1` | no | the barcode spells a stop in this frame |
+
+The 24 are the method working: no tag on this vector can read both a chain-ending block and the
+parts before it, and a lab that wants one on every well puts it on the part. The four are a defect
+in the barcode rules and not in the plasmid. `BarcodeRules.phase` takes one frame,
+`barcode_phase(IGGA)` is 1, and the entry vector reads the same 11-base barcode at phase 0 — each
+of the four starts at part index 226 or 787, a whole number of codons from 359. `DBD_ATF6` carries
+`TAAGCCTATGT`, which spells `TAA` at phase 0 and no stop at phase 1. Issue #664 widens the rule to
+both frames; nothing in iGGA reads the tag either way.
 
 ### 5.4 The marker is free, and a shared one costs a safeguard
 

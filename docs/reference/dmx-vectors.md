@@ -143,11 +143,14 @@ subtracted before the round is judged against its colony floor.
 
 And four open points on the plasmids themselves:
 
-**The 6xHis tag is out of frame.** On the entry vector the start codon and the tag are 451 bases
-apart, so the tag only reads if the cargo between the two overhangs has a length that works out
-to the right multiple of three. This comes from the parent, where the same two sit the same 451
-bases apart; the rebuild neither caused it nor fixed it. Nothing checks it and nothing reads the
-tag. If you want a tagged protein off a validated clone, check the arithmetic yourself.
+**The 6xHis tag reads on most clones, and nothing checks which.** The start codon and the tag sit
+451 bases apart on the empty plasmid, but 441 of those leave with the ccdB. The 21 bases that
+stay are seven whole codons. So the tag reads whenever the part that went in is whole codons
+too, which is what the method already asks of any part another part follows. Measured on the
+worked example: 44 of the 72 parts read through to `SGD-HHHHHH-W` and a stop. Of the rest, 24
+are the parts that end a chain, held one base past whole codons on purpose. The other 4 carry a
+barcode that spells a stop here, because the barcode rules read a barcode in the frame the
+library uses and not in this one. Check the arithmetic yourself before you trust a tag.
 
 **Both plasmids carry kanamycin resistance.** An ampicillin entry vector against a kanamycin
 destination would keep a stray entry vector off an iGGA plate. No version of this design ever had
