@@ -925,7 +925,7 @@ read as a destination.
 _Avoid_: block vector, block backbone, donor plasmid, part vector
 _Package_: synbio
 
-### Destination vector
+### Destination vector (iGGA)
 
 The plasmid a **round** opens to receive that round's part list. In **iGGA** it carries an
 **internal stuffer** and is opened by the internal enzyme on the entry overhang and the cloning
