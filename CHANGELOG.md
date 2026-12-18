@@ -425,8 +425,8 @@ sets one.
   says why. Such an enzyme used to be padded with filler in silence, and the cassette was built
   with that cut in the wrong place.
 - A library protocol's citations name the paper's own heading. The notes on the digest, the
-  ligation and the outgrowth pointed at a subheading the paper does not carry. Each now names
-  the heading that was read, and the passage inside it.
+  ligation and the outgrowth pointed at a subheading nobody could check. Each now names the
+  heading that was read, and the passage inside it.
 - A primer design whose length band allows an annealing region over 60 nt, the longest primer3
   aligns, is refused at the call with an error naming the band. `design_primer`, `design_pair`
   and `ranked_pairs` all refuse it the same way. Before, such a design could end in a primer3

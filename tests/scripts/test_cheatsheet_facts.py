@@ -2,9 +2,8 @@
 
 `scripts/cheatsheet/facts.py` reads almost every number off the package. A few it copies, because
 reading them would widen a public surface for one page builder: the NEB reaction volumes
-`mbio.bench.goldengate` keeps private, and the two overhangs the no-counterselection table
-names in prose. These tests reach into the private names on purpose, and fail the moment a copy
-and its source part.
+`mbio.bench.goldengate` keeps private. These tests reach into the private names on purpose, and
+fail the moment a copy and its source part.
 """
 
 from __future__ import annotations
