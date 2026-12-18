@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "5b3202b35e84cd7d",
+  "key": "0850330c1790bef4",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -3500,7 +3500,7 @@
     },
     {
       "title": "Cargo validation: barcode ligation",
-      "key": "bca0a227dd000e16",
+      "key": "c579178000285eee",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -7306,7 +7306,20 @@
           "notes": [
             "The address is worked out from where the well is, not looked up: three groups name the well and the fourth goes across the whole plate from a reservoir.",
             "The kit's sequences are not shipped. Read them from the copy you hold.",
-            "The cycling is the one the ligase master mix publishes for 5 pieces, which is what this well joins: one barcode a group, and the colony's own plasmid closing the circle."
+            {
+              "text": "Qian holds this reaction at 37 °C for 60 minutes and cycles it nowhere. This page cycles it on purpose, as an ordinary Golden Gate is run.",
+              "citation": {
+                "source": "Qian SI",
+                "locator": "Day 4.1"
+              }
+            },
+            {
+              "text": "The cycling is the one the ligase master mix publishes for 5 pieces, which is what this well joins: one barcode a group, and the colony's own plasmid closing the circle.",
+              "citation": {
+                "source": "M1100",
+                "locator": "cycling"
+              }
+            }
           ],
           "tables": [],
           "programs": [

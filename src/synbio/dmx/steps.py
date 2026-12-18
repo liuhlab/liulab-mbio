@@ -254,9 +254,17 @@ def _ligation_steps(one: Validation) -> tuple[Step, ...]:
                 "The address is worked out from where the well is, not looked up: three groups "
                 "name the well and the fourth goes across the whole plate from a reservoir.",
                 "The kit's sequences are not shipped. Read them from the copy you hold.",
-                f"The cycling is the one the ligase master mix publishes for "
-                f"{counted(barcode_ligation_pieces(), 'piece')}, which is what this well joins: "
-                "one barcode a group, and the colony's own plasmid closing the circle.",
+                Note(
+                    "Qian holds this reaction at 37 °C for 60 minutes and cycles it nowhere. "
+                    "This page cycles it on purpose, as an ordinary Golden Gate is run.",
+                    citation=Citation("Qian SI", "Day 4.1"),
+                ),
+                Note(
+                    f"The cycling is the one the ligase master mix publishes for "
+                    f"{counted(barcode_ligation_pieces(), 'piece')}, which is what this well "
+                    "joins: one barcode a group, and the colony's own plasmid closing the circle.",
+                    citation=Citation("M1100", "cycling"),
+                ),
             ),
         ),
         _sequencing_step(
