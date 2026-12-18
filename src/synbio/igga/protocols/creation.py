@@ -12,7 +12,7 @@ of the page reads it rather than asking again which route this is.
 
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import KW_ONLY, dataclass, field
+from dataclasses import KW_ONLY, dataclass, field, replace
 
 from mbio.bench.gels import choose_ladder
 from mbio.bench.goldengate import (
@@ -575,6 +575,18 @@ def _assembly_step(run: Run, reached: Arrival) -> Step:
     cargo = [part.length for part in run.parts]
     named = listed(vector_names((run.entry_named,)))
     plated = run.entry_selection or "the entry vector's own marker, which this plan does not name"
+    mixed = [
+        assembly_reaction(
+            enzyme, assembly_amounts(opened, one.dna), system=KIT, reactions=one.wells
+        )
+        for one in reached.tables
+    ]
+    # Several tables of one step hold the same reaction and differ in the DNA row alone, so each
+    # is headed by that row; one table needs nothing to tell it from.
+    tables = tuple(
+        one if len(mixed) == 1 else replace(one, title=f"{one.title}: {rows.dna[0][0]}")
+        for one, rows in zip(mixed, reached.tables, strict=True)
+    )
     return Step(
         f"Assemble each cargo into the entry vector, {reached.counted}",
         key="assemble-cargo",
@@ -585,12 +597,7 @@ def _assembly_step(run: Run, reached: Arrival) -> Step:
             "nothing from another well.",
             f"Transform, plate on {plated}, and pick one colony a block.",
         ),
-        tables=tuple(
-            assembly_reaction(
-                enzyme, assembly_amounts(opened, one.dna), system=KIT, reactions=one.wells
-            )
-            for one in reached.tables
-        ),
+        tables=tables,
         programs=(assembly_program(enzyme, fragments=reached.most + 1, system=KIT),),
         expected=(
             f"{len(run.parts)} plasmids, one a block: the entry vector carrying that block's "
