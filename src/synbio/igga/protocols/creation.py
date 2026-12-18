@@ -97,7 +97,7 @@ POOL_EQUIPMENT: tuple[str, ...] = (
 
 
 @dataclass(frozen=True, slots=True)
-class Rows:
+class AssemblyTable:
     """The DNA one assembly table takes besides the vector, and how many wells take it.
 
     Parameters
@@ -112,7 +112,7 @@ class Rows:
     wells: int
 
 
-def block_rows(lengths: Sequence[int]) -> tuple[Rows, ...]:
+def block_tables(lengths: Sequence[int]) -> tuple[AssemblyTable, ...]:
     """Return one assembly table a block length, shortest first.
 
     A block ordered whole arrives as one piece, and what a fixed molar amount of it weighs
@@ -121,12 +121,12 @@ def block_rows(lengths: Sequence[int]) -> tuple[Rows, ...]:
 
     Examples
     --------
-    >>> [(one.dna, one.wells) for one in block_rows([900, 300, 300])]
+    >>> [(one.dna, one.wells) for one in block_tables([900, 300, 300])]
     [((('the block, 300 bp', 300),), 2), ((('the block, 900 bp', 900),), 1)]
     """
     counted = Counter(lengths)
     return tuple(
-        Rows(((f"the block, {length:,} bp", length),), counted[length])
+        AssemblyTable(((f"the block, {length:,} bp", length),), counted[length])
         for length in sorted(counted)
     )
 
@@ -162,7 +162,7 @@ class Arrival:
 
     pieces: tuple[int, ...]
     _: KW_ONLY
-    tables: tuple[Rows, ...]
+    tables: tuple[AssemblyTable, ...]
     counted: str
     held: str
     opening: str
@@ -190,7 +190,7 @@ def arrival(run: Run) -> Arrival:
     if pool is None:
         return Arrival(
             (1,),
-            tables=block_rows([part.length for part in run.parts]),
+            tables=block_tables([part.length for part in run.parts]),
             counted="one piece each",
             held="that well's own block",
             opening="Close",
@@ -212,7 +212,7 @@ def arrival(run: Run) -> Arrival:
     return Arrival(
         pieces,
         tables=(
-            Rows(
+            AssemblyTable(
                 tuple((f"PCR2 piece {number}", piece_bp) for number in range(1, pieces[-1] + 1)),
                 len(run.parts),
             ),
@@ -604,8 +604,8 @@ def _assembly_step(run: Run, reached: Arrival) -> Step:
     # Several tables of one step hold the same reaction and differ in the DNA row alone, so each
     # is headed by that row; one table needs nothing to tell it from.
     tables = tuple(
-        one if len(mixed) == 1 else replace(one, title=f"{one.title}: {rows.dna[0][0]}")
-        for one, rows in zip(mixed, reached.tables, strict=True)
+        one if len(mixed) == 1 else replace(one, title=f"{one.title}: {takes.dna[0][0]}")
+        for one, takes in zip(mixed, reached.tables, strict=True)
     )
     return Step(
         f"Assemble each cargo into the entry vector, {reached.counted}",
