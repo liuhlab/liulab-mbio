@@ -376,8 +376,9 @@ never opened:
 
 Two corrections this table used to carry. **A round runs no end soak**: `protocols/assembly`
 builds each round as two 37 °C digests, a clean-up, and a room-temperature ligation hold.
-`END_SOAK_CELSIUS` reaches `assembly_program`, which iGGA runs at the cargo assembly and the
-final transfer, not in a round — `docs/adr/0027` records the same finding against the cheatsheet
+`END_SOAK_CELSIUS` reaches `assembly_program`, which the cargo assembly and the final transfer
+run and a round does not. The cargo assembly is DMX's chemistry and not a round's — Type IIS in,
+T4 ligase, ccdB — and a round cannot borrow its mix, T4 joining the blunt ends the choppers leave — `docs/adr/0027` records the same finding against the cheatsheet
 and `tests/scripts/test_build_cheatsheets.py` pins it. **A re-cut of a re-ligated junction is
 not available either**, PmeI and SrfI leaving with the clean-up before the ligation, so each
 chopper acts in its own digest and nowhere else. `gate.check_entry_vector`'s docstring carried
