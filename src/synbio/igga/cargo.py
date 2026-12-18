@@ -6,11 +6,11 @@ part. This is where that happens for this method: each block's cargo is split by
 method's own choices are what this module supplies -- which enzyme cuts the oligo, which two
 overhangs are held out by name, and which primer of the orthogonal set serves which role.
 
-**The cargo is split, not the whole block.** A block's external stuffers are the flanks its
-destination already carries, and they are each other's reverse complement but for the overhang:
-synthesising them would give every block two ends that anneal to each other and nothing to
-assemble into. `cargo_record` cuts them off, so the outermost overhangs are the ones the part
-enters and leaves its destination on.
+**A block is its cargo, so the whole of it is split.** The external stuffers either side of a
+cargo in the finished donor are the DMX entry vector's own bases, and they are each other's
+reverse complement but for the overhang: synthesising them would give every block two ends that
+anneal to each other and nothing to assemble into. So they are not ordered on either route, and
+a block's outermost overhangs are the ones the part enters and leaves its vector on.
 
 The two reserved overhangs are each block's own interface, read off its cargo rather than
 stated: a block enters its vector on the first and leaves its cloning scar as the last, so an
@@ -286,16 +286,16 @@ def design_pool(
 
 
 def cargo_record(part: Part, scheme: Scheme) -> SequenceRecord:
-    """Return the cargo of one block as a record named for its part: what the split carries.
+    """Return one block as a record named for its part: the cargo, which is the whole of it.
 
-    The cargo is what the external enzyme releases, the overhang the part enters on through the
-    cloning scar. The stuffers either side of it are the destination's own bases and are not
-    synthesised.
+    A block is the cargo and nothing else, from the overhang the part enters on through the
+    cloning scar. The external stuffers either side of it in the finished donor are the DMX
+    entry vector's own bases and are not synthesised, so there is nothing here to cut off.
+
+    `scheme` is taken and unread: which overhangs a block ends on is read off the block, by
+    whatever is handed one, and never stated.
     """
-    overhang = scheme.external.overhang_length
-    start = len(scheme.external_stuffer_5) - overhang
-    end = len(part.sequence) - len(scheme.external_stuffer_3) + overhang
-    return SequenceRecord(part.sequence[start:end], name=part.name)
+    return SequenceRecord(part.sequence, name=part.name)
 
 
 def carrier_part(part: Part, scheme: Scheme, *, spacer: str = SPACER) -> SequenceRecord:
@@ -311,9 +311,9 @@ def carrier_part(part: Part, scheme: Scheme, *, spacer: str = SPACER) -> Sequenc
     --------
     >>> from mbio.sequence import Segment
     >>> from synbio.igga.method import IGGA
-    >>> bases = IGGA.external_stuffer_5 + "GGC" + IGGA.external_stuffer_3
+    >>> bases = IGGA.entry_overhang + "GGC" + IGGA.cloning_scar
     >>> part = Part("FLAG", "N", index=0, sequence=bases, barcode="", protein="G",
-    ...             coding=Segment(29, 32))
+    ...             coding=Segment(4, 7))
     >>> carrier_part(part, IGGA).sequence
     'CGTCTCAAGGAGGCTTCCTGAGACG'
     """

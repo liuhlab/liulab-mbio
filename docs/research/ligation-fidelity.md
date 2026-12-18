@@ -511,7 +511,8 @@ worst at 175.8 silent, and a floor of 50 would warn on nothing at all.
 
 **What a low rate costs is colonies, not product.** Bilotti's counts are of the *correct* pair,
 so a threefold loss is threefold fewer good joins. Each iGGA round's tube holds one entry overhang
-and the cloning scar and nothing else — `synbio.igga.gate.LIGATION_OVERHANGS` — so its
+and the cloning scar and nothing else — `synbio.igga.gate._ligation` holds it to exactly those
+two — so its
 fidelity saturates and a set comparison has nothing to discriminate at two. Yield is what is at
 risk, and section 11 records
 Strzelecki 2024 attributing it to duplex strength with no count matrix capturing it.

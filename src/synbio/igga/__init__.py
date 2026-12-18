@@ -3,7 +3,7 @@
 `plan_igga` is the way in: it takes one build, a file naming lists of proteins or coding DNA
 and a destination vector, and runs the whole design. `LibraryPlan.write` puts the synthesis order
 sheet, the barcode table, the amino-acid change table, a record for each round, the assembled
-product, the block vector each position's cargo closes into, the protocol as data and the page
+product, the two vectors the build runs on, the protocol as data and the page
 rendered from it in one directory.
 
 The submodules are the steps it is made of -- `method`, `project`, `standard`, `parts`, `cargo`,

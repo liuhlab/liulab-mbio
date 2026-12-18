@@ -22,8 +22,11 @@ enzyme and what the method reserves. A donor backbone bars nothing.
 does not: the digest frees the cargo and throws the backbone away, so the releasing cuts lie
 outboard of the cassette by construction, and so does the chopper aimed at what they leave.
 Measured on the rebuilt DMX vector, barring either refuses the molecule the method is built on.
-A third releasing site is caught where it does harm — the gate counts the cuts in the tube — and
-where a chopper may sit is `gate.check_dmx_vector`'s question.
+A third releasing site is caught where it does harm and nowhere else: the gate reads what the
+digest frees rather than counting cuts, so a site inside the cargo fails and one in the discarded
+backbone is free. Where a chopper may sit is `gate.check_entry_vector`'s question.
+`docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` amends both, the count having
+refused the parent a lab holds.
 
 One stuffer, two tubes: the same 34 bases are what the internal enzyme frees from a round's
 destination and what the external enzyme frees from a donor. The cassettes differ only in the

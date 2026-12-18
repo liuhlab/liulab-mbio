@@ -92,12 +92,20 @@ def test_a_role_this_reaction_does_not_bind_is_a_key_error(one: SequenceRecord) 
         Reaction("cut", "digest", pools=(Pool("donor", [one]),))["destination"]
 
 
-def test_a_pool_names_the_enzyme_that_made_its_ends():
-    """A ligation joins ends it did not cut, so the pool says which enzyme left them."""
+def test_a_pool_names_the_enzymes_that_made_its_ends():
+    """A ligation joins ends it did not cut, so the pool says which enzymes left them.
+
+    A digest running a blunt chopper beside its junction-forming enzyme names both: which ends
+    it leaves is the pair's answer and not either one's.
+    """
     one = SequenceRecord("ACGT")
 
-    assert Pool("donor", [one]).cutter is None
-    assert Pool("donor", [one], enzyme="BsaI").cutter == get_enzyme("BsaI")
-    assert Pool("donor", [one], enzyme=get_enzyme("BsaI")).cutter == get_enzyme("BsaI")
+    assert Pool("donor", [one]).cutters == ()
+    assert Pool("donor", [one], enzymes=["BsaI"]).cutters == (get_enzyme("BsaI"),)
+    assert Pool("donor", [one], enzymes=[get_enzyme("BsaI")]).cutters == (get_enzyme("BsaI"),)
+    assert Pool("donor", [one], enzymes=("BsaI", "PmeI")).cutters == (
+        get_enzyme("BsaI"),
+        get_enzyme("PmeI"),
+    )
     with pytest.raises(KeyError):
-        Pool("donor", [one], enzyme="NotAnEnzyme")
+        Pool("donor", [one], enzymes=["NotAnEnzyme"])

@@ -59,6 +59,6 @@ Five glossary entries assert one entry overhang a position. Replacement wording:
 - **Internal stuffer.** Its first bases are that one entry overhang.
 - **External stuffer.** The 5' one ends with that one entry overhang.
 - **Block vector.** One serves a whole build: every position's parts enter on the same overhang, so
-  one backbone's pair opens for all.
+  one backbone's pair opens for all. ADR 0025 has since retired this entry.
 - **iGGA.** Which part list a round takes sets the domain order, so the same blocks build any
   arrangement.

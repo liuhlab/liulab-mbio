@@ -32,8 +32,9 @@ from synbio.igga.gate import check_product
 from synbio.igga.method import IGGA
 from synbio.igga.plan import (
     BARCODE_FILE,
-    BLOCK_VECTOR_FILE,
     CHANGE_FILE,
+    DESTINATION_FILE,
+    ENTRY_VECTOR_FILE,
     PARTS_FILE,
     WORKING_VECTOR_FILE,
     Kind,
@@ -44,7 +45,7 @@ from synbio.igga.project import Build, FinalAssembly
 from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING
 from synbio.igga.protocols.run import ROUND_EQUIPMENT
 from synbio.igga.rounds import ROUND_FILE
-from synbio.igga.vector import cargo_enzyme
+from synbio.igga.vector import cargo_enzyme, entry_cassette
 
 from ...chains import whole
 
@@ -81,7 +82,7 @@ def scheme():
 
 @pytest.fixture(scope="module")
 def inputs(tmp_path_factory, scheme):
-    """A parts FASTA, a vector already carrying a stuffer, and a bare one, all on disk."""
+    """A parts FASTA, the DMX entry vector, a vector carrying a stuffer, and a bare one."""
     out = tmp_path_factory.mktemp("inputs")
     (out / "parts.fasta").write_text(fasta(), encoding="utf-8")
     write_dna(
@@ -93,6 +94,12 @@ def inputs(tmp_path_factory, scheme):
     write_dna(
         SequenceRecord(pad(200), topology="circular", name="bare"),
         out / "bare.dna",
+    )
+    write_dna(
+        SequenceRecord(
+            pad(80) + entry_cassette(scheme).bases + pad(80), topology="circular", name="entry"
+        ),
+        out / "entry.dna",
     )
     return out
 
@@ -106,6 +113,7 @@ def build(
         positions=POSITIONS,
         parts=inputs / "parts.fasta",
         vector=inputs / vector,
+        entry_vector=inputs / "entry.dna",
         working_vector=None if working is None else inputs / working,
         host=HOST,
         oligo_length=350,
@@ -156,8 +164,9 @@ def protocol(plan):
     return whole(plan.chain())
 
 
-def test_a_plain_run_orders_its_blocks_assembles_and_moves_the_library(plan):
-    assert [one.title for one in plan.chain().protocols] == [ORDERING, ASSEMBLY, FINAL]
+def test_every_run_orders_its_blocks_makes_its_cargo_assembles_and_moves_the_library(plan):
+    """Both routes close a cargo into the entry vector, so both write the creation page."""
+    assert [one.title for one in plan.chain().protocols] == [ORDERING, CREATION, ASSEMBLY, FINAL]
 
 
 def test_a_pool_splits_ordering_from_making_the_cargo(pooled):
@@ -165,15 +174,31 @@ def test_a_pool_splits_ordering_from_making_the_cargo(pooled):
     assert [one.title for one in pooled.chain().protocols] == [ORDERING, CREATION, ASSEMBLY, FINAL]
 
 
-def test_a_run_without_a_pool_takes_its_cargo_from_the_vendors_tube(plan, pooled):
-    """A run that archives nothing takes the blocks as the vendor shipped them."""
+def test_a_run_without_a_pool_takes_its_blocks_from_the_vendors_tube(plan, pooled):
+    """A run with no pool takes the blocks as the vendor shipped them and skips the two PCRs."""
     plain, with_pool = plan.chain(), pooled.chain()
+    creation = [
+        next(one for one in chain.protocols if one.title == CREATION)
+        for chain in (plain, with_pool)
+    ]
+
+    assert [one.name for one in creation[0].consumes] == [
+        "synthesised blocks",
+        "DMX entry vector",
+    ]
+    assert "oligo pool" in {one.name for one in creation[1].consumes}
+    assert [one.title for one in creation[0].steps] == [
+        "Assemble each cargo into the entry vector, one piece each"
+    ]
+    assert "PCR1: pull 1 batch out of the pool" in [one.title for one in creation[1].steps]
     rounds = [
         next(one for one in chain.protocols if one.title == ASSEMBLY)
         for chain in (plain, with_pool)
     ]
-
-    assert [one.name for one in rounds[0].consumes] == ["synthesised blocks", "block vector 1"]
+    assert {one.name for one in rounds[0].consumes} == {
+        "cargo archive plate",
+        "destination vector",
+    }
     assert "cargo archive plate" in {one.name for one in rounds[1].consumes}
     for chain in (plain, with_pool):
         assert chain.audit()[0].status == "pass", chain.audit()[0].detail
@@ -181,7 +206,7 @@ def test_a_run_without_a_pool_takes_its_cargo_from_the_vendors_tube(plan, pooled
 
 def test_each_protocol_of_the_chain_answers_for_its_own_page(plan):
     run = plan.chain()
-    ordering, assembly = run.protocols[0], run.protocols[1]
+    ordering, assembly = run.protocols[0], run.protocols[2]
 
     assert ordering.summary == "Order every block this library is built from."
     # Only the protocols running a round's chemistry buy the reagents the rounds share.
@@ -192,7 +217,7 @@ def test_each_protocol_of_the_chain_answers_for_its_own_page(plan):
 def test_each_page_names_the_sequencer_its_own_reads_ask_for(plan):
     """The instruments follow from the reads a page runs, never from a sentence beside them."""
     chain = plan.chain()
-    assembly, final = chain.protocols[1], chain.protocols[2]
+    assembly, final = chain.protocols[2], chain.protocols[3]
     reads = plan.reads
 
     assert reads is not None
@@ -242,29 +267,23 @@ def test_write_puts_every_file_in_one_directory_and_the_protocol_reads_back(writ
     assert all(path.read_text(encoding="utf-8") for path in files.protocol)
 
 
-def test_a_pool_writes_the_one_block_vector_every_position_closes_into(pooled_files):
-    """Only the cargo is synthesised, so a vector has to supply the stuffers either side of it.
+def test_both_vectors_are_written_out_and_they_are_two_molecules(written):
+    """Only the cargo is ordered, so the entry vector supplies the stuffers either side of it.
 
-    One overhang admits a part at every position, so one backbone's one pair serves a build of
-    any width and there is a single block vector however many positions it fills.
+    It is not the destination: the destination is what a round opens and closes again, and the
+    two are cut by two pairs in two tubes. One overhang admits a part at every position, so one
+    of each serves a build of any width.
     """
-    made, files = pooled_files
-
-    assert len(made.build.positions) == len(POSITIONS)
-    assert [path.name for path in files.block_vectors] == [BLOCK_VECTOR_FILE.format(number=1)]
-    assert [one.record.name for one in made.block_vectors] == ["carrier"]
-    assert made.block_vectors[0].record.sequence == made.destination.record.sequence
-    assert read_record(files.block_vectors[0]).sequence == made.block_vectors[0].record.sequence
-    assert set(files.block_vectors) <= set(files.paths)
-
-
-def test_a_build_naming_no_primer_set_writes_no_block_vector(written):
-    """A block ordered whole carries its own stuffers, so nothing has to supply them."""
     made, files = written
 
-    assert made.pool is None
-    assert made.block_vectors == ()
-    assert files.block_vectors == ()
+    assert len(made.build.positions) == len(POSITIONS)
+    assert files.entry_vector.name == ENTRY_VECTOR_FILE
+    assert files.destination.name == DESTINATION_FILE
+    assert made.entry.record.name == "entry"
+    assert made.entry.record.sequence != made.destination.record.sequence
+    assert read_record(files.entry_vector).sequence == made.entry.record.sequence
+    assert read_record(files.destination).sequence == made.destination.record.sequence
+    assert {files.entry_vector, files.destination} <= set(files.paths)
 
 
 def test_the_same_inputs_write_the_same_bytes(written, tmp_path):
@@ -290,9 +309,10 @@ def test_every_step_says_what_a_good_result_looks_like_and_carries_its_mixes(pla
         assert step.expected, step.title
         assert step.instructions, step.title
     # Two digests and one ligation a round, and a program for each digest and for the growth.
-    # The final assembly adds one more growth; without a working vector it names no other.
-    assert len(tables) == 3 * len(plan.rounds)
-    assert len(programs) == 3 * len(plan.rounds) + 1
+    # The cargo assembly adds one table and one program of its own; without a working vector the
+    # final assembly names no other.
+    assert len(tables) == 3 * len(plan.rounds) + 1
+    assert len(programs) == 3 * len(plan.rounds) + 2
     for program in programs:
         assert program.stages
 
@@ -391,13 +411,14 @@ def test_every_sheet_the_run_writes_is_one_its_pages_can_link(plan, pooled):
         "../barcodes.tsv",
         "../changes.tsv",
         "../library-read-primers.tsv",
+        "../destination.dna",
+        "../entry-vector.dna",
     )
     assert [one.files for one in run.protocols] == [run.files] * len(run.protocols)
-    # A build with a pool writes the two pool sheets and the one block vector besides.
+    # A build with a pool writes the two pool sheets besides.
     assert set(pooled.chain().files) - set(run.files) == {
         "../pool.tsv",
         "../pool-primers.tsv",
-        "../block-vector-1.dna",
     }
 
 
@@ -513,6 +534,48 @@ def test_a_build_naming_no_working_vector_reserves_nothing_of_its_own(inputs):
 
     assert made.working is None
     assert any(find_sites(SequenceRecord(one.sequence), alone) for one in made.parts)
+
+
+def test_the_entry_vector_a_build_names_is_judged_against_the_principles(plan):
+    """The plan reads the entry vector, judges its shape and reports the verdict.
+
+    Nothing else in the run asks whether a cargo can enter the molecule a build names, so a
+    build that names its own backbone is told here or nowhere.
+    """
+    named = {check.name for check in plan.checks}
+
+    assert {"entry cassette", "donor release", "barcode chain"} <= named
+    assert plan.verdict["entry cassette"].where == "the DMX entry vector"
+    assert plan.verdict["entry cassette"].status == "pass"
+
+
+def test_a_build_naming_an_entry_vector_no_cargo_enters_still_plans(inputs, tmp_path):
+    """A failed check and a finished plan, not a refusal: the gate reads reactions, not inputs.
+
+    The releasing pair is what a round reads, so a backbone carrying it plans every round. That
+    the entry enzyme cannot open this one is what the bench needs told, and a plan with an
+    unfillable hole in it is how this package says so.
+    """
+    from mbio.sequence import reverse_complement
+
+    held = read_record(inputs / "entry.dna")
+    bases = (
+        str(held.sequence)
+        .replace(IGGA.entry.site, "CGACTC")
+        .replace(reverse_complement(IGGA.entry.site), "GAGTGC")
+    )
+    path = tmp_path / "unopenable.dna"
+    write_dna(SequenceRecord(bases, topology="circular", name="unopenable"), path)
+
+    made = plan_igga(
+        dataclasses.replace(build(inputs), entry_vector=path), parts=coded(), kind="dna"
+    )
+
+    assert not find_sites(made.entry.record, IGGA.entry)
+    assert made.verdict["entry cassette"].status == "fail"
+    assert "carries no cassette" in made.verdict["entry cassette"].check.detail
+    assert made.verdict["donor release"].status == "pass"
+    assert len(made.rounds) == len(POSITIONS)
 
 
 def test_the_plan_is_judged_by_the_gate_and_by_nothing_of_its_own(plan, inputs):

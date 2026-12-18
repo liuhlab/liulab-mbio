@@ -50,9 +50,10 @@ DEMO = Path(__file__).parents[3] / "docs" / "examples" / "ap1-library"
 #: carrier and so must not cut a designed block either.
 RESERVED = ("BsaI", "BsmBI", "BbsI", "SrfI", "PmeI")
 
-#: What each block's own stuffers put there, and nothing else: BsaI releases the part, BbsI
-#: opens the destination it becomes, SrfI and PmeI shred what a round throws away.
-EXPECTED_SITES = {"BsaI": 2, "BbsI": 2, "SrfI": 1, "PmeI": 2}
+#: What a block's own internal stuffer puts there, and nothing else: BbsI opens the destination
+#: it becomes and SrfI shreds that stuffer afterwards. The sites BsaI releases the block on, and
+#: the blunt sites outboard of them, belong to the DMX entry vector, so a block spells none.
+EXPECTED_SITES = {"BbsI": 2, "SrfI": 1}
 
 
 @pytest.fixture(scope="module")
@@ -145,13 +146,13 @@ def test_every_cargo_reassembles_from_its_own_fragments(plan):
         assert split.reassembled() in part.sequence
 
 
-def test_one_block_vector_takes_every_part_list_of_the_build(plan):
+def test_one_entry_vector_takes_every_part_list_of_the_build(plan):
     """A part enters on the method's own overhang wherever it sits, so one backbone serves all."""
-    assert [one.record.name for one in plan.block_vectors] == ["DMX-iGGA"]
-    one = plan.block_vectors[0]
+    assert plan.entry.record.name == "DMX-entry"
+    one = plan.entry
     backbone = next(
         piece
-        for piece in digest(one.record, plan.scheme.internal)
+        for piece in digest(one.record, plan.scheme.entry)
         if (piece.start, piece.end) != (one.stuffer.start, one.stuffer.end)
     )
     cargo = [cargo_record(part, plan.scheme) for part in plan.parts]
@@ -423,7 +424,7 @@ def test_the_protocol_builds_the_blocks_it_has_a_pool_for_rather_than_ordering_t
         "Resuspend the oligo pool",
         "PCR1: pull 1 batch out of the pool",
         "PCR2: pull each of the 72 blocks out of its batch",
-        "Assemble each cargo into the block vector, from its 1 to 5 pieces",
+        "Assemble each cargo into the entry vector, from its 1 to 5 pieces",
     ]
     note = next(one.note for one in protocol.materials if one.name == "N part list")
     assert note == "assembled from the oligo pool; pool.tsv says which oligos"
@@ -479,23 +480,23 @@ def test_the_pulse_prints_on_the_row_that_names_the_cells_manual(protocol):
     assert {"MA133", "Qian SI"} <= set(protocol.sources)
 
 
-def test_the_assembly_step_names_the_block_vector_and_sizes_itself_from_nebs_table(plan, protocol):
-    """Every cargo closes into the one block vector, in NEB's own kit reaction."""
+def test_the_assembly_step_names_the_entry_vector_and_sizes_itself_from_nebs_table(plan, protocol):
+    """Every cargo closes into the one DMX entry vector, in NEB's own kit reaction."""
     step = next(one for one in protocol.steps if one.title.startswith("Assemble"))
-    opened = len(plan.rounds[0].destination) - plan.rounds[0].excised.length
+    opened = len(plan.entry.record) - (plan.entry.stuffer.end - plan.entry.stuffer.start)
 
     table = step.tables[0]
     assert "E1602" in table.title
     rows = {one.name: one for one in table.components}
     weighed = dna_amount("backbone", opened, pmol=0.05).nanograms
-    assert rows["DMX-iGGA, opened"].final == f"0.05 pmol ({weighed:g} ng)"
+    assert rows["DMX-entry, opened"].final == f"0.05 pmol ({weighed:g} ng)"
     assert rows["T4 DNA Ligase Buffer"].stock == "10X"
     assert [one.name for one in table.components if one.name.startswith("PCR2 piece")] == [
         f"PCR2 piece {number}" for number in range(1, 6)
     ]
     assert step.programs[0].stages[-1].incubations[0].temperature_c == 60.0
     assert not step.holes
-    assert step.instructions[0].startswith("Open DMX-iGGA (block-vector-1.dna) with BbsI")
+    assert step.instructions[0].startswith("Open DMX-entry (entry-vector.dna) with BsmBI")
 
 
 def test_the_final_assembly_is_written_out_from_what_the_build_states(protocol):
@@ -799,10 +800,11 @@ def test_a_page_lists_only_the_reagents_its_own_steps_reach(plan):
     carried = f"{working.record.name or 'Working'} vector"
     creation, rounds, final = listed[CREATION], listed[ASSEMBLY], listed[FINAL]
 
-    # Protocol 04 opens a destination, cleans up and transforms; it preps nothing and never
-    # reaches the vector the library ends in.
-    assert {destination, CUTSMART, SPRI_BEADS, STRAIN} <= creation
-    assert any(one.startswith(IGGA.internal.name) for one in creation)
+    # Protocol 04 opens the entry vector, cleans up and transforms; it preps nothing, never
+    # opens the destination and never reaches the vector the library ends in.
+    assert {"DMX-entry vector", CUTSMART, SPRI_BEADS, STRAIN} <= creation
+    assert destination not in creation
+    assert any(one.startswith(IGGA.entry.name) for one in creation)
     assert not {carried, PREP_KIT, CUVETTES, FINAL_SELECTIVE} & creation
     assert destination in rounds
     assert carried not in rounds

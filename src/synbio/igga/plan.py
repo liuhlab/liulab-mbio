@@ -6,7 +6,7 @@ destination, simulates every round, works out what each round takes at the bench
 colonies it needs, and hands the finished records to `synbio.igga.gate` to be judged.
 `LibraryPlan.write` puts one directory's worth of output in one place: the
 synthesis order sheet, the barcode table, the amino-acid change table, a record for every round,
-the build's block vector, the protocol as JSON data, and the page rendered from it.
+the two vectors the build runs on, the protocol as JSON data, and the page rendered from it.
 
 The method is `synbio.igga.method.IGGA` and is not an argument. What a build chooses is
 `synbio.igga.project.Build`'s, and `docs/adr/0010-method-in-code.md` draws the line
@@ -18,9 +18,10 @@ and what that costs. A vector already carrying an internal stuffer spells those 
 exists; one that has to be retrofitted has the method's own stuffer put in.
 `docs/adr/0024-one-entry-overhang-every-position.md` records the decision and what it is paid in.
 
-**A build has one block vector.** One backbone offers one pair and every position now wants the
-same pair, so the vector a cargo closes into is this build's own destination, whatever its number
-of positions.
+**A build runs on two vectors.** The destination is what a round opens and closes again. The
+DMX entry vector is what a part is validated on and released from, and it is where the external
+stuffers live, so every part sits on one whatever position it fills and whether it was ordered
+whole or built from the pool. They are two molecules in two tubes, each cut by its own pair.
 """
 
 import os
@@ -84,6 +85,9 @@ from synbio.igga.vector import (
     Working,
     cargo_enzyme,
     destination_vector,
+    donor_cassette,
+    loaded_donor,
+    released_cargo,
     working_vector,
 )
 
@@ -105,9 +109,12 @@ POOL_FILE = "pool.tsv"
 POOL_PRIMER_FILE = "pool-primers.tsv"
 READ_PRIMER_FILE = "library-read-primers.tsv"
 
-#: What `LibraryPlan.write` calls the build's block vector, numbered as the round records are
-#: numbered by their round.
-BLOCK_VECTOR_FILE = "block-vector-{number}.dna"
+#: What `LibraryPlan.write` calls the vector a round opens: the build's own, retrofit and all.
+DESTINATION_FILE = "destination.dna"
+
+#: What `LibraryPlan.write` calls the DMX entry vector every part is released from. The build's
+#: own file is the same molecule; the bench reads this one, which the pages link.
+ENTRY_VECTOR_FILE = "entry-vector.dna"
 
 #: What `LibraryPlan.write` calls the working vector the final assembly opens: the backbone the
 #: build named with the ccdB cassette in it. The build's own file is the backbone before that,
@@ -148,10 +155,10 @@ class Files:
     read_primers
         The pairs that read the finished library back, designed against the simulated records:
         linkage, representation, and representation again after the move into a working vector.
-    block_vectors
-        The build's one block vector, a file. Empty where the build names no primer set, because
-        a block ordered whole carries its own external stuffers and needs no vector to supply
-        them.
+    destination
+        The vector a round opens, a file: the build's own with whatever the retrofit changed.
+    entry_vector
+        The DMX entry vector every part is released from, a file.
     working_vector
         The working vector the final assembly opens, cassette and all, or ``None`` where the
         build names none.
@@ -162,6 +169,8 @@ class Files:
     parts: Path
     barcodes: Path
     changes: Path
+    destination: Path
+    entry_vector: Path
     records: tuple[Path, ...]
     protocol_data: Path
     protocol: tuple[Path, ...]
@@ -169,7 +178,6 @@ class Files:
     pool_primers: Path | None = None
     oligo: Path | None = None
     read_primers: Path | None = None
-    block_vectors: tuple[Path, ...] = ()
     working_vector: Path | None = None
     maps: tuple[Path, ...] = ()
 
@@ -183,8 +191,9 @@ class Files:
             self.parts,
             self.barcodes,
             self.changes,
+            self.destination,
+            self.entry_vector,
             *self.records,
-            *self.block_vectors,
             self.working_vector,
             self.protocol_data,
             *self.protocol,
@@ -211,11 +220,10 @@ class LibraryPlan:
         The record the plan was made from, before any retrofit.
     destination
         The vector a round can open, and what making it one changed.
-    block_vectors
-        The block vector every position's cargo closes into, which is this build's own
-        destination: one entry overhang serves every position, so one backbone's one pair is
-        all a build needs. Empty where the build names no primer set and the blocks are ordered
-        whole.
+    entry
+        The DMX entry vector every position's cargo closes into and every part is released from,
+        with the cassette this method's own entry enzyme opens it on. One entry overhang serves
+        every position, so one of these serves a whole build.
     part_lists
         One per position, in the build's order: each member's name and the protein it codes for,
         whether it was given as protein or read off DNA.
@@ -258,7 +266,7 @@ class LibraryPlan:
     scheme: Scheme
     vector: SequenceRecord
     destination: Destination
-    block_vectors: tuple[Destination, ...]
+    entry: Destination
     part_lists: tuple[PartList, ...]
     coding: tuple[Mapping[str, str], ...]
     standard: Standard
@@ -292,12 +300,9 @@ class LibraryPlan:
         return tuple(one.part for one in self.rounds)
 
     @property
-    def named_block_vectors(self) -> tuple[tuple[str, str], ...]:
-        """Each block vector as the protocol says it: what it is called, and the file holding it."""
-        return tuple(
-            (one.record.name or f"block vector {number}", BLOCK_VECTOR_FILE.format(number=number))
-            for number, one in enumerate(self.block_vectors, 1)
-        )
+    def named_entry_vector(self) -> tuple[str, str]:
+        """The entry vector as the protocol says it: what it is called, and the file holding it."""
+        return (self.entry.record.name or "the DMX entry vector", ENTRY_VECTOR_FILE)
 
     @property
     def reads(self) -> ReadPairs:
@@ -379,8 +384,9 @@ class LibraryPlan:
                 pool=self.pool,
                 pool_sheet=POOL_FILE,
                 primer_sheet=POOL_PRIMER_FILE,
-                block_vectors=self.named_block_vectors,
-                block_records=self.block_vectors,
+                entry_named=self.named_entry_vector,
+                entry=self.entry,
+                destination_file=DESTINATION_FILE,
                 working=self.working,
                 reads=self.reads,
                 marks=self.build.marks,
@@ -398,7 +404,8 @@ class LibraryPlan:
         """Write the sheets, the records, the protocol data and its page into `directory`.
 
         The directory is made when it is not there. The files are named by `PARTS_FILE`,
-        `BARCODE_FILE`, `CHANGE_FILE` and `BLOCK_VECTOR_FILE`, by `synbio.igga.rounds`
+        `BARCODE_FILE`, `CHANGE_FILE`, `DESTINATION_FILE` and `ENTRY_VECTOR_FILE`, by
+        `synbio.igga.rounds`
         for the records and by `mbio.protocol.render`, which puts a chain of protocols in
         its own `PROTOCOL_DIR`, and a second run over the same inputs writes the same bytes.
         """
@@ -411,10 +418,10 @@ class LibraryPlan:
         changes = out / CHANGE_FILE
         changes.write_text(change_table(self.standard), encoding="utf-8")
         records = write_records(self.rounds, out)
-        blocks: list[Path] = []
-        for number, one in enumerate(self.block_vectors, 1):
-            blocks.append(out / BLOCK_VECTOR_FILE.format(number=number))
-            write_dna(one.record, blocks[-1])
+        destination = out / DESTINATION_FILE
+        write_dna(self.destination.record, destination)
+        entry = out / ENTRY_VECTOR_FILE
+        write_dna(self.entry.record, entry)
         working = None
         if self.working is not None:
             working = out / WORKING_VECTOR_FILE
@@ -442,6 +449,8 @@ class LibraryPlan:
             sheet,
             barcodes,
             changes,
+            destination,
+            entry,
             records,
             written.data,
             written.pages,
@@ -449,7 +458,6 @@ class LibraryPlan:
             primers,
             oligo,
             reads,
-            tuple(blocks),
             working,
             written.maps,
         )
@@ -614,12 +622,19 @@ def plan_igga(
     )
     seated = _seat(chosen, design, built, standard)
     destination = destination_vector(one, design, site=site)
+    # The donor is its own molecule, cut by its own pair in its own tube: a part on the DMX
+    # entry vector, never the record a round opens.
+    entry = _entry(as_record(chosen.entry_vector), design)
     pool = _pool(chosen, built)
-    # Every position enters on the method's own overhang, so the destination is the block vector.
-    blocks = () if pool is None else (destination,)
     named = chosen.name or one.name
+    chain = representative(built, positions)
     rounds = assemble_rounds(
-        destination.record, representative(built, positions), design, positions, name=named
+        destination.record,
+        chain,
+        design,
+        positions,
+        donors=[loaded_donor(entry, part.sequence, name=part.name) for part in chain],
+        name=named,
     )
     rows = plan_coverage([len(each) for each in lists], completeness=chosen.completeness)
     working = (
@@ -632,7 +647,8 @@ def plan_igga(
     judged = check_library(
         chosen,
         destination=destination.record,
-        blocks=_blocks(built, positions),
+        entry=entry.record,
+        blocks=_blocks(built, positions, entry),
         products=[one.product for one in rounds],
         barcodes=_barcodes(built, positions),
         working=None if working is None else working.record,
@@ -644,14 +660,14 @@ def plan_igga(
         design,
         one,
         destination,
-        blocks,
+        entry,
         tuple(lists),
         tuple(coded) if coded is not None else tuple({} for _ in lists),
         standard,
         built,
         rounds,
         rows,
-        _bench(rounds, built, rows),
+        _bench(rounds, built, rows, entry),
         judged,
         chosen.host,
         named,
@@ -695,6 +711,30 @@ def _profile(
     if value is None or isinstance(value, LigaseProfile):
         return value
     return read_profile(value, sheet=sheet)
+
+
+def _entry(record: SequenceRecord, scheme: Scheme) -> Destination:
+    """Return the DMX entry vector a build names, opened where a round releases a part from it.
+
+    The span is the external enzyme's own, because that is the piece a round frees and the piece
+    each part is loaded into. Whether the entry enzyme admits a cargo there is a principle the
+    gate checks and not a precondition this holds: a lab's own backbone that releases a part but
+    cannot be loaded still plans every round, and `entry cassette` is the failed check that says
+    the bench cannot make the donor. A backbone that releases nothing has no span to put a part
+    in at all, and that is the one refusal left.
+
+    Raises
+    ------
+    ValueError
+        If the external enzyme frees no piece of this record on the pair a cargo carries.
+    """
+    if released_cargo(record, scheme) is None:
+        raise ValueError(
+            f"{scheme.external.name} frees no piece of {record.name or 'this entry vector'} on "
+            f"{scheme.entry_overhang} and {scheme.scar_overhang}: a DMX entry vector is what a "
+            "round releases a part from, so name one that carries the releasing pair"
+        )
+    return destination_vector(record, scheme, cassette=donor_cassette(scheme))
 
 
 def _pool(build: Build, parts: Sequence[Part]) -> PoolPlan | None:
@@ -866,11 +906,19 @@ def _protein(name: str, dna: str) -> str:
     return spelled
 
 
-def _blocks(parts: Sequence[Part], positions: Sequence[str]) -> dict[str, list[SequenceRecord]]:
-    """Every part's synthesis block as a record, keyed by the position it fills."""
+def _blocks(
+    parts: Sequence[Part], positions: Sequence[str], entry: Destination
+) -> dict[str, list[SequenceRecord]]:
+    """Every part as the molecule a round releases it from, keyed by the position it fills.
+
+    That is the part on its DMX entry vector and not the ordered DNA: the vector spells the
+    external stuffers, so the block on its own carries no site the external enzyme reads.
+    """
     return {
         position: [
-            SequenceRecord(part.sequence, name=part.name) for part in parts if part.index == index
+            loaded_donor(entry, part.sequence, name=part.name)
+            for part in parts
+            if part.index == index
         ]
         for index, position in enumerate(positions)
     }
@@ -890,24 +938,32 @@ def _mean(lengths: Sequence[int]) -> int:
 
 
 def _bench(
-    rounds: Sequence[Round], parts: Sequence[Part], coverage: Sequence[RoundCoverage]
+    rounds: Sequence[Round],
+    parts: Sequence[Part],
+    coverage: Sequence[RoundCoverage],
+    entry: Destination,
 ) -> tuple[RoundBench, ...]:
     """Return what each round takes at the bench, weighed at that round's own lengths.
 
-    A round cuts a whole part list in one tube, so the donor is weighed at the pool's mean block
-    length; every member carries the same stuffers, so the released fragment is that mean less
-    what the external stuffers keep. The destination is one molecule and is weighed exactly.
+    A round cuts a whole part list in one tube, and what is in that tube is a plasmid a well: the
+    DMX entry vector with the part in place of the cassette it gave up. So the donor is weighed
+    at that backbone plus the pool's mean block, and the released fragment is the block alone
+    less the cloning scar the vector keeps. The destination is one molecule and is weighed
+    exactly.
 
     The donor arrives at `pool_floor_ng_ul`, which is the concentration the protocol tells the
     bench to reach, so the digest table pipettes the volume that floor implies rather than the
     stand-in volume an unmeasured DNA carries. The destination is a plasmid prep and nothing
     states its concentration, so it keeps the stand-in.
     """
+    cassette = entry.stuffer.end - entry.stuffer.start
+    backbone = len(entry.record) - cassette
     made: list[RoundBench] = []
     for one, row in zip(rounds, coverage, strict=True):
         pool = [part for part in parts if part.index == one.part.index]
-        block = _mean([part.length for part in pool])
-        released = block - (one.part.length - one.released.length)
+        mean = _mean([part.length for part in pool])
+        released = mean - (one.part.length - one.released.length)
+        block = backbone + released
         destination = one.destination.name or "library"
         donor = f"{one.position} part list"
         made.append(

@@ -45,6 +45,9 @@ nav:
       - "iGGA: a barcoded combinatorial library": projects/igga.md
       - "DMX: reading back many wells": projects/dmx.md
   - Reference:
+      - "Cheatsheet: Golden Gate": cheatsheet/golden-gate.html
+      - "Cheatsheet: DMX": cheatsheet/dmx.html
+      - "Cheatsheet: iGGA": cheatsheet/igga.html
       - Command line: reference/cli.md
       - Python reference: reference/python.md
       - How fidelity is predicted: reference/ligation-fidelity.md

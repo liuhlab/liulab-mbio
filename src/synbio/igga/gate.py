@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from mbio.barcodes import check_barcodes, separation
+from mbio.bench.steps import listed
 from mbio.checks import STATUSES, Check, Status, counted, worst_of
 from mbio.enzymes import Enzyme
 from mbio.ligase import LigaseProfile
@@ -29,24 +30,25 @@ from mbio.sequence import (
     reverse_complement,
     span_text,
 )
-from mbio.sites import CutSite, find_sites, released
+from mbio.sites import CutSite, Fragment, find_sites, released
 from mbio.translate import stop_codons
 from synbio import dmx
+from synbio.igga.bench import choppers
+from synbio.igga.method import IGGA, Scheme
 from synbio.igga.parts import barcode_rules
 from synbio.igga.project import Build
 from synbio.igga.stages import LIGASE, LIGASE_BUFFER
+from synbio.igga.vector import destination_vector, entry_cassette, released_cargo
 
 #: What stands behind a check: a domain object `mbio` already returns, so `plot` can draw
 #: a failure on the record it occurred in. No finding type of its own.
 type Finding = CutSite | Segment
 
-#: How many pieces the method's enzymes cut one molecule of a round into: a destination gives up
-#: its stuffer, and a block gives up its cargo, so each is cut in two places.
+#: In how many places a molecule whose backbone the round keeps is cut: a destination gives up
+#: its stuffer and keeps everything else, so a third cut splits what has to receive the part. A
+#: donor's backbone is the piece its tube throws away, so a count says nothing about one and
+#: `_cutting` reads what the digest frees instead.
 CUTS = 2
-
-#: How many overhangs one round's ligation joins on: the one a part enters by, and the cloning
-#: scar. Both ends of every molecule in that tube present one of these two.
-LIGATION_OVERHANGS = 2
 
 #: What a measured fidelity score does not say on its own. Every matrix the package ships was
 #: read on T4 ligase, cycled with the Type IIS enzyme present, where this round ligates with
@@ -371,7 +373,7 @@ def check_dmx_vector(
     annealing: Sequence[str] = WELL_PRIMERS,
     where: str = "the DMX vector",
 ) -> tuple[Judgement, ...]:
-    """Judge the DMX vector on two counts: where its blunt sites sit, and what it releases.
+    """Judge a round's destination on where its blunt sites sit, which is all a DMX backbone owes.
 
     The method asks for one blunt site outboard of each site the external enzyme reads, and says
     no more. Reading a well amplifies the cassette whole with one primer pair, so a blunt site in
@@ -382,15 +384,15 @@ def check_dmx_vector(
     Only the blunt sites beside the cassette are judged. One inside the cargo is the part's own,
     and one elsewhere in the backbone reaches no primer.
 
-    This vector is also the build's block vector, so what the external enzyme releases from it is
-    the design barcode ligation has to mark: `_barcode_chain` judges that pair. The two verdicts
-    are independent, and a vector whose primer site broke still carries a pair to read, so both
-    come back whatever the other says.
+    What barcode ligation can mark is not asked here. The design the kit's chain shuts its circle
+    on is what the external enzyme frees from a **loaded DMX entry vector**, which is the molecule
+    a read-back well holds; `check_entry_vector` asks it of that one. A destination gives its own
+    stuffer up on the same pair and would answer for a molecule the read-back never sees.
 
     Parameters
     ----------
     vector
-        The rebuilt DMX vector, as it is held.
+        The rebuilt DMX vector a round opens, as it is held.
     build
         What the build chose, which carries the method's enzymes.
     annealing
@@ -398,29 +400,142 @@ def check_dmx_vector(
     where
         What to call this vector in a message.
     """
-    external = build.scheme.external
-    chain = _barcode_chain(vector, build, where)
+    return (_blunt_sites(vector, build.scheme, annealing, where),)
+
+
+def check_entry_vector(
+    vector: SequenceRecord,
+    *,
+    scheme: Scheme = IGGA,
+    annealing: Sequence[str] = WELL_PRIMERS,
+    where: str = "the DMX entry vector",
+) -> tuple[Judgement, ...]:
+    """Judge a DMX entry vector against the principles, which are what the method asks of one.
+
+    "The DMX entry vector" is a specification and not a molecule, which
+    `docs/adr/0026-the-dmx-entry-vector-is-a-specification.md` records. A lab makes many, on whatever
+    marker and whatever backbone it has, so the method owns the region around the cut sites and
+    nothing else: not the length, not the marker, not a base of the backbone. Every rule here is
+    therefore read off a digest or off the windows the primers that read a well leave clear, and
+    none compares bases with the record this repo ships.
+
+    Four principles, in the order a molecule meets them:
+
+    1. **A cargo enters by the entry enzyme**, whose two sites face inward around the
+       counter-selection they leave with, so a loaded vector cannot be opened that way again.
+    2. **The external enzyme frees that same piece**, which is what makes a loaded vector a donor
+       a round releases a part from, rather than a plasmid with a cargo in it.
+    3. **The pair it frees on is the pair the kit's barcode chain closes on**, or the read-back
+       can put no barcode on the design.
+    4. **A blunt site sits outboard of each releasing cut**, where it strips the discarded
+       backbone of the overhangs that would let it recapture its own cargo.
+
+    Two things the principles deliberately say nothing about. The **marker is free**: a donor
+    sharing the destination's marker is no longer told apart by selection, which the blunt sites
+    and the end soak do instead, so a shared marker is a consequence to know and not a rule to
+    break. And the enzymes of the round's other tube, which never act on this molecule, may read
+    it anywhere.
+
+    Principle 4 is asked only where a primer that reads a well binds this record. A backbone no
+    such primer reads carries no blunt site any primer could reach, so there is no window to
+    judge one against; where one primer binds and the other does not, the window reading fails
+    and says so rather than passing.
+
+    Parameters
+    ----------
+    vector
+        The entry vector, as the lab holds it, loaded or not.
+    scheme
+        The method, which names the enzymes and the two overhangs a cargo carries. A vector is
+        judged against the method and not against a build: no choice of one bears on its shape.
+    annealing
+        What each primer that reads a well anneals to, 5' to 3'.
+    where
+        What to call this vector in a message.
+    """
+    judged = [
+        _admits_a_cargo(vector, scheme, where),
+        _releases_a_cargo(vector, scheme, where),
+        _barcode_chain(vector, scheme, where),
+    ]
+    if _read_by_a_well_primer(vector, annealing):
+        judged.append(_blunt_sites(vector, scheme, annealing, where))
+    return tuple(judged)
+
+
+def _admits_a_cargo(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgement:
+    """Whether the entry enzyme opens this vector on the two overhangs a cargo carries."""
+    entry = scheme.entry
+    try:
+        admitted = destination_vector(vector, scheme, cassette=entry_cassette(scheme))
+    except ValueError as refused:
+        return Judgement(
+            Check("entry cassette", "fail", 0, f"{where}: {refused}"),
+            where,
+        )
+    return Judgement(
+        Check(
+            "entry cassette",
+            "pass",
+            admitted.stuffer.end - admitted.stuffer.start,
+            f"{entry.name} gives up {_printed(vector, admitted.stuffer)} of {where} on "
+            f"{scheme.entry_overhang} and {scheme.scar_overhang}, the pair a cargo carries",
+        ),
+        where,
+        (admitted.stuffer,),
+    )
+
+
+def _releases_a_cargo(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgement:
+    """Whether the external enzyme frees the same piece, so a loaded vector is a donor."""
+    freed = released_cargo(vector, scheme)
+    return Judgement(
+        Check(
+            "donor release",
+            "pass" if freed is not None else "fail",
+            0 if freed is None else freed.end - freed.start,
+            f"{scheme.external.name} frees {_printed(vector, freed)} of {where} on the same "
+            "pair, so a loaded one is a donor a round releases a part from"
+            if freed is not None
+            else f"{scheme.external.name} frees no piece of {where} on "
+            f"{scheme.entry_overhang} and {scheme.scar_overhang}: a cargo could enter it and "
+            "never come out",
+        ),
+        where,
+        () if freed is None else (freed,),
+    )
+
+
+def _blunt_sites(
+    vector: SequenceRecord, scheme: Scheme, annealing: Sequence[str], where: str
+) -> Judgement:
+    """Whether a blunt site sits beside each releasing cut, where a well can still be read.
+
+    One has to be there: the backbone a round discards is held off the plate by nothing else,
+    since a donor may share the destination's marker. `check_dmx_vector` states the rule and what
+    bounds the bases such a site may take.
+    """
+    external = scheme.external
     flanks, missing = _flanks(vector, external, annealing)
     if missing:
-        return (
-            Judgement(
-                Check(
-                    "blunt sites",
-                    "fail",
-                    0,
-                    f"nothing in {where} says where a blunt site may sit: {missing}",
-                ),
-                where,
+        return Judgement(
+            Check(
+                "blunt sites",
+                "fail",
+                0,
+                f"nothing in {where} says where a blunt site may sit: {missing}",
             ),
-            chain,
+            where,
         )
     judged: list[CutSite] = []
     stray: list[tuple[CutSite, Segment]] = []
-    for site in find_sites(vector, build.scheme.blunt):
-        for flank, clear in flanks:
+    bare = {index for index, _ in enumerate(flanks)}
+    for site in find_sites(vector, scheme.blunt):
+        for index, (flank, clear) in enumerate(flanks):
             if not _meets(vector, flank, site.span):
                 continue
             judged.append(site)
+            bare.discard(index)
             if not vector.covers(clear, site.span):
                 stray.append((site, clear))
             break
@@ -429,26 +544,35 @@ def check_dmx_vector(
         f"{one.enzyme.name} at {_printed(vector, one.span)}, outside {_printed(vector, clear)}"
         for one, clear in stray
     )
-    return (
-        Judgement(
-            Check(
-                "blunt sites",
-                "pass" if not stray else "fail",
-                len(judged),
-                f"{counted(len(judged), 'blunt site')} beside {where}'s cassette, each "
-                f"between a {external.name} site and the primer that reads a well, in {spans}"
-                if not stray
-                else f"{where} has {counted(len(stray), 'blunt site')} outside the bases a "
-                f"{external.name} site and the primer that reads a well leave clear: {named}",
-            ),
-            where,
-            tuple(one for one, _ in stray),
+    if bare:
+        detail = (
+            f"{where} has no blunt site between a {external.name} site and the primer that reads "
+            f"a well in {counted(len(bare), 'place')} of {len(flanks)}, where the backbone a "
+            "round discards is cut by nothing else"
+        )
+    elif stray:
+        detail = (
+            f"{where} has {counted(len(stray), 'blunt site')} outside the bases a "
+            f"{external.name} site and the primer that reads a well leave clear: {named}"
+        )
+    else:
+        detail = (
+            f"{counted(len(judged), 'blunt site')} beside {where}'s cassette, each between a "
+            f"{external.name} site and the primer that reads a well, in {spans}"
+        )
+    return Judgement(
+        Check(
+            "blunt sites",
+            "pass" if not (bare or stray) else "fail",
+            len(judged),
+            detail,
         ),
-        chain,
+        where,
+        tuple(one for one, _ in stray),
     )
 
 
-def _barcode_chain(vector: SequenceRecord, build: Build, where: str) -> Judgement:
+def _barcode_chain(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgement:
     """Whether what this vector releases is a design the kit's barcode chain can close on.
 
     The kit chains its four barcodes between two fixed overhangs and the design is the fifth
@@ -456,16 +580,16 @@ def _barcode_chain(vector: SequenceRecord, build: Build, where: str) -> Judgemen
     marked by barcode ligation at all: no amplicon, and no verdict on the well either. DMX
     cannot say so, taking a design as a name and a fragment count, so it is said here.
 
-    The design is the released piece ending where the chain closes, as `_cargo` takes one from a
-    block: the backbone cut from around it carries the same two overhangs the other way round,
-    and that end is what tells the two apart.
+    A read-back well holds a loaded entry vector, so this is asked of that molecule. The design is
+    the released piece ending where the chain closes, as `_cargo` takes one from a donor: the
+    backbone cut from around it carries the same two overhangs the other way round, and that end
+    is what tells the two apart.
 
-    One block vector serves a whole build, so every position is judged on this one record. The
-    walk over the positions is still what the verdict is counted and worded in, because a vector
-    held by hand need not open on the overhang a build's parts enter by.
+    The two constants this joins are independent. A scheme fixes the pair a cargo carries and a
+    kit fixes the pair its chain closes on, and nothing but this makes them agree.
     """
     head, tail = dmx.CHAIN[0], dmx.CHAIN[-1]
-    external = build.scheme.external
+    external = scheme.external
     pieces = [one for one in released(vector, external) if one.right_overhang == tail]
     if len(pieces) != 1:
         return Judgement(
@@ -480,43 +604,42 @@ def _barcode_chain(vector: SequenceRecord, build: Build, where: str) -> Judgemen
             where,
         )
     design = pieces[0]
-    unmarkable = () if design.left_overhang == head else tuple(build.positions)
+    marked = design.left_overhang == head
     return Judgement(
         Check(
             "barcode chain",
-            "pass" if not unmarkable else "fail",
-            len(build.positions) - len(unmarkable),
-            f"{where} releases the design at {counted(len(build.positions), 'position')} on "
-            f"{head} and {tail}, the pair the kit's barcode chain closes on"
-            if not unmarkable
-            else f"{where} releases the design at {counted(len(unmarkable), 'position')} on "
-            f"{design.left_overhang} and {tail}, where the kit's barcode chain closes on {head}, "
-            f"so barcode ligation marks none of them: {', '.join(unmarkable)}",
+            "pass" if marked else "fail",
+            design.end - design.start,
+            f"{external.name} frees the design of {where} on {head} and {tail}, the pair the "
+            "kit's barcode chain closes on"
+            if marked
+            else f"{external.name} frees the design of {where} on {design.left_overhang} and "
+            f"{tail}, where the kit's barcode chain closes on {head}, so barcode ligation can "
+            "mark no design in it",
         ),
         where,
-        () if not unmarkable else (Segment(design.start, design.end),),
+        () if marked else (Segment(design.start, design.end),),
     )
 
 
 def check_reaction(
     reaction: Reaction, *, build: Build, profile: LigaseProfile | None = None
 ) -> tuple[Judgement, ...]:
-    """Judge one tube: whether every molecule in it is cut where this method cuts it.
+    """Judge one tube: whether every molecule in it is cut as its role in that tube asks.
 
-    In a digest, each molecule carries the acting enzymes' sites exactly where it is meant to be
-    cut and nowhere else, which for this method is two cuts: a destination gives up its stuffer
-    and a donor gives up its cargo. How many pieces those two cuts leave is the record's own
-    business -- a linear block falls into three and a circular donor backbone into two -- so it is
-    the cuts that are counted and not the pieces. In a ligation, the ends meeting in the tube are
-    mutually distinguishable, which for this method is the entry overhang and the cloning scar and
-    nothing else.
+    In a digest, a destination carries the acting enzymes' sites exactly where it is meant to be
+    cut and nowhere else, because it keeps everything outside the piece it gives up. A donor keeps
+    nothing: its backbone is what the tube discards, so it is judged on the cargo coming out
+    whole and not on a count of cuts, and a further site in the backbone is free. In a ligation,
+    the ends meeting in the tube are mutually distinguishable, which for this method is the entry
+    overhang and the cloning scar and nothing else.
 
     A `profile` the user holds adds one check and moves none: how often the ligase it measured
     joins each of those overhangs. With no profile a ligation carries its two checks alone.
     """
     if reaction.kind == "ligation":
         return _ligation(reaction, build=build, profile=profile)
-    return tuple(_cutting(reaction, pool) for pool in reaction.pools)
+    return tuple(_cutting(reaction, pool, build.scheme) for pool in reaction.pools)
 
 
 def library_reactions(
@@ -529,8 +652,10 @@ def library_reactions(
     """Compose this method's reactions for one build: two digests and a ligation a round.
 
     A round opens the library built so far in one tube and releases its parts from their blocks
-    in another, then joins the two in a third. One round's product is the next one's destination,
-    and the chain records that order and nothing else.
+    in another, then joins the two in a third. Each digest names every enzyme that runs in it,
+    the blunt chopper beside the junction-forming enzyme included: which ends the tube offers the
+    ligation is the pair's answer. One round's product is the next one's destination, and the
+    chain records that order and nothing else.
 
     Raises
     ------
@@ -544,12 +669,13 @@ def library_reactions(
         )
     made: list[Reaction] = []
     standing = destination
+    releasing = (build.scheme.external, *choppers(build.scheme)[1])
     for number, position in enumerate(build.positions, start=1):
         if position not in blocks:
             raise ValueError(f"no block was given for position {position!r}")
         donors = tuple(blocks[position])
-        opened = Pool("destination", (standing,), enzyme=build.scheme.internal)
-        donated = Pool("donor", donors, enzyme=build.scheme.external)
+        opened = Pool("destination", (standing,), enzymes=(build.scheme.internal,))
+        donated = Pool("donor", donors, enzymes=releasing)
         made.extend(
             (
                 Reaction(
@@ -562,7 +688,7 @@ def library_reactions(
                     f"round {number} release",
                     "digest",
                     pools=(donated,),
-                    enzymes=(build.scheme.external,),
+                    enzymes=releasing,
                 ),
                 Reaction(f"round {number} ligation", "ligation", pools=(opened, donated)),
             )
@@ -581,8 +707,8 @@ def final_assembly_reactions(
     the two. The gate reads it as three reactions because the ends meeting at the end were made by
     two different enzymes, which is the one thing a round never does.
     """
-    freed = Pool("donor", (library,), enzyme=build.scheme.external)
-    opened = Pool("destination", (working,), enzyme=cargo)
+    freed = Pool("donor", (library,), enzymes=(build.scheme.external, *choppers(build.scheme)[1]))
+    opened = Pool("destination", (working,), enzymes=(cargo,))
     return (
         Reaction(
             "final assembly release", "digest", pools=(freed,), enzymes=(build.scheme.external,)
@@ -599,20 +725,22 @@ def check_library(
     blocks: Mapping[str, Sequence[SequenceRecord]],
     products: Sequence[SequenceRecord],
     barcodes: Mapping[str, Sequence[str]],
+    entry: SequenceRecord | None = None,
     working: SequenceRecord | None = None,
     cargo: Enzyme | None = None,
     profile: LigaseProfile | None = None,
 ) -> Verdict:
-    """Judge a whole build: its vector, every tube, every cargo, every barcode set and the product.
+    """Judge a whole build: both vectors, every tube, every cargo, every barcode set, the product.
 
     Nothing here is read off a plan. The molecules are finished records, the barcodes are the
     table that decodes the sequencing, and the reactions are composed from the chain's own order,
     so a design an agent wrote is judged exactly as one `plan_igga` wrote is.
 
-    The rounds run in the DMX vector, so the destination is where a build accepts one and
-    `check_dmx_vector` judges it here. A destination no primer that reads a well binds carries no
-    DMX backbone -- a minimal stand-in -- and has no blunt site any primer could reach, so
-    nothing judges it.
+    Two vectors, judged apart because they are two molecules. The rounds run in the DMX vector, so
+    the destination is where a build accepts one and `check_dmx_vector` judges it here. A part is
+    released from the DMX entry vector, which `check_entry_vector` holds to the principles. A
+    destination no primer that reads a well binds carries no DMX backbone -- a minimal stand-in --
+    and has no blunt site any primer could reach, so nothing judges it.
 
     Parameters
     ----------
@@ -620,6 +748,9 @@ def check_library(
         What the build chose.
     destination
         The vector the first round opens, judged as a rebuilt DMX vector where one is given.
+    entry
+        The DMX entry vector the parts are released from, unloaded, as the lab holds it. Given,
+        it is judged against the principles; a design that names none is judged without it.
     blocks
         The synthesised blocks of each position, keyed by position name.
     products
@@ -649,6 +780,8 @@ def check_library(
     made: list[Judgement] = []
     if _read_by_a_well_primer(destination, WELL_PRIMERS):
         made.extend(check_dmx_vector(destination, build=build))
+    if entry is not None:
+        made.extend(check_entry_vector(entry, scheme=build.scheme))
     reactions = library_reactions(build, destination=destination, blocks=blocks, products=products)
     if working is not None and cargo is not None:
         reactions += final_assembly_reactions(
@@ -751,40 +884,91 @@ def _cargo(block: SequenceRecord, build: Build) -> SequenceRecord:
     return SequenceRecord(block.bases(pieces[0].start, pieces[0].end))
 
 
-def _cutting(reaction: Reaction, pool: Pool) -> Judgement:
-    """Whether every molecule of one pool is cut in the places this method cuts it."""
+def _cutting(reaction: Reaction, pool: Pool, scheme: Scheme) -> Judgement:
+    """Whether every molecule of one pool is cut as its own role in the tube asks.
+
+    Two rules, because the two roles keep different halves. A destination keeps everything
+    outside the piece it gives up, so it is held to `CUTS`: a third cut falls in the backbone
+    that has to receive the part. A donor's backbone is what its tube discards, so it is held to
+    what the digest frees — one piece carrying the entry overhang at one end and the cloning scar
+    at the other, which is the cargo the ligation takes.
+    """
     acting = reaction.acting
+    opened = pool.role == "destination"
     offenders: list[SequenceRecord] = []
     findings: list[Finding] = []
     for record in pool:
         found = find_sites(record, acting)
-        if len(found) != CUTS:
+        kept = len(found) == CUTS if opened else len(_freed(record, acting, scheme)) == 1
+        if not kept:
             offenders.append(record)
             findings.extend(found)
-    named = ", ".join(one.name for one in acting)
-    verb = "opens" if pool.role == "destination" else "releases"
-    return Judgement(
-        Check(
-            f"{pool.role} {verb}",
-            "pass" if not offenders else "fail",
-            len(offenders),
+    named = listed([one.name for one in acting])
+    frees = "frees" if len(acting) == 1 else "free"
+    if opened:
+        passed = (
             f"{named} cuts {counted(len(pool), pool.role)} of {reaction.name}, each in "
             f"{CUTS} places"
-            if not offenders
-            else f"{named} leaves {len(offenders)} of {counted(len(pool), pool.role)} of "
-            f"{reaction.name} uncut in the {CUTS} places this method cuts them",
+        )
+        failed = (
+            f"{named} leaves {len(offenders)} of {counted(len(pool), pool.role)} of "
+            f"{reaction.name} uncut in the {CUTS} places this method cuts them"
+        )
+    else:
+        pair = f"{scheme.entry_overhang} and {scheme.scar_overhang}"
+        passed = (
+            f"{named} {frees} the cargo whole from {counted(len(pool), pool.role)} of "
+            f"{reaction.name}, on {pair}"
+        )
+        failed = (
+            f"{named} {frees} no whole cargo from {len(offenders)} of "
+            f"{counted(len(pool), pool.role)} of {reaction.name}, on {pair}"
+        )
+    return Judgement(
+        Check(
+            f"{pool.role} {'opens' if opened else 'releases'}",
+            "pass" if not offenders else "fail",
+            len(offenders),
+            passed if not offenders else failed,
         ),
         reaction.name,
         tuple(findings),
     )
 
 
+def _freed(
+    record: SequenceRecord, enzymes: Sequence[Enzyme], scheme: Scheme
+) -> tuple[Fragment, ...]:
+    """Return every piece `enzymes` free from `record` on the pair a cargo carries.
+
+    One such piece is what a round ligates. None means the cargo was cut in two, and the halves
+    re-ligate on whatever they share only to be cut again; more than one means the tube holds two
+    cargoes it cannot tell apart.
+    """
+    return tuple(
+        one
+        for one in released(record, enzymes)
+        if (one.left_overhang, one.right_overhang) == (scheme.entry_overhang, scheme.scar_overhang)
+    )
+
+
 def _ligation(
     reaction: Reaction, *, build: Build, profile: LigaseProfile | None = None
 ) -> tuple[Judgement, ...]:
-    """Whether the ends meeting in one tube can be told apart, and how well they ligate."""
+    """Whether the ends meeting in one tube can be told apart, and how well they ligate.
+
+    The method's own pair, and nothing besides. Every piece the ligation puts into the product
+    ends on the entry overhang or the cloning scar, and each digest runs its blunt chopper beside
+    the enzyme that cut those: the backbone around a cargo is left with no overhang to offer and
+    drops out of the tube this reads. So a third end belongs to a molecule the round keeps, and
+    the destination that has to receive the part is the only one left for it to belong to.
+
+    A further end would also have the ligase pair two junctions one way, which is what the
+    annealing half refuses: no end may anneal to another, itself included.
+    """
     ends = sorted(_ends(reaction, build))
-    distinguishable = len(ends) == LIGATION_OVERHANGS and not any(
+    joins = {build.scheme.entry_overhang, build.scheme.scar_overhang}
+    distinguishable = set(ends) == joins and not any(
         one == reverse_complement(other) for one in ends for other in ends
     )
     told = Judgement(
@@ -797,7 +981,8 @@ def _ligation(
             if distinguishable
             else f"the ends meeting in {reaction.name} read as "
             f"{', '.join(ends) or 'nothing at all'}, where this method joins on "
-            f"{LIGATION_OVERHANGS} overhangs no two of which anneal",
+            f"{' and '.join(sorted(joins))}, the {len(joins)} overhangs every piece of "
+            "the product ends on, and no end may anneal to another",
         ),
         reaction.name,
     )
@@ -850,22 +1035,27 @@ def _on_target(reaction: Reaction, ends: Sequence[str], profile: LigaseProfile) 
 def _ends(reaction: Reaction, build: Build) -> set[str]:
     """Every overhang the molecules of a ligation present, read off the digest that made it.
 
-    A pool naming its own cutter is read off that one. The method's round is what the rest fall
+    A pool naming its own cutters is read off those. The method's round is what the rest fall
     back to, where the internal enzyme opens the destination and the external releases everything
     else; a final assembly does not follow it, because the working vector gives its cassette up to
     the cargo enzyme instead.
+
+    A digest's blunt chopper counts here as much as the enzyme that formed the junction. It is
+    what leaves the backbone around a cargo with no overhang to offer, and `mbio.sites.released`
+    drops a fragment blunt at either end, so naming the pair is what keeps a discarded end out of
+    the tube the gate reads.
     """
-    cutters: dict[Role, Enzyme] = {
-        "destination": build.scheme.internal,
-        "donor": build.scheme.external,
-        "insert": build.scheme.external,
-        "carrier": build.scheme.external,
+    cutters: dict[Role, tuple[Enzyme, ...]] = {
+        "destination": (build.scheme.internal,),
+        "donor": (build.scheme.external,),
+        "insert": (build.scheme.external,),
+        "carrier": (build.scheme.external,),
     }
     found: set[str] = set()
     for pool in reaction.pools:
-        enzyme = pool.cutter or cutters[pool.role]
+        enzymes = pool.cutters or cutters[pool.role]
         for record in pool:
-            for piece in released(record, enzyme):
+            for piece in released(record, enzymes):
                 found.update((piece.left_overhang, piece.right_overhang))
     return found
 

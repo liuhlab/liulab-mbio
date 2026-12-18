@@ -1,10 +1,14 @@
-"""What the destination's rebuild reads off its two parents.
+"""What the two rebuilds read off their parents, and what the entry vector's two cuts leave.
 
-The rebuild itself runs under `pixi run examples-check`, which is a step of the `docs` CI job
-rather than of the gate. These are the parents' side of that promise: the two tracked GenBank
-files carry the bases, the topology and the one coding sequence each that
+The rebuilds themselves run under `pixi run examples-check`, which is a step of the `docs` CI
+job rather than of the gate. These are the parents' side of that promise: the two tracked
+GenBank files carry the bases, the topology and the one coding sequence each that
 `scripts/build_dmx_vector.py` takes, so a re-conversion that loses any of it fails here rather
 than in the example.
+
+The entry vector is the parent plus two blunt sites and nothing else, so what it measures is
+checked here rather than only in the example: where each site lands, what the parent still
+spells around it, and that the result is still a donor the external enzyme opens.
 """
 
 from __future__ import annotations
@@ -63,6 +67,95 @@ def test_pcr_blunt_ii_topo_carries_the_marker_that_goes_in(
     marker = _cds(pcr_blunt_ii_topo, "NeoR/KanR")
     assert marker.strand is Strand.FORWARD
     assert [(one.start, one.end) for one in marker.segments] == [(1236, 2031)]
+
+
+def test_the_entry_vector_reads_the_cassette_outboard_of_two_blunt_sites(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """Two sites of each enzyme that acts on a donor, and a kanamycin backbone behind them.
+
+    The releasing pair is two here because the parent's third site lies in the marker this record
+    does not carry. That is this backbone's arithmetic and not a principle: a lab keeping AmpR
+    holds three, and the method asks for the cargo freed whole and not for a count.
+    """
+    from mbio.enzymes import get_enzyme
+    from mbio.sites import find_sites
+
+    script = _script()
+    made = script.entry_vector(dmx0001, pcr_blunt_ii_topo)
+
+    assert (len(made), made.topology, made.name) == (5789, "circular", script.ENTRY_NAME)
+    counted = {
+        enzyme.name: [(one.start, one.strand.name[0]) for one in find_sites(made, enzyme)]
+        for enzyme in (*script.METHOD, get_enzyme("SmaI"))
+    }
+    assert counted["PmeI"] == [(314, "F"), (833, "F")]
+    assert counted["BsaI"] == [(363, "F"), (805, "R")]
+    assert counted["BsmBI"] == [(375, "R"), (793, "F")]
+    assert counted["BbsI"] == [(4080, "F"), (4440, "F"), (4828, "R"), (5167, "R")]
+    assert (counted["PaqCI"], counted["SrfI"], counted["SmaI"]) == ([], [(565, "F")], [(566, "F")])
+    assert _cds(made, script.MARKER_IN).name == "KanR"
+
+
+def test_the_entry_vectors_blunt_sites_spare_the_binding_site_and_the_stop(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """The 5' site sits in the spacer ahead of the ribosome binding site, the 3' past the tag.
+
+    The spacing from the binding site to the start codon is what the 5' site must not stretch:
+    that codon reads ccdB in frame, and ccdB is what counter-selects a well. The 3' site falls
+    where the parent's own stop codon was, and leaves one.
+    """
+    from mbio.translate import translate
+
+    made = _script().entry_vector(dmx0001, pcr_blunt_ii_topo)
+    binding = next(one for one in made.features if one.type == "RBS")
+    start = made.sequence.index("ATG", binding.segments[0].end)
+
+    assert made.bases(307, 329) == "CCTCTAG" + "GTTTAAAC" + "AAATAAT"
+    assert start - binding.segments[0].end == 7
+    tag = next(one for one in made.features if one.name == "6xHis")
+    assert translate(made.bases(tag.segments[0].end, tag.segments[0].end + 6)) == "W*"
+
+
+def test_the_reference_entry_vector_passes_the_shape_the_method_asks_for(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """The four principles a lab's own backbone is held to, on the one this repo ships.
+
+    The chopper aimed at the piece a round throws away leaves with it: the one SrfI site is
+    inside the cassette, so the backbone carries none.
+    """
+    from mbio.enzymes import get_enzyme
+    from mbio.sites import find_sites
+    from synbio.igga.gate import check_entry_vector
+
+    made = _script().entry_vector(dmx0001, pcr_blunt_ii_topo)
+    judged = check_entry_vector(made)
+
+    assert [one.name for one in judged] == [
+        "entry cassette",
+        "donor release",
+        "barcode chain",
+        "blunt sites",
+    ]
+    assert {one.status for one in judged} == {"pass"}
+    assert [one.check.value for one in judged] == [430, 430, 430, 2]
+    (srfi,) = find_sites(made, get_enzyme("SrfI"))
+    assert made.covers(judged[0].findings[0], srfi.span)
+
+
+def test_a_parent_carrying_its_own_blunt_site_is_refused(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """Nothing is taken out, so a parent already reading a chopper is named rather than edited."""
+    import pytest
+
+    from mbio.edits import insert
+
+    stray, _ = insert(dmx0001, 3000, "GTTTAAAC")
+    with pytest.raises(ValueError, match="PmeI"):
+        _script().entry_vector(stray, pcr_blunt_ii_topo)
 
 
 def test_the_genbank_written_carries_each_feature_colour(tmp_path: Path) -> None:
@@ -124,3 +217,115 @@ def test_the_definition_line_ends_in_one_full_stop_however_the_description_ends(
 
         (line,) = [one for one in path.read_text().splitlines() if one.startswith("DEFINITION")]
         assert line == "DEFINITION  a stuffer."
+
+
+def test_the_entry_region_is_the_whole_pmei_to_pmei_span_a_vendor_can_synthesise(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """What a lab orders to make a plasmid an entry vector: both blunt sites included, whole.
+
+    A digest fragment is cut mid-site, so the span that comes back from a vendor has to run from
+    the first base of one site to the last of the other, or the plasmid built from it carries no
+    blunt site at all. Three readings exist and only this one is orderable.
+    """
+    script = _script()
+    made = script.entry_vector(dmx0001, pcr_blunt_ii_topo)
+    region = script.entry_region(made)
+
+    assert (len(region), region.topology, region.name) == (527, "linear", script.REGION_NAME)
+    assert region.sequence.startswith(script.PMEI_SITE)
+    assert region.sequence.endswith(script.PMEI_SITE)
+    assert region.sequence == made.bases(314, 841)
+
+
+def test_the_entry_region_spells_no_site_beyond_the_ones_it_is_made_of(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """Every site in the ordered DNA is one of the method's own, and nothing came along with it.
+
+    The two choppers are a pair, the releasing and the entry enzymes two each, and `SrfI` is the
+    parent's one site inside ccdB, which leaves with the counter-selection. Nothing of the round's
+    other tube is in here at all.
+    """
+    from mbio.enzymes import get_enzyme
+    from mbio.sites import find_sites
+
+    script = _script()
+    region = script.entry_region(script.entry_vector(dmx0001, pcr_blunt_ii_topo))
+    counted = {
+        enzyme.name: len(find_sites(region, enzyme))
+        for enzyme in (*script.METHOD, get_enzyme("SmaI"))
+    }
+
+    assert counted == {
+        "BsaI": 2,
+        "BsmBI": 2,
+        "BbsI": 0,
+        "PaqCI": 0,
+        "PmeI": 2,
+        "SrfI": 1,
+        "SmaI": 1,
+    }
+
+
+def test_the_entry_region_dropped_into_a_backbone_rebuilds_the_shipped_vectors_cassette(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """The region is the specification's reference implementation: backbone plus it is a donor.
+
+    A plain backbone carrying it passes the principles the method asks of an entry vector, and
+    frees the same 430 bases on the same pair as the plasmid this repo ships. Only the blunt
+    windows go unjudged, no primer that reads a well binding a backbone of filler.
+    """
+    from mbio.sequence import SequenceRecord as Record
+    from synbio.igga.gate import check_entry_vector
+    from synbio.igga.vector import released_cargo
+
+    script = _script()
+    shipped = script.entry_vector(dmx0001, pcr_blunt_ii_topo)
+    region = script.entry_region(shipped)
+    backbone = ("TA" * 300)[:600]
+    built = Record(backbone + region.sequence + backbone, topology="circular", name="rebuilt")
+
+    judged = check_entry_vector(built)
+    assert {one.status for one in judged} == {"pass"}
+    span = released_cargo(built)
+    assert span is not None
+    assert built.bases(span.start, span.end) == shipped.bases(370, 800)
+
+
+def test_the_entry_region_annotates_every_element_and_both_overlaps(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """Someone opening it should see what they are buying, overlaps included.
+
+    Two of them make the span fragile to edit: the stop codon's last base is the first of the 3'
+    blunt site, and the 3' releasing site covers the tag's first base. Both are annotated so an
+    edit cannot silently break one.
+    """
+    script = _script()
+    region = script.entry_region(script.entry_vector(dmx0001, pcr_blunt_ii_topo))
+    drawn = {
+        one.name: (one.type, [(s.start, s.end) for s in one.segments]) for one in region.features
+    }
+
+    assert set(drawn) >= {
+        "PmeI",
+        "BsaI",
+        "BsmBI",
+        "SrfI",
+        "RBS",
+        "ccdB",
+        "6xHis",
+        "ccdB leader",
+        script.ENTRY_OVERHANG_NAME,
+        script.SCAR_OVERHANG_NAME,
+    }
+    # Counted from the span's own first base: 314 off every coordinate of the vector.
+    assert drawn["RBS"] == ("RBS", [(15, 38)])
+    assert drawn["ccdB"] == ("CDS", [(171, 477)])
+    assert drawn["6xHis"] == ("CDS", [(496, 514)])
+    assert drawn["ccdB leader"] == ("misc_feature", [(67, 171)])
+    assert drawn[script.ENTRY_OVERHANG_NAME] == ("misc_feature", [(56, 60)])
+    assert drawn[script.SCAR_OVERHANG_NAME] == ("misc_feature", [(486, 490)])
+    assert "overlap" in " ".join(region.notes["Description"].split()).lower()

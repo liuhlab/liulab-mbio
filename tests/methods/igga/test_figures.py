@@ -20,7 +20,7 @@ from synbio.igga.project import Build
 from synbio.igga.rounds import ROUND_FILE, assemble_rounds, representative
 
 from .test_cargo import bases, block
-from .test_rounds import POSITIONS, built, carrier, scheme
+from .test_rounds import POSITIONS, built, carrier, donors, scheme
 
 #: How much vector the test carrier spells either side of its cassette, which is room enough for
 #: the margin a round's map draws around one.
@@ -40,7 +40,14 @@ def parts(made):
 @pytest.fixture(scope="module")
 def rounds(made, parts):
     """Rounds on a vector with room either side of its cassette for a span to be drawn."""
-    return assemble_rounds(carrier(made, flank=FLANK), parts, made, POSITIONS, name="library")
+    return assemble_rounds(
+        carrier(made, flank=FLANK),
+        parts,
+        made,
+        POSITIONS,
+        donors=donors(made, parts),
+        name="library",
+    )
 
 
 @pytest.fixture(scope="module")
@@ -55,6 +62,7 @@ def pooled():
         positions=("N",),
         parts=Path("parts.fasta"),
         vector=Path("vector.dna"),
+        entry_vector=Path("entry-vector.dna"),
         host="human",
         oligo_length=350,
         batch_size=2,
@@ -89,9 +97,9 @@ def test_the_last_round_makes_the_product(rounds):
 
 def test_round_one_opens_the_vector_record_the_build_names(rounds):
     """Round 1 opens no round, so its first row is the vector the plan wrote."""
-    figure = assembly_rows(rounds, lit=1, vector="block-vector-1.dna", at="../")
+    figure = assembly_rows(rounds, lit=1, vector="destination.dna", at="../")
 
-    assert figure.records == ("../block-vector-1.dna", "../" + ROUND_FILE.format(number=1))
+    assert figure.records == ("../destination.dna", "../" + ROUND_FILE.format(number=1))
     assert "what it opens above, what it makes below" in figure.caption
 
 
@@ -118,14 +126,20 @@ def test_both_rows_are_drawn_over_the_cassette_and_not_the_backbone(rounds):
 def test_a_cassette_across_the_origin_draws_the_records_whole(made, parts):
     """The edit moves the origin of what it made, so no one span falls on both records."""
     turned = rotate(carrier(made, flank=FLANK), FLANK + 10)
-    across = assemble_rounds(turned, parts, made, POSITIONS)
+    across = assemble_rounds(turned, parts, made, POSITIONS, donors=donors(made, parts))
 
     assert assembly_rows(across, lit=1).span is None
 
 
 def test_a_cassette_at_the_end_of_the_opened_record_draws_the_records_whole(made, parts):
     """A span past the opened record's last base runs across its origin and not the other's."""
-    near = assemble_rounds(rotate(carrier(made, flank=FLANK), FLANK + 50), parts, made, POSITIONS)
+    near = assemble_rounds(
+        rotate(carrier(made, flank=FLANK), FLANK + 50),
+        parts,
+        made,
+        POSITIONS,
+        donors=donors(made, parts),
+    )
     one = near[0]
     assert one.excised.end <= len(one.destination)
     assert one.scar.end > len(one.destination)

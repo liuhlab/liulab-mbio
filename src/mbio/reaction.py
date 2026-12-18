@@ -1,7 +1,7 @@
 """A reaction: one tube, the molecules in it, and the enzymes acting on them.
 
 A reaction is a digest, a ligation, or a one-pot that does both. It binds each role to the
-molecules that fill it, names the enzymes acting there and, for a ligation, which enzyme made
+molecules that fill it, names the enzymes acting there and, for a ligation, which enzymes made
 each role's ends, and carries how many vessels differ only in which species fills a role — one
 reaction over a 96-well array is one reaction, not 96.
 
@@ -37,10 +37,12 @@ class Pool:
         What these molecules are in the tube for.
     records
         The species, in the order the design names them. A pool holds at least one.
-    enzyme
-        The enzyme whose digest made these molecules' ends, where one did. A ligation joins
+    enzymes
+        Every enzyme whose digest made these molecules' ends, where one did. A ligation joins
         ends it did not cut, and the roles meeting in it need not have been cut by the same
-        enzyme, so the pool says which rather than the tube.
+        enzymes, so the pool says which rather than the tube. A digest that runs a blunt chopper
+        beside its junction-forming enzyme names both: which ends it leaves is the pair's answer
+        and not either one's.
 
     Raises
     ------
@@ -52,22 +54,22 @@ class Pool:
 
     role: Role
     records: Sequence[SequenceRecord]
-    enzyme: EnzymeLike | None = None
+    enzymes: Sequence[EnzymeLike] = ()
 
     def __post_init__(self) -> None:
         """Fix the order, and refuse a role nothing fills."""
         object.__setattr__(self, "records", tuple(self.records))
+        object.__setattr__(self, "enzymes", tuple(self.enzymes))
         if not self.records:
             raise ValueError(f"the {self.role} role of this reaction holds no molecule")
-        if self.enzyme is not None and not isinstance(self.enzyme, Enzyme):
-            get_enzyme(self.enzyme)
+        for named in self.enzymes:
+            if not isinstance(named, Enzyme):
+                get_enzyme(named)
 
     @property
-    def cutter(self) -> Enzyme | None:
-        """The enzyme that made these ends, read into a record, or ``None`` where none is named."""
-        if self.enzyme is None or isinstance(self.enzyme, Enzyme):
-            return self.enzyme
-        return get_enzyme(self.enzyme)
+    def cutters(self) -> tuple[Enzyme, ...]:
+        """The enzymes that made these ends, each read into a record, in the order named."""
+        return tuple(one if isinstance(one, Enzyme) else get_enzyme(one) for one in self.enzymes)
 
     @property
     def one(self) -> SequenceRecord:

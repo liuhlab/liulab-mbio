@@ -1,9 +1,11 @@
 """Build each part's synthesis sequence, and the sheet a vendor is given.
 
-One part is one synthesised block: the 5' external stuffer, the coding sequence, the internal
-stuffer for its position, the barcode naming it, and the 3' external stuffer. The external enzyme
-releases the part from the block on the method's two overhangs, and the internal enzyme excises
-the stuffer the part carries, which is what the next round opens it on.
+One part is one synthesised block: the overhang it enters on, the coding sequence, the internal
+stuffer for its position, the barcode naming it, and the cloning scar. That is the whole of what
+is ordered. The external stuffers the external enzyme reads its sites in are the DMX entry
+vector's own bases, so a block is already the fragment a round frees and carries no site to free
+it by. The internal enzyme excises the stuffer the part carries, which is what the next round
+opens it on.
 
 The overhangs written into a block are the standard's: the one entry overhang every position
 admits a part on, and the cloning scar every part's 3' end leaves. Both are the method's own, so
@@ -365,12 +367,14 @@ def _built(design: _Design, index: int, name: str, protein: str, barcode: str) -
         design.coding[index].get(name),
     )
     stuffer = scheme.internal_stuffer_prefix[: -len(following)] + following
+    # The external stuffers are the DMX entry vector's own bases, so a block begins and ends on
+    # the overhangs they would have left.
     regions = (
-        scheme.external_stuffer_5[: -len(entry)] + entry,
+        entry,
         coding,
         stuffer + scheme.internal_stuffer_core,
         barcode,
-        standard.scar_overhang + scheme.external_stuffer_3[len(standard.scar_overhang) :],
+        standard.scar_overhang,
     )
     at = _offsets(regions)
     span = Segment(at[1], at[2])

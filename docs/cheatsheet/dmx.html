@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang='en'><head><meta charset='utf-8'><title>DMX — bench cheatsheet</title><style>
+:root{
+  --ink:#16222b; --mid:#45565f; --soft:#74848d; --line:#c6d1d7; --hair:#e3eaed;
+  --paper:#fff; --wash:#f5f8f9; --deep:#eceff1;
+  --bsa:#f47230; --bsa-bg:#fdeadf; --bsa-ink:#7d3307;
+  --bsm:#257de0; --bsm-bg:#e2eefb; --bsm-ink:#10406f;
+  --bbs:#00b894; --bbs-bg:#d9f5ee; --bbs-ink:#055c4b;
+  --blunt:#56656e; --blunt-bg:#e7ecee;
+  --sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html{background:#dfe5e8}
+body{margin:0;color:var(--ink);
+  font:10.4px/1.32 "var(--sans)","Helvetica Neue",ui-sans-serif,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.page{width:297mm;height:210mm;padding:5.5mm 6.5mm 4mm;background:var(--paper);margin:10px auto;
+  position:relative;overflow:hidden;display:flex;flex-direction:column}
+@page{size:A4 landscape;margin:0}
+@media print{html{background:none}.page{margin:0;break-after:page}
+  .page:last-child{break-after:auto}}
+
+/* ---------------- page furniture ---------------- */
+.ph{display:flex;align-items:flex-end;gap:3mm;border-bottom:2.2px solid var(--ink);
+  padding-bottom:1.8mm;margin-bottom:2.2mm;flex:none}
+.ph .n{font:800 26px/0.78 var(--sans);letter-spacing:-.05em;color:var(--line);flex:none}
+.ph h1{margin:0;font:800 16.5px/1 var(--sans);letter-spacing:-.03em}
+.ph .sub{margin:1.4px 0 0;color:var(--mid);font-size:9.6px;line-height:1.3;max-width:168mm}
+.ph .tag{margin-left:auto;text-align:right;color:var(--soft);font-size:7.6px;line-height:1.38;
+  flex:none;max-width:62mm}
+.pf{margin-top:auto;padding-top:1.4mm;border-top:1px solid var(--hair);color:var(--soft);
+  font-size:7.1px;line-height:1.4;flex:none;display:flex;gap:4mm}
+.pf b{color:var(--mid);font-weight:700}
+.pf .r{margin-left:auto;text-align:right;flex:none;max-width:70mm}
+
+h2{margin:0 0 1.2mm;font:700 8.2px/1.1 var(--sans);letter-spacing:.09em;text-transform:uppercase;
+  color:var(--mid);border-bottom:1px solid var(--line);padding-bottom:.9mm}
+h2 em{font-style:normal;color:var(--soft);letter-spacing:.02em;text-transform:none;
+  font-weight:600;float:right;max-width:55%;text-align:right}
+p{margin:0 0 1.2mm}
+.card{border:1px solid var(--line);border-radius:2.5px;padding:1.8mm 2mm;background:var(--paper);flex:none;
+  min-width:0;overflow:hidden}
+.card.fill{display:flex;flex-direction:column}
+.card.fill>.fb{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.note{color:var(--soft);font-size:7.5px;line-height:1.38;margin-top:.8mm}
+.note b{color:var(--mid)}
+.warn{border-left:2.5px solid var(--ink);padding-left:1.6mm;color:var(--mid);font-size:7.7px;
+  line-height:1.4}
+.warn b{color:var(--ink)}
+
+/* ---------------- sequence ---------------- */
+.seq{font-family:var(--mono);white-space:nowrap;
+  letter-spacing:0}
+.s{font-weight:700;padding:.4px 0}
+.s.bsa{background:var(--bsa-bg);color:var(--bsa-ink);box-shadow:inset 0 -1.8px 0 var(--bsa)}
+.s.bsm{background:var(--bsm-bg);color:var(--bsm-ink);box-shadow:inset 0 -1.8px 0 var(--bsm)}
+.s.bbs{background:var(--bbs-bg);color:var(--bbs-ink);box-shadow:inset 0 -1.8px 0 var(--bbs)}
+.s.blunt{background:var(--blunt-bg);color:var(--blunt);box-shadow:inset 0 -1.8px 0 var(--blunt);
+  border-top:1.2px dashed var(--blunt)}
+.s.oh{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.2px var(--ink);font-weight:800}
+.s.cds{background:var(--deep);color:var(--mid)}
+.s.bc{background:repeating-linear-gradient(135deg,#eef2f4 0 2.5px,#dde5e9 2.5px 5px);
+  color:var(--mid)}
+.s.kill{background:var(--ink);color:#fff}
+.s.stuff{background:repeating-linear-gradient(90deg,#f1f4f6 0 1.5px,#e2e8ec 1.5px 3px);
+  color:var(--mid)}
+
+/* a labelled base-level strip: bases contiguous, labels on the same character grid.
+   `pre`, not `nowrap`: a label is placed at a width in `ch`, so a run of spaces in the
+   bases row has to survive. `nowrap` collapses it and every label after it slides left. */
+.ann{font-family:var(--mono);white-space:pre;line-height:1.25;padding-bottom:.7mm}
+.ann .bases{display:block}
+.ann .labs{display:block;height:2.7mm}
+.ann .labs:first-of-type{margin-top:.4mm}
+
+.ann .lab,.ann .gap{display:inline-block;vertical-align:top;white-space:nowrap;height:2.7mm}
+.ann .lab{overflow:visible;border-left:1px solid var(--soft)}
+.ann .cl{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:top}
+.ann .lab i{font:700 6.2px/2.7mm var(--sans);font-style:normal;letter-spacing:.01em;
+  color:var(--mid);text-transform:uppercase;padding-left:1.4px;white-space:nowrap}
+.strand{color:var(--soft);font-weight:400}
+
+.legend{display:flex;flex-wrap:wrap;gap:.9mm 2.6mm;font-size:7.4px;color:var(--mid);
+  margin-top:1mm}
+.legend i{font-style:normal;display:inline-flex;align-items:center;gap:2.5px;white-space:nowrap}
+.sw{width:8px;height:8px;border-radius:1.5px;display:inline-block;flex:none}
+.sw.oh{background:#fff;box-shadow:inset 0 0 0 1.2px var(--ink)}
+.sw.bc{background:repeating-linear-gradient(135deg,#eef2f4 0 2.5px,#dde5e9 2.5px 5px)}
+.sw.stuff{background:repeating-linear-gradient(90deg,#f1f4f6 0 1.5px,#e2e8ec 1.5px 3px)}
+.sw.kill{background:var(--ink)}
+.sw.blunt{background:var(--blunt-bg);box-shadow:inset 0 -2px 0 var(--blunt)}
+
+/* ---------------- tables ---------------- */
+table{border-collapse:collapse;width:100%;font-size:7.9px;line-height:1.28}
+th{text-align:left;font-weight:700;color:var(--soft);font-size:6.9px;text-transform:uppercase;
+  letter-spacing:.055em;border-bottom:1px solid var(--line);padding:.7mm .7mm;vertical-align:bottom}
+td{padding:.62mm .7mm;border-bottom:1px solid var(--hair);vertical-align:top}
+td.mono,th.mono{font-family:var(--mono);letter-spacing:-.015em}
+tr.use td{background:#f8fafb}
+tr.use td:first-child{box-shadow:inset 2px 0 0 var(--ink)}
+.dot{width:6.5px;height:6.5px;border-radius:50%;display:inline-block;margin-right:2.5px;
+  vertical-align:-.5px}
+.dot.flat{border-radius:1px;background:var(--blunt-bg);box-shadow:inset 0 -2px 0 var(--blunt)}
+.unused{color:#97a4ab;font-style:italic}
+
+/* the cut drawn inside a table cell: two strands, tight, vertically centred */
+table.enz td{vertical-align:middle;padding-top:.3mm;padding-bottom:.3mm}
+table.enz td .seq{line-height:1.06;white-space:nowrap}
+.nn{color:#aab6bc;font-weight:400}
+.s.grey{background:var(--blunt-bg);color:var(--blunt)}
+.duplex{position:relative}
+.duplex .s{padding:.3px 0}
+.duplex .cr{position:absolute;top:-.4px;bottom:-.4px;width:1.5px;margin-left:-.75px;
+  background:#b8341f;box-shadow:0 0 0 .6px #fff;z-index:3;display:block}
+table.enz td:first-child{white-space:nowrap}
+
+/* a named primer binding site: a box, because the sequence is chosen, not random.
+   Still on the monospace grid: the labels below are placed in ch units, so anything
+   here that is not monospace drifts every label after it */
+.s.pr{background:#fff;color:var(--mid);box-shadow:inset 0 0 0 1.1px var(--soft);
+  font-weight:700;letter-spacing:0}
+.sw.pr{background:#fff;box-shadow:inset 0 0 0 1.2px var(--soft)}
+
+/* a card's standfirst: what the section is for, in a sentence */
+.lede{color:var(--mid);font-size:7.9px;line-height:1.36;margin:0 0 1.3mm}
+.lede b{color:var(--ink)}
+
+/* codon framing */
+.frame{font-family:var(--mono);white-space:nowrap;font-size:9.2px;line-height:1.5}
+.frame .cod{display:inline-block;padding:0 1.5px;margin-right:2.6px;border-bottom:1.6px solid var(--line)}
+.frame .cod.j{border-bottom-color:var(--ink)}
+.frame .aa{display:block;font:700 6.4px/1.5 var(--sans);text-align:center;color:var(--soft);
+  text-transform:uppercase;letter-spacing:.04em}
+.frame .cod.j .aa{color:var(--ink)}
+
+/* ---------------- the reaction ledger ---------------- */
+.ledger td{border-bottom:1px solid var(--line);padding:.95mm .75mm}
+.ledger th{background:var(--wash)}
+.ledger td:first-child{width:4.6mm;color:var(--soft);font-weight:800;text-align:right;
+  padding-right:1mm}
+.ledger tr.grp td{background:var(--ink);color:#fff;font:800 6.9px/1.4 var(--sans);
+  text-transform:uppercase;letter-spacing:.08em;padding:.65mm .8mm;border-bottom:none}
+.ledger tr.grp td b{color:#fff;font-weight:800}
+.ledger tr.grp td em{font-style:normal;color:#aebec6;letter-spacing:.02em;text-transform:none;
+  font-weight:600}
+.ledger .in{font-size:7.5px;color:var(--mid)}
+
+/* ---------------- tube / parallelism markers ---------------- */
+.tube{display:inline-block;font:800 6.5px/1.5 var(--sans);letter-spacing:.05em;text-transform:uppercase;
+  padding:0 2.5px;border-radius:1.5px;white-space:nowrap;border:1px solid var(--ink);
+  color:var(--ink);background:#fff}
+.tube.same{background:var(--ink);color:#fff}
+.tube.calc{border-style:dotted;color:var(--soft);border-color:var(--soft)}
+.tube+.tube{margin-left:1.5px}
+
+/* ---------------- part diagrams ---------------- */
+.bar{display:flex;align-items:stretch;border:1px solid var(--mid);border-radius:2px;
+  overflow:hidden;background:#fff}
+.bar .c{display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border-right:1px solid var(--line);min-width:0;padding:0 1px}
+.bar .c:last-child{border-right:none}
+.bar .c span{font:700 7.1px/1.1 var(--sans);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;color:var(--mid);text-align:center}
+.bar .c.cds{background:var(--deep)}
+.bar .c.cds span{color:var(--ink)}
+.bar .c.stuff{background:repeating-linear-gradient(90deg,#f2f5f7 0 2px,#e3e9ed 2px 4px)}
+.bar .c.bc{background:repeating-linear-gradient(135deg,#eef2f4 0 3px,#dde5e9 3px 6px)}
+.bar .c.oh{background:#fff;box-shadow:inset 0 0 0 1.4px var(--ink)}
+.bar .c.oh span{color:var(--ink);font-weight:800}
+.bar .c.bsa{background:var(--bsa-bg)}.bar .c.bsa span{color:var(--bsa-ink)}
+.bar .c.bsm{background:var(--bsm-bg)}.bar .c.bsm span{color:var(--bsm-ink)}
+
+/* ---------------- grids ---------------- */
+.body{flex:1;min-height:0;display:grid;gap:2.4mm}
+.body>*{min-height:0}
+.kv{display:flex;gap:1.6mm;font-size:7.9px;line-height:1.3;margin-bottom:.7mm}
+.kv b{flex:none;width:19mm;color:var(--mid);font-weight:700}
+.kv.w b{width:26mm}
+.kv>div{min-width:0}
+ul.t{margin:0;padding-left:3mm;font-size:7.9px;line-height:1.32}
+ul.t li{margin-bottom:.55mm}
+ul.t li b{font-weight:700}
+.rowlab{font:800 7px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+
+/* the ledger pages take a half step down */
+.tight table{font-size:7.6px;line-height:1.26}
+.tight th{font-size:6.8px}
+.tight td{padding:.55mm .6mm}
+.tight .ledger td{padding:.47mm .62mm}
+.ledger.sm{font-size:7.05px;line-height:1.24}
+.tight .ledger.sm td{padding:.3mm .55mm}
+.tight .ledger.sm th{font-size:6.4px;padding:.5mm .55mm}
+.tight .note{font-size:7.1px;line-height:1.35}
+.tight ul.t{font-size:7.5px;padding-left:2.8mm}
+.tight .kv{font-size:7.5px}
+.tight .kv b{width:17mm}
+.tight .kv.w b{width:22mm}
+.tight .warn{font-size:7.3px}
+.tight p{font-size:7.6px}
+.tight .card{padding:1.6mm 1.7mm}
+.tight .legend{font-size:7px}
+.tight .body{gap:2mm}
+
+/* the enzyme page packs harder, so it drops a step in type size */
+.dense table{font-size:7.3px;line-height:1.24}
+.dense th{font-size:6.6px}
+.dense td{padding:.5mm .55mm}
+.dense .note{font-size:6.9px;line-height:1.34}
+.dense ul.t{font-size:7.3px;padding-left:2.7mm}
+.dense .kv{font-size:7.3px}
+.dense .kv b{width:17mm}
+.dense .kv.w b{width:22mm}
+.dense .warn{font-size:7.2px}
+.dense p{font-size:7.5px}
+.dense h2{font-size:7.6px;margin-bottom:.9mm}
+.dense .card{padding:1.5mm 1.6mm}
+.dense .legend{font-size:6.9px}
+.dense .ann .labs{height:2.4mm}
+.dense .ann .lab,.dense .ann .gap{height:2.4mm}
+.dense .ann .lab i{font:700 6px/2.4mm var(--sans)}
+.dense .body{gap:1.9mm}
+</style></head><body><div class="page tight"><div class="ph"><div class="n">2</div><div><h1>DMX</h1><p class="sub">One synthesised oligo, two nested PCRs, one BsmBI entry, then every well read back. The three-primer scheme is the Baker lab's and is unpublished.</p></div><div class="tag">▸ ◂ point the way an enzyme reads<br>Barcode and primer sequences live in your own files<div class="legend"><i><span class="sw" style="background:var(--bsa)"></span>BsaI</i><i><span class="sw" style="background:var(--bsm)"></span>BsmBI</i><i><span class="sw" style="background:var(--bbs)"></span>BbsI</i><i><span class="sw blunt"></span>blunt: no hue</i></div></div></div><div class="body" style="grid-template-rows:1fr auto auto;gap:2.4mm"><div class="card  fill"><h2>DMX, reaction by reaction</h2><div class="lede">One synthesised oligo pool becomes one validated clone a well, then every well is read back on one flow cell. Read the <b>Tube</b> column to see what shares a vessel and what may run at the same time.</div><div class="fb"><table class='ledger sm'><colgroup><col style="width:2%"><col style="width:8%"><col style="width:24%"><col style="width:10%"><col style="width:18%"><col style="width:25%"><col style="width:13%"></colgroup><tr><th>#</th><th>Reaction or move</th><th>What goes in</th><th>Enzymes</th><th>Temp &amp; time</th><th>What comes out</th><th>Tube</th></tr><tr class="grp"><td colspan="7">Out of the pool <em>— two nested PCRs, the forward primer shared</em></td></tr><tr><td>1</td><td><b>PCR 1</b></td><td>the synthesised pool — its anatomy is below the ledger</td><td>polymerase<br><b>P1 + P3</b></td><td>set your own cycle count — nobody has published one for this step</td><td>one batch, out of the whole pool</td><td><span class="tube ">new vessel</span> <span class="tube ">parallel</span></td></tr><tr><td>2</td><td><b>PCR 2</b></td><td>PCR 1's product, which still carries the P2 site</td><td>polymerase<br><b>P1 + P2</b></td><td>set your own cycle count, as for PCR 1</td><td>one block, about 1 to 8 oligos a well, down from hundreds</td><td><span class="tube ">new vessel</span> <span class="tube ">parallel</span></td></tr><tr class="grp"><td colspan="7">Into the vector <em>— the only reaction that joins DNA</em></td></tr><tr><td>3</td><td><b>Cargo entry</b></td><td>the block's fragments and the DMX entry vector, cut open at its nested cassette</td><td><b>BsmBI</b> + T4 ligase</td><td>42 °C against 16 °C, cycled, then the 60 °C soak</td><td>the design in frame on AGGA and TTCC; ccdB leaves with the cassette, so an empty vector never reaches a colony</td><td><span class="tube same">same tube</span></td></tr><tr><td>4</td><td><b>Array</b></td><td>the transformed library, one spot a design</td><td>—</td><td>overnight at 37 °C on the vector's own drug</td><td>about 2,500 colonies a plate; the archive is untouched</td><td><span class="tube ">new vessel</span> <span class="tube ">parallel</span></td></tr><tr><td>5</td><td><b>Pick</b></td><td>4 colonies a design into 60 µL low-salt LB</td><td>—</td><td>overnight at 37 °C, 1,000 rpm</td><td>384-well culture plates — <b>these stay the stock</b></td><td><span class="tube ">new vessel</span> <span class="tube ">parallel</span> <span class="tube ">sequential</span></td></tr><tr class="grp"><td colspan="7">Mark every well <em>— one plate of reactions either way; the route decides the plate format, the reagent and how deeply each well must be read</em></td></tr><tr><td>6</td><td><b>Compress</b></td><td>2 µL of each 60 µL well</td><td>—</td><td>—</td><td>one 1536-well plate out of four picked plates</td><td><span class="tube ">new vessel</span> <span class="tube ">sequential</span></td></tr><tr><td>7</td><td><b>Lyse</b></td><td>the compressed plate, foil-sealed and vacuum-bagged</td><td>—</td><td>98 °C for 30 min, then cool</td><td>lysate, in the same well it will be marked in</td><td><span class="tube same">same tube</span> <span class="tube ">parallel</span></td></tr><tr><td>8</td><td><b>Mark</b> <span class='in'>barcode ligation route</span></td><td>the lysate as template, plus one barcode from each of the four kit groups, chosen by the well's own address, to 3.5 µL<div class="ann" style="font-size:6.8px"><span class="bases"><span class="s oh">AGGA</span><span class="s bc">barcode 1</span><span class="s oh">GTTC</span><span class="s bc">barcode 2</span><span class="s oh">CCTT</span><span class="s bc">barcode 3</span><span class="s oh">TCAG</span><span class="s bc">barcode 4</span><span class="s oh">TTCC</span></span><span class="labs"><span class="lab" style="width:4ch"><span class="cl" style="max-width:13ch"><i>AGGA</i></span></span><span class="gap" style="width:9ch"></span><span class="lab" style="width:4ch"><span class="cl" style="max-width:13ch"><i>GTTC</i></span></span><span class="gap" style="width:9ch"></span><span class="lab" style="width:4ch"><span class="cl" style="max-width:13ch"><i>CCTT</i></span></span><span class="gap" style="width:9ch"></span><span class="lab" style="width:4ch"><span class="cl" style="max-width:13ch"><i>TCAG</i></span></span><span class="gap" style="width:9ch"></span><span class="lab" style="width:4ch"><span class="cl" style="max-width:14ch"><i>TTCC</i></span></span></span><span class="labs"><span class="gap" style="width:4ch"></span><span class="lab" style="width:9ch"><span class="cl" style="max-width:13ch"><i>kit group 1</i></span></span><span class="gap" style="width:4ch"></span><span class="lab" style="width:9ch"><span class="cl" style="max-width:13ch"><i>kit group 2</i></span></span><span class="gap" style="width:4ch"></span><span class="lab" style="width:9ch"><span class="cl" style="max-width:13ch"><i>kit group 3</i></span></span><span class="gap" style="width:4ch"></span><span class="lab" style="width:9ch"><span class="cl" style="max-width:23ch"><i>kit group 4</i></span></span><span class="gap" style="width:4ch"></span></span></div></td><td><b>BsaI</b> + T4 ligase, in lysate</td><td>30 cycles of 37 °C for 60 s against 16 °C for 60 s, then 60 °C for 5 min. It is a Golden Gate, so it cycles like one</td><td>one closed circle a well, carrying the design and all four barcodes. No transformation: a barcoded molecule never grows</td><td><span class="tube same">same tube</span> <span class="tube ">parallel</span></td></tr><tr><td>9</td><td><b>Mark</b> <span class='in'>index PCR route</span></td><td>1 µL of each picked well, 7 µL master mix, 2 µL of the pair the address names</td><td>polymerase, one barcoded pair a well</td><td>35 cycles: 10 touching down 68 → 63.5 °C, then 25 at 68 °C</td><td>one barcoded amplicon a well</td><td><span class="tube ">new vessel</span> <span class="tube ">parallel</span></td></tr><tr class="grp"><td colspan="7">Read it <em>— the wells stop being separate here</em></td></tr><tr><td>10</td><td><b>Pool and amplify</b></td><td>the whole plate, pooled and cleaned up over two columns</td><td>polymerase, the kit's three flanking pairs run separately</td><td>10 cycles, high fidelity</td><td>three amplicons, each entering the circle at a different rotation so all four barcodes stay on</td><td><span class="tube ">new vessel</span> <span class="tube ">parallel</span></td></tr><tr><td>11</td><td><b>Sequence</b></td><td>200 fmol of the pooled amplicons</td><td>—</td><td>one nanopore flow cell, which carries 24 plates of address space</td><td>reads, each naming its own well</td><td><span class="tube ">new vessel</span></td></tr><tr><td>12</td><td><b>Call</b></td><td>the reads</td><td>—</td><td>—</td><td>a consensus a well, compared base for base with that well's design</td><td><span class="tube calc">computational</span></td></tr></table><div class="legend"><span class="tube same">same tube</span> same tube or well · <span class="tube ">new vessel</span> a different one · <span class="tube calc">computational</span> no bench step</div></div></div><div class="card "><h2>One synthesised oligo, element by element<em>5′ → 3′ as it is ordered</em></h2><div class="lede">What you order from the vendor. The three <b>named primer sites</b> are drawn as boxes, not as runs of N: each is one sequence out of a fixed set someone already holds. Only the filler is genuinely random, and even that is seeded so the same build reproduces it.</div><div class="ann" style="font-size:8.4px"><span class="bases"><span class="s pr">[     P1 site      ]</span><span class="s bsm">CGTCTC</span>A<span class="s oh">AGGA</span><span class="s cds">─── cargo fragment ───</span><span class="s oh">TTCC</span>T<span class="s bsm">GAGACG</span><span class="s stuff">NNNNNNNNNNNN</span><span class="s pr">[P2 site, rev comp ]</span><span class="s pr">[P3 site, rev comp ]</span></span><span class="labs"><span class="lab" style="width:20ch"><span class="cl" style="max-width:27ch"><i>P1 forward, 1 of 35</i></span></span><span class="gap" style="width:6ch"></span><span class="gap" style="width:1ch"></span><span class="lab" style="width:4ch"><span class="cl" style="max-width:26ch"><i>entry</i></span></span><span class="gap" style="width:22ch"></span><span class="lab" style="width:4ch"><span class="cl" style="max-width:11ch"><i>scar</i></span></span><span class="gap" style="width:1ch"></span><span class="gap" style="width:6ch"></span><span class="lab" style="width:12ch"><span class="cl" style="max-width:32ch"><i>filler, random but seeded</i></span></span><span class="gap" style="width:20ch"></span><span class="lab" style="width:20ch"><span class="cl" style="max-width:30ch"><i>P3 outer, 1 of 34</i></span></span></span><span class="labs"><span class="gap" style="width:20ch"></span><span class="lab" style="width:6ch"><span class="cl" style="max-width:11ch"><i>BsmBI ▸</i></span></span><span class="gap" style="width:1ch"></span><span class="gap" style="width:4ch"></span><span class="lab" style="width:22ch"><span class="cl" style="max-width:27ch"><i>span ≤ length − 74 nt</i></span></span><span class="gap" style="width:4ch"></span><span class="gap" style="width:1ch"></span><span class="lab" style="width:6ch"><span class="cl" style="max-width:18ch"><i>◂ BsmBI</i></span></span><span class="gap" style="width:12ch"></span><span class="lab" style="width:20ch"><span class="cl" style="max-width:50ch"><i>P2 reverse, 1 of 96</i></span></span><span class="gap" style="width:20ch"></span></span></div></div><div style="display:grid;grid-template-columns:1.42fr 1.36fr 0.74fr;gap:2.4mm"><div class="card "><h2>The DMX entry vector, at base level</h2><div class="lede">Where the cargo lands. The vector carries two nested pairs of sites: BsmBI brings the cargo in, and the BsaI pair outboard of it releases that cargo again later, for iGGA.</div><div class="kv"><b>5′ side</b><div><div class="ann" style="font-size:7.4px"><span class="bases">CTAG<span class="s blunt">GTTTAAAC</span>AAATAAT<span class="s cds">TTTGTTTAACTTTAAGAAGGAGA</span>TATACAT<span class="s cds">ATG</span>G<span class="s bsa">GGTCTC</span>A<span class="s oh">AGGA</span>G<span class="s bsm">GAGACG</span>GAAA</span><span class="labs"><span class="gap" style="width:4ch"></span><span class="lab" style="width:8ch"><span class="cl" style="max-width:45ch"><i>PmeI</i></span></span><span class="gap" style="width:7ch"></span><span class="gap" style="width:23ch"></span><span class="gap" style="width:7ch"></span><span class="lab" style="width:3ch"><span class="cl" style="max-width:11ch"><i>start codon</i></span></span><span class="gap" style="width:1ch"></span><span class="gap" style="width:6ch"></span><span class="gap" style="width:1ch"></span><span class="lab" style="width:4ch"><span class="cl" style="max-width:25ch"><i>entry</i></span></span><span class="gap" style="width:1ch"></span><span class="gap" style="width:6ch"></span><span class="gap" style="width:4ch"></span></span><span class="labs"><span class="gap" style="width:4ch"></span><span class="gap" style="width:8ch"></span><span class="gap" style="width:7ch"></span><span class="lab" style="width:23ch"><span class="cl" style="max-width:34ch"><i>ribosome binding site</i></span></span><span class="gap" style="width:7ch"></span><span class="gap" style="width:3ch"></span><span class="gap" style="width:1ch"></span><span class="lab" style="width:6ch"><span class="cl" style="max-width:12ch"><i>BsaI ▸</i></span></span><span class="gap" style="width:1ch"></span><span class="gap" style="width:4ch"></span><span class="gap" style="width:1ch"></span><span class="lab" style="width:6ch"><span class="cl" style="max-width:20ch"><i>◂ BsmBI</i></span></span><span class="gap" style="width:4ch"></span></span></div></div></div><div class="kv"><b>ccdB</b><div><div class="seq" style="font-size:8.2px"><span class="s kill">ccdB — counter-selection, with SrfI inside it</span></div><div class="note">It leaves with the cassette, so an empty vector never reaches a colony.</div></div></div><div class="kv"><b>3′ side</b><div><div class="ann" style="font-size:7.4px"><span class="bases">GAAC<span class="s bsm">CGTCTC</span>G<span class="s oh">TTCC</span>G<span class="s bsa">GAGACC</span><span class="s cds">ACCACCACCACCACCAC</span>TGGTA<span class="s blunt">GTTTAAAC</span>ATGA</span><span class="labs"><span class="gap" style="width:4ch"></span><span class="lab" style="width:6ch"><span class="cl" style="max-width:12ch"><i>BsmBI ▸</i></span></span><span class="gap" style="width:1ch"></span><span class="gap" style="width:4ch"></span><span class="gap" style="width:1ch"></span><span class="lab" style="width:6ch"><span class="cl" style="max-width:28ch"><i>◂ BsaI</i></span></span><span class="gap" style="width:17ch"></span><span class="gap" style="width:5ch"></span><span class="lab" style="width:8ch"><span class="cl" style="max-width:22ch"><i>PmeI</i></span></span><span class="gap" style="width:4ch"></span></span><span class="labs"><span class="gap" style="width:4ch"></span><span class="gap" style="width:6ch"></span><span class="gap" style="width:1ch"></span><span class="lab" style="width:4ch"><span class="cl" style="max-width:11ch"><i>scar</i></span></span><span class="gap" style="width:1ch"></span><span class="gap" style="width:6ch"></span><span class="lab" style="width:17ch"><span class="cl" style="max-width:44ch"><i>6×His</i></span></span><span class="gap" style="width:5ch"></span><span class="gap" style="width:8ch"></span><span class="gap" style="width:4ch"></span></span></div></div></div><div class="note"><b>Two nested pairs, and two blunt sites outside them.</b> <b>BsmBI</b> opens the vector for the cargo and leaves with ccdB, so it is gone from the clone. <b>BsaI</b> survives into the clone: that is what later barcodes it, or releases it as an iGGA donor. <b>PmeI</b> sits outboard of each BsaI, so releasing a part also shreds the backbone that carried it. 5,789 bp, KanR.</div></div><div class="card "><h2>The two marking routes</h2><div class="lede">Two ways to stamp a well’s address onto its DNA. Pick one per run.</div><table><tr><th>Marking route</th><th>How a well is marked</th><th>Address space</th><th>Called at</th><th>Warn band</th><th>What it costs</th></tr><tr><td><b>Barcode ligation</b></td><td>1536-well plate, 4 barcodes ligated by BsaI in lysate</td><td class="mono">24 × 24 × 24 wells, × 24 plates = 331,776</td><td>called above 150 reads</td><td>no warn band</td><td>fixed cost, paid once whatever the library&#x27;s size</td></tr><tr><td><b>Index PCR</b></td><td>96-well index plate, one barcoded primer pair amplifies the well</td><td class="mono">96 wells × 96 plates = 9,216</td><td>called above 20 reads</td><td>warns 10 to 20</td><td>one barcoded primer pair a well, so the oligo set grows with the plate format</td></tr></table><div class="note"><b>The two floors are not a pair on one scale.</b> Both were read on the same kit and flow cell. 150 is a consensus-calling parameter, counted on filtered reads after a 10-cycle amplification of a pooled plate; 20 is a line on a human QC checklist, counted as alignments from a 35-cycle reaction in each well, and its lower mark is simulated. Nothing says how 150 was arrived at.</div></div><div class="card "><h2>Choosing the oligo length</h2><div class="lede">What you can fit in one oligo, and therefore how many pieces a gene has to be split into.</div><div class="warn"><b>Usable span = your oligo length − 74 nt.</b> The 74 nt of overhead is fixed: three 20 nt primer sites, plus two BsmBI sites with their one-base spacer. The span has to carry the cargo fragment <i>and</i> its four-base overhang at each end.</div><div class="note"><b>Pick the length from the vendor’s product, not from habit.</b> An oligo pool runs 20–350 nt and is single-stranded, so 350 nt is a ceiling, not a target. Order a pool at one length: nobody publishes a length-spread rule for single-stranded pools, so mixing lengths in one pool has no sourced guidance behind it.</div></div></div></div><div class="pf"><div><b>Sources</b> Qian et al. 2026 Nat. Commun. 17:9945 · Long et al. 2025 ACS Synth. Biol. 14:230 (LevSeq) · Addgene 247434 (DMX0001) · the three-primer scheme is unpublished, held as one diagram quoted with permission</div><div class="r"></div></div></div></body></html>

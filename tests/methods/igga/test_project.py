@@ -18,6 +18,7 @@ WRITTEN = {
     "positions": ["N", "DBD", "C"],
     "parts": "parts.fasta",
     "vector": "vector.dna",
+    "entry_vector": "entry-vector.dna",
     "host": "human",
     "oligo_length": 350,
     "batch_size": 96,
@@ -29,6 +30,7 @@ def write(directory: Path, **changes) -> Path:
     """Write a `project.json` and the files it names, with any key replaced."""
     (directory / "parts.fasta").write_text(">N_a\nMKTAEK\n")
     (directory / "vector.dna").write_text("not read here")
+    (directory / "entry-vector.dna").write_text("not read here")
     (directory / "primers.tsv").write_text("not read here")
     path = directory / "project.json"
     path.write_text(json.dumps({**WRITTEN, **changes}), encoding="utf-8")
@@ -42,6 +44,7 @@ def test_the_ap1_build_reads_as_what_the_demo_plans():
     assert made.positions == ("N", "DBD", "C")
     assert made.parts.name == "parts.fasta"
     assert made.vector.is_file()
+    assert made.entry_vector.is_file()
     assert (made.host, made.completeness, made.seed) == ("human", 0.99, 0)
     assert (made.oligo_length, made.batch_size) == (350, 96)
     assert (made.barcode.length, made.barcode.min_distance) == (11, 3)
@@ -55,6 +58,7 @@ def test_a_path_is_resolved_against_the_project_file(tmp_path):
 
     assert made.parts == tmp_path / "parts.fasta"
     assert made.vector == tmp_path / "vector.dna"
+    assert made.entry_vector == tmp_path / "entry-vector.dna"
 
 
 def test_the_method_s_defaults_stand_where_a_build_states_nothing(tmp_path):
@@ -118,8 +122,8 @@ def test_a_missing_key_is_refused_naming_it(tmp_path):
 
     with pytest.raises(
         ValueError,
-        match=r"^a build is missing batch_size, completeness, host, oligo_length, parts, "
-        r"positions, vector$",
+        match=r"^a build is missing batch_size, completeness, entry_vector, host, "
+        r"oligo_length, parts, positions, vector$",
     ):
         read_build(path)
 
@@ -179,6 +183,7 @@ def test_a_build_made_in_code_is_checked_the_same_way(tmp_path):
             positions=("N",),
             parts=tmp_path / "parts.fasta",
             vector=tmp_path / "vector.dna",
+            entry_vector=tmp_path / "entry-vector.dna",
             host="human",
             oligo_length=350,
             batch_size=96,

@@ -3,13 +3,14 @@
 
     pixi run examples-check
 
-Each file under `docs/examples/` is what the command printed on the page that links it writes.
-Nothing else holds that promise, so the code can move and the committed bytes stay behind. This
-regenerates each example into a temporary directory and compares the bytes, reporting every
-difference rather than the first.
+Each file under `docs/examples/` is what the command printed on the page that links it writes,
+and each page under `docs/cheatsheet/` is what its builder writes. Nothing else holds that
+promise, so the code can move and the committed bytes stay behind. This regenerates each one
+into a temporary directory and compares the bytes, reporting every difference rather than the
+first.
 
 A red run is fixed by running the example's own command and committing what it writes. The
-check never writes into `docs/examples/`.
+check never writes into the directory it is checking.
 
 The generators are named below rather than discovered. Four of them are scripts rather than
 documented commands, and another writes files that `tests/methods/igga/test_gate.py` reads as
@@ -71,7 +72,8 @@ class Generator:
     commands: tuple[str, ...]
     #: What the commands write, named from `directory`.
     writes: tuple[str, ...]
-    #: What they read from `docs/examples/`, named from the repository root.
+    #: What they read, named from the repository root. One that another generator writes is
+    #: what makes this one wait for it, which is the ordering rule below.
     reads: tuple[str, ...] = ()
 
 
@@ -95,10 +97,13 @@ GENERATORS: tuple[Generator, ...] = (
         ),
     ),
     Generator(
-        what="the iGGA destination",
+        what="the iGGA destination, the DMX entry vector and its orderable region",
         directory=REPO / AP1,
-        commands=(f"python scripts/build_dmx_vector.py --out {OUT}/vector.gb",),
-        writes=("vector.gb",),
+        commands=(
+            f"python scripts/build_dmx_vector.py --out {OUT}/vector.gb "
+            f"--entry-out {OUT}/entry-vector.gb --region-out {OUT}/entry-region.gb",
+        ),
+        writes=("entry-region.gb", "entry-vector.gb", "vector.gb"),
     ),
     Generator(
         what="the domesticated working vector and its protocol",
@@ -119,6 +124,7 @@ GENERATORS: tuple[Generator, ...] = (
         ),
         reads=(
             f"{AP1}/carrier.gb",
+            f"{AP1}/entry-vector.gb",
             f"{AP1}/parts.fasta",
             f"{AP1}/prices.csv",
             f"{AP1}/primers.tsv",
@@ -128,8 +134,9 @@ GENERATORS: tuple[Generator, ...] = (
         ),
         writes=(
             "barcodes.tsv",
-            "block-vector-1.dna",
             "changes.tsv",
+            "destination.dna",
+            "entry-vector.dna",
             "library-read-primers.tsv",
             "oligo.dna",
             "parts.tsv",
@@ -144,7 +151,8 @@ GENERATORS: tuple[Generator, ...] = (
             "protocol/05-cargo-validation-index-pcr.html",
             "protocol/06-library-assembly-in-rounds.html",
             "protocol/07-final-cargo-ligation.html",
-            "protocol/block-vector-1-map.html",
+            "protocol/destination-map.html",
+            "protocol/entry-vector-map.html",
             "protocol/index.html",
             "protocol/oligo-map.html",
             "protocol/product-map.html",
@@ -264,6 +272,17 @@ GENERATORS: tuple[Generator, ...] = (
         ),
         reads=(f"{PUC19}/product.dna",),
         writes=("product-insert.pdf", "product-map.html", "puc19-map.pdf"),
+    ),
+    Generator(
+        what="the three bench cheatsheet pages",
+        directory=REPO / "docs/cheatsheet",
+        commands=(f"python scripts/build_cheatsheets.py --out {OUT}",),
+        reads=(
+            f"{AP1}/entry-vector.gb",
+            "src/mbio/data/enzymes.json",
+            "src/mbio/data/ligation_fidelity.json",
+        ),
+        writes=("dmx.html", "golden-gate.html", "igga.html"),
     ),
     Generator(
         what="the pUC19-GFP consensus, and the verification page it makes",

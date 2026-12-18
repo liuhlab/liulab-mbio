@@ -171,8 +171,9 @@ def _order_step(run: Run) -> Step:
         ),
         expected=(
             f"{len(run.parts)} blocks, {min(lengths)} to {max(lengths)} bp.",
-            "Each block reads: 5' external stuffer, coding bases, internal stuffer, barcode, "
-            "3' external stuffer.",
+            "Each block reads: the overhang its part enters on, coding bases, internal "
+            "stuffer, barcode, cloning scar. The external stuffers either side of it come from "
+            "the DMX entry vector and are not ordered.",
         ),
         notes=(
             f"{sheet} carries each block's barcode on its own row, so the sheet you order from "
@@ -182,7 +183,8 @@ def _order_step(run: Run) -> Step:
             Troubleshooting(
                 "The vendor cannot synthesise a block",
                 "It is usually a repeat or a GC run in the coding bases. Plan again with another "
-                "codon usage table; the stuffers and the overhangs are fixed by the scheme.",
+                "codon usage table; the internal stuffer and the overhangs are fixed by the "
+                "scheme.",
             ),
         ),
     )

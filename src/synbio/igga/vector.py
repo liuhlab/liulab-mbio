@@ -18,6 +18,7 @@ rather than trusting a new file. Coordinates are the model's, and a cassette acr
 ends past the record's length.
 """
 
+import dataclasses
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -129,8 +130,9 @@ def donor_cassette(scheme: Scheme = IGGA) -> Cassette:
     Nothing is barred outside it, because this is the one tube that keeps nothing outside it: the
     backbone is what the digest throws away. The releasing cuts lie outboard of the cassette, and
     so does the blunt chopper aimed at the backbone they leave. A third releasing site is caught
-    where it does harm, by the gate counting the cuts in the tube, and where a chopper may sit is
-    `synbio.igga.gate.check_dmx_vector`'s question.
+    where it does harm and nowhere else: the gate reads what the digest frees, so a cut inside the
+    cargo fails and one in the discarded backbone is free. Where a chopper may sit is
+    `synbio.igga.gate.check_entry_vector`'s question.
 
     The sites that excise this cassette lie in the backbone and not in the cassette, so a backbone
     carrying none cannot be made a donor by putting one in.
@@ -141,6 +143,44 @@ def donor_cassette(scheme: Scheme = IGGA) -> Cassette:
         (),
         "the digest that releases a part from its donor",
     )
+
+
+def entry_cassette(scheme: Scheme = IGGA) -> Cassette:
+    """Return the cassette a DMX entry vector gives up when a cargo enters it.
+
+    The method's two external stuffers are the arms of that cassette — the 5' one reads
+    blunt site, external site, entry overhang, and the 3' one reads the same backwards from the
+    cloning scar — and between them sit the entry enzyme's two sites, facing inward, around the
+    counter-selection they leave with. So the piece this gives up is the one `CCDB` kills a well
+    for, and what stays behind is the external stuffers a part is no longer synthesised with.
+
+    Barred outside it is the entry enzyme alone: that is the one enzyme acting in the tube a
+    cargo enters by. The external enzyme and its blunt chopper act when a round releases the
+    loaded vector, and their sites are the arms, inside this cassette on purpose.
+
+    Raises
+    ------
+    ValueError
+        If the entry enzyme does not read exactly the two sites that give the cassette up.
+    """
+    entry = scheme.entry
+    reach = ("TA" * entry.top_cut)[: entry.top_cut - len(entry.site)]
+    bases = (
+        scheme.external_stuffer_5
+        + reach
+        + reverse_complement(entry.site)
+        + CCDB
+        + entry.site
+        + reach
+        + scheme.external_stuffer_3
+    )
+    read = find_sites(SequenceRecord(bases), entry)
+    if len(read) != len(INTERFACE_OVERHANGS["cargo"]):
+        raise ValueError(
+            f"{entry.name} reads {len(read)} site(s) in this entry cassette, where the two that "
+            "admit a cargo are all it may read: name another entry enzyme"
+        )
+    return Cassette(bases, entry, (entry,), "the digest that admits a cargo to a DMX entry vector")
 
 
 def ccdb_cassette(
@@ -269,10 +309,54 @@ def destination_vector(
     return Destination(edited, made, report)
 
 
+def loaded_donor(
+    entry: Destination, cargo: str, scheme: Scheme = IGGA, *, name: str = ""
+) -> SequenceRecord:
+    """Return a DMX entry vector with `cargo` where the cassette it gives up was: one donor.
+
+    This is what the bench hands a round: a validated part sitting on the vector it entered, the
+    external enzyme's sites and a blunt site outboard of each still in the backbone around it. A
+    round releases the part from this, never from the ordered DNA, which carries no site of its
+    own since the vector spells the external stuffers.
+
+    The counter-selection the entry cassette carried leaves with the enzyme's sites when a cargo
+    goes in, so a loaded vector cannot be opened that way again.
+
+    `cargo` is the whole of the ordered DNA, both of its overhangs included, and the vector
+    spells the second of them too: a fragment's right overhang is counted with the piece that
+    follows it, so the bases go in once and the molecule is as long as the two ends make it.
+
+    Parameters
+    ----------
+    entry
+        The entry vector, as `destination_vector` took it with `entry_cassette`.
+    cargo
+        The part as it was ordered: the entry overhang through the cloning scar.
+    scheme
+        The method the cargo was designed under, which says what that scar is.
+    name
+        What to call the result; the vector's own name where none is given.
+
+    Raises
+    ------
+    ValueError
+        If the cargo does not end on the overhang the cassette leaves there.
+    """
+    tail = scheme.scar_overhang
+    if tail and not cargo.endswith(tail):
+        raise ValueError(
+            f"this cargo ends {cargo[-len(tail) :]!r} where the vector is cut on {tail!r}: a "
+            "block ends on the overhang it closes the circle by"
+        )
+    bases = cargo[: len(cargo) - len(tail)]
+    record, _ = replace(entry.record, entry.stuffer.start, entry.stuffer.end, bases)
+    return dataclasses.replace(record, name=name or entry.record.name)
+
+
 def entry_destination(destination: Destination, scheme: Scheme) -> Destination:
     """Return `destination` respelt so the piece it gives up enters on `scheme`'s entry overhang.
 
-    Every position enters on the scheme's one entry overhang, so one block vector serves a whole
+    Every position enters on the scheme's one entry overhang, so one entry vector serves a whole
     build; a vector held by hand may still spell another overhang there, and this respells it.
     Those bases lie between the two cuts, not in the sites that make them, so the enzyme still
     opens the vector there. Four new bases can still spell a site the backbone did not read

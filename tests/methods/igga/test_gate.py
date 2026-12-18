@@ -23,12 +23,14 @@ from mbio.enzymes import Enzyme, get_enzyme
 from mbio.io import read_record
 from mbio.ligase import LigaseProfile
 from mbio.sequence import Segment, SequenceRecord, reverse_complement
-from mbio.sites import CutSite, released
+from mbio.sites import CutSite, find_sites, released
 from synbio import dmx
+from synbio.igga.bench import choppers
 from synbio.igga.gate import (
     WELL_PRIMERS,
     Verdict,
     check_dmx_vector,
+    check_entry_vector,
     check_library,
     check_reaction,
     final_assembly_reactions,
@@ -36,16 +38,21 @@ from synbio.igga.gate import (
 )
 from synbio.igga.method import IGGA
 from synbio.igga.project import read_build
-from synbio.igga.vector import Cassette
+from synbio.igga.vector import Cassette, destination_vector, entry_cassette, loaded_donor
 
 DEMO = Path(__file__).parents[3] / "docs" / "examples" / "ap1-library"
 
-#: Where a break is cut into a block: inside the coding bases, past the 29-base 5' external
-#: stuffer and well short of the internal stuffer every block ends with.
-INSIDE_CODING = 100
+#: Where a break is cut into a donor's cargo, counted from the cargo's own first base: inside the
+#: coding bases of every part the demo designs, past the entry overhang each begins on and short
+#: of the internal stuffer each ends with.
+INSIDE_CODING = 20
 
 #: BsmBI's recognition site, which is the one no block may spell anywhere.
 BSMBI = "CGTCTC"
+
+#: The overhang the parent DMX0001's third BsaI site leaves, measured on the deposited map. It is
+#: neither overhang a part carries, nor the reverse complement of either.
+STRAY_OVERHANG = "ACCG"
 
 #: Bases spelling no site of the method's enzymes, laid round the DMX vector's cassette.
 FILLER = "ACGATCGTTA" * 20
@@ -58,10 +65,17 @@ def build():
 
 @pytest.fixture(scope="module")
 def blocks():
+    """Each ordered block on the DMX entry vector, which is the molecule a round releases.
+
+    The sheet holds the cargo alone; the sites that free it are the vector's.
+    """
+    entry = destination_vector(
+        read_record(DEMO / "entry-vector.gb"), IGGA, cassette=entry_cassette(IGGA)
+    )
     found = defaultdict(list)
     with (DEMO / "parts.tsv").open(encoding="utf-8") as sheet:
         for row in csv.DictReader(sheet, delimiter="\t"):
-            found[row["position"]].append(SequenceRecord(row["sequence"], name=row["name"]))
+            found[row["position"]].append(loaded_donor(entry, row["sequence"], name=row["name"]))
     return dict(found)
 
 
@@ -85,12 +99,19 @@ def products():
 
 
 @pytest.fixture(scope="module")
-def judge(build, destination, blocks, barcodes, products):
+def entry():
+    """The DMX entry vector the build names, as the plan hands it over: unloaded, as it is held."""
+    return read_record(DEMO / "entry-vector.gb")
+
+
+@pytest.fixture(scope="module")
+def judge(build, destination, entry, blocks, barcodes, products):
     """Judge the AP-1 design, with whatever part of it a test swapped out."""
 
     def run(**changed) -> Verdict:
         given = {
             "destination": destination,
+            "entry": entry,
             "blocks": blocks,
             "barcodes": barcodes,
             "products": products,
@@ -109,8 +130,30 @@ def good(judge) -> Verdict:
 def _swap(blocks, position, index, sequence):
     """Return the blocks with one of them replaced."""
     changed = {name: list(found) for name, found in blocks.items()}
-    changed[position][index] = SequenceRecord(sequence, name=f"broken {position}")
+    changed[position][index] = SequenceRecord(
+        sequence, topology="circular", name=f"broken {position}"
+    )
     return changed
+
+
+def _broken(donor, at, bases, *, cut=0):
+    """That donor's sequence with `bases` written into its cargo `at` bases in.
+
+    `cut` bases are dropped there instead of overwritten, which is how a frame is broken. The
+    offset is counted from the cargo's own first base, the backbone around it being no part of
+    what a block is judged on.
+    """
+    start = _cargo_at(donor) + at
+    one = str(donor.sequence)
+    return one[:start] + bases + one[start + len(bases) + cut :]
+
+
+def _cargo_at(donor):
+    """Where the cargo begins in a donor: the first base of the piece BsaI frees from it."""
+    piece = next(
+        one for one in released(donor, IGGA.external) if one.right_overhang == IGGA.cloning_scar
+    )
+    return piece.start
 
 
 def _codes(barcodes, position, index, code):
@@ -118,6 +161,28 @@ def _codes(barcodes, position, index, code):
     changed = {name: list(found) for name, found in barcodes.items()}
     changed[position][index] = code
     return changed
+
+
+def _entry_vector(broken=""):
+    """An entry-shaped vector: the method's own entry cassette, read by the well primers.
+
+    The arms are the same two external stuffers a destination's cassette is flanked by, so what
+    tells the two apart is only what lies between them.
+    """
+    forward, reverse = WELL_PRIMERS
+    return SequenceRecord(
+        FILLER
+        + forward[:10]
+        + broken
+        + forward[10:]
+        + FILLER[:20]
+        + entry_cassette(IGGA).bases
+        + FILLER[:20]
+        + reverse_complement(reverse)
+        + FILLER,
+        topology="circular",
+        name="entry",
+    )
 
 
 def _dmx_vector(broken=""):
@@ -165,6 +230,8 @@ def test_the_gate_judges_every_molecule_of_the_design(good, build):
         "cargo frame",
         "well primers",
         "blunt sites",
+        "entry cassette",
+        "donor release",
         "barcode chain",
         "barcode spacing",
         "barcode reading",
@@ -238,15 +305,23 @@ def test_the_chain_is_two_digests_and_a_ligation_a_round(build, destination, blo
 
 
 def test_the_gate_hands_back_the_findings_behind_its_checks(good):
-    assert good.findings == ()
+    """A clean design draws no failure, and what it does point at is the cassette it read.
+
+    The two principles read off the entry vector's own digest hand back the span they read, so a
+    map can draw the cassette the molecule was judged on. Its coordinates are the digest's, taken
+    from the shipped record.
+    """
+    cassette = Segment(370, 800)
+
+    assert not good.failures
+    assert good.findings == (cassette, cassette)
 
 
 # The known-bad half: one rule at a time.
 
 
 def test_a_bsmbi_site_in_a_designed_coding_region_is_caught(judge, blocks):
-    one = str(blocks["N"][0].sequence)
-    broken = one[:INSIDE_CODING] + BSMBI + one[INSIDE_CODING + len(BSMBI) :]
+    broken = _broken(blocks["N"][0], INSIDE_CODING, BSMBI)
     verdict = judge(blocks=_swap(blocks, "N", 0, broken))
     assert verdict.status == "fail"
     failed = verdict["cargo sites"]
@@ -256,8 +331,8 @@ def test_a_bsmbi_site_in_a_designed_coding_region_is_caught(judge, blocks):
 
 
 def test_a_fragment_out_of_frame_is_caught(judge, blocks):
-    one = str(blocks["N"][0].sequence)
-    verdict = judge(blocks=_swap(blocks, "N", 0, one[:INSIDE_CODING] + one[INSIDE_CODING + 1 :]))
+    broken = _broken(blocks["N"][0], INSIDE_CODING, "", cut=1)
+    verdict = judge(blocks=_swap(blocks, "N", 0, broken))
     assert verdict.status == "fail"
     failed = verdict["cargo frame"]
     assert failed.status == "fail"
@@ -266,8 +341,8 @@ def test_a_fragment_out_of_frame_is_caught(judge, blocks):
 
 
 def test_a_capping_block_one_base_short_is_caught(judge, blocks):
-    one = str(blocks["C"][0].sequence)
-    verdict = judge(blocks=_swap(blocks, "C", 0, one[:INSIDE_CODING] + one[INSIDE_CODING + 1 :]))
+    broken = _broken(blocks["C"][0], INSIDE_CODING, "", cut=1)
+    verdict = judge(blocks=_swap(blocks, "C", 0, broken))
     assert verdict.status == "fail"
     failed = next(
         judged
@@ -324,6 +399,30 @@ def test_a_destination_the_round_cannot_open_cleanly_is_caught(judge, destinatio
     )
 
 
+def test_a_destination_that_cannot_receive_the_part_fails_the_ligation(judge, destination):
+    """The scar overhang is moved off the destination, its recognition site left where it was.
+
+    The cut count is still two, so `destination opens` passes and nothing else looks at the
+    molecule that has to receive the part. The tube is what says so: the donor's digest is the
+    external enzyme with the blunt chopper beside it, which leaves the cargo the only piece with
+    overhangs at both ends, so a third end in the ligation can only be the destination's own.
+    """
+    scar = next(
+        one for one in find_sites(destination, IGGA.internal) if one.overhang == IGGA.scar_overhang
+    )
+    at = min(scar.top_cut, scar.bottom_cut)
+    bases = str(destination.sequence)
+    moved = bases[:at] + "GGTT" + bases[at + len(IGGA.scar_overhang) :]
+    broken = SequenceRecord(moved, topology="circular", name="moved scar")
+    verdict = judge(destination=broken)
+
+    assert len(find_sites(broken, IGGA.internal)) == 2
+    assert verdict["destination opens"].status == "pass"
+    failed = verdict["ends distinguishable"]
+    assert failed.status == "fail"
+    assert "AGGA, GGTT, TTCC" in failed.check.detail
+
+
 # The DMX vector, which the validating experiment amplifies a well of.
 
 
@@ -333,7 +432,7 @@ def test_a_blunt_site_between_a_releasing_site_and_the_primer_is_where_it_belong
     bases = str(vector.sequence)
     forward = WELL_PRIMERS[0]
     clear = f"{bases.index(forward) + len(forward) + 1} .. {bases.index('GGTCTC')}"
-    judged, _ = check_dmx_vector(vector, build=build)
+    (judged,) = check_dmx_vector(vector, build=build)
     assert judged.status == "pass"
     assert "GCCCGGGC" in bases
     assert judged.check.value == bases.count("GTTTAAAC")
@@ -345,7 +444,7 @@ def test_a_blunt_site_inside_a_primers_footprint_is_caught(build):
     bases = str(vector.sequence)
     reads = WELL_PRIMERS[0][10:]
     clear = bases.index(reads) + len(reads) + 1
-    judged, _ = check_dmx_vector(vector, build=build)
+    (judged,) = check_dmx_vector(vector, build=build)
     assert judged.status == "fail"
     assert f"PmeI at {bases.index('GTTTAAAC') + 1} .." in judged.check.detail
     assert f"outside {clear} .." in judged.check.detail
@@ -356,49 +455,87 @@ def test_a_blunt_site_inside_a_primers_footprint_is_caught(build):
 
 def test_a_vector_a_primer_no_longer_reads_says_so_rather_than_passing(build):
     bases = str(_dmx_vector().sequence).replace(WELL_PRIMERS[0], FILLER[: len(WELL_PRIMERS[0])])
-    judged, _ = check_dmx_vector(
+    (judged,) = check_dmx_vector(
         SequenceRecord(bases, topology="circular", name="unread"), build=build
     )
     assert judged.status == "fail"
     assert "binds it in 0 places" in judged.check.detail
 
 
-def test_a_vector_releasing_the_kits_pair_is_one_barcode_ligation_can_mark(build):
-    """The chain's head at one end and its close at the other: what the kit needs to shut."""
-    _, chain = check_dmx_vector(_dmx_vector(), build=build)
+def test_an_entry_vector_is_judged_on_the_principles_and_a_destination_is_not_one(build):
+    """The four the method asks of one, and the molecule they tell apart.
+
+    A destination carries an internal stuffer where an entry vector carries the entry pair and
+    the counter-selection, so the enzyme a cargo enters by reads nothing in it. One word for the
+    two is what let a donor be read as a destination.
+    """
+    entry = _entry_vector()
+    judged = check_entry_vector(entry)
+    assert [one.name for one in judged] == [
+        "entry cassette",
+        "donor release",
+        "barcode chain",
+        "blunt sites",
+    ]
+    assert {one.status for one in judged} == {"pass"}
+
+    refused = check_entry_vector(_dmx_vector(), where="the destination")
+    (named,) = [one for one in refused if one.name == "entry cassette"]
+    assert named.status == "fail"
+    assert f"no cassette for {IGGA.entry.name} to excise" in named.check.detail
+
+
+def test_the_barcode_chain_is_judged_on_the_donor_and_not_on_what_a_round_opens(build):
+    """Barcode ligation reads a well, and a well holds a loaded entry vector.
+
+    The design the chain shuts its circle on is what the external enzyme frees from that
+    molecule, so the entry vector is where this is asked. A destination releases its own stuffer
+    on the same pair and would answer the question for a molecule the read-back never sees.
+    """
+    (chain,) = [one for one in check_entry_vector(_entry_vector()) if one.name == "barcode chain"]
     assert chain.status == "pass"
-    assert chain.check.value == len(build.positions)
     assert (
         f"on {dmx.CHAIN[0]} and {dmx.CHAIN[-1]}, the pair the kit's barcode chain closes on"
         in chain.check.detail
     )
+    assert "barcode chain" not in [one.name for one in check_dmx_vector(_dmx_vector(), build=build)]
 
 
-def test_a_vector_releasing_another_pair_names_the_position_and_the_overhang(build):
+def test_an_entry_vector_releasing_another_pair_marks_no_design(build):
     """A design entering on an inner chain overhang is one no barcode ligation can mark."""
     inner = dmx.CHAIN[1]
     stuffer = IGGA.external_stuffer_5
-    bases = str(_dmx_vector().sequence).replace(
+    bases = str(_entry_vector().sequence).replace(
         stuffer, stuffer[: -len(IGGA.entry_overhang)] + inner
     )
-    _, chain = check_dmx_vector(
-        SequenceRecord(bases, topology="circular", name="off-chain"), build=build
-    )
+    vector = SequenceRecord(bases, topology="circular", name="off-chain")
+    (chain,) = [one for one in check_entry_vector(vector) if one.name == "barcode chain"]
     assert chain.status == "fail"
-    assert chain.check.value == 0
     assert (
         f"on {inner} and {dmx.CHAIN[-1]}, where the kit's barcode chain closes on {dmx.CHAIN[0]}"
         in chain.check.detail
     )
-    for position in build.positions:
-        assert position in chain.check.detail.split(": ")[-1]
+
+
+def test_an_entry_vector_with_no_blunt_site_beside_a_releasing_cut_is_refused():
+    """What keeps an escaped donor off the plate, now that nothing rests on a marker.
+
+    The backbone a round discards is held together by nothing else: PmeI cuts it either side of
+    the part, and a re-ligated PmeI junction spells the site again and is cut again.
+    """
+    bases = str(_entry_vector().sequence).replace("GTTTAAAC", "GTATAAAC")
+    vector = SequenceRecord(bases, topology="circular", name="blunt-free")
+    (blunt,) = [one for one in check_entry_vector(vector) if one.name == "blunt sites"]
+    assert blunt.status == "fail"
+    assert blunt.check.value == 0
+    assert "no blunt site between a BsaI site and the primer that reads a well" in (
+        blunt.check.detail
+    )
 
 
 def test_a_cargo_carrying_an_annealing_region_is_caught(judge, blocks):
     """A second priming site in a well leaves that well's read uncallable."""
-    one = str(blocks["N"][0].sequence)
-    region = WELL_PRIMERS[0]
-    broken = one[:INSIDE_CODING] + region + one[INSIDE_CODING + len(region) :]
+    broken = _broken(blocks["N"][0], INSIDE_CODING, WELL_PRIMERS[0])
     verdict = judge(blocks=_swap(blocks, "N", 0, broken))
     assert verdict.status == "fail"
     failed = verdict["well primers"]
@@ -414,8 +551,10 @@ def test_a_destination_no_well_primer_reads_is_not_judged_as_one(judge):
         FILLER + IGGA.internal_stuffer + FILLER, topology="circular", name="stand-in"
     )
 
-    with pytest.raises(KeyError):
-        judge(destination=stand_in)["blunt sites"]
+    judged = judge(destination=stand_in).judgements
+    where = {one.where for one in judged if one.name == "blunt sites"}
+
+    assert where == {"the DMX entry vector"}
 
 
 def test_a_dmx_destination_is_judged_where_a_build_accepts_one(judge):
@@ -468,8 +607,8 @@ def test_the_final_assembly_is_two_digests_and_a_ligation(build, final):
     judged = [one for reaction in made for one in check_reaction(reaction, build=build)]
 
     assert [one.kind for one in made] == ["digest", "digest", "ligation"]
-    assert made[-1]["destination"].cutter == get_enzyme(CARGO)
-    assert made[-1]["donor"].cutter == IGGA.external
+    assert made[-1]["destination"].cutters == (get_enzyme(CARGO),)
+    assert made[-1]["donor"].cutters == (IGGA.external, *choppers(IGGA)[1])
     assert [one.status for one in judged] == ["pass", "pass", "pass", None]
     assert "AGGA, TTCC" in judged[2].check.detail
 
@@ -493,22 +632,62 @@ def test_a_build_names_both_the_working_vector_and_its_enzyme_or_neither(judge, 
 
 
 def test_a_donor_held_in_a_circular_backbone_is_judged_on_its_cargo(judge, blocks):
-    """Two pieces come off a circular donor, and the cloning scar says which one is the part."""
-    one = blocks["N"][0]
-    entry, scar = IGGA.entry_overhang, IGGA.scar_overhang
-    cargo = one.sequence[len(IGGA.external_stuffer_5) - len(entry) :]
-    cargo = cargo[: len(cargo) - len(IGGA.external_stuffer_3) + len(scar)]
-    circular = SequenceRecord(
-        IGGA.external_stuffer_5[: -len(entry)]
-        + cargo
-        + IGGA.external_stuffer_3[len(scar) :]
-        + FILLER,
-        topology="circular",
-        name="N in a DMX backbone",
-    )
+    """Two pieces come off a circular donor, and the cloning scar says which one is the part.
+
+    Every donor is one: the external stuffers are the entry vector's bases, so the backbone cut
+    from around the cargo carries the same two overhangs the other way round.
+    """
+    circular = blocks["N"][0]
 
     assert len(released(circular, IGGA.external)) == 2
     assert judge(blocks=_swap_record(blocks, "N", 0, circular)).status == "pass"
+
+
+def test_a_releasing_site_in_the_backbone_a_round_throws_away_frees_the_cargo_anyway(judge, blocks):
+    """A third releasing cut halves backbone the digest discards, and the cargo still comes whole.
+
+    This is the parent DMX0001 as a lab holds it: its third BsaI site lies in AmpR, and the
+    `ACCG` that cut leaves is neither overhang a part carries nor the reverse complement of
+    either, so the two backbone halves rejoin each other and nothing else. A rule counting cuts,
+    and one counting the ends in the ligation, each refuse this molecule.
+    """
+    donor = blocks["N"][0]
+    one = str(donor.sequence)
+    at = _cargo_at(donor) - 200
+    stray = one[:at] + f"{IGGA.external.site}A{STRAY_OVERHANG}" + one[at + 11 :]
+    broken = SequenceRecord(stray, topology="circular", name="three-cut donor")
+    pieces = released(broken, IGGA.external)
+    ends = {end for piece in pieces for end in (piece.left_overhang, piece.right_overhang)}
+
+    assert len(find_sites(broken, IGGA.external)) == 3
+    assert len(pieces) == 3
+    assert sum(one.left_overhang == IGGA.entry_overhang for one in pieces) == 1
+    assert ends == {IGGA.entry_overhang, IGGA.scar_overhang, STRAY_OVERHANG}
+    assert judge(blocks=_swap_record(blocks, "N", 0, broken)).status == "pass"
+
+
+def test_a_releasing_site_inside_the_cargo_leaves_no_piece_carrying_the_whole_design(judge, blocks):
+    """The failure that matters: no fragment then bears both overhangs, so nothing is released.
+
+    Barcode ligation shuts its circle on the design, and a design cut in two cannot shut it.
+    `docs/research/cargo-site-freedom.md` measured the fragments.
+    """
+    broken = _broken(blocks["N"][0], INSIDE_CODING, IGGA.external.site)
+    verdict = judge(blocks=_swap(blocks, "N", 0, broken))
+    cut = SequenceRecord(broken, topology="circular")
+    pieces = released(cut, IGGA.external)
+
+    assert not [
+        one
+        for one in pieces
+        if (one.left_overhang, one.right_overhang) == (IGGA.entry_overhang, IGGA.scar_overhang)
+    ]
+    failed = verdict["donor releases"]
+    assert failed.status == "fail"
+    assert (
+        f"free no whole cargo from 1 of 24 donors of round 1 release, on "
+        f"{IGGA.entry_overhang} and {IGGA.scar_overhang}" in failed.check.detail
+    )
 
 
 def _swap_record(blocks, position, index, record):

@@ -8,7 +8,8 @@ what one build chooses instead.
 
 Nothing here states the overhang a design works from. A part's entry overhang is read off the 5'
 external stuffer by cutting it with the external enzyme, and the cloning scar off the 3' one, so
-the overhangs are the ones the ordered DNA will leave. `INTERFACE_OVERHANGS` names the four the
+the overhangs are the ones the DNA will leave. Those two stuffers are the DMX entry vector's own
+bases and are never ordered, which is why the method spells them and no block does. `INTERFACE_OVERHANGS` names the four the
 method's own junctions carry, and the cargo pair is checked against the DNA.
 """
 
@@ -32,6 +33,7 @@ type Invariant = Literal[
     "terminal-frame",
     "enzyme-regions",
     "interface-overhangs",
+    "entry-enzyme",
 ]
 
 
@@ -94,8 +96,13 @@ class Scheme:
         stuffer. Its sites are the ones the product keeps, which is what lets the next round open
         it.
     external_enzyme
-        The name of the enzyme that releases a part from its synthesised block. Its sites leave on
-        the discarded external stuffers.
+        The name of the enzyme that releases a part from its donor. Its sites are the DMX entry
+        vector's, and they leave on the external stuffers the digest discards.
+    entry_enzyme
+        The name of the enzyme a cargo enters the DMX entry vector by. Its two sites face inward
+        inside that vector's cassette and leave with the counter-selection the cassette carries,
+        so a loaded entry vector cannot be opened by it again. It is also what cuts a fragment
+        out of its oligo, and it is reserved, so no part spells it anywhere.
     blunt_enzymes
         The names of the blunt choppers that cut the pieces a round throws away, so that neither
         can ligate back. Any number.
@@ -137,6 +144,7 @@ class Scheme:
     _: KW_ONLY
     internal_enzyme: str
     external_enzyme: str
+    entry_enzyme: str
     blunt_enzymes: tuple[str, ...]
     internal_stuffer_prefix: str
     internal_stuffer_core: str
@@ -162,6 +170,7 @@ class Scheme:
         self._check_stuffers()
         self._check_terminal_frame()
         self._check_enzyme_regions()
+        self._check_entry_enzyme()
 
     @property
     def internal(self) -> Enzyme:
@@ -172,6 +181,11 @@ class Scheme:
     def external(self) -> Enzyme:
         """The enzyme that releases a part from its block."""
         return get_enzyme(self.external_enzyme)
+
+    @property
+    def entry(self) -> Enzyme:
+        """The enzyme a cargo enters the DMX entry vector by."""
+        return get_enzyme(self.entry_enzyme)
 
     @property
     def blunt(self) -> tuple[Enzyme, ...]:
@@ -265,6 +279,28 @@ class Scheme:
                 f"cloning scar {scar!r}: a stuffer carries both of the cuts that open it",
             )
 
+    def _check_entry_enzyme(self) -> None:
+        """Check the enzyme a cargo enters by is its own, and is one no part spells.
+
+        It shares a tube with neither of the other two: it opens the DMX entry vector before any
+        round runs, and a part is ordered free of it, which is what `reserved` says.
+        """
+        entry = self.entry
+        for named, other in (("internal", self.internal), ("external", self.external)):
+            if entry.site == other.site:
+                refuse(
+                    "entry-enzyme",
+                    f"the entry enzyme {entry.name} reads the {named} enzyme {other.name}'s own "
+                    f"site {other.site}: admitting a cargo would cut what the rounds run on",
+                )
+        if entry.site not in {one.site for one in self.reserved_enzymes}:
+            refuse(
+                "entry-enzyme",
+                f"the entry enzyme {entry.name} is not among this method's reserved enzymes "
+                f"({', '.join(self.reserved) or 'none'}): a part spelling its site would be cut "
+                "as it entered the vector it is held on",
+            )
+
     def _check_terminal_frame(self) -> None:
         """Check what the product keeps past its last part is a whole number of codons.
 
@@ -342,6 +378,7 @@ IGGA = Scheme(
     "iGGA",
     internal_enzyme="BbsI",
     external_enzyme="BsaI",
+    entry_enzyme="BsmBI",
     blunt_enzymes=("SrfI", "PmeI"),
     internal_stuffer_prefix=_STUFFER_PREFIX,
     internal_stuffer_core=_STUFFER_CORE,
@@ -363,9 +400,9 @@ IGGA = Scheme(
 
 #: The enzyme that cuts a cargo fragment out of its oligo, templated on the oligo rather than
 #: carried by a primer: all of a gene's fragments share one primer pair, so a primer-borne site
-#: would give every fragment of that gene the same overhang. It is one the method already
-#: reserves, which is what keeps a designed block free of it.
-SYNTHESIS_ENZYME = "BsmBI"
+#: would give every fragment of that gene the same overhang. It is the method's entry enzyme,
+#: so one reserved enzyme does both jobs: the fragments it frees are the fragments it admits.
+SYNTHESIS_ENZYME = IGGA.entry_enzyme
 
 #: How the orthogonal primer set divides across its three roles, in the order the set is allotted
 #: in. 96 inner primers makes one batch exactly one plate of PCR2, which is what fixes that
