@@ -2,7 +2,7 @@
 
 A barcode is a stretch of DNA that names one part of a library. The set has to hold three
 things: no two barcodes may read as one another, none may spell a site the cloning enzyme
-reads, and none may put a stop codon in the frame the construct is read in. One
+reads, and none may put a stop codon in any frame a construct reads it in. One
 command designs a set that holds all three, and says how far apart it stands.
 
 ## When to use it
@@ -10,7 +10,7 @@ command designs a set that holds all three, and says how far apart it stands.
 - You are naming the parts of a pooled or combinatorial library, one barcode each.
 - The parts will be cut and joined, so no barcode and no join may spell a site the enzyme
   reads.
-- The barcode is translated, so it must not put a stop in the frame.
+- The barcode is translated, so it must not put a stop in any frame that reads it.
 
 [Golden Gate assembly](golden-gate.md) joins the parts that carry these barcodes, and
 [codon optimisation](codon-optimisation.md) writes the parts themselves free of the same
@@ -76,7 +76,7 @@ number and leaves the decision with you.
 
 - Check the count covers the parts you have and the ones you may add.
 - Check `--scar` is the four bases your own cloning leaves behind.
-- Check `--phase` is the frame the construct reads the barcode in, or pass `--untranslated`.
+- Check `--phase` names every frame a construct reads the barcode in, or pass `--untranslated`.
 - Name every enzyme you will cut with, including one you only use in a later round.
 - Read `deletion_ambiguity` and decide whether that share is one you can live with.
 
@@ -89,6 +89,11 @@ base to `--length`, or drop `--distance` by one.
 **Nothing translates your barcode.** Pass `--untranslated`, and the stop-codon rule and the
 whole-codon rule both go away. Otherwise `--phase` says how many bases of the barcode's first
 codon are read before it: 0, 1 or 2.
+
+**Two constructs read your barcode, in different frames.** Repeat `--phase`, once per frame, and
+a barcode spelling a stop in any of them is rejected. That is what an iGGA barcode holds to: the
+assembled library reads the block one base into a codon, and the DMX entry vector a part was
+validated on reads the same barcode at phase 0.
 
 **You want the same set again next year.** One seed gives one set, so keep the command.
 Another `--seed` gives a different set of the same quality.

@@ -986,7 +986,11 @@ than it read.
   fresh set stands on the distance rule and the site screen; this one measurement does not.
   #224 measured it a third time, reading the frame off `product.dna` rather than off the
   specification, and found none again: six is what the same 72 give one base out of frame.
-  Section 9.5 now says so.
+  Section 9.5 now says so. One base out of the library's frame is phase 0, and #664 measured
+  that the DMX entry vector reads a barcode there — so the frame those six fall in is one a
+  molecule of this method reads, and a barcode is now held clear of stops in both. The
+  specification was counting a frame that exists; what this run read as a claim that does not
+  stand was a claim about the other frame.
 - **Section 6 says three positions is two iGGA rounds.** The planner reports three. This run read
   the difference as wording; #224 measured it and it is not. The planner's first round opens the
   destination with the internal enzyme, ligates the N part list released by the external enzyme,

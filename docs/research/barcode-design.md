@@ -709,8 +709,9 @@ columns below come from the one walk, which is what makes them comparable with e
 | 10 | 10,970 | 2,818 | 3.9 |
 | 11 | 37,747 | 9,440 | 4.0 |
 
-Under the library's own rules at 11 bases — the cloning scar `AGCG` either side, the stop-codon
-rule at phase 1 — the two are **34,456** and **9,172**.
+At 11 bases with the cloning scar `AGCG` either side and the stop-codon rule at one frame,
+phase 1, the two are **34,456** and **9,172**. A library that reads its barcode in a second frame
+holds to the rule twice and has less to draw from; this walk was not rerun for that.
 
 **The cost is a factor of about four, which is one base.** Each base multiplies the space by
 four, so the same table read the other way gives the shortest barcode that reaches a given set

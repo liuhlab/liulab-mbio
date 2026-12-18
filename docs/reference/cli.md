@@ -87,7 +87,7 @@ pixi run mbio barcode-design COUNT --length 10 --out DIR
 | `--length` | required | How many bases name one part |
 | `--out`, `-o` | required | Folder to write into |
 | `--scar` | none | The cloning scar joining one barcode to the next |
-| `--phase` | `0` | Bases of the barcode's first codon read before it: 0, 1 or 2 |
+| `--phase` | `0` | Bases of the barcode's first codon read before it: 0, 1 or 2. Repeat it once per frame a construct reads it in |
 | `--untranslated` | off | The construct never reads the barcode, so drop the frame rules |
 | `--forbid` | none | An enzyme whose site must not appear. Repeat it once per enzyme |
 | `--distance` | `3` | The fewest units two barcodes stand apart |

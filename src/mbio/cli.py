@@ -155,11 +155,13 @@ def barcode_design(
         str, typer.Option("--scar", help="The cloning scar joining one barcode to the next.")
     ] = "",
     phase: Annotated[
-        int,
+        list[int] | None,
         typer.Option(
-            "--phase", help="Bases of the barcode's first codon read before it: 0, 1 or 2."
+            "--phase",
+            help="Bases of the barcode's first codon read before it: 0, 1 or 2; "
+            "once per frame a construct reads it in.",
         ),
-    ] = 0,
+    ] = None,
     untranslated: Annotated[
         bool,
         typer.Option(
@@ -193,7 +195,7 @@ def barcode_design(
         rules = BarcodeRules(
             length,
             scar=scar,
-            phase=None if untranslated else phase,
+            phase=None if untranslated else (phase or [0]),
             forbidden=forbid or (),
             distance=distance,
             max_homopolymer=max_homopolymer or None,

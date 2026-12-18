@@ -2,8 +2,9 @@
 
 A barcode names one part, so a set has to hold three things at once: no two barcodes of one part
 list may read as one another, none may spell a site a cloning enzyme reads, and none may put a
-stop in the frame the construct is translated in. Distance is checked **within a part list**,
-which is where two barcodes are told apart and what the published set holds.
+stop in any frame a construct reads it in — more than one molecule can carry one barcode, each
+reading it in a frame of its own. Distance is checked **within a part list**, which is where two
+barcodes are told apart and what the published set holds.
 
 The composition dials are the other half, and `docs/research/barcode-design.md` is the evidence
 for each: a GC band is convention that no measurement supports at this length, while a
@@ -84,9 +85,11 @@ class BarcodeRules:
         A barcode is read with the scar on either side of it, so a forbidden site, a stop or a
         homopolymer run spanning that junction is found rather than missed.
     phase
-        The reading frame at a barcode's first base: how many bases of that codon were read
-        before it, 0, 1 or 2. ``None`` where the construct never translates the barcode, which
-        takes away the stop-codon rule and the whole-codon rule together.
+        The reading frames a barcode is read in, each how many bases of its first codon were
+        read before it, 0, 1 or 2: one frame, or several where more than one construct
+        translates the barcode. ``None`` where none does, which takes away the stop-codon rule
+        and the whole-codon rule together. One frame or several, it is held as the frames in
+        ascending order, so read it back through `frames`.
     forbidden
         Enzymes whose recognition sites no barcode may spell, on either strand. Each an
         `Enzyme` or a name `mbio.enzymes.get_enzyme` answers to.
@@ -105,9 +108,9 @@ class BarcodeRules:
     ------
     ValueError
         Naming what cannot be designed under: a length or a distance that is not positive, a
-        scar that is not definite bases, a phase outside 0 to 2, a barcode and scar that are not
-        a whole number of codons together, a GC band outside 0 to 1, or a metric that is
-        neither.
+        scar that is not definite bases, no frame at all, a phase outside 0 to 2, a barcode and
+        scar that are not a whole number of codons together, a GC band outside 0 to 1, or a
+        metric that is neither.
     KeyError
         If a forbidden enzyme is not one the package ships.
     """
@@ -115,7 +118,7 @@ class BarcodeRules:
     length: int
     _: KW_ONLY
     scar: str = ""
-    phase: int | None = 0
+    phase: int | Iterable[int] | None = 0
     forbidden: Iterable[EnzymeLike] = ()
     distance: int = MIN_DISTANCE
     max_homopolymer: int | None = MAX_HOMOPOLYMER
@@ -126,6 +129,9 @@ class BarcodeRules:
         """Normalise the scar, then refuse rules no set could be designed under."""
         object.__setattr__(self, "scar", self.scar.upper())
         object.__setattr__(self, "forbidden", tuple(self.forbidden))
+        if self.phase is not None:
+            given = (self.phase,) if isinstance(self.phase, int) else tuple(self.phase)
+            object.__setattr__(self, "phase", tuple(sorted(set(given))))
         if self.length <= 0:
             raise ValueError(f"a barcode needs a positive length, got {self.length}")
         if self.distance < 1:
@@ -157,24 +163,37 @@ class BarcodeRules:
         """The forbidden enzymes, each read into a record."""
         return _resolve(self.forbidden)
 
+    @property
+    def frames(self) -> tuple[int, ...]:
+        """Every frame a barcode is read in, lowest phase first, empty where none reads it."""
+        if self.phase is None:
+            return ()
+        return (self.phase,) if isinstance(self.phase, int) else tuple(self.phase)
+
     def _check_frame(self) -> None:
-        """Refuse a barcode the construct could not read as codons."""
+        """Refuse a barcode no construct could read as codons."""
         if self.phase is None:
             return
-        if self.phase not in (0, 1, 2):
+        if not self.frames:
             raise ValueError(
-                f"a phase is 0, 1 or 2 bases into a codon, got {self.phase}; pass None where "
-                "the construct does not translate the barcode"
+                "a barcode is read in at least one frame; pass None where the construct does "
+                "not translate the barcode"
             )
+        for phase in self.frames:
+            if phase not in (0, 1, 2):
+                raise ValueError(
+                    f"a phase is 0, 1 or 2 bases into a codon, got {phase}; pass None where "
+                    "the construct does not translate the barcode"
+                )
         unit = self.length + len(self.scar)
         if unit % 3:
             raise ValueError(
                 f"a barcode of {self.length} bases and a cloning scar of {len(self.scar)} make "
                 f"{unit}, which is not a whole number of codons"
             )
-        if self.phase > len(self.scar):
+        if (deepest := max(self.frames)) > len(self.scar):
             raise ValueError(
-                f"a phase of {self.phase} puts {self.phase} base(s) before the barcode in its "
+                f"a phase of {deepest} puts {deepest} base(s) before the barcode in its "
                 f"first codon, and the {len(self.scar)}-base cloning scar does not hold them"
             )
 
@@ -352,9 +371,12 @@ def _problem(
                 "gc",
                 f"is {share:.0%} GC, outside the band {low:.0%} to {high:.0%}",
             )
-    for codon in _codons(barcode, rules):
+    for phase, codon in _codons(barcode, rules):
         if amino_acid(codon) == "*":
-            return "stop", f"spells {codon}, a stop, in the frame the construct reads"
+            return (
+                "stop",
+                f"spells {codon}, a stop, at phase {phase}",
+            )
     if enzymes and (site := _site(barcode, rules, enzymes)) is not None:
         return site
     return None
@@ -400,17 +422,19 @@ def _site(barcode: str, rules: BarcodeRules, enzymes: tuple[Enzyme, ...]) -> tup
     return "site", f"spells a {site.enzyme.name} site{where}"
 
 
-def _codons(barcode: str, rules: BarcodeRules) -> list[str]:
-    """Every codon the construct reads that this barcode puts a base in.
+def _codons(barcode: str, rules: BarcodeRules) -> list[tuple[int, str]]:
+    """Every codon a construct reads that this barcode puts a base in, with the frame it is in.
 
-    A barcode and its scar are a whole number of codons, so the block repeats one frame: the
-    bases before a barcode's first codon are the end of the scar that joins it to the last.
+    A barcode and its scar are a whole number of codons, so one frame repeats through the block:
+    the bases before a barcode's first codon are the end of the scar that joins it to the last.
+    Where more than one construct translates the barcode, each of their frames is read in turn.
     """
-    if rules.phase is None:
-        return []
-    lead = rules.scar[len(rules.scar) - rules.phase :] if rules.phase else ""
-    unit = lead + barcode + rules.scar
-    return [unit[at : at + 3] for at in range(0, len(unit) - rules.phase, 3)]
+    read: list[tuple[int, str]] = []
+    for phase in rules.frames:
+        lead = rules.scar[len(rules.scar) - phase :] if phase else ""
+        unit = lead + barcode + rules.scar
+        read += [(phase, unit[at : at + 3]) for at in range(0, len(unit) - phase, 3)]
+    return read
 
 
 def _nearest(barcode: str, chosen: Iterable[str], rules: BarcodeRules) -> tuple[str, str] | None:
