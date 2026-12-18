@@ -639,7 +639,7 @@ def test_the_demo_seats_every_part_in_its_carrier_before_any_round_runs(plan):
     assert seated is not None
     assert (seated.products, seated.plate.wells) == (72, 96)
     assert seated.plate.labels["A1"] == plan.parts[0].name
-    assert len(seated.records[0]) == 3519 + len(carrier_part(plan.parts[0], IGGA))
+    assert len(seated.records[0]) == 3519 + len(carrier_part(plan.parts[0]))
     assert [step.key for step in page.steps] == ["seat-parts"]
     assert [one.name for one in page.produces] == [CARRIER_ITEM]
     # The rounds pool their donors out of it, so the chain reads across the new page.
@@ -659,7 +659,7 @@ def test_a_build_naming_no_carrier_seats_nothing_and_opens_where_it_did(plan):
 def test_a_part_is_seated_in_the_form_its_carrier_releases_it_from(plan):
     """A part goes in flanked, so BsmBI cuts it back out on the overhangs its cargo spells."""
     part = plan.parts[0]
-    seated = carrier_part(part, IGGA)
+    seated = carrier_part(part)
 
     assert released(seated) == (plan.standard.entry_overhangs[0], IGGA.scar_overhang)
     assert cargo_record(part).sequence in seated.sequence
