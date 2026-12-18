@@ -62,7 +62,9 @@ read as a destination. The glossary retires **block vector** for the two names.
 
 iGGA's lack of counter-selection stops being an open question. The blunt enzymes are the selection:
 PmeI shreds the donor backbone and re-cuts it if it re-ligates, SrfI does the same to the excised
-stuffer core, and the 60 °C soak digests destination that never opened. Only the released part and
+stuffer core. A round runs no soak, and the destination that never opened is cut by the chopper
+already in its digest rather than by anything aimed at it:
+`docs/research/dmx-destination.md` §6. Only the released part and
 the opened destination end in `AGGA` and `TTCC`, so the only circle they form is the product.
 
 Recoding every cargo against BsaI stays mandatory: moving the stuffers changes where a releasing
