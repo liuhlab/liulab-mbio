@@ -297,10 +297,12 @@ def route_choice() -> Topic:
             "the same table for index PCR, so no price for it, and no price per well for "
             "either route, is stated anywhere here.",
             "Index PCR runs one thermocycled reaction in every well, so thousands of wells need "
-            "many thermocyclers. Barcode ligation needs none: a whole 1536-well plate marks in "
-            "a single incubator. That is the only direct comparison of the two in print, and "
-            "the barcode ligation route's own authors wrote it about the route they replaced; "
-            "no independent measurement of one against the other was found.",
+            "many thermocyclers. The barcode ligation route's own authors hold their ligation "
+            "at 37 °C, so a whole 1536-well plate marks in a single incubator. The ligation in "
+            "this plan is cycled like any Golden Gate, so that advantage belongs to their route "
+            "and not to this one. Theirs is the only direct comparison of the two in print, and "
+            "they wrote it about the route they replaced; no independent measurement of one "
+            "against the other was found.",
             "Doing neither is also a choice. Every well is then enriched for the design it was "
             "built from, and nothing firmer than that can be said: the one published purity "
             "figure, 89.3% of 929 wells at 90% clonal purity or better, was measured on short "
@@ -1192,7 +1194,8 @@ def barcode_ligation_program() -> ThermocyclerProgram:
 
     The reaction is a Golden Gate, so the cycling is `mbio.bench.goldengate`'s, tiered on the
     piece count and carrying the manufacturer's own protocol as its citation. Nothing about it
-    is this method's: cycling reads the same whoever ligates.
+    is this method's: cycling reads the same whoever ligates. The source holds this reaction at
+    37 °C instead, and cycling is a chosen departure: `docs/research/bench-numbers.md`, Day 4.1.
 
     Examples
     --------

@@ -91,7 +91,7 @@ which is how two plates are told apart on one flow cell. The run above holds the
 | Where it runs | one 1536-well plate, compressed from four 384-well picked plates | one 96-well plate for each quarter of a picked plate |
 | Wells it reaches | over 330,000 | 9,216, on 192 primers already held |
 | Called above | 150 reads | 20 reads, and a well at 10 or more still carries a verdict, with a warning |
-| What it asks of the bench | one incubator | one thermocycled reaction in every well |
+| What it asks of the bench | one cycled run for the whole 1536-well plate | one thermocycled reaction in every well |
 
 **Do one, never both.** Barcode ligation pays $695 of sequencing and five days whatever the
 library's size, so it costs less for each design the more designs share it: $19.52 a design
