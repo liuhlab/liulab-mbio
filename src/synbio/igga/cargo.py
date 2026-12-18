@@ -242,7 +242,7 @@ def design_pool(
         batch, place = batches[index]
         if not part.sequence:
             raise ValueError(f"block {part.name!r} is empty, so there is nothing to synthesise")
-        record = cargo_record(part, scheme)
+        record = cargo_record(part)
         # The cargo begins on the overhang this block enters its vector on and ends on its
         # cloning scar, which the scheme's pair need not spell.
         cargo = str(record.sequence)
@@ -285,15 +285,13 @@ def design_pool(
     )
 
 
-def cargo_record(part: Part, scheme: Scheme) -> SequenceRecord:
+def cargo_record(part: Part) -> SequenceRecord:
     """Return one block as a record named for its part: the cargo, which is the whole of it.
 
     A block is the cargo and nothing else, from the overhang the part enters on through the
     cloning scar. The external stuffers either side of it in the finished donor are the DMX
     entry vector's own bases and are not synthesised, so there is nothing here to cut off.
-
-    `scheme` is taken and unread: which overhangs a block ends on is read off the block, by
-    whatever is handed one, and never stated.
+    Which overhangs a block ends on is read off the block itself, and no method states them.
     """
     return SequenceRecord(part.sequence, name=part.name)
 
@@ -318,7 +316,7 @@ def carrier_part(part: Part, scheme: Scheme, *, spacer: str = SPACER) -> Sequenc
     'CGTCTCAAGGAGGCTTCCTGAGACG'
     """
     site = get_enzyme(SYNTHESIS_ENZYME).site
-    cargo = cargo_record(part, scheme)
+    cargo = cargo_record(part)
     opening = site + spacer
     closing = reverse_complement(opening)
     return SequenceRecord(opening + cargo.sequence + closing, name=cargo.name)

@@ -111,7 +111,7 @@ def test_the_cargo_split_is_the_whole_block_the_vendor_is_given(parts):
     and the split carries all of it.
     """
     one = parts[0]
-    cargo = str(cargo_record(one, IGGA).sequence)
+    cargo = str(cargo_record(one).sequence)
     assert cargo.startswith(IGGA.entry_overhang)
     assert cargo.endswith(IGGA.scar_overhang)
     assert cargo == one.sequence
@@ -168,7 +168,7 @@ def test_a_block_entering_on_an_overhang_that_is_not_the_scheme_s_holds_its_own_
     """A block whose entry overhang is respelt still joins nothing to its own two ends."""
     head = OTHER_ENTRY
     one = block("own", bases(random.Random(2), 600), head=head)
-    cargo = str(cargo_record(one, IGGA).sequence)
+    cargo = str(cargo_record(one).sequence)
     assert (cargo[: len(OTHER_ENTRY)], cargo[-len(IGGA.scar_overhang) :]) == (
         OTHER_ENTRY,
         IGGA.scar_overhang,
