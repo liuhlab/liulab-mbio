@@ -73,6 +73,7 @@ Forty-two notes, under ten headings. Four of them earn a second heading, listed 
 | [`ap1-demo-project.md`](ap1-demo-project.md) | one real build specified end to end, so the pipeline had something concrete to build toward |
 | [`synthesis-and-assembly-entry-overhang.md`](synthesis-and-assembly-entry-overhang.md) | the fidelity scores and the split's clash rates behind giving every position one entry overhang, and what neither of them measures |
 | [`cargo-site-freedom.md`](cargo-site-freedom.md) | which enzymes a cargo must carry no site of, reaction by reaction and tube by tube, and why moving the stuffers into the vector does not excuse one |
+| [`dmx-page-facts.md`](dmx-page-facts.md) | every fact a DMX cheatsheet page may print: the oligo block layout and its length budget, the two-round PCR and which primer fills which role, the read-back steps, and which numbers nobody states |
 
 ## Reading a library back
 
@@ -82,6 +83,7 @@ Forty-two notes, under ten headings. Four of them earn a second heading, listed 
 | [`route-b-index-pcr.md`](route-b-index-pcr.md) | the per-well numbers of LevSeq's index PCR, the one stage the bench-numbers inventory left out |
 | [`route-b-index-primers.md`](route-b-index-primers.md) | where the index primers bind and what marks a well, against a premise that turned out wrong |
 | [`cargo-site-freedom.md`](cargo-site-freedom.md) | why barcode ligation cannot read back a design whose cargo carries a BsaI site, measured |
+| [`dmx-page-facts.md`](dmx-page-facts.md) | the read-back steps in order, where the barcodes meet the design and in what, how the pool is amplified, and both depth floors in their sources' words |
 
 ## Judging a sequencing read
 
@@ -127,3 +129,5 @@ lists a note twice for nothing.
 - [`figure-sources.md`](figure-sources.md) is about drawing, and it is also about the library.
 - [`cargo-site-freedom.md`](cargo-site-freedom.md) is what the library method asks of a cargo, and
   it is also what barcode ligation does to one that does not comply.
+- [`dmx-page-facts.md`](dmx-page-facts.md) is about the library method, and it is also about
+  reading one back.
