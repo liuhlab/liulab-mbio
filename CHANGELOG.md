@@ -396,6 +396,14 @@ sets one.
 
 ### Fixed
 
+- The 6xHis tag on the DMX entry vector reads after all. Three pages said the start codon and the
+  tag sit 451 bases apart, so no tagged protein comes off a validated clone unless you check the
+  arithmetic yourself. Most of those bases are the ccdB, which leaves with the cut, and the 21
+  that stay are seven whole codons — so the tag reads whenever the part that went in is whole
+  codons too, which is what the method already asks of any part another part follows. Measured on
+  the worked example: 44 of its 72 parts read through to the tag. Of the rest, 24 are the blocks
+  that end a chain and can never read it; the other four carry a barcode that spells a stop in
+  this frame, which is a fault in the barcode rules and not in the plasmid.
 - An assembly well is weighed at its own block. A build that orders its blocks whole used to
   weigh every well from the mean of all the block lengths. A short block then got far too much
   DNA, and a long one far too little. The step now prints one reaction table for each block
