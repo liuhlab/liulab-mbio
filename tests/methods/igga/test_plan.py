@@ -221,6 +221,35 @@ def test_a_run_without_a_pool_takes_its_blocks_from_the_vendors_tube(plan, poole
         assert chain.audit()[0].status == "pass", chain.audit()[0].detail
 
 
+def test_the_assembly_troubleshoots_the_blocks_the_route_actually_holds(plan, pooled):
+    """A short block is checked against what that route gives the reader to check it with.
+
+    Only a pooled build runs a PCR2, so only its reader can be sent to a PCR2 lane. A build
+    ordering its blocks whole is sent to the order sheet its page links instead.
+    """
+    steps = [
+        next(
+            one
+            for one in next(one for one in made.chain().protocols if one.title == CREATION).steps
+            if one.key == "assemble-cargo"
+        )
+        for made in (plan, pooled)
+    ]
+    whole_block, from_pool = (
+        {one.problem: one.solution for one in step.troubleshooting} for step in steps
+    )
+    short = "A block comes out short"
+    empty = "A plate comes up empty"
+
+    assert sorted(whole_block) == sorted(from_pool) == [short, empty]
+    assert "PCR2" in from_pool[short]
+    assert "PCR2" not in whole_block[short]
+    assert "piece" not in whole_block[short]
+    assert PARTS_FILE in whole_block[short]
+    # The vector is opened the same way on either route, so that row is the same row.
+    assert whole_block[empty] == from_pool[empty]
+
+
 def test_each_protocol_of_the_chain_answers_for_its_own_page(plan):
     run = plan.chain()
     ordering, assembly = run.protocols[0], run.protocols[2]
