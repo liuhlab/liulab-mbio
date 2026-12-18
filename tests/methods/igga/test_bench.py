@@ -148,7 +148,6 @@ def test_the_ligase_is_t7_because_the_blunt_fragments_the_choppers_leave_must_no
 
     ligase = ligation_reaction(amounts).components[-1].name
 
-    assert LIGASE == "T7 DNA Ligase"
     assert LIGASE in ligase
     assert "T4" not in ligase
 

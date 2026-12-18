@@ -43,15 +43,10 @@ def facts() -> ModuleType:
     return importlib.import_module("cheatsheet.facts")
 
 
-def test_master_mix_volumes_follow_the_ones_the_reaction_is_built_from(facts: ModuleType) -> None:
+def test_every_copied_volume_follows_the_one_the_reaction_is_built_from(facts: ModuleType) -> None:
+    """The page's volumes are copies, so each drifts the moment the reaction's own changes."""
     assert facts.MASTER_MIX_VOLUMES == goldengate._MASTER_MIX_VOLUMES
-
-
-def test_kit_reaction_volume_follows_the_one_the_reaction_is_built_from(facts: ModuleType) -> None:
     assert facts.KIT_VOLUME_UL == goldengate._KIT_VOLUME_UL
-
-
-def test_kit_buffer_volume_follows_the_one_the_reaction_is_built_from(facts: ModuleType) -> None:
     assert facts.KIT_BUFFER_UL == goldengate._KIT_BUFFER_UL
 
 
