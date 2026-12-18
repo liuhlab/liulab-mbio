@@ -565,9 +565,9 @@ def _assembly_step(run: Run, reached: Arrival) -> Step:
     overhang, so one entry vector takes every position's block. The reaction and its cycling are
     NEB's kit table for the most pieces any block takes, so one master mix covers the plate.
 
-    `reached` is all the step reads of the route: how a block arrives, the tables that weighs,
-    and what the route alone has to say. The reaction is otherwise the same one, the vector and
-    the cargo being the same bases either way, which is what makes the two interchangeable.
+    `reached` is all the step reads of the route: how a block arrives, the tables that weighs it
+    in, and what the route alone has to say. The reaction is otherwise the same one, the vector
+    and the cargo being the same bases either way, which is what makes the two interchangeable.
     """
     scheme = run.scheme
     opened = run.entry_opened
