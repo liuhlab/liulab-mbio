@@ -151,6 +151,8 @@ class Arrival:
         The steps that run before the assembly.
     notes
         What the assembly step says about this route alone.
+    troubles
+        What the assembly step troubleshoots that only this route can go wrong at.
     materials, equipment, plates, sources
         What the route adds to the page that the assembly itself does not.
     """
@@ -162,6 +164,7 @@ class Arrival:
     opening: str
     ahead: tuple[Step, ...] = ()
     notes: tuple[Note | str, ...] = ()
+    troubles: tuple[Troubleshooting, ...] = ()
     materials: tuple[Material, ...] = ()
     equipment: tuple[str, ...] = ()
     plates: tuple[Plate, ...] = ()
@@ -197,6 +200,14 @@ def arrival(run: Run) -> Arrival:
                 "One table a block length: the same picomoles of a longer block weigh more, so "
                 "a well takes the table its own block's length prints.",
             ),
+            troubles=(
+                Troubleshooting(
+                    "A block comes out short",
+                    "The well took the wrong block, or the vendor shipped it short. Check that "
+                    f"block's length against {run.sheet}, then set the well up again from its "
+                    "own tube; a well takes one block and no other.",
+                ),
+            ),
         )
     pieces = tuple(sorted({split.pieces for split in pool.splits}))
     piece_bp = pool.pool.layout.length - pool.pool.layout.primer_length
@@ -216,6 +227,13 @@ def arrival(run: Run) -> Arrival:
             "recognition sites and the padding all stay outside the cargo.",
             "The table is sized at the most pieces any block takes, so one master mix covers "
             "the plate; a well with fewer pieces fills fewer of its DNA rows.",
+        ),
+        troubles=(
+            Troubleshooting(
+                "A block comes out short",
+                "A piece was missing from the well. Check that well's PCR2 lane before "
+                "assembling it again; the pieces of one block are not interchangeable.",
+            ),
         ),
         materials=pool_materials(pool, run.pool_sheet, run.primer_sheet),
         equipment=POOL_EQUIPMENT,
@@ -616,11 +634,7 @@ def _assembly_step(run: Run, reached: Arrival) -> Step:
             "leaves with it: a vector that closed on no cargo is a vector that was never cut.",
         ),
         troubleshooting=(
-            Troubleshooting(
-                "A block comes out short",
-                "A piece was missing from the well. Check that well's PCR2 lane before "
-                "assembling it again; the pieces of one block are not interchangeable.",
-            ),
+            *reached.troubles,
             Troubleshooting(
                 "A plate comes up empty",
                 "The vector was not opened to completion, or the assembly did not close. Run a "
