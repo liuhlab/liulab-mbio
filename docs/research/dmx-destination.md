@@ -63,9 +63,12 @@ spacing from 7 bases to 15. The entry vector cannot afford that and puts its own
 upstream of the binding site instead (§5.1); this record can, because it keeps no ccdB and
 nothing reads its start codon.
 
-`gate.check_dmx_vector` is what holds those two offsets honest. It computes the clear windows off
-the record — each primer's footprint and the releasing cut it faces bound them — and on the
-result they are **277..363 and 416..503**, with the two sites at 350 and 437 inside them.
+`gate._flanks` computes those clear windows off the record — each primer's footprint and the
+releasing cut it faces bound them — and on the result they are **277..363 and 416..503**, with
+the two sites at 350 and 437 inside them. What holds the offsets honest is
+`gate.check_entry_vector`, on §5's own record: #646 found this rule stated against the enzymes
+that cut a donor and asked of a round's destination, which no round opens on BsaI, so the
+destination is now judged on the blunt site inside the piece it gives up instead.
 
 This closes the "Where the added PmeI sites go" decision, which recorded that there is no free
 space on one parent without sacrificing an annotated tag. There is. `6xHis` ends at 432 on the
@@ -142,7 +145,9 @@ without spelling a new site of any method enzyme, so the same parent gives the s
 - `bench.phenotype.selection_marker` reads that `KanR`, `stages.selection_for` names
   **50 µg/mL kanamycin** for it, and `stages.holes_for` raises no `H22`.
 - `vector.destination_vector` takes it as it stands, with its outboard BsaI and PmeI.
-- `gate.check_dmx_vector` passes with two blunt sites, "in 277..363 or 416..503".
+- `gate.check_dmx_vector` passes with one blunt site, "inside 371 .. 400, the piece the DMX vector
+  gives up": the SrfI at 383, inside the 30 bases BbsI excises. The two PmeI sites are the
+  donor's chopper and no round cuts on them, so nothing asks where they sit (#646).
 - `gate._read_by_a_well_primer` is `True`: both LevSeq primers bind, at 245 F and 883 R on the
   parent, flanking the cassette.
 

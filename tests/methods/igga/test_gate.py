@@ -8,9 +8,9 @@ barcode spelling a stop where the construct reads it, two barcodes inside the di
 a block one base short of the length convention it was built to.
 
 The rounds run in the DMX vector, so the gate judges the destination as one where a primer that
-reads a well binds it. The AP-1 destination is a minimal stand-in no such primer reads, so the
-DMX vector is also built here from the method's own stuffers, which is where its cassette comes
-from.
+reads a well binds it. The AP-1 destination is the rebuilt DMX vector, which both primers read;
+a DMX vector is also built here from the method's own stuffers, so a break can be laid in one
+without touching a committed record, and a stand-in no primer reads stands beside it.
 """
 
 import csv
@@ -22,7 +22,7 @@ import pytest
 from mbio.enzymes import Enzyme, get_enzyme
 from mbio.io import read_record
 from mbio.ligase import LigaseProfile
-from mbio.sequence import Segment, SequenceRecord, reverse_complement
+from mbio.sequence import Segment, SequenceRecord, reverse_complement, span_text
 from mbio.sites import CutSite, find_sites, released
 from synbio import dmx
 from synbio.igga.bench import choppers
@@ -208,6 +208,28 @@ def _dmx_vector(broken=""):
         + FILLER,
         topology="circular",
         name="DMX-test",
+    )
+
+
+def _round_destination():
+    """A destination correct for the round that opens it, and carrying nothing a round does not.
+
+    The method's own geometry less the donor's chopper: a lab's own vector need carry no PmeI
+    site, since PmeI acts on the donor in the donor's tube.
+    """
+    return SequenceRecord(
+        str(_dmx_vector().sequence).replace("GTTTAAAC", "GTATAAAC"),
+        topology="circular",
+        name="round destination",
+    )
+
+
+def _unshredded():
+    """A DMX vector whose stuffer core SrfI no longer reads, its BbsI pair untouched."""
+    return SequenceRecord(
+        str(_dmx_vector().sequence).replace("GCCCGGGC", "GCCCAGGC"),
+        topology="circular",
+        name="unshredded",
     )
 
 
@@ -426,25 +448,63 @@ def test_a_destination_that_cannot_receive_the_part_fails_the_ligation(judge, de
 # The DMX vector, which the validating experiment amplifies a well of.
 
 
-def test_a_blunt_site_between_a_releasing_site_and_the_primer_is_where_it_belongs(build):
-    """The two the cassette carries are judged; the one the cargo's stuffer carries is not."""
-    vector = _dmx_vector()
-    bases = str(vector.sequence)
-    forward = WELL_PRIMERS[0]
-    clear = f"{bases.index(forward) + len(forward) + 1} .. {bases.index('GGTCTC')}"
+def test_a_destination_carrying_only_the_rounds_own_blunt_site_is_taken(build):
+    """The geometry a round opens on: BbsI either side of the stuffer, SrfI in its core.
+
+    The donor's chopper is the donor's. A lab's own destination may carry none, and the round
+    still runs, because BsaI and PmeI act on the part in the part's own tube.
+    """
+    vector = _round_destination()
+
+    assert len(find_sites(vector, IGGA.blunt_for_the_destination)) == 1
+    assert not find_sites(vector, (get_enzyme("PmeI"),))
     (judged,) = check_dmx_vector(vector, build=build)
     assert judged.status == "pass"
-    assert "GCCCGGGC" in bases
-    assert judged.check.value == bases.count("GTTTAAAC")
-    assert clear in judged.check.detail
 
 
-def test_a_blunt_site_inside_a_primers_footprint_is_caught(build):
-    vector = _dmx_vector(broken="GTTTAAAC")
+def test_the_blunt_site_a_destination_answers_for_is_the_one_in_the_piece_it_gives_up(build):
+    """The stuffer core's own chopper is judged; the two the external stuffers carry are not.
+
+    PmeI sits outboard of each releasing cut, for the tube that frees the finished cargo. No
+    round cuts there, so the piece BbsI gives up is the window and SrfI is what fills it.
+    """
+    vector = _dmx_vector()
+    bases = str(vector.sequence)
+    (piece,) = [
+        one
+        for one in released(vector, (IGGA.internal,))
+        if one.right_overhang == IGGA.scar_overhang
+    ]
+    (judged,) = check_dmx_vector(vector, build=build)
+
+    assert judged.status == "pass"
+    assert bases.count("GTTTAAAC") == 2
+    assert judged.check.value == bases.count("GCCCGGGC") == 1
+    assert span_text(piece.start, piece.end, len(vector)) in judged.check.detail
+
+
+def test_a_blunt_site_outside_the_piece_a_round_gives_up_is_caught(build):
+    """A chopper reading the backbone cuts what the round keeps, and what a well reads with it."""
+    (judged,) = check_dmx_vector(_dmx_vector(broken="GCCCGGGC"), build=build)
+
+    assert judged.status == "fail"
+    assert "where the digest that opens it would cut what the round keeps" in judged.check.detail
+    (finding,) = judged.findings
+    assert isinstance(finding, CutSite)
+    assert finding.enzyme.name == "SrfI"
+
+
+def test_a_blunt_site_inside_a_primers_footprint_is_caught():
+    """A chopper cutting where a primer binds leaves that well no product and no verdict.
+
+    Asked of the entry vector, which is the molecule a read-back well holds and the one whose
+    blunt sites a releasing cut and a primer's footprint bound.
+    """
+    vector = _entry_vector(broken="GTTTAAAC")
     bases = str(vector.sequence)
     reads = WELL_PRIMERS[0][10:]
     clear = bases.index(reads) + len(reads) + 1
-    (judged,) = check_dmx_vector(vector, build=build)
+    (judged,) = [one for one in check_entry_vector(vector) if one.name == "blunt sites"]
     assert judged.status == "fail"
     assert f"PmeI at {bases.index('GTTTAAAC') + 1} .." in judged.check.detail
     assert f"outside {clear} .." in judged.check.detail
@@ -453,11 +513,10 @@ def test_a_blunt_site_inside_a_primers_footprint_is_caught(build):
     assert finding.enzyme.name == "PmeI"
 
 
-def test_a_vector_a_primer_no_longer_reads_says_so_rather_than_passing(build):
-    bases = str(_dmx_vector().sequence).replace(WELL_PRIMERS[0], FILLER[: len(WELL_PRIMERS[0])])
-    (judged,) = check_dmx_vector(
-        SequenceRecord(bases, topology="circular", name="unread"), build=build
-    )
+def test_a_vector_a_primer_no_longer_reads_says_so_rather_than_passing():
+    bases = str(_entry_vector().sequence).replace(WELL_PRIMERS[0], FILLER[: len(WELL_PRIMERS[0])])
+    vector = SequenceRecord(bases, topology="circular", name="unread")
+    (judged,) = [one for one in check_entry_vector(vector) if one.name == "blunt sites"]
     assert judged.status == "fail"
     assert "binds it in 0 places" in judged.check.detail
 
@@ -561,10 +620,13 @@ def test_a_dmx_destination_is_judged_where_a_build_accepts_one(judge):
     assert judge(destination=_dmx_vector())["blunt sites"].status == "pass"
 
 
-def test_a_dmx_destination_a_blunt_site_breaks_fails_the_build(judge):
-    verdict = judge(destination=_dmx_vector(broken="GTTTAAAC"))
+def test_a_dmx_destination_whose_stuffer_nothing_shreds_fails_the_build(judge):
+    """SrfI out of the stuffer core, the BbsI pair left: the round still opens it, and reseals."""
+    verdict = judge(destination=_unshredded())
     assert verdict.status == "fail"
-    assert verdict["blunt sites"].status == "fail"
+    failed = verdict["blunt sites"]
+    assert failed.status == "fail"
+    assert "nothing re-cuts the excised stuffer" in failed.check.detail
 
 
 #: The enzyme that admits cargo to a working vector here, as #256 chose for pLVX.
