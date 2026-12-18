@@ -986,7 +986,10 @@ than it read.
   fresh set stands on the distance rule and the site screen; this one measurement does not.
   #224 measured it a third time, reading the frame off `product.dna` rather than off the
   specification, and found none again: six is what the same 72 give one base out of frame.
-  Section 9.5 now says so.
+  Section 9.5 now says so. **That offset has a name.** One base out of the library's frame is the
+  frame the DMX entry vector reads a barcode in, and a stop there costs a validated well its 6xHis
+  tag: `dmx-destination.md` §5.3 measures four of this build's own barcodes doing it, and #664
+  widens the rule to both frames. The specification was counting a real frame, not the wrong one.
 - **Section 6 says three positions is two iGGA rounds.** The planner reports three. This run read
   the difference as wording; #224 measured it and it is not. The planner's first round opens the
   destination with the internal enzyme, ligates the N part list released by the external enzyme,
