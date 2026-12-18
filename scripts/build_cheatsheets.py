@@ -3,19 +3,18 @@
 
     pixi run python scripts/build_cheatsheets.py [--out DIR]
 
-One A4 landscape sheet a method, written to `docs/cheatsheet/`. Every base on them is read off
-the package — `synbio.igga.method.IGGA`, the DMX barcode kit, the shipped enzyme and fidelity
-data, and the DMX entry vector record — so a page cannot drift from the method the way the
-hand-written sheet these replace did: it printed an internal stuffer two bases longer than the
-method's own, and nothing read both.
+One A4 landscape sheet a method, written to `docs/cheatsheet/`. Every base and number on a page
+is read off the package: `synbio.igga.method.IGGA`, the DMX barcode kit, the shipped enzyme and
+fidelity data, and the DMX entry vector record. Reading a constant off the package does not make
+a page's claim about which tube it belongs in true, so a ledger's reaction layout is held to the
+pipeline that runs those reactions.
 
-The pages are generated and never hand-edited, and that is not only to stop a sequence drifting.
-They are character-grid diagrams whose labels are placed in `ch` units, so an edit to a bases row
-slides every label after it on a diagram that still reads correctly. `pixi run examples-check`
-holds the committed bytes to this script.
+Never hand-edit a page. They are character-grid diagrams whose labels are placed in `ch` units,
+so an edit to a bases row slides every label after it on a diagram that still reads correctly.
+`pixi run examples-check` holds the committed bytes to this script.
 
-A page carries its own style sheet and no script, and prints as one sheet. Rendering it to PDF
-is a separate step, and a PDF rendered on a Mac is not the one Linux renders: the fonts differ.
+A page carries its own style sheet and no script, and prints as one sheet. Rendering one to PDF
+is a separate step.
 """
 
 from __future__ import annotations

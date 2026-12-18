@@ -25,9 +25,9 @@ from .render import (
     enzyme_table,
     esc,
     fidelity_table,
-    ligase_table,
     seq,
     tube,
+    which_ligase,
 )
 
 # ------------------------------------------------------------------ helpers
@@ -103,11 +103,8 @@ def gg_blunt() -> str:
 
 
 def gg_ligase() -> str:
-    """T4 against T7, and why the check is a floor rather than a ratio."""
-    return (
-        ligase_table()
-        + f'<div class="warn" style="margin-top:1.2mm">{esc(facts.LIGASE_RULE)}</div>'
-    )
+    """Which ligase closes the junction: T4 unless a blunt end must stay unjoined."""
+    return which_ligase()
 
 
 def gg_matrices() -> str:
@@ -242,10 +239,14 @@ def dmx_entry_bases(size: float = 8.6) -> str:
         return (min(site.top_cut, site.bottom_cut), len(site.overhang), "oh", label)
 
     def window(lo: int, hi: int, marks: Sequence[tuple[int, int, str, str]]) -> str:
-        found = [(at - lo, n, cls, label) for at, n, cls, label in marks if lo <= at < hi]
+        """Draw one window, refusing a mark it does not hold whole rather than dropping it."""
+        outside = [label for at, n, _, label in marks if at < lo or at + n > hi]
+        if outside:
+            raise ValueError(f"{', '.join(outside)} lies outside the window {lo} .. {hi}")
+        found = [(at - lo, n, cls, label) for at, n, cls, label in marks]
         return annotated(_triples(bases[lo:hi], found), size=size)
 
-    lo5, hi5 = facts.ENTRY_WINDOW_5
+    lo5, hi5 = facts.entry_window(pme5, bsm5)
     five = window(
         lo5,
         hi5,
@@ -263,7 +264,7 @@ def dmx_entry_bases(size: float = 8.6) -> str:
             mark(bsm5, "bsm"),
         ],
     )
-    lo3, hi3 = facts.ENTRY_WINDOW_3
+    lo3, hi3 = facts.entry_window(bsm3, pme3)
     three = window(
         lo3,
         hi3,

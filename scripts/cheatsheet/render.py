@@ -1,12 +1,10 @@
 """The style sheet the pages carry, and the primitives every diagram on them is drawn with.
 
 Hue codes the three junction-forming Type IIS enzymes and nothing else: BsaI orange, BsmBI blue,
-BbsI aqua. That triple is the only one from the validated categorical palette that clears the
-all-pairs CVD and normal-vision floors (`scripts/validate_palette.js`, light, `--pairs all`), so
-a fourth category takes a texture or a shape and never a fourth hue. Blunt cutters form no
-junction, so they take a non-hue channel: neutral ink and a flat-cut glyph. Components take
+BbsI aqua. A fourth category takes a texture or a shape, never a fourth hue. Blunt cutters form
+no junction, so they take a non-hue channel: neutral ink and a flat-cut glyph. Components take
 neutral surfaces told apart by border and texture, and every coloured chip carries a visible
-text label, which is the relief the orange slot's 2.88:1 contrast obliges.
+text label beside its colour.
 """
 
 from __future__ import annotations
@@ -495,18 +493,12 @@ def fidelity_table() -> str:
     )
 
 
-def ligase_table() -> str:
-    """T4 against T7, at matched buffer, as the research note records them."""
-    cols = "".join(f"<th>{one}</th>" for one in facts.LIGASE_COLUMNS)
-    rows = ""
-    for overhang, values in facts.LIGASE_ROWS:
-        cells = "".join(f"<td>{one:.1f}</td>" for one in values)
-        rows += f'<tr><td class="mono"><b>{overhang}</b></td>{cells}</tr>'
-    return (
-        f"<table><tr><th>Overhang</th>{cols}</tr>{rows}</table>"
-        '<div class="note">Correct Watson\u2013Crick pair per 100,000 events (Bilotti 2022). '
-        "Compare down a column, never across.</div>"
+def which_ligase() -> str:
+    """Which of the two ligases a reaction takes, and why. No rates: the rule is the answer."""
+    items = "".join(
+        f"<li><b>{esc(name)}</b> — {esc(when)}</li>" for name, when in facts.WHICH_LIGASE
     )
+    return f'<ul class="t">{items}</ul>'
 
 
 def design_rules() -> str:

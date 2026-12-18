@@ -16,14 +16,33 @@ from collections.abc import Mapping
 from importlib.resources import files
 from pathlib import Path
 
-from mbio.bench.goldengate import enzyme_component, golden_gate_temperature, kit_citation
+from mbio.bench.goldengate import (
+    assembly_program,
+    enzyme_component,
+    golden_gate_temperature,
+    kit_citation,
+)
 from mbio.bench.pools import OligoLayout
 from mbio.enzymes import Enzyme, enzymes
 from mbio.io import read_record
-from mbio.overhangs import STRONG_LIGATION, LigationMatrix, ligation_matrix, ligation_source
+from mbio.overhangs import LigationMatrix, ligation_matrix, ligation_source
 from mbio.sequence import SequenceRecord
 from mbio.sites import CutSite, find_sites
 from synbio.dmx.kit import CHAIN
+from synbio.igga.bench import (
+    DIGEST_CELSIUS,
+    DIGEST_SECONDS,
+    GROWTH_CELSIUS,
+    LIGASE,
+    LIGASE_BUFFER,
+    LIGATION_SECONDS,
+    MOLAR_RATIO,
+    OUTGROWTH_SECONDS,
+    SPRI_AFTER_DIGEST,
+    SPRI_AFTER_LIGATION,
+    SPRI_BEADS,
+    TRANSFORMATION_NG,
+)
 from synbio.igga.method import IGGA, INTERFACE_OVERHANGS
 from synbio.igga.project import BARCODE_LENGTH
 
@@ -117,6 +136,18 @@ GG_CYCLING = (
     ("14 and up", "60 cycles of 5 min"),
 )
 
+
+def gg_cycle() -> tuple[str, str, float]:
+    """Return what one cycle alternates, read off a cycling program the package builds.
+
+    Returns the two steps' own labels and the temperature the second holds. A reader arriving at
+    this page believes Golden Gate is one hold at one temperature, which is the first row of
+    `GG_CYCLING` and no other.
+    """
+    first, second = assembly_program(ENZYMES["BsmBI"], fragments=2).stages[0].incubations
+    return first.label.lower(), second.label.lower(), second.temperature_c
+
+
 #: The kit's own cycling, which differs: it counts inserts, not fragments.
 GG_CYCLING_KIT = (
     ("1 insert", "a single 5 min hold — 60 min for a library"),
@@ -150,21 +181,20 @@ USED_FOR = {
 #: Why an enzyme nobody here runs is on the page at all.
 UNUSED_NOTE = "Not used here \u2014 listed so nobody reaches for it thinking it is untried."
 
-#: Correct Watson-Crick pair per 100,000 events, from Bilotti 2022, which the package does not
-#: ship: a ligase matrix is read from a copy the user holds. `docs/research/ligation-fidelity.md`
-#: records it, and the rule below is why the comparison runs down a column and never across.
-LIGASE_COLUMNS = ("T4", "T7", "T4 PEG", "T7 PEG")
-LIGASE_ROWS = (
-    ("AGGA", (325.3, 95.5, 302.3, 275.7)),
-    ("AGAT", (336.7, 66.5, 284.6, 175.8)),
-    ("GCAT", (343.3, 497.2, 282.4, 458.9)),
-    ("TTCC", (400.0, 165.0, 358.9, 335.7)),
-)
-
-LIGASE_RULE = (
-    "Compare only down a matched-buffer column. There T7 costs AGAT 38% of its rate and leaves "
-    f"GCAT better than T4, so the check is an absolute floor of {STRONG_LIGATION} per 100,000 — "
-    "NEB's own strong-pair mark — and never a ratio."
+#: Which of the two ligases a reaction takes. NEB #M0318's product page says T7 does not join a
+#: blunt end under the conditions these reactions run in, and `docs/research/bench-numbers.md`
+#: quotes it. The iGGA sheet and `synbio.igga.bench.LIGASE` tell the same thing the same way.
+WHICH_LIGASE = (
+    (
+        "T4 ligase",
+        "the default for every reaction here, and what the kit and the master mix above "
+        "already hold.",
+    ),
+    (
+        "T7 ligase",
+        "only where blunt ends must not join. T7 joins none, which is what keeps the blunt "
+        "fragments an iGGA round discards from re-ligating. NEB #M0318.",
+    ),
 )
 
 #: The four-base design rules a set is held to.
@@ -200,7 +230,7 @@ DESIGN_RULES = (
 CAVEATS = (
     (
         "Buffer is a condition, not a detail",
-        "the matrix changes with it. Compare T4 against T7 only in the same buffer.",
+        "every matrix here was read in one buffer. Another buffer gives other numbers.",
     ),
     (
         "Duplex strength drives efficiency",
@@ -258,25 +288,61 @@ ROUTES = (
 
 # ---------------------------------------------------------------- iGGA
 
+#: What each step of one round runs at, read off `synbio.igga.bench` and the programs
+#: `synbio.igga.protocols.assembly` gives those steps. No number below is typed.
+LIGATION_HOLD = f"room temperature, {LIGATION_SECONDS // 60} min"
+OUTGROWTH = (
+    f"{GROWTH_CELSIUS:.0f} °C, {OUTGROWTH_SECONDS[0] // 3600} to {OUTGROWTH_SECONDS[1] // 3600} h"
+)
+RATIO = f"{MOLAR_RATIO:g}:1 by moles"
+LIGASE_IN = f"{LIGASE} in {LIGASE_BUFFER}"
+ELECTROPORATION_NG = f"at most {TRANSFORMATION_NG:g} ng"
+
+#: Each clean-up's bead ratio, which differ: twice the volume after the digests, once after the
+#: ligation. Both elute in water.
+SPRI_DIGEST = f"{SPRI_AFTER_DIGEST:g} volumes of {SPRI_BEADS}"
+SPRI_LIGATION = f"{SPRI_AFTER_LIGATION:g} volume of {SPRI_BEADS}"
+
+
+def staged_digest(added: str) -> str:
+    """How long a two-enzyme digest runs, as `bench.digest_program` stages it.
+
+    The second enzyme goes in after the first hour, so a row says two hours and not one.
+    """
+    hours = DIGEST_SECONDS // 3600
+    plural = "" if hours == 1 else "s"
+    return (
+        f"{DIGEST_CELSIUS:.0f} \u00b0C, {hours} hour{plural}, then {hours} more with {added} added"
+    )
+
+
 #: Why five enzymes and not three: iGGA carries no toxin, so the blunt pair is the selection.
+#: Each entry names the tube its enzyme acts in, there being no tube the round shares.
 NO_COUNTERSELECTION = (
     (
         "Donor backbone",
         "PmeI",
+        f"{DIGEST_CELSIUS:.0f} \u00b0C",
+        "the release digest",
         "cut either side of the part. The fragments are blunt, so they cannot take an AGGA or "
-        "TTCC end, and a re-ligated PmeI junction spells GTTTAAAC again and is cut again.",
+        "TTCC end, and T7 ligase joins no blunt end, so they cannot even re-ligate to each "
+        "other. A PmeI junction that did re-form spells GTTTAAAC and is cut again.",
     ),
     (
         "Excised stuffer core",
         "SrfI",
+        f"{DIGEST_CELSIUS:.0f} \u00b0C",
+        "the opening digest",
         f"cuts the {len(IGGA.internal_stuffer_core)} bp core, and re-cuts any core that re-forms, "
         "so it cannot drop back into the destination.",
     ),
     (
         "Destination that never opened",
-        "60 °C end soak",
-        "a background digest of vector that never cut, or that re-ligated. It is not heat "
-        "inactivation.",
+        "nothing",
+        "\u2014",
+        "",
+        "it transforms and grows. The no-donor control plate measures it, and its colonies come "
+        "off the round's count.",
     ),
 )
 
@@ -302,16 +368,27 @@ ENTRY_FEATURES = {
     for feature in ENTRY.features
 }
 
-#: The two windows the page draws, as (first base, last base), 0-based half-open.
-ENTRY_WINDOW_5 = (308, 382)
-ENTRY_WINDOW_3 = (789, 845)
+#: How far either side of the outermost site a drawn window reaches: four bases, one overhang's
+#: width, so no mark lands on the edge of the row.
+ENTRY_MARGIN = 4
+
+
+def entry_window(*sites: CutSite) -> tuple[int, int]:
+    """Return the span the page draws around these sites, 0-based half-open, with a margin.
+
+    Counting an offset by hand is what this module exists to stop, and a window is an offset. So
+    a window is read off the sites it has to hold, and moves with them when a record is rebuilt.
+    """
+    spans = [(one.start, one.start + len(one.enzyme.site)) for one in sites]
+    return min(lo for lo, _ in spans) - ENTRY_MARGIN, max(hi for _, hi in spans) + ENTRY_MARGIN
+
 
 # ---------------------------------------------------------------- sources
 
 SOURCES = {
     "gga": (
         f"Pryor et al. 2020 PLoS One 15(9):e0238592 ({FIDELITY_LICENCE.split(',')[0]}) · "
-        "Bilotti et al. 2022 NAR 50:4647 (CC BY 4.0) · Strzelecki et al. 2024 NAR 52:e95 · "
+        "Strzelecki et al. 2024 NAR 52:e95 · "
         "NEB #E1601/#E1602/#M1100 manuals, cited not redistributed · "
         f"REBASE {REBASE_VERSION}"
     ),

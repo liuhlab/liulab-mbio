@@ -6,15 +6,13 @@ ligase — so it is a dense reference: fine type, many short rows, the whole enz
 table on the sheet. **DMX and iGGA are run**, step after step, so each is a ledger of reactions:
 one row a reaction, with the tube, the order and what may run at the same time as columns of
 that row, which answers the same-tube question from the row the reader is already in.
-
-Three layouts were built and rendered before this one was chosen; `#631` records the comparison.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 
-from mbio.bench.goldengate import END_SOAK_CELSIUS, END_SOAK_SECONDS
+from mbio.bench.goldengate import END_SOAK_CELSIUS
 
 from . import content, facts, render
 
@@ -71,7 +69,7 @@ def cycling_table() -> str:
         + kit
         + "</table>"
         '<div class="note">The kit counts inserts and the master mix counts fragments, so the '
-        "two tables do not line up. Every program ends on the 60 °C soak.</div>"
+        f"two tables do not line up. Every program ends on {SOAK}.</div>"
     )
 
 
@@ -94,6 +92,13 @@ NEW = render.tube("new vessel")
 CALC = render.tube("computational", "calc")
 PAR = render.tube("parallel")
 SEQ = render.tube("sequential")
+
+#: The soak every `mbio.bench.goldengate.assembly_program` ends on. Two steps of a library run
+#: reach it, both outside the rounds: the cargo assembly, and the final transfer.
+SOAK = f"the {END_SOAK_CELSIUS:.0f} \u00b0C soak"
+
+#: The two holds one cycle of a Golden Gate program alternates, read off the program itself.
+CUT_STEP, SEAL_STEP, CYCLE_CELSIUS = facts.gg_cycle()
 
 
 def ledger(
@@ -147,7 +152,7 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
             "<b>Cargo entry</b>",
             "the block's fragments and the DMX entry vector, cut open at its nested cassette",
             "<b>BsmBI</b> + T4 ligase",
-            "42 °C against 16 °C, cycled, then the 60 °C soak",
+            f"42 °C against 16 °C, cycled, then {SOAK}",
             "the design in frame on AGGA and TTCC; ccdB leaves with the cassette, "
             "so an empty vector never reaches a colony",
             f"{SAME}",
@@ -234,8 +239,82 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
     ]
 
 
+def round_rows() -> dict[str, tuple[str, ...]]:
+    """One round, keyed by the `synbio.igga.protocols.assembly` step each row describes.
+
+    **It is not one pot.** The two digests run in two tubes, a clean-up takes both enzymes away
+    before the ligase goes in, a second clean-up desalts what the ligase made, and only then do
+    cells see any of it. Every temperature and time is the step's own.
+    """
+    entry, scar = facts.INTERFACE["cargo"]
+    return {
+        "open": (
+            "<b>Open the library</b>",
+            "the library built so far, on its own stuffer-carrying vector",
+            "<b>BbsI + SrfI</b>",
+            facts.staged_digest("SrfI"),
+            f"the vector, open on {entry} and {scar}. SrfI has chopped the "
+            f"{len(facts.IGGA.internal_stuffer_core)} bp core out",
+            f"{NEW} {PAR}",
+        ),
+        "release": (
+            "<b>Release the parts</b>",
+            "the whole validated part list, each member still on its DMX entry vector",
+            "<b>BsaI + PmeI</b>",
+            facts.staged_digest("PmeI"),
+            f"the parts, free on {entry} and {scar}. PmeI has cut the backbone either side of "
+            "each one",
+            f"{NEW} {PAR}",
+        ),
+        "digest-cleanup": (
+            "<b>Clean both digests up</b>",
+            f"each digest, in the tube it ran in: {facts.SPRI_DIGEST}, eluted in water",
+            "—",
+            "<b>No heat kill.</b> The beads take both enzymes away",
+            "two cleaned fragments, measured in picomoles. The shredded backbone and core leave "
+            "with the enzymes",
+            f"{NEW} {PAR}",
+        ),
+        "ligate": (
+            "<b>Ligate</b>" + content.igga_junction_strip(),
+            f"the two cleaned digests, {facts.RATIO}, with {facts.LIGASE_IN}",
+            "<b>The ligase alone.</b> No restriction enzyme is left, and <b>T7 joins no blunt "
+            "end</b>",
+            f"{facts.LIGATION_HOLD}. <b>It does not cycle</b>",
+            "the product: one part longer, one barcode longer, and open for the next round",
+            f"{NEW} {SEQ}",
+        ),
+        "ligation-cleanup": (
+            "<b>Clean the ligation up</b>",
+            f"the whole ligation: {facts.SPRI_LIGATION}, eluted in water",
+            "—",
+            "—",
+            "desalted product. Salt carried into the cuvette arcs the pulse",
+            f"{NEW} {SEQ}",
+        ),
+        "electroporate": (
+            "<b>Electroporate</b>",
+            f"{facts.ELECTROPORATION_NG} of the cleaned ligation, into electrocompetent cells",
+            "—",
+            "one pulse, then recovery medium straight away",
+            "the round's whole product, in cells",
+            f"{NEW} {SEQ}",
+        ),
+        "grow": (
+            "<b>Grow and prep</b>",
+            "the recovery: a measured dilution plated, the rest in selective broth, and the "
+            "no-donor control plated beside it",
+            "—",
+            f"{facts.OUTGROWTH}, not 37 °C",
+            "the product as plasmid, harvested from the whole culture — <b>this is the next "
+            "round's destination</b>",
+            f"{NEW} {SEQ}",
+        ),
+    }
+
+
 def igga_rows() -> list[str | tuple[str, ...]]:
-    """One iGGA round, reaction by reaction, with the two molecules prepared apart."""
+    """One iGGA round, reaction by reaction, with what is made and validated before it."""
     entry, scar = facts.INTERFACE["cargo"]
     work5, work3 = facts.INTERFACE["working cassette"]
     return [
@@ -262,73 +341,34 @@ def igga_rows() -> list[str | tuple[str, ...]]:
             "<b>Validate</b>",
             "the synthesised part and the DMX entry vector",
             "<b>BsmBI</b> + T4 ligase",
-            "42 °C against 16 °C, then the 60 °C soak",
+            f"42 °C against 16 °C, then {SOAK}",
             "a sequence-verified clone on its DMX entry vector — which is the donor. "
             "See the DMX sheet",
             f"{NEW} {SEQ}",
         ),
-        "Before the round <em>— two molecules, prepared apart</em>",
-        (
-            "<b>Donor</b>",
-            "the validated part, still on its DMX entry vector",
-            "<b>BsaI + PmeI</b>",
-            "37 °C",
-            f"the part, free on {entry} and {scar}. PmeI has cut the backbone either side of it",
-            f"{NEW} {PAR}",
-        ),
-        (
-            "<b>Destination</b>",
-            "the library built so far, on its own stuffer-carrying vector",
-            "<b>BbsI + SrfI</b>",
-            "37 °C",
-            "the vector, open on the same two overhangs. SrfI has chopped the "
-            f"{len(facts.IGGA.internal_stuffer_core)} bp core out",
-            f"{NEW} {PAR}",
-        ),
-        "The round <em>— both digests and the ligation in one tube, nothing purified between</em>",
-        (
-            "<b>Assemble</b>" + content.igga_junction_strip(),
-            "donor and destination together, with T7 ligase in PEG",
-            "<b>BsaI + PmeI + BbsI + SrfI</b> + T7",
-            "37 °C against 16 °C, cycled",
-            "the product: one part longer, one barcode longer, and open for the next round",
-            f"{SAME}",
-        ),
-        (
-            "<b>End soak</b>",
-            "the same tube",
-            "the same four, still active",
-            f"{END_SOAK_CELSIUS:.0f} °C for {END_SOAK_SECONDS // 60} min",
-            "destination that never opened is cut again. "
-            "<b>A background digest, not heat inactivation</b>",
-            f"{SAME}",
-        ),
-        (
-            "<b>Transform, grow, prep</b>",
-            "the finished reaction",
-            "—",
-            "overnight",
-            "the product as plasmid — <b>this is the next round's destination</b>",
-            f"{NEW} {SEQ}",
-        ),
-        "What is <em>not</em> in the product, and what removed it — there is no toxin anywhere",
+        "The round <em>— two digests in two tubes, and a clean-up either side of the ligation. "
+        "It is not one pot</em>",
+        *round_rows().values(),
+        "What is <em>not</em> in the product, and what removed it — no toxin anywhere, and the "
+        f"{facts.SPRI_AFTER_DIGEST:g}\u00d7 clean-up carries every blunt piece off before the "
+        "ligase sees it",
         *[
             (
                 f"<b>{what}</b>",
                 "a non-product species the round makes",
                 f"<b>{removes}</b>",
-                f"{END_SOAK_CELSIUS:.0f} °C, 5 min" if "soak" in removes else "37 °C, in the tube",
+                when,
                 how,
-                f"{SAME}",
+                render.tube(tube, "same") if tube else "—",
             )
-            for what, removes, how in facts.NO_COUNTERSELECTION
+            for what, removes, when, tube, how in facts.NO_COUNTERSELECTION
         ],
         "After the last round <em>— the library leaves for a working vector</em>",
         (
             "<b>Transfer</b>",
             "the finished library, and the user's own working vector",
             "<b>BsaI + PmeI</b> + T7",
-            "37 °C against 16 °C, cycled, then the 60 °C soak",
+            f"37 °C against 16 °C, cycled, then {SOAK}",
             f"the whole cassette on {work5} and {work3} — a step outside the rounds, which is why "
             "a block must spell no BsmBI either",
             f"{NEW} {SEQ}",
@@ -345,10 +385,20 @@ L1_TYPEIIS = (
     "four you design</b>; N is any base."
 )
 L1_CYCLING = (
-    "How long to alternate the digest and the ligation, chosen by how many pieces are in the "
-    "tube. More pieces means more cycles, not more enzyme."
+    f"<b>A cycle is two holds, not one temperature.</b> The enzyme {CUT_STEP}s at its own "
+    f"temperature, then the ligase {SEAL_STEP}s at {CYCLE_CELSIUS:.0f} °C. The two optima differ, "
+    "so alternating "
+    "gives each enzyme its turn, and each further pass re-cuts a wrong join and seals a right "
+    "one again. <b>Two fragments at 37 °C is one hold and no cycling at all</b>, which is the "
+    "case most people arrive with. The 42 °C row cycles because that enzyme sits far from the "
+    "ligase. More pieces means more cycles, not more enzyme."
 )
-L1_RXN = "The amounts and volumes for one assembly, whatever method it serves."
+L1_RXN = (
+    "The amounts and volumes for one assembly, whatever method it serves. <b>One tube, start to "
+    "finish.</b> Everything goes in together, the program beside this cycles it with nothing "
+    "purified between, and the next vessel is the transformation. A method that splits the digest "
+    "off from the ligation says so on its own sheet, as the iGGA round does."
+)
 L1_RULES = "What a set of four-base overhangs has to satisfy before you order DNA carrying it."
 
 L2_LEDGER = (
@@ -368,9 +418,10 @@ L2_ENTRY = (
 L2_ROUTES = "Two ways to stamp a well\u2019s address onto its DNA. Pick one per run."
 
 L3_LEDGER = (
-    "One round joins one part list to the library, in one tube. Parts are made and validated by "
-    "DMX first — the DMX sheet. Rows 9 to 11 are how the round selects itself — <b>iGGA carries "
-    "no toxin gene anywhere</b>."
+    "One round joins one part list to the library over seven steps, and <b>never in one tube</b>: "
+    "the two digests are cleaned up before the ligase goes in. Parts are made and validated by "
+    "DMX first — the DMX sheet. The three rows under the round are how it selects itself, there "
+    "being <b>no toxin gene anywhere in iGGA</b>."
 )
 L3_FRAME = "Why joining parts on a four-base overhang never breaks the reading frame."
 L3_STUFF = "Three pieces of filler, three jobs. Only the internal one is ever synthesised."

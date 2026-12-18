@@ -353,6 +353,10 @@ GROWTH_CITATION = Citation(METHOD_SOURCE_KEY, "p. e5, recovery and outgrowth")
 
 #: The buffer both digests run in, and the ligase and buffer the ligation runs in. The method
 #: names all three and publishes neither the ligase's units nor either buffer's strength.
+#:
+#: T7 and not T4: T7 joins no blunt end under the conditions this reaction runs in, so the blunt
+#: fragments the choppers leave cannot re-ligate. NEB #M0318, quoted in
+#: ``docs/research/bench-numbers.md``, which also holds the PEG concentration that would undo it.
 CUTSMART = "CutSmart Buffer"
 LIGASE = "T7 DNA Ligase"
 LIGASE_BUFFER = "StickTogether DNA Ligase Buffer"
