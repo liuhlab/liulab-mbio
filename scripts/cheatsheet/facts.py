@@ -335,7 +335,8 @@ def staged_digest(added: str) -> str:
     )
 
 
-#: Why five enzymes and not three: iGGA carries no toxin, so the blunt pair is the selection.
+#: Why five enzymes and not three: a round carries no toxin, so the blunt pair is the
+#: selection. The transfer after the last round has the working vector's own ccdB instead.
 #: Each entry names the tube its enzyme acts in, there being no tube the round shares.
 NO_COUNTERSELECTION = (
     (
