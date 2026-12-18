@@ -27,7 +27,7 @@ from mbio.sites import digest, find_sites
 from mbio.translate import translate
 from synbio.dmx.carrier import released
 from synbio.igga import plan_igga
-from synbio.igga.bench import CUTSMART, SPRI_BEADS, STRAIN
+from synbio.igga.bench import CUTSMART, LIGASE, SPRI_BEADS, STRAIN
 from synbio.igga.cargo import cargo_record, carrier_part
 from synbio.igga.method import IGGA
 from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES, VALIDATION
@@ -915,3 +915,51 @@ def test_a_share_of_nothing_reads_as_none(plan, protocol):
 
     assert "None of the single-base deletions" in said
     assert "0.0% of the single-base deletions" not in said
+
+
+def _said(page) -> str:
+    """Every word of a page a bench reader sees, steps and tables alike."""
+    return " ".join(
+        text
+        for step in page.steps
+        for text in (
+            step.title,
+            *step.instructions,
+            *(one.text for one in step.cautions),
+            *(one.text for one in step.expectations),
+            *(one.text for one in step.noted),
+            *(one.name for table in step.tables for one in table.components),
+            *(table.title or "" for table in step.tables),
+            *(program.title or "" for program in step.programs),
+        )
+    )
+
+
+def test_no_page_mixes_dmx_chemistry_with_igga_chemistry(plan):
+    """The two methods are compatible, not one method. Each page runs one of them.
+
+    DMX makes a part and proves it: a Type IIS enzyme admits the cargo, T4 ligase joins it, and
+    the counter-selection that leaves on the same cut is what keeps an empty clone off the plate.
+    iGGA joins validated parts: it carries no counter-selection, so the two blunt enzymes cut
+    what must not survive and T7 ligase, which joins no blunt end, is what makes that a
+    selection. Put T4 in a round and the round has no selection left; name a chopper on a DMX
+    page and someone adds an enzyme that does nothing there.
+
+    Both have been written as one more than once, which is why this is a test and not a rule in
+    a document.
+    """
+    pages = {page.title: _said(page) for page in plan.chain().protocols}
+    blunt = IGGA.blunt_enzymes
+    dmx_pages = [title for title in pages if title == CREATION or title.startswith(VALIDATION)]
+
+    # The rounds are iGGA's: T7 and the choppers, and no T4 anywhere near the ligation.
+    rounds = pages[ASSEMBLY]
+    assert LIGASE in rounds
+    assert "T4" not in rounds
+    assert all(one in rounds for one in blunt)
+
+    # Every page that runs DMX reaches neither the other ligase nor either chopper.
+    assert dmx_pages, sorted(pages)
+    for title in dmx_pages:
+        assert LIGASE not in pages[title], title
+        assert not [one for one in blunt if one in pages[title]], title

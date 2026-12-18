@@ -10,7 +10,7 @@ whole design only makes sense if the two are kept apart.
 | Its plasmid | the **DMX entry vector** | the **destination vector** |
 | Cut with | BsmBI, a Type IIS enzyme | BbsI opens the destination; BsaI frees the part from a loaded entry vector |
 | Joined with | T4 ligase | T7 ligase |
-| What stops an empty clone growing | **ccdB**. It leaves with the cut, so a vector that took nothing in still carries it and gives no colonies | **Nothing like it.** iGGA has no ccdB, so PmeI and SrfI cut what should not survive, and T7 ligase cannot put a blunt end back together |
+| What stops an empty clone growing | **ccdB**. It leaves with the cut, so a vector that took nothing in still carries it and gives no colonies | **Nothing like it in a round.** PmeI and SrfI cut what should not survive, and T7 ligase cannot put a blunt end back together. The final transfer is the exception: it goes into a working vector fitted with a ccdB cassette, and that step does run a counter-selection |
 | PmeI and SrfI | **no part in it at all** | the whole of its selection |
 
 The two meet at exactly one point. A validated part sits in its entry vector, and iGGA takes that
@@ -72,13 +72,18 @@ Two things follow, and both are worth saying out loud:
 The lab will build more, on whatever marker and backbone it holds. What is fixed is the region
 around the cut sites — 527 bases, blunt site through blunt site — and nothing else: not the
 length, not the marker, not a base of the backbone. Four rules decide whether a plasmid can
-serve, and all four are **iGGA's requirements on a DMX plasmid**, since they describe what has to
-be true for the hand-off to work:
+serve, and they do not all belong to one method:
 
 1. A cargo enters by the inner enzyme pair, facing inward around the piece they take out.
 2. The outer pair frees that same piece again.
 3. The pair it frees on is the pair the barcode chain closes on.
 4. A blunt site sits outside each freeing cut, clear of the primers that read a well.
+
+Rules 1 and 3 are **DMX's own**: a cargo going in, and a well being marked by barcode ligation,
+which runs on the same pair the outer enzyme frees. DMX cannot ask for rule 3 itself — it takes a
+design as a name and a fragment count — so the check lives on iGGA's side of the code while the
+requirement stays DMX's. Rules 2 and 4 are **iGGA's requirements on a DMX plasmid**: no DMX step
+cuts the blunt sites rule 4 asks for.
 
 Each rule reads a simulated digest and never the bases, so **ccdB itself is not required by the
 rules**: a plasmid with inert filler in its place passes all four. It is required by DMX, which
