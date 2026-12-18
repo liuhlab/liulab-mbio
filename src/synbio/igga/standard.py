@@ -167,7 +167,7 @@ def cost_standard(
         one-letter amino acids.
     entry_overhang
         The one overhang every position admits its part on. The method's own, which its stuffers
-        already spell, so a build takes one block vector and a block fits any position.
+        already spell, so a build takes one entry vector and a block fits any position.
     usage
         The host's codon usage, which settles which residue stands in where the wild-type one
         cannot be spelled. Defaults to the shipped table.

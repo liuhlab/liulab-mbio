@@ -140,11 +140,12 @@ def assemble_round(
     part: Part,
     scheme: Scheme,
     *,
+    donor: SequenceRecord,
     number: int = 1,
     terminal: bool = False,
     name: str = "",
 ) -> Round:
-    """Open `destination`, release `part` from its block, and ligate the two into one circle.
+    """Open `destination`, release `part` from its donor, and ligate the two into one circle.
 
     Both digests are simulated with the enzyme that does the joining; the method's blunt enzymes
     cut only the pieces the round throws away, so the product is the same with or without them.
@@ -158,6 +159,10 @@ def assemble_round(
         The part this round appends, as `synbio.igga.parts.design_parts` built it.
     scheme
         The method the build is given.
+    donor
+        The molecule that part is released from: itself on its DMX entry vector, which
+        `synbio.igga.vector.loaded_donor` makes. The ordered DNA carries no releasing site of
+        its own, the vector spelling the external stuffers.
     number
         Which round this is, counting from one. The barcode block's length is counted from it.
     terminal
@@ -174,7 +179,7 @@ def assemble_round(
     ------
     ValueError
         If `destination` is not circular, if the external enzyme does not release one part from
-        the block, if the part does not carry its barcode where the method puts it, or if the two
+        the donor, if the part does not carry its barcode where the method puts it, or if the two
         molecules do not present the same pair of overhangs — which names both.
     KeyError
         If the method names an enzyme this package does not ship.
@@ -184,7 +189,6 @@ def assemble_round(
             f"a round opens a circular destination and closes it again, and this one is "
             f"{destination.topology}"
         )
-    donor = SequenceRecord(part.sequence, name=part.name)
     released = _only_released(donor, part, scheme)
     excised = _excised(destination, released, part, scheme, number)
     barcode_at = _barcode_at(part, scheme)
@@ -196,12 +200,14 @@ def assemble_round(
     inner = _inner(donor, released, part, scheme)
 
     def moved(index: int) -> int:
-        """Where a base of the part's block lands in the product."""
+        """Where a base of the donor lands in the product."""
         return at + index - released.start
 
-    coding = product.span(moved(part.coding.start), part.coding.end - part.coding.start)
+    coding = product.span(
+        moved(released.start + part.coding.start), part.coding.end - part.coding.start
+    )
     stuffer = product.span(moved(inner.start), inner.end - inner.start)
-    barcode = product.span(moved(barcode_at), len(part.barcode))
+    barcode = product.span(moved(released.start + barcode_at), len(part.barcode))
     block = product.span(
         barcode.start, number * len(part.barcode) + (number - 1) * len(scheme.cloning_scar)
     )
@@ -237,6 +243,7 @@ def assemble_rounds(
     scheme: Scheme,
     positions: Sequence[str],
     *,
+    donors: Sequence[SequenceRecord],
     name: str = "",
 ) -> tuple[Round, ...]:
     """Run every round in turn, each round's product opening the next.
@@ -251,6 +258,8 @@ def assemble_rounds(
         The method the build is given.
     positions
         The positions, in that same order.
+    donors
+        One donor a part, in that same order: each part on its DMX entry vector.
     name
         What to call each product; the round number is added to it.
 
@@ -263,19 +272,25 @@ def assemble_rounds(
     Raises
     ------
     ValueError
-        If the parts are not one a position in the build's own order, or for any reason
-        `assemble_round` refuses.
+        If the parts are not one a position in the build's own order, if there is not one donor
+        a part, or for any reason `assemble_round` refuses.
     KeyError
         If the method names an enzyme this package does not ship.
     """
     _check_parts(parts, positions)
+    if len(donors) != len(parts):
+        raise ValueError(
+            f"this build runs {len(parts)} round(s) and {len(donors)} donor(s) were given, one a "
+            "part: each part is released from the vector it was validated on"
+        )
     made: list[Round] = []
-    for number, part in enumerate(parts, start=1):
+    for number, (part, donor) in enumerate(zip(parts, donors, strict=True), start=1):
         made.append(
             assemble_round(
                 destination,
                 part,
                 scheme,
+                donor=donor,
                 number=number,
                 terminal=number == len(parts),
                 name=name,
@@ -352,22 +367,25 @@ def _check_parts(parts: Sequence[Part], positions: Sequence[str]) -> None:
 
 
 def _only_released(donor: SequenceRecord, part: Part, scheme: Scheme) -> Fragment:
-    """Return the one piece the external enzyme releases from a part's block.
+    """Return the one piece the external enzyme releases from a donor: the part itself.
 
-    It is the one piece with an overhang at each end: the remnants either side carry the ends of
-    the block itself, which a blunt enzyme cuts again so that neither can ligate back.
+    A donor is a part on its DMX entry vector, so the digest leaves two pieces with an overhang
+    at each end — the part, and the backbone cut from around it. The backbone carries the same
+    two overhangs the other way round, so which end the cloning scar is on tells them apart. A
+    blunt enzyme cuts that backbone again, so it cannot ligate back.
 
     Raises
     ------
     ValueError
-        Unless exactly one piece has two overhangs.
+        Unless exactly one piece ends on the cloning scar.
     """
-    pieces = released(donor, scheme.external)
+    scar = scheme.cloning_scar
+    pieces = [one for one in released(donor, scheme.external) if one.right_overhang == scar]
     if len(pieces) != 1:
         raise ValueError(
-            f"{scheme.external.name} releases {len(pieces)} piece(s) with an overhang at each end "
-            f"from part {part.name!r}, where one of them is the part: the block was not built for "
-            "this method"
+            f"{scheme.external.name} releases {len(pieces)} piece(s) ending on the cloning scar "
+            f"{scar} from the donor carrying part {part.name!r}, where one of them is the part: "
+            "this is not a donor built for this method"
         )
     return pieces[0]
 
@@ -437,9 +455,9 @@ def _barcode_at(part: Part, scheme: Scheme) -> int:
     Raises
     ------
     ValueError
-        If the part does not spell its barcode where the 3' external stuffer puts it.
+        If the part does not spell its barcode where the cloning scar puts it.
     """
-    at = part.length - len(scheme.external_stuffer_3) - len(part.barcode)
+    at = part.length - len(scheme.cloning_scar) - len(part.barcode)
     if part.sequence[at : at + len(part.barcode)] != part.barcode:
         raise ValueError(
             f"part {part.name!r} does not carry its barcode where position "

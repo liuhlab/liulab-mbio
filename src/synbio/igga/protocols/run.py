@@ -89,7 +89,8 @@ CARRIER_ITEM = "part carrier plate"
 ARCHIVE_ITEM = "cargo archive plate"
 PREP_ITEM = "library prep, round {number}"
 LIBRARY_ITEM = "the library in its working vector"
-BLOCK_VECTOR_ITEM = "block vector {number}"
+ENTRY_VECTOR_ITEM = "DMX entry vector"
+DESTINATION_ITEM = "destination vector"
 WORKING_ITEM = "working vector"
 
 #: The documents a round's own sentences rest on, beside the ones a material or a reaction
@@ -139,7 +140,7 @@ class Run:
 
     Each field is the `synbio.igga.plan.LibraryPlan` field or property of that name;
     `sheet`, `barcodes`, `changes`, `pool_sheet`, `primer_sheet` and `read_sheet` are what the
-    plan calls the sheets its pages point at, and `files` gathers them, with the block vectors'
+    plan calls the sheets its pages point at, and `files` gathers them, with the two vectors'
     own records, as the pages link them.
 
     `validations` is empty for a build that states no fragment-count floor, and no read-back
@@ -156,10 +157,10 @@ class Run:
     none. With one, the blocks are not ordered: they are amplified out of the pool and
     assembled, so ordering and making the cargo are two protocols instead of one step.
 
-    `block_vectors` is what a block closes into, the one vector a build has: what it is called
-    and the file the plan wrote it to. `block_records` is that vector itself, which a step's
-    figure is drawn over. `records_at` says where those records sit relative to the pages, which
-    is what every figure's path is written against.
+    `entry` is the DMX entry vector a cargo closes into and a round releases it from, and
+    `entry_named` is what it is called and the file the plan wrote it to. `destination_file` is
+    where the plan wrote the vector round 1 opens. `records_at` says where those records sit
+    relative to the pages, which is what every figure's path is written against.
 
     `primer_plates` is how this lab lays the pool's primers out, and `None` for a build
     stating none.
@@ -203,8 +204,9 @@ class Run:
     final_assembly: FinalAssembly | None = None
     pcr1_cycles: int | None = None
     pcr2_cycles: int | None = None
-    block_vectors: Sequence[tuple[str, str]] = ()
-    block_records: Sequence[Destination] = ()
+    entry_named: tuple[str, str] = ("", "")
+    entry: Destination | None = None
+    destination_file: str = ""
     primer_plates: PrimerPlates | None = None
     seated: SeatedParts | None = None
     records_at: str = RECORDS_AT
@@ -226,7 +228,8 @@ class Run:
                 self.changes,
                 *pooled,
                 self.read_sheet,
-                *(file for _, file in self.block_vectors),
+                self.destination_file,
+                self.entry_named[1],
                 self.working_file,
             )
             if name
@@ -253,6 +256,12 @@ class Run:
         return stages.selection_for(self.vector)
 
     @property
+    def entry_selection(self) -> str:
+        """What a cargo assembly's transformants are plated on: the entry vector's own marker."""
+        found = self.entry_vector
+        return "" if found is None else stages.selection_for(found[0].record)
+
+    @property
     def plated(self) -> bool:
         """Whether this lab lays the pool's primers out as plates of its own."""
         return self.pool is not None and self.primer_plates is not None
@@ -263,24 +272,32 @@ class Run:
         return self.records_at + OLIGO_FILE
 
     @property
-    def destinations(self) -> Sequence[tuple[str, str]]:
-        """What a block closes into, falling back to the round's destination."""
-        return self.block_vectors or ((self.rounds[0].destination.name or "the destination", ""),)
+    def entry_vector(self) -> tuple[Destination, str, str] | None:
+        """The DMX entry vector, what it is called and where its record sits, or nothing.
+
+        Nothing for a run assembled without one, whose pages then draw no figure over it.
+        """
+        name, file = self.entry_named
+        if self.entry is None or not file:
+            return None
+        return self.entry, name, self.records_at + file
 
     @property
-    def block_vector(self) -> tuple[Destination, str, str] | None:
-        """The block vector, what it is called and where its record sits, or nothing.
+    def entry_opened(self) -> tuple[str, int]:
+        """What a cargo assembly goes into, and how long it is: the opened entry vector.
 
-        A build whose blocks are ordered whole writes no block vector, and nothing is drawn.
+        The cassette is gone by then, so the backbone is what the reaction weighs.
         """
-        if not self.block_records or not self.block_vectors or not self.block_vectors[0][1]:
-            return None
-        name, file = self.block_vectors[0]
-        return self.block_records[0], name, self.records_at + file
+        found = self.entry_vector
+        if found is None:
+            return ENTRY_VECTOR_ITEM, 0
+        vector = found[0]
+        cassette = vector.stuffer.end - vector.stuffer.start
+        return f"{found[1]}, opened", len(vector.record) - cassette
 
     @property
     def opened(self) -> Amount:
-        """What the first round's ligation opens, which a cargo assembly also goes into."""
+        """What the first round's ligation opens: the destination, and nothing else."""
         return self.bench[0].ligation[0]
 
     @property
@@ -310,12 +327,16 @@ class Run:
 
     @property
     def blocks(self) -> tuple[Handed, ...]:
-        """The one block vector, ready for the digest that opens it."""
-        return tuple(
-            Handed(BLOCK_VECTOR_ITEM.format(number=number), f"{name}, ready to open")
-            for number, (name, _) in enumerate(self.block_vectors, 1)
-        ) or (
-            Handed(BLOCK_VECTOR_ITEM.format(number=1), f"{self.vector.name or 'the destination'}"),
+        """The DMX entry vector, ready for the digest that admits a cargo to it."""
+        found = self.entry_vector
+        said = f"{found[1]}, ready to open" if found else "ready to open"
+        return (Handed(ENTRY_VECTOR_ITEM, said),)
+
+    @property
+    def destination_handed(self) -> Handed:
+        """The vector round 1 opens, which is the only vector the rounds themselves take."""
+        return Handed(
+            DESTINATION_ITEM, f"{self.vector.name or 'the destination'}, which round 1 opens"
         )
 
     @property
@@ -407,6 +428,12 @@ class Run:
         return f"{self.vector.name or 'destination'} vector"
 
     @property
+    def entry_reagent(self) -> str:
+        """What the vector a part is released from is called in the reagent list."""
+        found = self.entry_vector
+        return f"{found[1]} vector" if found else f"{ENTRY_VECTOR_ITEM} vector"
+
+    @property
     def working_reagent(self) -> str:
         """What the working vector is called in the reagent list, or nothing where none."""
         return "" if self.working is None else f"{self.working.record.name or 'Working'} vector"
@@ -436,7 +463,14 @@ class Run:
             Material(
                 self.destination_reagent,
                 storage="-20 °C",
-                note=_destination_note(self.block_vectors),
+                note="opened by the internal digest in round 1",
+            )
+        )
+        made.append(
+            Material(
+                self.entry_reagent,
+                storage="-20 °C",
+                note="what each part sits on, and what the donor digest releases it from",
             )
         )
         if self.working is not None:
@@ -454,7 +488,8 @@ class Run:
                 )
             )
         made.append(enzyme_amount(self.scheme.internal, "opens the library, excising its stuffer"))
-        made.append(enzyme_amount(self.scheme.external, "releases a part from its own block"))
+        made.append(enzyme_amount(self.scheme.external, "releases a part from its donor"))
+        made.append(enzyme_amount(self.scheme.entry, "admits a cargo to the DMX entry vector"))
         inside, outside = self.inside, self.outside
         for one in self.scheme.blunt:
             jobs = [
@@ -569,14 +604,6 @@ def marks_sentence(constructs: int, marks: RepresentationMarks, what: str) -> Ex
         f"{marks.skew:g}, judged at {marks.reads_per_member} or more reads a member{at}.",
         citation=MARKS_CITATION,
     )
-
-
-def _destination_note(block_vectors: Sequence[tuple[str, str]]) -> str:
-    """Say what the destination is for: round 1, and the cargo of a build that makes its own."""
-    opened = "opened by the internal digest in round 1"
-    if not block_vectors:
-        return opened
-    return f"{opened}, and to take each block's cargo: {listed(vector_names(block_vectors))}"
 
 
 def _selection_note(record: SequenceRecord, which: str) -> str:

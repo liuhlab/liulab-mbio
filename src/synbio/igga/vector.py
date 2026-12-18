@@ -18,6 +18,7 @@ rather than trusting a new file. Coordinates are the model's, and a cassette acr
 ends past the record's length.
 """
 
+import dataclasses
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -307,10 +308,54 @@ def destination_vector(
     return Destination(edited, made, report)
 
 
+def loaded_donor(
+    entry: Destination, cargo: str, scheme: Scheme = IGGA, *, name: str = ""
+) -> SequenceRecord:
+    """Return a DMX entry vector with `cargo` where the cassette it gives up was: one donor.
+
+    This is what the bench hands a round: a validated part sitting on the vector it entered, the
+    external enzyme's sites and a blunt site outboard of each still in the backbone around it. A
+    round releases the part from this, never from the ordered DNA, which carries no site of its
+    own since the vector spells the external stuffers.
+
+    The counter-selection the entry cassette carried leaves with the enzyme's sites when a cargo
+    goes in, so a loaded vector cannot be opened that way again.
+
+    `cargo` is the whole of the ordered DNA, both of its overhangs included, and the vector
+    spells the second of them too: a fragment's right overhang is counted with the piece that
+    follows it, so the bases go in once and the molecule is as long as the two ends make it.
+
+    Parameters
+    ----------
+    entry
+        The entry vector, as `destination_vector` took it with `entry_cassette`.
+    cargo
+        The part as it was ordered: the entry overhang through the cloning scar.
+    scheme
+        The method the cargo was designed under, which says what that scar is.
+    name
+        What to call the result; the vector's own name where none is given.
+
+    Raises
+    ------
+    ValueError
+        If the cargo does not end on the overhang the cassette leaves there.
+    """
+    tail = scheme.scar_overhang
+    if tail and not cargo.endswith(tail):
+        raise ValueError(
+            f"this cargo ends {cargo[-len(tail) :]!r} where the vector is cut on {tail!r}: a "
+            "block ends on the overhang it closes the circle by"
+        )
+    bases = cargo[: len(cargo) - len(tail)]
+    record, _ = replace(entry.record, entry.stuffer.start, entry.stuffer.end, bases)
+    return dataclasses.replace(record, name=name or entry.record.name)
+
+
 def entry_destination(destination: Destination, scheme: Scheme) -> Destination:
     """Return `destination` respelt so the piece it gives up enters on `scheme`'s entry overhang.
 
-    Every position enters on the scheme's one entry overhang, so one block vector serves a whole
+    Every position enters on the scheme's one entry overhang, so one entry vector serves a whole
     build; a vector held by hand may still spell another overhang there, and this respells it.
     Those bases lie between the two cuts, not in the sites that make them, so the enzyme still
     opens the vector there. Four new bases can still spell a site the backbone did not read

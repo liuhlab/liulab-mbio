@@ -384,8 +384,8 @@ def check_dmx_vector(
     Only the blunt sites beside the cassette are judged. One inside the cargo is the part's own,
     and one elsewhere in the backbone reaches no primer.
 
-    This vector is also the build's block vector, so what the external enzyme releases from it is
-    the design barcode ligation has to mark: `_barcode_chain` judges that pair. The two verdicts
+    What the external enzyme releases from this vector is the design barcode ligation has to
+    mark: `_barcode_chain` judges that pair. The two verdicts
     are independent, and a vector whose primer site broke still carries a pair to read, so both
     come back whatever the other says.
 
@@ -557,7 +557,7 @@ def _barcode_chain(vector: SequenceRecord, build: Build, where: str) -> Judgemen
     block: the backbone cut from around it carries the same two overhangs the other way round,
     and that end is what tells the two apart.
 
-    One block vector serves a whole build, so every position is judged on this one record. The
+    One DMX entry vector serves a whole build, so every position is judged on this one record. The
     walk over the positions is still what the verdict is counted and worded in, because a vector
     held by hand need not open on the overhang a build's parts enter by.
     """

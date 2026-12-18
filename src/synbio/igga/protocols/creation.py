@@ -1,16 +1,17 @@
-"""Protocol 04: pull every block out of the ordered pool and close each cargo into its vector.
+"""Protocol 04: get every block in hand and close each cargo into the DMX entry vector.
 
-Two nested PCRs and one assembly: the first pulls a batch out of the whole pool, the second
-pulls one block out of its batch, and the third closes that block's cargo into the vector for
-the position it fills. One archived well a design comes out.
+One assembly a block, and two nested PCRs ahead of it where the blocks come from a pool: the
+first pulls a batch out of the whole pool, the second pulls one block out of its batch. One
+archived well a design comes out.
 
-This protocol only exists where a pool does; a build ordering its blocks whole makes its
-cargo in the vendor's tube.
+Every run writes this page. The external stuffers are the entry vector's own bases, so a block
+carries no site the external enzyme reads however it was made, and a round can release it only
+once it sits on that vector. A build ordering its blocks whole skips the two PCRs and nothing
+else.
 """
 
 from collections.abc import Iterable, Mapping, Sequence
 
-from mbio.bench.amounts import Amount
 from mbio.bench.gels import choose_ladder
 from mbio.bench.goldengate import (
     KIT,
@@ -94,21 +95,29 @@ POOL_EQUIPMENT: tuple[str, ...] = (
 
 
 class Creation(Protocol):
-    """Amplify the pool twice and close each block's cargo into its position's vector."""
+    """Get every block in hand and close each one's cargo into the DMX entry vector."""
 
     def title(self, run: Run) -> str:
         """Return the page's own heading."""
         return CREATION
 
     def summary(self, run: Run) -> str:
-        """Return what the two PCRs and the assembly come to."""
-        return (
-            "Pull every block out of the ordered pool and close each one's cargo into the "
-            "vector for the position it fills, one archived well a design."
-        )
+        """Return what the assembly, and the two PCRs ahead of it, come to."""
+        pulled = "Pull every block out of the ordered pool and close" if run.pool else "Close"
+        return f"{pulled} each one's cargo into the DMX entry vector, one archived well a design."
 
     def steps(self, run: Run) -> tuple[Step, ...]:
-        """Return the two amplifications and the assembly, each showing what it makes."""
+        """Return the assembly, and the two amplifications ahead of it where there is a pool."""
+        return (
+            *(() if run.pool is None else self._amplified(run)),
+            *sectioned(
+                "Close each cargo into its vector",
+                figured(_assembly_step(run, run.pool), _cargo_ligation_figure(run)),
+            ),
+        )
+
+    def _amplified(self, run: Run) -> tuple[Step, ...]:
+        """Return the two PCRs that pull one block out of the pool, each showing what it makes."""
         pool = _pool_of(run)
         sequences = {one.name: one.sequence for one in pool.pool.primers}
         layout = pool.pool.layout
@@ -126,22 +135,16 @@ class Creation(Protocol):
                 run.pcr2_cycles,
             ),
         )
-        return (
-            *sectioned(
-                "Amplify the pool",
-                *(
-                    figured(one, pool_pcr_figure(pool, stage=stage, path=run.oligo))
-                    for one, stage in zip(made, POOL_STAGES, strict=True)
-                ),
-            ),
-            *sectioned(
-                "Close each cargo into its vector",
-                figured(_assembly_step(run, pool), _cargo_ligation_figure(run)),
+        return sectioned(
+            "Amplify the pool",
+            *(
+                figured(one, pool_pcr_figure(pool, stage=stage, path=run.oligo))
+                for one, stage in zip(made, POOL_STAGES, strict=True)
             ),
         )
 
     def consumes(self, run: Run) -> tuple[Handed, ...]:
-        """Return the pool, the working plate of primers where one was poured, and the block vectors."""
+        """Return the blocks or the pool they come out of, the working plate, and the vector."""
         return (run.ordered, *working_plate(run), *run.blocks)
 
     def produces(self, run: Run) -> tuple[Handed, ...]:
@@ -150,17 +153,19 @@ class Creation(Protocol):
 
     def carried(self, run: Run) -> tuple[Material, ...]:
         """Return what the pool route buys, which the ordering protocol bought most of."""
-        return pool_materials(_pool_of(run), run.pool_sheet, run.primer_sheet)
+        if run.pool is None:
+            return ()
+        return pool_materials(run.pool, run.pool_sheet, run.primer_sheet)
 
     def shares(self, run: Run) -> tuple[str, ...]:
         """Return the rounds' reagents this one digest, clean-up and transformation takes.
 
-        It opens a destination, cleans up and transforms, so it buys those; it preps nothing
-        and never reaches the working vector, so it buys neither.
+        It opens a vector, cleans up and transforms, so it buys those; it preps nothing and
+        never reaches the working vector, so it buys neither.
         """
         return (
-            run.destination_reagent,
-            run.scheme.internal.name,
+            run.entry_reagent,
+            run.scheme.entry.name,
             CUTSMART,
             SPRI_BEADS,
             STRAIN,
@@ -170,14 +175,16 @@ class Creation(Protocol):
 
     def equipment(self, run: Run) -> tuple[str, ...]:
         """Return what the pool route needs on top of a round's."""
-        return POOL_EQUIPMENT
+        return () if run.pool is None else POOL_EQUIPMENT
 
     def plates(self, run: Run) -> tuple[Plate, ...]:
         """Return the plate PCR2 runs in, one block a well."""
-        return (_pcr2_plate(_pool_of(run)),)
+        return () if run.pool is None else (_pcr2_plate(run.pool),)
 
     def sources(self, run: Run) -> dict[str, Source]:
         """Return the documents this page's reactions, gels and cycle count are cited to."""
+        if run.pool is None:
+            return {}
         return dict(POOL_SOURCES) | dict(CYCLE_SOURCES)
 
 
@@ -205,15 +212,15 @@ def pool_cycles(length_nt: int) -> tuple[int, int]:
 
 
 def _pool_of(run: Run) -> PoolPlan:
-    """Return the run's pool, which this protocol is only written for a run that has one.
+    """Return the run's pool, which only the two amplification steps are written against.
 
     Raises
     ------
     ValueError
-        If the run orders its blocks whole, where this protocol does not belong in the chain.
+        If the run orders its blocks whole, where there is nothing to amplify.
     """
     if run.pool is None:
-        raise ValueError("this run orders its blocks whole and makes no cargo from a pool")
+        raise ValueError("this run orders its blocks whole and pulls none out of a pool")
     return run.pool
 
 
@@ -434,55 +441,71 @@ def _pcr2_step(
     )
 
 
-def _assembly_step(run: Run, pool: PoolPlan) -> Step:
-    """Clone each block's cargo into its position's opened destination, one well a block.
+def _assembly_step(run: Run, pool: PoolPlan | None) -> Step:
+    """Clone each block's cargo into the opened DMX entry vector, one well a block.
 
-    The destination supplies the stuffers the cargo is no longer synthesised with, and its own
-    marker is what selects a well that closed. Every part enters on the method's one entry
-    overhang, so one block vector takes every position's block. The reaction and its cycling are
+    The entry vector supplies the external stuffers the cargo is not synthesised with, and its
+    own marker is what selects a well that closed. Every part enters on the method's one entry
+    overhang, so one entry vector takes every position's block. The reaction and its cycling are
     NEB's kit table for the most pieces any block takes, so one master mix covers the plate.
+
+    Without a pool a block arrives whole, so it is one piece and the table holds one DNA row
+    for it. The reaction is otherwise the same one: the vector and the cargo are the same bases
+    either way, which is what makes the two routes interchangeable.
     """
     scheme = run.scheme
-    opened: Amount = run.opened
+    opened = run.entry_opened
     enzyme = get_enzyme(SYNTHESIS_ENZYME)
-    pieces = {split.pieces for split in pool.splits}
+    cargo = [part.length for part in run.parts]
+    if pool is None:
+        pieces = {1}
+        rows = (("the block", round(sum(cargo) / len(cargo))),)
+    else:
+        pieces = {split.pieces for split in pool.splits}
+        piece_bp = pool.pool.layout.length - pool.pool.layout.primer_length
+        rows = tuple((f"PCR2 piece {number}", piece_bp) for number in range(1, max(pieces) + 1))
     most = max(pieces)
-    piece_bp = pool.pool.layout.length - pool.pool.layout.primer_length
-    cargo = [len(split.cargo.sequence) for split in pool.splits]
-    amounts = assembly_amounts(
-        (opened.name, opened.length_bp),
-        tuple((f"PCR2 piece {number}", piece_bp) for number in range(1, most + 1)),
-    )
-    named = listed(vector_names(run.destinations))
-    plated = run.selection or "the destination's own marker, which this plan does not name"
+    amounts = assembly_amounts(opened, rows)
+    named = listed(vector_names((run.entry_named,)))
+    plated = run.entry_selection or "the entry vector's own marker, which this plan does not name"
+    held = "PCR2 pieces" if pool else "block"
+    counted = "one piece each" if pool is None else f"from its {min(pieces)} to {most} pieces"
     return Step(
-        f"Assemble each cargo into the block vector, from its {min(pieces)} to {most} pieces",
+        f"Assemble each cargo into the entry vector, {counted}",
         key="assemble-cargo",
         instructions=(
-            f"Open {named} with {scheme.internal.name} and "
-            f"{listed([one.name for one in run.inside])}, the digest a round opens the "
-            "library with, and clean each up.",
-            "Set up one assembly a well, holding that block's own PCR2 pieces, the opened "
-            "block vector, and nothing from another well.",
+            f"Open {named} with {scheme.entry.name}, the digest that admits a cargo, and clean "
+            "it up.",
+            f"Set up one assembly a well, holding that block's own {held}, the opened entry "
+            "vector, and nothing from another well.",
             f"Transform, plate on {plated}, and pick one colony a block.",
         ),
         tables=(assembly_reaction(enzyme, amounts, system=KIT, reactions=len(run.parts)),),
         programs=(assembly_program(enzyme, fragments=most + 1, system=KIT),),
         expected=(
-            f"{len(run.parts)} plasmids, one a block: the block vector carrying that block's "
+            f"{len(run.parts)} plasmids, one a block: the entry vector carrying that block's "
             f"cargo, {min(cargo):,} to {max(cargo):,} bp of it.",
             f"Each cargo reads: the overhang its part enters on, its coding bases, the internal "
-            f"stuffer, its barcode, and the {scheme.cloning_scar} cloning scar. The external "
-            f"stuffers {run.sheet} spells either side of it are the destination's own bases.",
+            f"stuffer, its barcode, and the {scheme.cloning_scar} cloning scar. That is the "
+            f"whole of what {run.sheet} orders; the external stuffers either side of it in the "
+            "closed plasmid are the entry vector's own bases.",
         ),
         notes=(
-            f"{SYNTHESIS_ENZYME} cuts each oligo back to its fragment, so the primer sites, the "
-            "recognition sites and the padding all stay outside the cargo.",
-            "The table is sized at the most pieces any block takes, so one master mix covers "
-            "the plate; a well with fewer pieces fills fewer of its DNA rows.",
+            *(
+                ()
+                if pool is None
+                else (
+                    f"{SYNTHESIS_ENZYME} cuts each oligo back to its fragment, so the primer "
+                    "sites, the recognition sites and the padding all stay outside the cargo.",
+                    "The table is sized at the most pieces any block takes, so one master mix "
+                    "covers the plate; a well with fewer pieces fills fewer of its DNA rows.",
+                )
+            ),
             f"Every part enters on the same {len(scheme.entry_overhang)} bases, "
-            f"{scheme.entry_overhang}, so one block vector takes every block whatever position "
+            f"{scheme.entry_overhang}, so one entry vector takes every block whatever position "
             "it fills.",
+            f"The cassette {scheme.entry.name} cuts out carries the counter-selection, so it "
+            "leaves with it: a vector that closed on no cargo is a vector that was never cut.",
         ),
         troubleshooting=(
             Troubleshooting(
@@ -491,17 +514,18 @@ def _assembly_step(run: Run, pool: PoolPlan) -> Step:
                 "assembling it again; the pieces of one block are not interchangeable.",
             ),
             Troubleshooting(
-                "Colonies carrying the destination with no cargo",
-                "The destination was not opened to completion. Run a little of its digest on a "
-                "gel before setting the plate up again.",
+                "A plate comes up empty",
+                "The vector was not opened to completion, or the assembly did not close. Run a "
+                "little of the digest on a gel before setting the plate up again: an uncut "
+                "vector still carries its counter-selection and gives no colony either way.",
             ),
         ),
     )
 
 
 def _cargo_ligation_figure(run: Run) -> Figure | None:
-    """Return the stuffer a cargo replaces, at base level: where the assembly joins it."""
-    found = run.block_vector
+    """Return the cassette a cargo replaces, at base level: where the assembly joins it."""
+    found = run.entry_vector
     if found is None:
         return None
     vector, name, path = found
@@ -510,10 +534,10 @@ def _cargo_ligation_figure(run: Run) -> Figure | None:
         vector.record,
         path=path,
         junction=(vector.stuffer.start, vector.stuffer.end),
-        enzymes=(scheme.internal.name, SYNTHESIS_ENZYME),
+        enzymes=(scheme.entry.name,),
         caption=(
-            f"The stuffer {scheme.internal.name} cuts out of {name}, which a cargo replaces. "
-            "The cargo enters on the four bases its position spells here."
+            f"The cassette {scheme.entry.name} cuts out of {name}, which a cargo replaces. The "
+            "cargo enters on the four bases its position spells here."
         ),
         citation=LIGATION_CITATION,
     )

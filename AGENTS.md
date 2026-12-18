@@ -47,7 +47,8 @@ four files and their maps: the product, the primer sheet, `protocol.json` and th
 `protocol.html` rendered from it; `plan_assembly` adds each amplicon, and `plan_gateway` the
 entry clone where it planned a BP reaction.
 `synbio.igga.plan_igga` writes the synthesis order sheet, the barcode and amino-acid change
-tables, a record per round, a block vector per position, the product, maps and a `protocol` folder:
+tables, a record per round, the destination and the DMX entry vector, the product, maps and a
+`protocol` folder:
 the run as a chain of protocols, one page each. `synbio.dmx.plan_dmx` turns its output directory
 into the protocol folder, and writes no record and no sheet. The method is code and one build's
 choices are a file: `docs/adr/0010-method-in-code.md` draws that line. A pipeline's protocol is

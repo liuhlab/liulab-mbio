@@ -148,6 +148,12 @@ class Build:
         The FASTA of every part list, each record named for the position it fills.
     vector
         The destination vector, circular: a ``.dna``, GenBank or FASTA file.
+    entry_vector
+        The DMX entry vector every part is validated on and released from, circular. The method
+        owns the cassette it carries and `synbio.igga.gate.check_entry_vector` judges that
+        shape, so a lab that orders its own backbone names it here like any other stock. A build
+        names one: the external stuffers are this vector's bases, so without it a part has no
+        releasing site and no round can run.
     working_vector
         The vector the finished library is moved into, circular, before its ccdB cassette: a
         stock the lab holds and an application chooses. Omitted, the library stays in the
@@ -236,6 +242,7 @@ class Build:
     positions: tuple[str, ...]
     parts: Path
     vector: Path
+    entry_vector: Path
     host: str
     oligo_length: int
     batch_size: int
@@ -266,6 +273,7 @@ class Build:
         object.__setattr__(self, "reserved_extra", tuple(self.reserved_extra))
         object.__setattr__(self, "parts", Path(self.parts))
         object.__setattr__(self, "vector", Path(self.vector))
+        object.__setattr__(self, "entry_vector", Path(self.entry_vector))
         if self.working_vector is not None:
             object.__setattr__(self, "working_vector", Path(self.working_vector))
         if self.carrier is not None:
@@ -492,6 +500,12 @@ def read_build(path: str | os.PathLike[str]) -> Build:
         vector=jsonfile.named_file(
             file, jsonfile.text(given, "vector", "a build's"), "vector", "a build's"
         ),
+        entry_vector=jsonfile.named_file(
+            file,
+            jsonfile.text(given, "entry_vector", "a build's"),
+            "entry_vector",
+            "a build's",
+        ),
         host=jsonfile.text(given, "host", "a build's"),
         oligo_length=jsonfile.whole(given, "oligo_length", "a build's"),
         batch_size=jsonfile.whole(given, "batch_size", "a build's"),
@@ -583,6 +597,7 @@ _BUILD_KEYS = frozenset(
         "positions",
         "parts",
         "vector",
+        "entry_vector",
         "host",
         "oligo_length",
         "batch_size",

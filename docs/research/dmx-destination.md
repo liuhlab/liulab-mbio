@@ -271,3 +271,86 @@ form is the product:
 ccdB would be redundant, which is why the method spends two blunt enzymes instead of carrying a
 toxin into every round. The toxin's own job is in DMX, not in a round: it counter-selects a well
 whose cargo did not go in, and BsmBI takes it out when one does.
+
+## 7. Two molecules, two tubes: what the de-merge moved
+
+Before this, `plan_igga` set the build's donor backbones to the destination outright — one
+record stood in both tubes, written out once as `block-vector-1.dna`. That is gone. A build now
+names its entry vector like any other stock (`entry_vector` in `project.json`, required), and
+the plan reads it, judges its shape and loads each part onto it.
+
+`vector.loaded_donor` makes one donor: the entry vector with a cargo where the cassette was.
+A fragment's right overhang is counted with the piece that follows it, so the cargo's trailing
+cloning scar and the vector's own are the same four bases and go in once.
+
+### 7.1 The ordered DNA shrinks by the two stuffers
+
+The sheet now carries the cargo alone. Measured on the AP-1 demo, 72 rows either way:
+
+| | before | after |
+| --- | --- | --- |
+| `parts.tsv` block length | 133 to 1,149 | 83 to 1,099 |
+
+That is 58 bases off every row, the two 29-base external stuffers. Nothing else in the design
+moved: `pool.tsv` (131 oligos, every one 350 nt), `oligo.dna`, `barcodes.tsv`, `changes.tsv`,
+`round-1.dna`, `round-2.dna` and `product.dna` (6,435 bp) are byte-identical, and the bill still
+totals 3,130.59. The oligo route already split the cargo and not the block, which is why only
+the route that orders a block whole changes — the defect this closes.
+
+### 7.2 What a round weighs
+
+A donor is a plasmid now, so the donor digest weighs one:
+
+| Round 1 | before | after |
+| --- | --- | --- |
+| donor digest | 563 bp, the mean block | 5,918 bp, that block on the backbone |
+| released fragment | 559 bp | 559 bp |
+
+5,918 is 5,789 less the 430-base cassette plus the mean block less the shared scar. The released
+fragment is unchanged, which is the point: the same part comes off, from a bigger molecule.
+
+### 7.3 The cargo assembly opens its own vector with its own enzyme
+
+`protocols/creation`'s assembly step opened the destination with BbsI and SrfI, the digest a
+round opens the library with. It now opens the entry vector with BsmBI, the digest that admits a
+cargo, and runs no blunt chopper: the counter-selection leaves with the enzyme's own sites, so a
+vector that closed on no cargo is a vector that was never cut. The step weighs 5,359 bp of
+opened backbone, `DMX-entry, opened`, in NEB's E1602 table. BsmBI is bought on the reagent list
+now, beside the four a round already names.
+
+The rounds no longer take that vector. `Assembly` is handed the archive plate, or the clonal
+wells a read-back left, and the **destination vector** — one molecule each way round.
+
+### 7.4 Every run writes the creation page
+
+A block ordered whole used to go straight into round 1's release digest, because the vendor
+shipped it with its own external stuffers. It has none now, so it cannot be released until it
+sits on the entry vector, and the page that puts it there has to run on both routes. `Creation`
+is therefore unconditional: with a pool it is the two PCRs and the assembly; without one it is
+the assembly alone, one piece a well, and nothing else changes. The AP-1 demo has a pool, so its
+own chain is the same eight pages it was.
+
+That is the whole of the defect: the oligo route already split the cargo and left the stuffers
+to the vector, and the route that ordered a block whole did not.
+
+### 7.5 Files
+
+| | before | after |
+| --- | --- | --- |
+| the vector a round opens | — | `destination.dna`, 5,393 bp |
+| the vector a part is released from | `block-vector-1.dna` (the destination) | `entry-vector.dna`, 5,789 bp |
+| maps beside the protocol | `block-vector-1-map.html` | `destination-map.html`, `entry-vector-map.html` |
+
+The destination's record is now written for every build, not only one with an oligo pool, so the
+round-1 ligation figure links the record it is drawn over either way.
+
+### 7.6 Both molecules carry KanR
+
+The destination and the entry vector are both selected on kanamycin: the destination by §2.3's
+swap, and the entry vector because the lab is ordering it that way.
+`docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` says under "What this does not
+change" that AmpR on the donor against KanR on the destination keeps an escaped donor off the
+plate. **That sentence is now false.** No marker tells the two apart. What does the work is §6's
+table — PmeI on the donor backbone, SrfI on the excised stuffer core, and the 60 °C end soak —
+and none of it rests on a marker. The ADR's paragraph wants correcting; nothing in the code
+asserts a marker difference.

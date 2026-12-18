@@ -43,9 +43,10 @@ from synbio.igga.protocols.ordering import POOL_MATERIAL, Ordering
 from synbio.igga.protocols.primer_plates import PrimerPlating
 from synbio.igga.protocols.protocol import Protocol
 from synbio.igga.protocols.run import (
-    BLOCK_VECTOR_ITEM,
     BLOCKS_ITEM,
     CUVETTES,
+    DESTINATION_ITEM,
+    ENTRY_VECTOR_ITEM,
     PREP_KIT,
     WORKING_ITEM,
     Run,
@@ -66,10 +67,10 @@ def ordered(run: Run) -> tuple[Protocol, ...]:
 
     A run naming a carrier opens by seating its parts, which is a lab resource built once and
     goes in before any round runs; one naming none holds its parts already. A run plating no
-    primers opens at the ordering protocol; one ordering its blocks whole makes its cargo in
-    the vendor's tube and writes no creation protocol; one stating no fragment-count floor
-    reads nothing back. A run naming more than one route writes one read-back protocol per
-    route, next to each other, because they are the ways of one job.
+    primers opens at the ordering protocol. Every run then makes its cargo, the external
+    stuffers being the DMX entry vector's bases however a block was made. A run stating no
+    fragment-count floor reads nothing back, and one naming more than one route writes one
+    read-back protocol per route, next to each other, because they are the ways of one job.
     """
     made: list[Protocol] = []
     if run.seated is not None:
@@ -77,8 +78,7 @@ def ordered(run: Run) -> tuple[Protocol, ...]:
     if run.plated:
         made.append(PrimerPlating())
     made.append(Ordering())
-    if run.pool:
-        made.append(Creation())
+    made.append(Creation())
     made += [ReadBack(one) for one in run.validations]
     made += [Assembly(), FinalLigation()]
     return tuple(made)
@@ -195,19 +195,19 @@ def _sources(run: Run, made: Sequence[Protocol]) -> dict[str, Source]:
 def _inputs(run: Run) -> tuple[Handed, ...]:
     """Return what the bench holds before the first protocol: stock the run does not make."""
     made = [run.to_seat] if run.seated is not None else []
+    found = run.entry_vector
     made += [
         Handed(
-            BLOCK_VECTOR_ITEM.format(number=number),
-            f"{name}, which every position's block closes into",
+            ENTRY_VECTOR_ITEM,
+            f"{found[1] if found else 'the entry vector'}, which every position's block closes "
+            "into and every round releases a part from",
             storage="-20 °C",
-        )
-        for number, (name, _) in enumerate(run.block_vectors, 1)
-    ] or [
+        ),
         Handed(
-            BLOCK_VECTOR_ITEM.format(number=1),
+            DESTINATION_ITEM,
             f"{run.vector.name or 'the destination'}, which round 1 opens",
             storage="-20 °C",
-        )
+        ),
     ]
     made += run.marking_stocks
     if run.working is not None:

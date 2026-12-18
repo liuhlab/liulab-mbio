@@ -95,17 +95,20 @@ def charged(standard, part, end):
 
 def stuffer_span(scheme, part):
     """Where the internal stuffer lies in a part's block, read off the block's own shape."""
-    ext3 = len(scheme.external_stuffer_3)
-    return part.coding.end, part.length - ext3 - len(part.barcode)
+    return part.coding.end, part.length - len(scheme.cloning_scar) - len(part.barcode)
 
 
-def test_a_part_is_its_stuffers_its_coding_bases_and_its_barcode_in_order(scheme, standard, parts):
+def test_a_block_is_its_cargo_and_nothing_else(scheme, standard, parts):
+    """A block runs from the overhang its part enters on to the cloning scar, and no further.
+
+    The external stuffers are the DMX entry vector's own bases, so they are not ordered.
+    """
     assert len(parts) == sum(len(one) for one in LISTS)
     for part in parts:
-        assert part.sequence.startswith(
-            scheme.external_stuffer_5[: -len(standard.entry_overhangs[part.index])]
-        )
-        assert part.sequence.endswith(scheme.external_stuffer_3[len(scheme.cloning_scar) :])
+        assert part.sequence.startswith(standard.entry_overhangs[part.index])
+        assert part.sequence.endswith(scheme.cloning_scar)
+        assert scheme.external_stuffer_5 not in part.sequence
+        assert scheme.external_stuffer_3 not in part.sequence
         start, end = stuffer_span(scheme, part)
         assert part.sequence[start:end].endswith(scheme.internal_stuffer_core)
         assert part.sequence[end : end + len(part.barcode)] == part.barcode
@@ -132,21 +135,19 @@ def test_every_part_spells_only_the_sites_its_stuffers_do(scheme, parts):
             assert not touches_barcode, (part.name, site.enzyme.name, site.start)
 
 
-def test_the_external_digest_releases_the_part_on_the_standard_s_two_overhangs(
-    scheme, standard, parts
-):
+def test_a_block_carries_no_site_of_the_enzyme_that_releases_it(scheme, standard, parts):
+    """The sites the external enzyme cuts are the entry vector's, so a block spells none.
+
+    What a block does spell is the two overhangs those cuts leave: it is already the fragment
+    the digest frees, which is why it needs no site of its own.
+    """
     for part in parts:
-        pieces = digest(SequenceRecord(part.sequence), scheme.external)
-        released = [
-            piece
-            for piece in pieces
-            if piece.left_overhang == standard.entry_overhangs[part.index]
-            and piece.right_overhang == standard.scar_overhang
-        ]
-        assert len(released) == 1, (
-            part.name,
-            [(p.left_overhang, p.right_overhang) for p in pieces],
+        assert not find_sites(SequenceRecord(part.sequence), scheme.external)
+        assert (
+            part.sequence[: len(standard.entry_overhangs[part.index])]
+            == (standard.entry_overhangs[part.index])
         )
+        assert part.sequence[-len(standard.scar_overhang) :] == standard.scar_overhang
 
 
 def test_the_internal_digest_excises_the_stuffer_on_the_next_round_s_overhangs(

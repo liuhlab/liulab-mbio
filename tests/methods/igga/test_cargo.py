@@ -38,16 +38,16 @@ def bases(rng, length):
     return "".join(rng.choice("ACG") for _ in range(length))
 
 
-def block(name, sequence, index=0, head=IGGA.external_stuffer_5):
-    """Wrap a core in the method's own stuffers, which is the shape a block is split from.
+def block(name, sequence, index=0, head=IGGA.entry_overhang):
+    """Wrap a core in the two overhangs a block is ordered between, which is what is split.
 
-    `head` respells the 5' one, so a block can enter on an overhang that is not the scheme's.
+    `head` respells the entry overhang, so a block can enter on one that is not the scheme's.
     """
     return Part(
         name,
         "N",
         index=index,
-        sequence=head + sequence + IGGA.external_stuffer_3,
+        sequence=head + sequence + IGGA.cloning_scar,
         barcode="",
         protein="",
         coding=Segment(len(head), len(head) + len(sequence)),
@@ -71,6 +71,7 @@ def build():
         positions=("N",),
         parts=Path("parts.fasta"),
         vector=Path("vector.dna"),
+        entry_vector=Path("entry-vector.dna"),
         host="human",
         oligo_length=350,
         batch_size=2,
@@ -103,19 +104,17 @@ def pooled(parts, build, primers):
     return design_pool(parts, build, primers=primers)
 
 
-def test_the_cargo_split_is_the_block_without_the_stuffers_its_destination_carries(parts):
-    """What is synthesised runs from the overhang a part enters on to its cloning scar."""
+def test_the_cargo_split_is_the_whole_block_the_vendor_is_given(parts):
+    """What is synthesised runs from the overhang a part enters on to its cloning scar.
+
+    The external stuffers are the DMX entry vector's, so a block is its cargo and nothing else
+    and the split carries all of it.
+    """
     one = parts[0]
     cargo = str(cargo_record(one, IGGA).sequence)
     assert cargo.startswith(IGGA.entry_overhang)
     assert cargo.endswith(IGGA.scar_overhang)
-    assert cargo in one.sequence
-    assert (
-        one.sequence
-        == IGGA.external_stuffer_5[: -len(IGGA.entry_overhang)]
-        + cargo
-        + (IGGA.external_stuffer_3[len(IGGA.scar_overhang) :])
-    )
+    assert cargo == one.sequence
 
 
 def test_a_block_becomes_one_named_oligo_a_fragment(pooled):
@@ -166,8 +165,8 @@ def apart(one, other):
 def test_a_block_entering_on_an_overhang_that_is_not_the_scheme_s_holds_its_own_pair_out(
     build, primers
 ):
-    """A block whose 5' external stuffer is respelt still joins nothing to its own two ends."""
-    head = IGGA.external_stuffer_5[: -len(IGGA.entry_overhang)] + OTHER_ENTRY
+    """A block whose entry overhang is respelt still joins nothing to its own two ends."""
+    head = OTHER_ENTRY
     one = block("own", bases(random.Random(2), 600), head=head)
     cargo = str(cargo_record(one, IGGA).sequence)
     assert (cargo[: len(OTHER_ENTRY)], cargo[-len(IGGA.scar_overhang) :]) == (

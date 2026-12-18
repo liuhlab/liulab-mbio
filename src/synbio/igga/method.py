@@ -8,7 +8,8 @@ what one build chooses instead.
 
 Nothing here states the overhang a design works from. A part's entry overhang is read off the 5'
 external stuffer by cutting it with the external enzyme, and the cloning scar off the 3' one, so
-the overhangs are the ones the ordered DNA will leave. `INTERFACE_OVERHANGS` names the four the
+the overhangs are the ones the DNA will leave. Those two stuffers are the DMX entry vector's own
+bases and are never ordered, which is why the method spells them and no block does. `INTERFACE_OVERHANGS` names the four the
 method's own junctions carry, and the cargo pair is checked against the DNA.
 """
 
@@ -95,8 +96,8 @@ class Scheme:
         stuffer. Its sites are the ones the product keeps, which is what lets the next round open
         it.
     external_enzyme
-        The name of the enzyme that releases a part from its synthesised block. Its sites leave on
-        the discarded external stuffers.
+        The name of the enzyme that releases a part from its donor. Its sites are the DMX entry
+        vector's, and they leave on the external stuffers the digest discards.
     entry_enzyme
         The name of the enzyme a cargo enters the DMX entry vector by. Its two sites face inward
         inside that vector's cassette and leave with the counter-selection the cassette carries,

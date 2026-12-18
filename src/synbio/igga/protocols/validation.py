@@ -97,7 +97,7 @@ def _marking_figure(run: Run, validation: dmx.Validation) -> Figure | None:
     level on either route: the kit's barcodes chain on through its own chemistry and the index
     pair's sites are the lab's, so neither route's cut is a cut this record spells.
     """
-    found = run.block_vector
+    found = run.entry_vector
     if found is None:
         return None
     vector, name, path = found
