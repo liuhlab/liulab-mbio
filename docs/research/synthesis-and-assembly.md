@@ -1011,8 +1011,9 @@ Five gaps, each measured on this run. The first is fixed; the rest are open.
    overhang to a pairwise distance rule, which is right for one pot and not for rounds: each
    round's tube holds one entry overhang and the scar, and no other pair ever meets.
 3. **The external stuffers cannot move to the carrier.** D4 leaves our cargo with none, and the
-   scheme requires both. The order sheet therefore carries 58 bp a part that this design would
-   not buy.
+   scheme requires both. The order sheet therefore carries 50 bp a part that this design would
+   not buy. Each 29-base stuffer costs 25 and not 29, the entry overhang and the cloning scar
+   staying on the cargo.
 4. **A junction cannot add a residue.** Its codons are always charged to a neighbouring part, so
    the designed protein never grows.
 5. **A destination may not carry the external enzyme's sites.** The DMX backbone does, because

@@ -85,8 +85,9 @@ from synbio.igga.vector import (
     Working,
     cargo_enzyme,
     destination_vector,
-    entry_cassette,
+    donor_cassette,
     loaded_donor,
+    released_cargo,
     working_vector,
 )
 
@@ -623,9 +624,7 @@ def plan_igga(
     destination = destination_vector(one, design, site=site)
     # The donor is its own molecule, cut by its own pair in its own tube: a part on the DMX
     # entry vector, never the record a round opens.
-    entry = destination_vector(
-        as_record(chosen.entry_vector), design, cassette=entry_cassette(design)
-    )
+    entry = _entry(as_record(chosen.entry_vector), design)
     pool = _pool(chosen, built)
     named = chosen.name or one.name
     chain = representative(built, positions)
@@ -648,6 +647,7 @@ def plan_igga(
     judged = check_library(
         chosen,
         destination=destination.record,
+        entry=entry.record,
         blocks=_blocks(built, positions, entry),
         products=[one.product for one in rounds],
         barcodes=_barcodes(built, positions),
@@ -711,6 +711,30 @@ def _profile(
     if value is None or isinstance(value, LigaseProfile):
         return value
     return read_profile(value, sheet=sheet)
+
+
+def _entry(record: SequenceRecord, scheme: Scheme) -> Destination:
+    """Return the DMX entry vector a build names, opened where a round releases a part from it.
+
+    The span is the external enzyme's own, because that is the piece a round frees and the piece
+    each part is loaded into. Whether the entry enzyme admits a cargo there is a principle the
+    gate checks and not a precondition this holds: a lab's own backbone that releases a part but
+    cannot be loaded still plans every round, and `entry cassette` is the failed check that says
+    the bench cannot make the donor. A backbone that releases nothing has no span to put a part
+    in at all, and that is the one refusal left.
+
+    Raises
+    ------
+    ValueError
+        If the external enzyme frees no piece of this record on the pair a cargo carries.
+    """
+    if released_cargo(record, scheme) is None:
+        raise ValueError(
+            f"{scheme.external.name} frees no piece of {record.name or 'this entry vector'} on "
+            f"{scheme.entry_overhang} and {scheme.scar_overhang}: a DMX entry vector is what a "
+            "round releases a part from, so name one that carries the releasing pair"
+        )
+    return destination_vector(record, scheme, cassette=donor_cassette(scheme))
 
 
 def _pool(build: Build, parts: Sequence[Part]) -> PoolPlan | None:

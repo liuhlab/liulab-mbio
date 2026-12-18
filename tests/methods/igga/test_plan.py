@@ -536,6 +536,48 @@ def test_a_build_naming_no_working_vector_reserves_nothing_of_its_own(inputs):
     assert any(find_sites(SequenceRecord(one.sequence), alone) for one in made.parts)
 
 
+def test_the_entry_vector_a_build_names_is_judged_against_the_principles(plan):
+    """The plan reads the entry vector, judges its shape and reports the verdict.
+
+    Nothing else in the run asks whether a cargo can enter the molecule a build names, so a
+    build that names its own backbone is told here or nowhere.
+    """
+    named = {check.name for check in plan.checks}
+
+    assert {"entry cassette", "donor release", "barcode chain"} <= named
+    assert plan.verdict["entry cassette"].where == "the DMX entry vector"
+    assert plan.verdict["entry cassette"].status == "pass"
+
+
+def test_a_build_naming_an_entry_vector_no_cargo_enters_still_plans(inputs, tmp_path):
+    """A failed check and a finished plan, not a refusal: the gate reads reactions, not inputs.
+
+    The releasing pair is what a round reads, so a backbone carrying it plans every round. That
+    the entry enzyme cannot open this one is what the bench needs told, and a plan with an
+    unfillable hole in it is how this package says so.
+    """
+    from mbio.sequence import reverse_complement
+
+    held = read_record(inputs / "entry.dna")
+    bases = (
+        str(held.sequence)
+        .replace(IGGA.entry.site, "CGACTC")
+        .replace(reverse_complement(IGGA.entry.site), "GAGTGC")
+    )
+    path = tmp_path / "unopenable.dna"
+    write_dna(SequenceRecord(bases, topology="circular", name="unopenable"), path)
+
+    made = plan_igga(
+        dataclasses.replace(build(inputs), entry_vector=path), parts=coded(), kind="dna"
+    )
+
+    assert not find_sites(made.entry.record, IGGA.entry)
+    assert made.verdict["entry cassette"].status == "fail"
+    assert "carries no cassette" in made.verdict["entry cassette"].check.detail
+    assert made.verdict["donor release"].status == "pass"
+    assert len(made.rounds) == len(POSITIONS)
+
+
 def test_the_plan_is_judged_by_the_gate_and_by_nothing_of_its_own(plan, inputs):
     named = {check.name for check in plan.checks}
 

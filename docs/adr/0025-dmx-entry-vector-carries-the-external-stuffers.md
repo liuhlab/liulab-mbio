@@ -43,6 +43,10 @@ never faced it.
 - **Replace ccdB with the internal stuffer**, as the earlier rebuild did. That makes a destination,
   not a donor: it admits no generic cargo, its BsmBI pair having left with ccdB.
 
+The vector is a shape and not one molecule:
+`docs/adr/0026-the-dmx-entry-vector-is-a-specification.md` records the principles any plasmid
+serving as one must satisfy.
+
 ## What this does not change
 
 No domestication. The donor is only ever cut by BsaI and PmeI; the parent's BbsI sites sit far down

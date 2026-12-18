@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Build the iGGA destination vector and the DMX entry vector from their Addgene parent.
+"""Build the iGGA destination vector, the default DMX entry vector and its orderable region.
 
     pixi run python scripts/build_dmx_vector.py [--from PATH] [--marker-from PATH] [--out PATH]
-        [--entry-out PATH]
+        [--entry-out PATH] [--region-out PATH]
 
-Two records, one parent. A round's **destination vector** is the stuffer-carrying rebuild of
-DMX0001, which `rebuild` makes in five steps. A validated part is held on the **DMX entry
-vector**, which `entry_vector` makes by putting two blunt sites into the same parent and
-changing nothing else. The lab builds both by the steps
+Three records, one parent. A round's **destination vector** is the stuffer-carrying rebuild of
+DMX0001, which `rebuild` makes in five steps. A validated part is held on a **DMX entry
+vector**, which is a shape and not one molecule: `entry_vector` writes the default by putting two
+blunt sites into the same parent and changing nothing else, and `entry_region` cuts out the span
+that makes any plasmid one, which is what a lab orders. The lab builds both by the steps
 `docs/research/synthesis-and-assembly.md` lists under *Lab resources*. Those steps are this
 script, so each record ships as a measurement of the parent rather than as a sequence someone
 typed: `docs/research/dmx-destination.md` records what each one does and why, and every number
@@ -58,6 +59,9 @@ OUT = REPO / "docs/examples/ap1-library/vector.gb"
 #: Where the entry vector goes: the backbone a validated part is held on.
 ENTRY_OUT = REPO / "docs/examples/ap1-library/entry-vector.gb"
 
+#: Where the orderable entry region goes: the span that makes a plasmid a DMX entry vector.
+REGION_OUT = REPO / "docs/examples/ap1-library/entry-region.gb"
+
 NAME = "DMX-iGGA"
 DESCRIPTION = (
     "iGGA destination rebuilt from DMX0001 (Addgene 247434): the method's internal stuffer "
@@ -67,12 +71,38 @@ DESCRIPTION = (
 
 ENTRY_NAME = "DMX-entry"
 ENTRY_DESCRIPTION = (
-    "DMX entry vector, a reference and not the only molecule the method takes: the entry "
-    "cassette of DMX0001 (Addgene 247434) with one PmeI site ahead of the ribosome binding site "
-    "and one past the 6xHis tag, on a KanR backbone. Built by scripts/build_dmx_vector.py"
+    "DMX entry vector, one instance of the specification and not the only molecule the method "
+    "takes: the DMX entry region of DMX0001 (Addgene 247434), with one PmeI site ahead of the "
+    "ribosome binding site and one past the 6xHis tag, on a KanR backbone. The marker is free "
+    "and this one shares the destination's. Built by scripts/build_dmx_vector.py"
+)
+
+REGION_NAME = "DMX-entry-region"
+
+#: What the two overhangs are called where the region draws them, so a map names the pair a
+#: cargo arrives and leaves on rather than leaving a reader to count bases.
+ENTRY_OVERHANG_NAME = "entry overhang"
+SCAR_OVERHANG_NAME = "cloning scar"
+
+REGION_DESCRIPTION = (
+    "The DMX entry region: the span that makes a plasmid a DMX entry vector, as a lab orders it. "
+    "PmeI site through PmeI site, both whole, which is the only one of three readings that is "
+    "orderable -- the span between the blunt cuts is 8 bases shorter and the span between the "
+    "sites 16, and a plasmid built from either carries no blunt site. Put it in any backbone and "
+    "the result passes the principles in docs/adr/0026: it is not the 378-base entry cassette "
+    "synbio.igga.vector.entry_cassette composes, which carries no leader, start codon, ribosome "
+    "binding site or tag and is not a thing to order. Two overlaps make it fragile to edit: the "
+    "stop codon's last base is the first base of the 3' PmeI site, and the 3' BsaI site covers "
+    "the 6xHis tag's first base. The start codon reads in frame into ccdB; it does not read in "
+    "frame into the 6xHis tag, which the length of whatever cargo goes in decides. Built by "
+    "scripts/build_dmx_vector.py"
 )
 
 #: Every enzyme the method names. No step may spell a new site of one of these.
+#:
+#: A count of them is not a principle. The parent reads three BsaI sites and the rebuilds two,
+#: the third leaving with `AmpR`; `gate.check_entry_vector` holds a record to what its digest
+#: frees instead, so a lab keeping `AmpR` passes.
 METHOD = tuple(get_enzyme(name) for name in ("BsaI", "BsmBI", "BbsI", "PaqCI", "PmeI", "SrfI"))
 
 #: What else an inserted blunt site could spell: SmaI reads the inner six bases of SrfI's site,
@@ -98,6 +128,10 @@ BLUNT_AFTER = 33
 
 #: What a blunt chopper's site is spelled as when one is put in.
 PMEI_SITE = "GTTTAAAC"
+
+#: How many blunt sites either record carries, and so what the entry region runs between: the
+#: method asks for one outboard of each of the two cuts that release a part.
+BLUNT_SITES = 2
 
 
 @dataclass(frozen=True)
@@ -146,9 +180,11 @@ def entry_vector(parent: SequenceRecord, marker_source: SequenceRecord) -> Seque
     marker and the two blunt sites: one in the spacer ahead of the ribosome binding site, one
     past the 6xHis tag.
 
-    This is a reference and not the only molecule that passes. What the method requires is the
-    cassette's shape, which `synbio.igga.gate.check_entry_vector` reads off a record, so a lab
-    ordering its own backbone is held to the same three counts as this one and to nothing else.
+    This is the default instance and not the only molecule that passes. What the method requires
+    is the region around the cut sites, which `synbio.igga.gate.check_entry_vector` reads off a
+    record, so a lab ordering its own backbone is held to the same four principles as this one and
+    to nothing else. Not to a length, not to a marker, and not to a count of releasing sites: the
+    parent reads three and this record two only because the swap takes `AmpR` out.
 
     Raises
     ------
@@ -207,15 +243,15 @@ def _one_binding_site(record: SequenceRecord) -> Feature:
 def _check_entry(record: SequenceRecord) -> None:
     """Refuse a result the method would not take as an entry vector, on shape and not on bases.
 
-    The same three counts `gate.check_entry_vector` makes, read here so the script never writes
-    a record the pipeline would turn away, and one more the gate has no reason to make: no
+    The same four principles `gate.check_entry_vector` holds a record to, read here so the script
+    never writes one the pipeline would turn away, and one more the gate has no reason to make: no
     blunt chopper may read the backbone this record keeps, because a round throws that backbone
     away and the chopper is what stops it ligating back.
 
     Raises
     ------
     ValueError
-        Naming the count that failed, in `check_entry_vector`'s own words.
+        Naming the principle that failed, in `check_entry_vector`'s own words.
     """
     from synbio.igga.gate import check_entry_vector
 
@@ -235,6 +271,113 @@ def _check_entry(record: SequenceRecord) -> None:
             f"{ENTRY_NAME} reads a blunt chopper outside the cassette it gives up: {where}. The "
             "backbone a round throws away must carry none"
         )
+
+
+def entry_region(vector: SequenceRecord) -> SequenceRecord:
+    """Return the span that makes a plasmid a DMX entry vector, as a lab orders it.
+
+    One blunt site's first base through the other's last, both whole. A vendor returns what it is
+    sent, and a digest fragment is cut inside each site, so the span between the cuts would build
+    a plasmid with no blunt site in it at all -- which is the one principle a backbone cannot
+    supply. The two shorter readings are in the description, named so nobody orders one by
+    mistake.
+
+    Every element inside is drawn: both blunt sites, the releasing and the entry pairs, the two
+    overhangs their cuts leave, the binding site, the start codon, the leader the parent left
+    unannotated, the counter-selection and its own blunt site, the tag and the stop. The region
+    is linear, being DNA to order rather than a molecule.
+
+    Raises
+    ------
+    ValueError
+        If `vector` does not read exactly two blunt sites, which is what the span runs between.
+    """
+    blunt = find_sites(vector, get_enzyme("PmeI"))
+    if len(blunt) != BLUNT_SITES:
+        raise ValueError(
+            f"{vector.name or 'this vector'} reads {len(blunt)} PmeI site(s), where the entry "
+            f"region runs between {BLUNT_SITES}"
+        )
+    start, end = blunt[0].start, blunt[-1].end
+    drawn: list[Feature] = []
+    for one in vector.features:
+        held = [
+            Segment(segment.start - start, segment.end - start)
+            for segment in one.segments
+            if start <= segment.start and segment.end <= end
+        ]
+        if len(held) == len(one.segments) and held:
+            drawn.append(dataclasses.replace(one, segments=tuple(held)))
+    return SequenceRecord(
+        vector.bases(start, end),
+        topology="linear",
+        name=REGION_NAME,
+        features=(*drawn, *_elements(vector, start, end)),
+        notes={"Description": REGION_DESCRIPTION},
+    )
+
+
+def _elements(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ...]:
+    """Draw what the parent's own map leaves undrawn inside the region.
+
+    The sites of every enzyme that acts on the molecule, each overhang their cuts leave, the
+    start codon reading into the counter-selection, the leader between the entry site and it,
+    and the stop past the tag. A site is drawn whole even where it overlaps a coding sequence, so
+    the two overlaps the description names are visible on a map rather than only written down.
+    """
+    made: list[Feature] = []
+    for enzyme in (get_enzyme("BsaI"), get_enzyme("BsmBI"), get_enzyme("SrfI")):
+        for site in find_sites(vector, enzyme):
+            if start <= site.start and site.end <= end:
+                made.append(
+                    Feature(
+                        enzyme.name,
+                        "protein_bind",
+                        (Segment(site.start - start, site.end - start),),
+                        strand=site.strand,
+                    )
+                )
+    cassette = released_cargo(vector)
+    if cassette is None:
+        raise ValueError(f"{vector.name or 'this vector'} frees no cargo span to draw")
+    for name, at in (
+        (ENTRY_OVERHANG_NAME, cassette.start),
+        (SCAR_OVERHANG_NAME, cassette.end),
+    ):
+        made.append(
+            Feature(
+                name,
+                "misc_feature",
+                (Segment(at - start, at - start + len(IGGA.entry_overhang)),),
+            )
+        )
+    opening = vector.sequence.index("ATG", _one_binding_site(vector).segments[0].end)
+    ccdb = _one_cds(vector, "ccdB").segments[0]
+    made.extend(
+        (
+            Feature(
+                "start codon",
+                "misc_feature",
+                (Segment(opening - start, opening - start + 3),),
+            ),
+            Feature(
+                "ccdB leader",
+                "misc_feature",
+                (Segment(_first_entry_site(vector).end - start, ccdb.start - start),),
+            ),
+            Feature(
+                "stop codon",
+                "misc_feature",
+                (Segment(end - start - len(PMEI_SITE) - 2, end - start - len(PMEI_SITE) + 1),),
+            ),
+        )
+    )
+    return tuple(made)
+
+
+def _first_entry_site(vector: SequenceRecord) -> CutSite:
+    """Return the 5' of the two sites a cargo enters by, which the leader runs from."""
+    return min(find_sites(vector, IGGA.entry), key=lambda one: one.start)
 
 
 def _annotated_entry(record: SequenceRecord) -> SequenceRecord:
@@ -500,6 +643,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--entry-out", type=Path, default=ENTRY_OUT, help="where the entry vector goes"
     )
+    parser.add_argument(
+        "--region-out", type=Path, default=REGION_OUT, help="where the entry region goes"
+    )
     args = parser.parse_args(argv)
     missing = [path for path in (args.source, args.marker_from) if not path.exists()]
     if missing:
@@ -524,6 +670,10 @@ def main(argv: list[str] | None = None) -> int:
     write_genbank(entry, args.entry_out)
     _check_written(entry, args.entry_out)
     _report(entry, args.entry_out)
+    region = entry_region(entry)
+    write_genbank(region, args.region_out)
+    _check_written(region, args.region_out)
+    _report(region, args.region_out)
     return 0
 
 

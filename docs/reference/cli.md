@@ -358,7 +358,8 @@ pixi run synbio igga plan BUILD --out DIR
 
 `BUILD` is a JSON file naming the positions, the part file, the two vector files — `vector`,
 which a round opens, and `entry_vector`, which a part is released from — and what one run
-chooses.
+chooses. The entry vector is a shape rather than one molecule: name whichever conforming plasmid
+the lab holds, on any marker.
 
 | Option | Default | What it is |
 | --- | --- | --- |
