@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "725832570a6cc1dc",
+  "key": "7fc1f4367fdb4c9b",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -12001,7 +12001,7 @@
     },
     {
       "title": "Library assembly in rounds",
-      "key": "0c1edfff461606bd",
+      "key": "c2ca0ea15a640b79",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -12463,7 +12463,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -12479,7 +12479,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -12596,7 +12596,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -12612,7 +12612,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -12688,7 +12688,7 @@
               "text": "The 1:1 ratio is the method's, and it is a molar ratio: the shorter fragment weighs less at the same one.",
               "citation": {
                 "source": "takacsi-nagy-2026",
-                "locator": "p. e4, one-pot assembly"
+                "locator": "p. e4, DNA Constructs and HDR Templates: ligation"
               }
             },
             "The method names T7 DNA Ligase and StickTogether DNA Ligase Buffer and publishes neither the units nor the volume, so the last line of the table is the supplier's own."
@@ -12892,7 +12892,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 },
                 {
@@ -12908,7 +12908,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 }
               ],
@@ -13064,7 +13064,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -13080,7 +13080,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -13197,7 +13197,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -13213,7 +13213,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -13289,7 +13289,7 @@
               "text": "The 1:1 ratio is the method's, and it is a molar ratio: the shorter fragment weighs less at the same one.",
               "citation": {
                 "source": "takacsi-nagy-2026",
-                "locator": "p. e4, one-pot assembly"
+                "locator": "p. e4, DNA Constructs and HDR Templates: ligation"
               }
             },
             "The method names T7 DNA Ligase and StickTogether DNA Ligase Buffer and publishes neither the units nor the volume, so the last line of the table is the supplier's own."
@@ -13493,7 +13493,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 },
                 {
@@ -13509,7 +13509,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 }
               ],
@@ -13665,7 +13665,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -13681,7 +13681,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -13798,7 +13798,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 },
                 {
@@ -13814,7 +13814,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, digest"
+                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
                   }
                 }
               ],
@@ -13890,7 +13890,7 @@
               "text": "The 1:1 ratio is the method's, and it is a molar ratio: the shorter fragment weighs less at the same one.",
               "citation": {
                 "source": "takacsi-nagy-2026",
-                "locator": "p. e4, one-pot assembly"
+                "locator": "p. e4, DNA Constructs and HDR Templates: ligation"
               }
             },
             "The method names T7 DNA Ligase and StickTogether DNA Ligase Buffer and publishes neither the units nor the volume, so the last line of the table is the supplier's own."
@@ -14094,7 +14094,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 },
                 {
@@ -14110,7 +14110,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 }
               ],
@@ -14402,7 +14402,7 @@
     },
     {
       "title": "Final cargo ligation",
-      "key": "c16aa51f8bb9d5c8",
+      "key": "e8f450165acb1353",
       "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
       "overview": {},
       "highlights": [],
@@ -14998,7 +14998,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 },
                 {
@@ -15014,7 +15014,7 @@
                   "cycles": 1,
                   "citation": {
                     "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, recovery and outgrowth"
+                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
                   }
                 }
               ],
