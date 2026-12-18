@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "28595ac61dac1857",
+  "key": "725832570a6cc1dc",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -15190,7 +15190,7 @@
     {
       "name": "donor releases",
       "status": "pass",
-      "detail": "4 judged, worst: BsaI frees the cargo whole from 24 donors of round 1 release, on AGGA and TTCC"
+      "detail": "4 judged, worst: BsaI and PmeI free the cargo whole from 24 donors of round 1 release, on AGGA and TTCC"
     },
     {
       "name": "ends distinguishable",

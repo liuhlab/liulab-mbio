@@ -338,13 +338,14 @@ passed all four principles and was then refused twice:
 
 - `gate._cutting` counted cuts against `CUTS = 2`, and reported "BsaI leaves 1 of 1 donor of round
   1 release uncut in the 2 places this method cuts them".
-- `gate._ligation` counted the ends in the tube against `LIGATION_OVERHANGS = 2`, and the third
-  end `ACCG` made three.
+- `gate._ligation` counted the ends in the tube against the two the method joins on, and the
+  third end `ACCG` made three.
 
 Both now read what the digest leaves. A donor passes where one freed piece carries the entry
-overhang at one end and the scar at the other, and a ligation passes where the method's own pair
-is present and no end anneals to another. The destination keeps its count, holding everything
-outside the piece it gives up.
+overhang at one end and the scar at the other. The ligation keeps its count, the tube naming the
+pair that cuts the donor: `BsaI` with `PmeI` beside it leaves the two backbone halves blunt at
+one end, `ACCG` goes with them, and the ends meeting in the tube read `AGGA` and `TTCC` alone.
+The destination keeps its count too, holding everything outside the piece it gives up.
 
 ## 6. iGGA runs no counter-selection, by design
 

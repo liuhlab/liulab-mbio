@@ -25,6 +25,7 @@ from mbio.ligase import LigaseProfile
 from mbio.sequence import Segment, SequenceRecord, reverse_complement
 from mbio.sites import CutSite, find_sites, released
 from synbio import dmx
+from synbio.igga.bench import choppers
 from synbio.igga.gate import (
     WELL_PRIMERS,
     Verdict,
@@ -398,6 +399,30 @@ def test_a_destination_the_round_cannot_open_cleanly_is_caught(judge, destinatio
     )
 
 
+def test_a_destination_that_cannot_receive_the_part_fails_the_ligation(judge, destination):
+    """The scar overhang is moved off the destination, its recognition site left where it was.
+
+    The cut count is still two, so `destination opens` passes and nothing else looks at the
+    molecule that has to receive the part. The tube is what says so: the donor's digest is the
+    external enzyme with the blunt chopper beside it, which leaves the cargo the only piece with
+    overhangs at both ends, so a third end in the ligation can only be the destination's own.
+    """
+    scar = next(
+        one for one in find_sites(destination, IGGA.internal) if one.overhang == IGGA.scar_overhang
+    )
+    at = min(scar.top_cut, scar.bottom_cut)
+    bases = str(destination.sequence)
+    moved = bases[:at] + "GGTT" + bases[at + len(IGGA.scar_overhang) :]
+    broken = SequenceRecord(moved, topology="circular", name="moved scar")
+    verdict = judge(destination=broken)
+
+    assert len(find_sites(broken, IGGA.internal)) == 2
+    assert verdict["destination opens"].status == "pass"
+    failed = verdict["ends distinguishable"]
+    assert failed.status == "fail"
+    assert "AGGA, GGTT, TTCC" in failed.check.detail
+
+
 # The DMX vector, which the validating experiment amplifies a well of.
 
 
@@ -582,8 +607,8 @@ def test_the_final_assembly_is_two_digests_and_a_ligation(build, final):
     judged = [one for reaction in made for one in check_reaction(reaction, build=build)]
 
     assert [one.kind for one in made] == ["digest", "digest", "ligation"]
-    assert made[-1]["destination"].cutter == get_enzyme(CARGO)
-    assert made[-1]["donor"].cutter == IGGA.external
+    assert made[-1]["destination"].cutters == (get_enzyme(CARGO),)
+    assert made[-1]["donor"].cutters == (IGGA.external, *choppers(IGGA)[1])
     assert [one.status for one in judged] == ["pass", "pass", "pass", None]
     assert "AGGA, TTCC" in judged[2].check.detail
 
@@ -660,7 +685,7 @@ def test_a_releasing_site_inside_the_cargo_leaves_no_piece_carrying_the_whole_de
     failed = verdict["donor releases"]
     assert failed.status == "fail"
     assert (
-        f"frees no whole cargo from 1 of 24 donors of round 1 release, on "
+        f"free no whole cargo from 1 of 24 donors of round 1 release, on "
         f"{IGGA.entry_overhang} and {IGGA.scar_overhang}" in failed.check.detail
     )
 

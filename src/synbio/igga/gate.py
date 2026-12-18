@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from mbio.barcodes import check_barcodes, separation
+from mbio.bench.steps import listed
 from mbio.checks import STATUSES, Check, Status, counted, worst_of
 from mbio.enzymes import Enzyme
 from mbio.ligase import LigaseProfile
@@ -32,6 +33,7 @@ from mbio.sequence import (
 from mbio.sites import CutSite, Fragment, find_sites, released
 from mbio.translate import stop_codons
 from synbio import dmx
+from synbio.igga.bench import choppers
 from synbio.igga.method import IGGA, Scheme
 from synbio.igga.parts import barcode_rules
 from synbio.igga.project import Build
@@ -47,11 +49,6 @@ type Finding = CutSite | Segment
 #: donor's backbone is the piece its tube throws away, so a count says nothing about one and
 #: `_cutting` reads what the digest frees instead.
 CUTS = 2
-
-#: How many overhangs one round's ligation joins on: the one a part enters by, and the cloning
-#: scar. Every piece the ligation puts into the product ends on one of these two; a tube may hold
-#: a further end besides, on backbone its digest chopped and discarded.
-LIGATION_OVERHANGS = 2
 
 #: What a measured fidelity score does not say on its own. Every matrix the package ships was
 #: read on T4 ligase, cycled with the Type IIS enzyme present, where this round ligates with
@@ -514,16 +511,9 @@ def _blunt_sites(
 ) -> Judgement:
     """Whether a blunt site sits beside each releasing cut, where a well can still be read.
 
-    The method asks for one blunt site outboard of each site the external enzyme reads, and says
-    no more. One has to be there: the backbone a round discards is held off the plate by nothing
-    else, since a donor may share the destination's marker. Reading a well then amplifies the
-    cassette whole with one primer pair, so a blunt site in either primer's footprint leaves that
-    well no product and no verdict either, which no other check would say. The bases such a site
-    may take are read off this record, never stated: each primer's footprint and the releasing
-    cut it faces bound them.
-
-    Only the blunt sites beside the cassette are judged. One inside the cargo is the part's own,
-    and one elsewhere in the backbone reaches no primer.
+    One has to be there: the backbone a round discards is held off the plate by nothing else,
+    since a donor may share the destination's marker. `check_dmx_vector` states the rule and what
+    bounds the bases such a site may take.
     """
     external = scheme.external
     flanks, missing = _flanks(vector, external, annealing)
@@ -662,8 +652,10 @@ def library_reactions(
     """Compose this method's reactions for one build: two digests and a ligation a round.
 
     A round opens the library built so far in one tube and releases its parts from their blocks
-    in another, then joins the two in a third. One round's product is the next one's destination,
-    and the chain records that order and nothing else.
+    in another, then joins the two in a third. Each digest names every enzyme that runs in it,
+    the blunt chopper beside the junction-forming enzyme included: which ends the tube offers the
+    ligation is the pair's answer. One round's product is the next one's destination, and the
+    chain records that order and nothing else.
 
     Raises
     ------
@@ -677,12 +669,13 @@ def library_reactions(
         )
     made: list[Reaction] = []
     standing = destination
+    releasing = (build.scheme.external, *choppers(build.scheme)[1])
     for number, position in enumerate(build.positions, start=1):
         if position not in blocks:
             raise ValueError(f"no block was given for position {position!r}")
         donors = tuple(blocks[position])
-        opened = Pool("destination", (standing,), enzyme=build.scheme.internal)
-        donated = Pool("donor", donors, enzyme=build.scheme.external)
+        opened = Pool("destination", (standing,), enzymes=(build.scheme.internal,))
+        donated = Pool("donor", donors, enzymes=releasing)
         made.extend(
             (
                 Reaction(
@@ -695,7 +688,7 @@ def library_reactions(
                     f"round {number} release",
                     "digest",
                     pools=(donated,),
-                    enzymes=(build.scheme.external,),
+                    enzymes=releasing,
                 ),
                 Reaction(f"round {number} ligation", "ligation", pools=(opened, donated)),
             )
@@ -714,8 +707,8 @@ def final_assembly_reactions(
     the two. The gate reads it as three reactions because the ends meeting at the end were made by
     two different enzymes, which is the one thing a round never does.
     """
-    freed = Pool("donor", (library,), enzyme=build.scheme.external)
-    opened = Pool("destination", (working,), enzyme=cargo)
+    freed = Pool("donor", (library,), enzymes=(build.scheme.external, *choppers(build.scheme)[1]))
+    opened = Pool("destination", (working,), enzymes=(cargo,))
     return (
         Reaction(
             "final assembly release", "digest", pools=(freed,), enzymes=(build.scheme.external,)
@@ -910,7 +903,8 @@ def _cutting(reaction: Reaction, pool: Pool, scheme: Scheme) -> Judgement:
         if not kept:
             offenders.append(record)
             findings.extend(found)
-    named = ", ".join(one.name for one in acting)
+    named = listed([one.name for one in acting])
+    frees = "frees" if len(acting) == 1 else "free"
     if opened:
         passed = (
             f"{named} cuts {counted(len(pool), pool.role)} of {reaction.name}, each in "
@@ -923,11 +917,11 @@ def _cutting(reaction: Reaction, pool: Pool, scheme: Scheme) -> Judgement:
     else:
         pair = f"{scheme.entry_overhang} and {scheme.scar_overhang}"
         passed = (
-            f"{named} frees the cargo whole from {counted(len(pool), pool.role)} of "
+            f"{named} {frees} the cargo whole from {counted(len(pool), pool.role)} of "
             f"{reaction.name}, on {pair}"
         )
         failed = (
-            f"{named} frees no whole cargo from {len(offenders)} of "
+            f"{named} {frees} no whole cargo from {len(offenders)} of "
             f"{counted(len(pool), pool.role)} of {reaction.name}, on {pair}"
         )
     return Judgement(
@@ -963,14 +957,18 @@ def _ligation(
 ) -> tuple[Judgement, ...]:
     """Whether the ends meeting in one tube can be told apart, and how well they ligate.
 
-    Two things of the ends, and no count. The method's own pair has to be there, or there is
-    nothing for the ligase to join; and no end may anneal to another, itself included, or the
-    ligase pairs two junctions one way. An end besides those two is a donor backbone's, which the
-    same digest chops blunt and the tube discards, so it joins nothing and is not refused.
+    The method's own pair, and nothing besides. Every piece the ligation puts into the product
+    ends on the entry overhang or the cloning scar, and each digest runs its blunt chopper beside
+    the enzyme that cut those: the backbone around a cargo is left with no overhang to offer and
+    drops out of the tube this reads. So a third end belongs to a molecule the round keeps, and
+    the destination that has to receive the part is the only one left for it to belong to.
+
+    A further end would also have the ligase pair two junctions one way, which is what the
+    annealing half refuses: no end may anneal to another, itself included.
     """
     ends = sorted(_ends(reaction, build))
     joins = {build.scheme.entry_overhang, build.scheme.scar_overhang}
-    distinguishable = joins <= set(ends) and not any(
+    distinguishable = set(ends) == joins and not any(
         one == reverse_complement(other) for one in ends for other in ends
     )
     told = Judgement(
@@ -983,7 +981,7 @@ def _ligation(
             if distinguishable
             else f"the ends meeting in {reaction.name} read as "
             f"{', '.join(ends) or 'nothing at all'}, where this method joins on "
-            f"{' and '.join(sorted(joins))}, the {LIGATION_OVERHANGS} overhangs every piece of "
+            f"{' and '.join(sorted(joins))}, the {len(joins)} overhangs every piece of "
             "the product ends on, and no end may anneal to another",
         ),
         reaction.name,
@@ -1037,22 +1035,27 @@ def _on_target(reaction: Reaction, ends: Sequence[str], profile: LigaseProfile) 
 def _ends(reaction: Reaction, build: Build) -> set[str]:
     """Every overhang the molecules of a ligation present, read off the digest that made it.
 
-    A pool naming its own cutter is read off that one. The method's round is what the rest fall
+    A pool naming its own cutters is read off those. The method's round is what the rest fall
     back to, where the internal enzyme opens the destination and the external releases everything
     else; a final assembly does not follow it, because the working vector gives its cassette up to
     the cargo enzyme instead.
+
+    A digest's blunt chopper counts here as much as the enzyme that formed the junction. It is
+    what leaves the backbone around a cargo with no overhang to offer, and `mbio.sites.released`
+    drops a fragment blunt at either end, so naming the pair is what keeps a discarded end out of
+    the tube the gate reads.
     """
-    cutters: dict[Role, Enzyme] = {
-        "destination": build.scheme.internal,
-        "donor": build.scheme.external,
-        "insert": build.scheme.external,
-        "carrier": build.scheme.external,
+    cutters: dict[Role, tuple[Enzyme, ...]] = {
+        "destination": (build.scheme.internal,),
+        "donor": (build.scheme.external,),
+        "insert": (build.scheme.external,),
+        "carrier": (build.scheme.external,),
     }
     found: set[str] = set()
     for pool in reaction.pools:
-        enzyme = pool.cutter or cutters[pool.role]
+        enzymes = pool.cutters or cutters[pool.role]
         for record in pool:
-            for piece in released(record, enzyme):
+            for piece in released(record, enzymes):
                 found.update((piece.left_overhang, piece.right_overhang))
     return found
 
