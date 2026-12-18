@@ -444,14 +444,8 @@ def golden_gate() -> str:
             note="a ruled left edge marks the ones this lab runs",
         )
         + rowf(
-            "1fr 1.02fr 1.05fr",
-            card(
-                cycling_table()
-                + '<div class="rowlab" style="margin:1.7mm 0 .7mm">What no matrix catches</div>'
-                + content.gg_caveats(),
-                "Cycling",
-                lede=L1_CYCLING,
-            ),
+            "0.92fr 0.78fr 1.36fr",
+            card(cycling_table(), "Cycling", lede=L1_CYCLING),
             card(
                 content.gg_reaction()
                 + '<div class="rowlab" style="margin:1.7mm 0 .7mm">Which ligase closes the '
@@ -464,7 +458,9 @@ def golden_gate() -> str:
                 + '<div class="rowlab" style="margin:1.7mm 0 .7mm">Ligation fidelity, '
                 "measured — how often each pair joins the <i>right</i> partner. Read it "
                 "while choosing an overhang set, before anything is ordered.</div>"
-                + content.gg_matrices(),
+                + content.gg_matrices()
+                + '<div class="rowlab" style="margin:1.7mm 0 .7mm">What no matrix catches</div>'
+                + content.gg_caveats(),
                 "Designing the four bases",
                 lede=L1_RULES,
             ),
@@ -511,7 +507,7 @@ def igga() -> str:
         render.page_head("3", "iGGA", content.IGGA_SUB, content.igga_tag() + render.KEY_COMPACT)
         + '<div class="body" style="grid-template-rows:1fr auto;gap:2.4mm">'
         + card(
-            ledger(LEDGER_HEAD, igga_rows()) + content.LEGEND_TUBE,
+            ledger(LEDGER_HEAD, igga_rows(), small=True) + content.LEGEND_TUBE,
             "One iGGA round, reaction by reaction",
             lede=L3_LEDGER,
             fill=True,
