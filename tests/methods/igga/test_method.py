@@ -11,7 +11,8 @@ from typing import Any
 import pytest
 
 from mbio.enzymes import Enzyme, get_enzyme
-from mbio.sequence import reverse_complement
+from mbio.sequence import SequenceRecord, reverse_complement
+from mbio.sites import find_sites
 from mbio.translate import translate
 from synbio.igga.method import IGGA, INTERFACE_OVERHANGS, Scheme
 
@@ -147,6 +148,24 @@ def test_the_internal_enzyme_in_an_external_stuffer_is_refused():
 
     with pytest.raises(ValueError, match="enzyme-regions"):
         scheme(external_stuffer_5=trespass)
+
+
+def test_a_destination_the_internal_enzyme_never_opened_is_cut_in_that_same_tube():
+    """The round's one effect against an unopened destination, which no step was designed for.
+
+    A destination the internal enzyme failed to open still holds the internal stuffer core, and
+    the chopper aimed at that core is in the internal enzyme's own digest. So the circle is cut
+    once and leaves the tube linear, on blunt ends the round's ligase refuses. The round runs no
+    counter-selection and this is not one: nothing was put there to catch an unopened
+    destination, and what the no-donor control plates is whatever escaped both enzymes.
+    """
+    core = SequenceRecord(IGGA.internal_stuffer_core)
+    chopper = IGGA.blunt_for_the_destination
+
+    assert [one.name for one in chopper] == [CORE_CHOPPER]
+    # One cut in a circle leaves it linear, and blunt, which is why it does not come back.
+    assert len(find_sites(core, chopper)) == 1
+    assert all(one.end == "blunt" for one in chopper)
 
 
 def test_a_blunt_enzyme_chopping_nothing_is_refused():

@@ -365,16 +365,20 @@ The destination keeps its count too, holding everything outside the piece it giv
 
 The blunt enzymes are the selection, and they do not reach every species. After a round the
 only `AGGA`/`TTCC` ends in the tube belong to the released part and the opened destination, so
-the only *new* circle they can form is the product — which says nothing about a circle that was
-never opened:
+the only *new* circle they can form is the product. That says nothing about a circle that was
+never opened, which the third row below takes up:
 
 | Non-product species | What removes it |
 | --- | --- |
 | Donor backbone | PmeI cuts it either side of the part in the release tube, leaving blunt ends that take no `AGGA`/`TTCC` end |
 | Excised internal stuffer core | SrfI cuts the 30-base core in the tube it leaves, so it cannot drop back into the destination |
-| Destination that never opened | **nothing in a round.** It is a circle already and transforms, so it is background to be counted: `stages.titre_plates` gives every round a dilution and a no-donor control, and the page has the reader subtract the one from the other before judging the round against its floor |
+| Destination that never opened | **nothing aimed at it, and SrfI by accident.** The circle still holds the internal stuffer core, and the chopper aimed at that core is in the internal enzyme's own digest, so an unopened destination is cut once and leaves the tube linear on blunt ends the ligase refuses. Nothing was designed to catch it and the effect is partial, so the round is still judged by subtraction: `stages.titre_plates` gives every round a dilution and a no-donor control, and what the control plates is whatever escaped both enzymes |
 
-Two corrections this table used to carry. **A round runs no end soak**: `protocols/assembly`
+Three corrections this table used to carry. **The third row used to read "nothing in a round"**,
+and the chopper already in that digest was missed: #662 found it, ADR 0025 had reached for the
+same effect by the wrong mechanism, and
+`tests/methods/igga/test_method.py::test_a_destination_the_internal_enzyme_never_opened_is_cut_in_that_same_tube`
+now pins it. **A round runs no end soak**: `protocols/assembly`
 builds each round as two 37 °C digests, a clean-up, and a room-temperature ligation hold.
 `END_SOAK_CELSIUS` reaches `assembly_program`, which the cargo assembly and the final transfer
 run and a round does not. The cargo assembly is DMX's chemistry and not a round's — Type IIS in,

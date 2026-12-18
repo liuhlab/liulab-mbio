@@ -956,6 +956,41 @@ def _glossary_entries(text: str) -> list[tuple[str, int]]:
     return entries
 
 
+#: A table's delimiter row, which spells no word: `| --- | :-- |`, with or without the outer
+#: pipes. Counted, its dashes would charge a two-column table two words for saying nothing.
+_DELIMITER_ROW_RE = re.compile(r"\s*\|?[\s|:-]*\|[\s|:-]*\|?\s*")
+
+
+def _document_words(text: str) -> int:
+    """Count a markdown document's words, tables included and code fences excluded.
+
+    Vale is the reason this exists: its markdown scoping reads a table as zero words, so a
+    file-level count it makes is a count of the prose alone — #662 found a 2,250-word document
+    measured at 999 against a cap of 1,000. A table is prose an agent reads and pays for, so it
+    counts here.
+
+    A fenced code block does not: it is a command to run or a record to copy, and no amount of
+    cutting prose shortens it. Front matter does not either, being metadata the reader never
+    sees. Pipes, heading hashes and a table's `| --- |` delimiter row are punctuation, and are
+    dropped before counting rather than counted as words.
+    """
+    words = 0
+    fenced = False
+    lines = text.splitlines()
+    if lines and lines[0].strip() == "---":
+        closing = next((i for i, line in enumerate(lines[1:], 1) if line.strip() == "---"), None)
+        if closing is not None:
+            lines = lines[closing + 1 :]
+    for line in lines:
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced or _DELIMITER_ROW_RE.fullmatch(line):
+            continue
+        words += len(line.replace("|", " ").lstrip("#").split())
+    return words
+
+
 def _has_table(manifest: dict[str, Any], dotted: str) -> bool:
     """Whether a dotted table — `tool.poetry` — is present in a parsed manifest."""
     node: Any = manifest
@@ -1134,25 +1169,30 @@ def rule_agent_docs_unpublished(repo: Repo) -> Result:
     return result
 
 
-def rule_vale_length_sections(repo: Repo) -> Result:
-    """3. `.vale.ini` gives every agent-docs key a section that turns on its declared cap."""
+def rule_vale_sections(repo: Repo) -> Result:
+    """3. `.vale.ini` gives every agent-docs key one section that names every Lab rule."""
     result = Result()
     text = repo.read(".vale.ini")
     if text is None:
         result.problems.append(
             _problem(
                 ".vale.ini is missing",
-                "the declared word caps are enforced by Vale and by nothing else, so without "
-                "this file every agent-docs key is checked by nothing",
+                "the prose rules are enforced by Vale and by nothing else, so without this file "
+                "every agent-docs key is checked by nothing",
                 "restore .vale.ini from the template",
             )
         )
         return result
     sections = _vale_sections(text)
-    # The Length rules the repo actually declares, taken from the table rather than hardcoded, so
-    # adding a third cap needs no edit here.
-    caps = sorted({v for v in repo.agent_docs.values() if isinstance(v, str)})
-    for key, declared in sorted(repo.agent_docs.items()):
+    # The Lab rules the repo actually ships, read off styles/ rather than hardcoded, so adding
+    # a rule needs no edit here. The word caps are not among them: conformance counts those.
+    rules = sorted(
+        Path(rel).stem for rel in repo.tracked if re.fullmatch(r"styles/Lab/[^/]+\.ya?ml", rel)
+    )
+    if not rules:
+        result.notes.append("not checked: styles/Lab/ ships no rule")
+        return result
+    for key in sorted(repo.agent_docs):
         matched = [(header, settings) for header, settings in sections if key in header]
         if len(matched) != 1:
             result.problems.append(
@@ -1167,27 +1207,70 @@ def rule_vale_length_sections(repo: Repo) -> Result:
             )
             continue
         header, settings = matched[0]
-        for cap in caps:
-            setting = f"Lab.{cap}"
-            wanted = VALE_ON if cap == declared else VALE_OFF
-            actual = settings.get(setting, "").upper()
-            if actual in wanted:
+        for rule in rules:
+            setting = f"Lab.{rule}"
+            if settings.get(setting, "").upper() in VALE_ON | VALE_OFF:
                 continue
-            state = "on" if cap == declared else "off"
-            saw = f"`{settings[setting]}`" if setting in settings else "nothing"
             result.problems.append(
                 _problem(
-                    f"[{header}] should set {setting} {state} for `{key}`, and says {saw}",
+                    f"[{header}] names {setting} nowhere, for `{key}`",
                     "Vale's `*` matches `/`, so more than one section matches the same file and "
                     "per-rule settings ACCUMULATE, later sections winning. An omitted rule is "
                     "not default-on: it keeps whatever an earlier section said, which can leave "
                     "these files checked by nothing, with zero alerts and green CI",
-                    f"write `{setting} = {'YES' if state == 'on' else 'NO'}` in that section. "
-                    "Every rule is named in every section for this reason",
+                    f"write `{setting} = YES` or `= NO` in that section. Every rule is named in "
+                    "every section for this reason",
                 )
             )
     result.notes.append(
-        f"{len(repo.agent_docs)} agent-docs key(s) against {len(sections)} .vale.ini section(s)"
+        f"{len(repo.agent_docs)} agent-docs key(s) against {len(sections)} .vale.ini "
+        f"section(s), on {len(rules)} Lab rule(s)"
+    )
+    return result
+
+
+def rule_agent_doc_length(repo: Repo) -> Result:
+    """17. No agent-facing document runs past the word cap its agent-docs key declares."""
+    result = Result()
+    # `bool` is an `int` in Python and `false` is how this table spells uncapped, so the bool
+    # check comes first or `CONTEXT.md` arrives as a cap of zero.
+    caps = {
+        key: value
+        for key, value in repo.agent_docs.items()
+        if not isinstance(value, bool) and isinstance(value, int) and value > 0
+    }
+    if not caps:
+        result.notes.append("not checked: no agent-docs key declares a cap")
+        return result
+    counted = 0
+    widest, ratio = "", 0.0
+    for key, cap in sorted(caps.items()):
+        for rel in repo.under(key):
+            if not rel.endswith(".md"):
+                continue
+            text = repo.read(rel)
+            if text is None:
+                continue
+            counted += 1
+            words = _document_words(text)
+            if words / cap > ratio:
+                widest, ratio = f"{rel} at {words} of {cap}", words / cap
+            if words > cap:
+                result.problems.append(
+                    _problem(
+                        f"{rel} is {words} words, over the {cap} its `{key}` key declares",
+                        "an agent reads this to act, and pays for every word before the one it "
+                        "needed. The count is the WHOLE file, tables included: vale reads a "
+                        "table as zero words, which is why this cap is counted here and not "
+                        "there",
+                        "cut it, or split it. Raising the cap is a one-line diff in "
+                        "[tool.liulab.agent-docs], made deliberately, with the reason in the "
+                        "commit message",
+                    )
+                )
+    result.notes.append(
+        f"{counted} capped document(s) under {len(caps)} key(s)"
+        + (f", closest to its cap {widest} words" if widest else "")
     )
     return result
 
@@ -1937,10 +2020,10 @@ RULES: tuple[Rule, ...] = (
     ),
     Rule(
         3,
-        "vale-length-sections",
-        ".vale.ini has one section per agent-docs key, turning its declared Length rule on and "
-        "every other Length rule off",
-        rule_vale_length_sections,
+        "vale-sections",
+        ".vale.ini has one section per agent-docs key, and every section names every Lab rule "
+        "explicitly, on or off",
+        rule_vale_sections,
     ),
     Rule(
         4,
@@ -2040,11 +2123,19 @@ RULES: tuple[Rule, ...] = (
         warning_init_sentinel,
         warns_only=True,
     ),
+    Rule(
+        17,
+        "agent-doc-length",
+        "no markdown file under an agent-docs key runs past the word cap that key declares, "
+        "counting the whole file and not only the prose vale can see",
+        rule_agent_doc_length,
+    ),
 )
 
-#: Warning 17 is not a rule with a tree to inspect: it is the waiver table itself, printed on
-#: every run. It lives in `report` because only the reporter knows what each waiver suppressed.
-WAIVER_RULE = (17, "waivers")
+#: The waiver table is not a rule with a tree to inspect: it is printed on every run, and it
+#: lives in `report` because only the reporter knows what each waiver suppressed. Its number is
+#: taken from `RULES` so it stays past the last rule as rules are added.
+WAIVER_RULE = (max(rule.number for rule in RULES) + 1, "waivers")
 
 
 def load(root: Path) -> Repo:

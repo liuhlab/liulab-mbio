@@ -44,10 +44,11 @@ The method's own overhangs, enzymes and stuffers are code and not build keys
 fills — `N_ATF2`, `bZIP_JUN`, `C_VP64`. Pass `--kind dna` for sequences already coded: those
 codons are checked and kept, not written again.
 
-`reserved_extra` names any further enzyme a step outside the rounds cuts the cargo with — a part
-going into its carrier, a last transfer into a working vector. It **adds** to the method's own
-list, and every block is held clear of the union. Ask the user what cuts their cargo outside the
-rounds, and leave it out where nothing does.
+`reserved_extra` names any further enzyme a step outside the rounds cuts the cargo with. The
+**carrier** is not one: its enzyme is the method's own and already reserved, so do not ask about
+it. What is open is a last transfer into a working vector the user chose. `reserved_extra`
+**adds** to the method's own list, and every block is held clear of the union — ask only about
+that transfer, and leave the key out where nothing cuts there.
 
 Files land in the directory you name — the sheets, a record a round up to `product.dna`, and
 `protocol/`, the run as linked pages — and `docs/reference/cli.md` lists each one.

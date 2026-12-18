@@ -488,8 +488,10 @@ stitching**)
 
 ### End soak
 
-The 60 °C step every Golden Gate program ends with. It is a digest and not heat inactivation: it
-cuts destination plasmid that never opened or has closed again, so fewer empty colonies grow.
+The 60 °C step the **cargo assembly** and the **final transfer** end with. It is a digest and not
+heat inactivation: it cuts vector that never opened or has closed again, so fewer empty colonies
+grow. Not every Golden Gate runs one — an **iGGA** **round** runs none, and reads its empties off
+a no-donor control instead.
 _Avoid_: final incubation, kill step
 
 ### Colony PCR
@@ -557,12 +559,18 @@ _Avoid_: LR cloning, expression reaction, destination reaction
 
 ### ccdB counter-selection
 
-What keeps a Gateway plate clean. A donor or destination vector carries ccdB, which kills an
-ordinary strain, so only a clone that has traded the cassette away grows. It decides two strains
-rather than one: the vectors are grown in a strain resistant to CcdB, and the clone is selected
-in a strain CcdB kills. A strain carrying F′ cancels the whole thing, because the episome's
-ccdA neutralises CcdB.
-_Avoid_: negative selection, ccdB selection, suicide gene
+A vector carrying ccdB, which kills an ordinary strain, so only a clone that has traded the
+cassette away grows. Three methods here use it and none of them the same way, so name the method
+whenever the bare word would do.
+
+**Gateway**: a donor or destination vector carries it, and it decides two strains rather than one —
+the vectors are grown in a strain resistant to CcdB, the clone is selected in a strain CcdB kills.
+A strain carrying F′ cancels the whole thing, because the episome's ccdA neutralises CcdB.
+**DMX**: the **DMX entry vector**'s cassette carries it, it counter-selects a well whose cargo
+never went in, and it leaves on the entry cut when one does — one strain, and no F′ rule stated.
+**iGGA**: a **round** has none at all, the **chopper** pair standing in its place; the final
+transfer into a working vector is the one iGGA step that does use it.
+_Avoid_: negative selection, ccdB selection, suicide gene, ccdB with no method named
 
 ### Overhang set
 
@@ -895,36 +903,49 @@ _Package_: synbio
 ### Internal stuffer
 
 The piece a part carries where the next part will go, which the internal enzyme excises to open
-it. It holds that enzyme's two sites facing inward and a blunt enzyme's site in its core, so the
-excised piece is cut again and cannot ligate back. Its first bases are that one entry overhang.
+it. It holds that enzyme's two sites facing inward and one SrfI site in its core, so the
+**chopper** in that same digest cuts the excised piece again and it cannot ligate back. Its first
+bases are that one entry overhang.
 _Avoid_: filler, spacer, placeholder, dummy insert
 _Package_: synbio
 
 ### External stuffer
 
 The piece at each end of a part, outside what the part contributes to the product. The external
-enzyme cuts inside it to release the part as a digest fragment, and a blunt enzyme cuts further out
-so that what is left cannot ligate back. The 5' one ends with that one entry overhang. The **DMX
-entry vector** spells both of them, so each row of a synthesis order sheet is 50 bases shorter. The
-part still begins on the entry overhang and ends on the cloning scar, four bases each, and the other
-25 bases of each stuffer are the vector's. A part ordered whole and a part built from an oligo pool
-are the same bases either way.
+enzyme cuts inside it to release the part as a digest fragment, and the **chopper** in that
+digest, PmeI, cuts further out so that what is left cannot ligate back. The 5' one ends with that
+one entry overhang. The **DMX entry vector** spells both of them, so each row of a synthesis order
+sheet is 50 bases shorter. The part still begins on the entry overhang and ends on the cloning
+scar, four bases each, and the other 25 bases of each stuffer are the vector's. A part ordered
+whole and a part built from an oligo pool are the same bases either way.
 _Avoid_: adapter, arm, flank, tail
+_Package_: synbio
+
+### Chopper
+
+A blunt enzyme an **iGGA** digest carries to shred the piece that digest throws away, so the piece
+cannot ligate back. A chopper belongs to a digest and not to the method at large, and the word
+alone never says which enzyme is meant: SrfI is the destination digest's, cutting the
+**internal stuffer** core the internal enzyme excises, and PmeI is the donor digest's, cutting
+the **external stuffer** ends left on the spent backbone. They act in different tubes on different
+pieces, so never write the word without the digest that owns it. Both leave with the clean-up
+before the ligation, which is why no chopper re-cuts a junction that re-formed.
+_Avoid_: blunt enzyme on its own, cutter, shredder
 _Package_: synbio
 
 ### DMX entry vector
 
-The plasmid **DMX** admits a cargo into and the cargo then stays on. It is opened by the entry
-enzyme, which its own two sites face inward to offer; those sites leave with the counter-selection
-cassette, so the product cannot be opened again. Outboard of them sit the external enzyme's two
-sites, which survive every entry, and a blunt enzyme's outboard of those. That outer pair is what
-makes a loaded entry vector an **iGGA** donor, the external enzyme releasing the cargo and the
-blunt enzyme shredding the backbone left behind. The blunt sites are iGGA's alone: **DMX** cuts by
-the entry enzyme, joins with T4 ligase and rests on the counter-selection.
-`docs/reference/dmx-vectors.md` sets the two methods' chemistry side by side. It is not the thing a
-**round** opens — that is the **destination vector**.
-It names a shape and not one molecule: any plasmid carrying that shape is one, on any marker and any
-backbone, and the marker is free in both directions. A lab holds several.
+The plasmid **DMX** admits a cargo into and the cargo then stays on. The entry enzyme opens it on
+two inward-facing sites, which leave with the counter-selection cassette, so the product cannot be
+opened again. Outboard of them sit the external enzyme's two sites, which survive every entry, and
+outboard of those a PmeI site each — **iGGA**'s alone, put there for it and cut by no **DMX** step.
+That outer pair makes a loaded entry vector an iGGA donor, the external enzyme releasing the cargo
+and the **chopper** shredding the backbone behind it. The external pair itself is not iGGA's: the
+vector carried it first, for the **barcode ligation** and for releasing the cargo into a working
+vector. DMX cuts by the entry enzyme, joins with T4 ligase and rests on the counter-selection —
+`docs/reference/dmx-vectors.md` sets the two chemistries side by side. It is not what a **round**
+opens; that is the **destination vector**. It names a shape, not one molecule: a lab holds several,
+on any marker.
 `docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` records the decision.
 _Avoid_: block vector, block backbone, donor plasmid, part vector, the DMX entry vector as one record
 _Package_: synbio

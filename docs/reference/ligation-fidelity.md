@@ -49,6 +49,13 @@ than written as a zero.
 A matrix belongs to the product named beside it, cycled between the two temperatures shown. The
 same enzyme bought from somebody else does not inherit it.
 
+Every matrix that ships was measured in a Golden Gate reaction joined by **T4** DNA ligase and
+cycled between the two temperatures above. A reaction using another ligase, or holding one
+temperature instead of cycling, is outside what these numbers measured — and an **iGGA** round is
+both, running T7 ligase without cycling. A round's printed figure carries that caveat with it
+(`synbio.igga.gate.ANOTHER_LIGASE`); read a number here as the best available, not as that
+reaction's own.
+
 ## Which enzyme stands in for which
 
 PaqCI, AarI, BspQI, BpiI and BtgZI have no published matrix. Rather than refuse a number, the

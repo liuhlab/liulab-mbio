@@ -5,15 +5,15 @@ search:
 
 # A plate's drug is read off the vector, never quoted from the protocol it came from
 
-Every number this method's read-back prints was quoted from the paper the step came from. The
-drug cannot be, because the method changed the plasmid. Departure D11 rebuilds the DMX vector
+Every number **DMX**'s read-back prints was quoted from the paper the step came from. The drug
+cannot be, because the method changed the plasmid. Departure D11 rebuilds the DMX vector
 AmpR to KanR before first use, so the last transfer moves cargo between two vectors that do not
 share a marker. The source protocol plates on carbenicillin. Carbenicillin on a KanR plasmid
 selects nothing, and a reader following the page as shipped reads an empty plate or a lawn.
 
 So the marker decides. `mbio.bench.phenotype.selection_marker` reads it off the record and
 `SELECTION` names its drug, exactly as the four cloning methods already do.
-`synbio.igga.stages.selection_for` adds the concentration this method has a source for and
+`synbio.igga.stages.selection_for` adds the concentration iGGA has a source for and
 returns one phrase; `dmx.Validation` carries that phrase as `selection` and prints it wherever a
 plate, a well or a broth is named. Where the record annotates no marker, the page says *the
 vector's own antibiotic* and hole **H22** stands. Where it annotates one, H22 is answered and
@@ -28,7 +28,7 @@ plasmid, so those citations stay where they were. Only the drug moves.
   beside a number, and the number is what a reader at the bench follows.
 - **Make the drug a project field.** It asks the user to restate something their own file
   already spells, and lets the two disagree.
-- **Name the drug with no concentration.** A plate needs one, and both this method's drugs have
+- **Name the drug with no concentration.** A plate needs one, and both drugs named here have
   a cited concentration here: kanamycin at 50 µg/mL from the guide to its own part carrier, and
   carbenicillin at 100 µg/mL from the source protocol, on the one stage whose vector is AmpR.
 
