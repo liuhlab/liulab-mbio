@@ -219,8 +219,10 @@ def test_the_igga_round_ledger_is_the_round_the_protocol_runs(
     assert "°C" not in rows["ligate"][3], rows["ligate"]
     assert f"{SPRI_AFTER_DIGEST:g}" in " ".join(rows["digest-cleanup"])
     assert f"{SPRI_AFTER_LIGATION:g}" in " ".join(rows["ligation-cleanup"])
-    # `assembly_program` and its end soak belong to the two steps outside the rounds, and the
-    # round reaches neither: the cargo assembly and the final transfer are where they are used.
+    # `assembly_program` and its end soak belong outside the rounds, and the round reaches
+    # neither. Only one step on this sheet soaks: the validation, which is DMX's cargo entry and
+    # runs NEB's T4 kit cycling whole. The transfer does not, its tube holding the blunt-refusing
+    # ligase in PEG, which the page's own material rule forbids heating.
     assert not hasattr(assembly, "assembly_program")
     assert not [key for key, row in rows.items() if layout.SOAK in " ".join(row)]
     soaked = [
@@ -228,4 +230,4 @@ def test_the_igga_round_ledger_is_the_round_the_protocol_runs(
         for row in layout.igga_rows()
         if not isinstance(row, str) and layout.SOAK in " ".join(row)
     ]
-    assert soaked == ["<b>Validate</b>", "<b>Transfer</b>"]
+    assert soaked == ["<b>Validate</b>"]

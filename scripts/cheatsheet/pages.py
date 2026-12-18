@@ -367,8 +367,8 @@ def igga_rows() -> list[str | tuple[str, ...]]:
         (
             "<b>Transfer</b>",
             "the finished library, and the user's own working vector",
-            "<b>BsaI + PmeI</b> + T7",
-            f"37 °C against 16 °C, cycled, then {SOAK}",
+            "<b>BsaI + PmeI</b>, heat-killed, then <b>the vector's own cargo enzyme</b> + T7",
+            "37 °C to release, heat-kill, 37 °C to assemble, then straight to the clean-up",
             f"the whole cassette on {work5} and {work3} — a step outside the rounds, which is why "
             "a block must spell no BsmBI either",
             f"{NEW} {SEQ}",
@@ -421,7 +421,8 @@ L3_LEDGER = (
     "One round joins one part list to the library over seven steps, and <b>never in one tube</b>: "
     "the two digests are cleaned up before the ligase goes in. Parts are made and validated by "
     "DMX first — the DMX sheet. The three rows under the round are how it selects itself, there "
-    "being <b>no toxin gene anywhere in iGGA</b>."
+    "being <b>no toxin gene in a round</b>. The transfer after the last round is the exception: "
+    "it goes into a working vector that carries one."
 )
 L3_FRAME = "Why joining parts on a four-base overhang never breaks the reading frame."
 L3_STUFF = "Three pieces of filler, three jobs. Only the internal one is ever synthesised."

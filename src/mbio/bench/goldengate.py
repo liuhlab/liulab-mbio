@@ -382,11 +382,16 @@ def assembly_program(
     fragments: int,
     system: System = LIGASE_MASTER_MIX,
     library: bool = False,
+    end_soak: bool = True,
 ) -> ThermocyclerProgram:
     """Return the cycling for this enzyme and fragment count, ending with the 60 °C end soak.
 
     `fragments` counts the vector. `library` picks NEB's longer single-insert incubation, which
     it recommends for library construction rather than for cloning one gene.
+
+    `end_soak` is NEB's own last stage and stays on unless the tube's ligase forbids being
+    heated: `materials.rules` carries each such refusal, and T7 ligase in PEG is one. A caller
+    turning it off is saying the reaction goes straight to the clean-up.
 
     Raises
     ------
@@ -401,10 +406,12 @@ def assembly_program(
         if system == KIT
         else _master_mix_stages(celsius, fragments, library=library)
     )
-    end_soak = Stage((Incubation("End soak", END_SOAK_CELSIUS, END_SOAK_SECONDS),))
+    soaked = (
+        (Stage((Incubation("End soak", END_SOAK_CELSIUS, END_SOAK_SECONDS),)),) if end_soak else ()
+    )
     cited = kit_citation(enzyme) if system == KIT else _MIX_CYCLING
     return ThermocyclerProgram(
-        tuple(replace(stage, citation=cited) for stage in (*stages, end_soak)),
+        tuple(replace(stage, citation=cited) for stage in (*stages, *soaked)),
         title="Golden Gate assembly",
     )
 

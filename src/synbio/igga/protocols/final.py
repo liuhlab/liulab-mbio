@@ -22,9 +22,11 @@ from mbio.protocol.figures import LIGATION_CITATION, ligation_figure
 from mbio.protocol.figures import SOURCE as FIGURE_SOURCE
 from mbio.protocol.figures import SOURCE_KEY as FIGURE_SOURCE_KEY
 from mbio.protocol.model import (
+    Citation,
     CountToNet,
     Figure,
     Incubation,
+    Note,
     Source,
     Stage,
     Step,
@@ -393,7 +395,7 @@ def _assemble_step(
             "Run the cycling below without purifying anything first.",
         ),
         tables=tables,
-        programs=(assembly_program(cargo, fragments=2, library=True),),
+        programs=(assembly_program(cargo, fragments=2, library=True, end_soak=False),),
         expected=(
             f"One circular final vector a member, {joined}joined on "
             f"{scheme.entry_overhang} and {scheme.scar_overhang}.",
@@ -404,6 +406,12 @@ def _assemble_step(
             "the rounds ran in is shredded and stays behind.",
             "The cycling is NEB's longer single-insert program, which it gives for library "
             "preparation rather than for cloning one gene.",
+            Note(
+                "It ends without the 60 °C soak that program carries: this tube holds the "
+                "blunt-refusing ligase in its own buffer, and heating that ligase in PEG "
+                "inhibits the transformation. Go straight to the clean-up below.",
+                citation=Citation("M0318", "note 4"),
+            ),
             *measured_note,
             *((met,) if met else ()),
         ),

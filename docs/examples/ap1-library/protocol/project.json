@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "6e709449b9f93e23",
+  "key": "1d112d807deb224d",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -14362,7 +14362,7 @@
     },
     {
       "title": "Final cargo ligation",
-      "key": "e8f450165acb1353",
+      "key": "19a54bb4d386aa9f",
       "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
       "overview": {},
       "highlights": [],
@@ -14791,6 +14791,13 @@
           "notes": [
             "6435 bp of library goes in and the cargo alone comes out: the backbone the rounds ran in is shredded and stays behind.",
             "The cycling is NEB's longer single-insert program, which it gives for library preparation rather than for cloning one gene.",
+            {
+              "text": "It ends without the 60 °C soak that program carries: this tube holds the blunt-refusing ligase in its own buffer, and heating that ligase in PEG inhibits the transformation. Go straight to the clean-up below.",
+              "citation": {
+                "source": "M0318",
+                "locator": "note 4"
+              }
+            },
             "75 ng of vector is what this run measured, not a published figure. The cargo is not measured out: the release tube goes in whole.",
             "The release delivers the cargo at 20.5:1 over the vector, which is what the digest frees and not a ratio anyone sets."
           ],
@@ -14854,22 +14861,6 @@
                       "label": "Assembly",
                       "temperature_c": 37.0,
                       "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "M1100",
-                    "locator": "cycling"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "End soak",
-                      "temperature_c": 60.0,
-                      "seconds": 300,
                       "delta_c": null,
                       "citation": null
                     }

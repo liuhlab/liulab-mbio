@@ -163,6 +163,20 @@ def test_every_assembly_program_ends_with_the_sixty_degree_soak() -> None:
         assert (soak.label, soak.temperature_c, soak.seconds) == ("End soak", 60.0, 300)
 
 
+def test_a_reaction_whose_ligase_must_not_be_heated_ends_on_the_assembly() -> None:
+    """NEB's last stage comes off for a tube that has to go straight to the clean-up.
+
+    `materials.rules` refuses heat for T7 ligase in PEG, so a caller running that ligase asks
+    for the cycling without the soak rather than printing a step the same page forbids.
+    """
+    program = assembly_program(get_enzyme("PaqCI"), fragments=2, library=True, end_soak=False)
+    soaked = assembly_program(get_enzyme("PaqCI"), fragments=2, library=True)
+
+    assert [one.label for stage in program.stages for one in stage.incubations] == ["Assembly"]
+    assert len(soaked.stages) == len(program.stages) + 1
+    assert all(stage.citation for stage in program.stages)
+
+
 def test_the_kit_program_counts_inserts_and_not_fragments() -> None:
     single = assembly_program(get_enzyme("BsaI"), fragments=2, system=KIT).stages[0]
     eleven = assembly_program(get_enzyme("BsaI"), fragments=12, system=KIT).stages[0]
