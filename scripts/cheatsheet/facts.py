@@ -343,9 +343,10 @@ NO_COUNTERSELECTION = (
         "PmeI",
         f"{DIGEST_CELSIUS:.0f} \u00b0C",
         "the release digest",
-        "cut either side of the part. The fragments are blunt, so they cannot take an AGGA or "
-        "TTCC end, and T7 ligase joins no blunt end, so they cannot even re-ligate to each "
-        "other. A PmeI junction that did re-form spells GTTTAAAC and is cut again.",
+        f"cut either side of the part. The fragments are blunt, so they cannot take an "
+        f"{IGGA.entry_overhang} or {IGGA.scar_overhang} end, and T7 ligase joins no blunt end, "
+        "so they cannot even re-ligate to each other. A PmeI junction that did re-form spells "
+        "GTTTAAAC and is cut again.",
     ),
     (
         "Excised stuffer core",

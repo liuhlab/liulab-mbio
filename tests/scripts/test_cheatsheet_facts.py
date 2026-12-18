@@ -19,7 +19,6 @@ import pytest
 
 from mbio.bench import goldengate
 from synbio.dmx.method import ROUTE_INDEX_PCR, ROUTE_LIGATION
-from synbio.igga.method import IGGA
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -55,12 +54,6 @@ def test_kit_reaction_volume_follows_the_one_the_reaction_is_built_from(facts: M
 
 def test_kit_buffer_volume_follows_the_one_the_reaction_is_built_from(facts: ModuleType) -> None:
     assert facts.KIT_BUFFER_UL == goldengate._KIT_BUFFER_UL
-
-
-def test_the_blunt_ends_the_table_names_are_the_overhangs_a_part_carries(facts: ModuleType) -> None:
-    named = " ".join(row[-1] for row in facts.NO_COUNTERSELECTION)
-    assert IGGA.entry_overhang in named
-    assert IGGA.scar_overhang in named
 
 
 def test_each_route_prints_the_depth_it_calls_a_well_at(facts: ModuleType) -> None:
