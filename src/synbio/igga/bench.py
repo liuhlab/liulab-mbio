@@ -346,9 +346,11 @@ SOURCES: dict[str, Source] = {
 }
 
 #: Where the digest, the ligation and the growth each stand in it.
-DIGEST_CITATION = Citation(METHOD_SOURCE_KEY, "p. e4, digest")
-LIGATION_CITATION = Citation(METHOD_SOURCE_KEY, "p. e4, one-pot assembly")
-GROWTH_CITATION = Citation(METHOD_SOURCE_KEY, "p. e5, recovery and outgrowth")
+DIGEST_CITATION = Citation(METHOD_SOURCE_KEY, "p. e4, DNA Constructs and HDR Templates: digest")
+LIGATION_CITATION = Citation(METHOD_SOURCE_KEY, "p. e4, DNA Constructs and HDR Templates: ligation")
+GROWTH_CITATION = Citation(
+    METHOD_SOURCE_KEY, "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
+)
 
 
 #: The buffer both digests run in, and the ligase and buffer the ligation runs in. The method
@@ -358,6 +360,7 @@ GROWTH_CITATION = Citation(METHOD_SOURCE_KEY, "p. e5, recovery and outgrowth")
 #: fragments the choppers leave cannot re-ligate. NEB #M0318, quoted in
 #: ``docs/research/bench-numbers.md``, which also holds the PEG concentration that would undo it.
 CUTSMART = "CutSmart Buffer"
+# A ligase that joins blunt ends would leave the method no selection: a test pins T7.
 LIGASE = "T7 DNA Ligase"
 LIGASE_BUFFER = "StickTogether DNA Ligase Buffer"
 
