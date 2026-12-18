@@ -47,13 +47,12 @@ four files and their maps: the product, the primer sheet, `protocol.json` and th
 `protocol.html` rendered from it; `plan_assembly` adds each amplicon, and `plan_gateway` the
 entry clone where it planned a BP reaction.
 `synbio.igga.plan_igga` writes the synthesis order sheet, the barcode and amino-acid change
-tables, a record per round, the destination and the DMX entry vector, the product, maps and a
-`protocol` folder:
-the run as a chain of protocols, one page each. `synbio.dmx.plan_dmx` turns its output directory
-into the protocol folder, and writes no record and no sheet. The method is code and one build's
-choices are a file: `docs/adr/0010-method-in-code.md` draws that line. A pipeline's protocol is
-data an agent may edit and render again, never a place to invent a number the package computes:
-`build-protocol` says how, `docs/adr/0002-editable-protocols.md` why.
+tables, a record per round, destination and DMX entry vectors, the product, maps and a
+`protocol` folder: the run as a chain of protocols, one page each. `synbio.dmx.plan_dmx` turns
+its output directory into the protocol folder, and writes no record and no sheet. The method
+is code and one build's choices are a file: `docs/adr/0010-method-in-code.md` draws that
+line. A pipeline's protocol is data an agent may edit and render again, never a place to
+invent a number the package computes: `build-protocol` says how, `docs/adr/0002-editable-protocols.md` why.
 A subpackage re-exports its own way in, for callers outside it. Inside the package, import a
 name from the module that owns it; the top-level `__init__.py` re-exports only `__version__`,
 and `Check`, `Junction`, `Part` and `Files` each mean different things in different modules.
