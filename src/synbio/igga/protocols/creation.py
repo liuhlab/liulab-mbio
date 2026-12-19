@@ -44,7 +44,7 @@ from mbio.protocol.model import (
 from mbio.protocol.model import (
     Item as Handed,
 )
-from synbio.igga.bench import CUTSMART, SPRI_BEADS, STRAIN
+from synbio.igga.bench import CUTSMART, SPRI_BEADS
 from synbio.igga.cargo import Batch, PoolPlan
 from synbio.igga.figures import PoolStage, pool_pcr_figure
 from synbio.igga.method import SYNTHESIS_ENZYME, Scheme
@@ -60,6 +60,21 @@ from synbio.igga.protocols.run import RECOVERY, SELECTIVE, Run, vector_names
 
 #: What the page is headed and what the chain names it by.
 CREATION = "Cargo creation"
+
+#: The recipient named in the published DMX cloning method.
+DMX_RECIPIENT = "E. cloni EXPRESS BL21(DE3) electrocompetent cells"
+DMX_CLONING_CITATION = Citation("Qian-DMX", "Cloning into DMX vector")
+CCDB_CITATION = Citation("Addgene-ccdB", "CcdB resistant E. coli strains complete the system")
+CREATION_SOURCES: dict[str, Source] = {
+    DMX_CLONING_CITATION.source: Source(
+        "Qian et al. 2026, Accelerating protein design by scaling experimental characterization",
+        url="https://doi.org/10.1038/s41467-026-76740-9",
+    ),
+    CCDB_CITATION.source: Source(
+        "Addgene, Plasmids 101: CcdB",
+        url="https://blog.addgene.org/plasmids-101-ccdb-the-toxic-key-to-efficient-cloning",
+    ),
+}
 
 #: The two nested PCRs that pull one block out of the pool, in the order the steps run them.
 POOL_STAGES: tuple[PoolStage, ...] = ("PCR1", "PCR2")
@@ -285,8 +300,16 @@ class Creation(Protocol):
         return (run.archive,)
 
     def carried(self, run: Run) -> tuple[Material, ...]:
-        """Return what the route buys, which the ordering protocol bought most of."""
-        return self.reached.materials
+        """Return what the route buys and the cells that receive its cargo."""
+        return (
+            *self.reached.materials,
+            Material(
+                DMX_RECIPIENT,
+                supplier="Lucigen",
+                amount=f"{len(run.parts)} aliquots, one per assembly",
+                citation=DMX_CLONING_CITATION,
+            ),
+        )
 
     def shares(self, run: Run) -> tuple[str, ...]:
         """Return the rounds' reagents this one digest, clean-up and transformation takes.
@@ -299,22 +322,21 @@ class Creation(Protocol):
             run.scheme.entry.name,
             CUTSMART,
             SPRI_BEADS,
-            STRAIN,
             RECOVERY,
             SELECTIVE,
         )
 
     def equipment(self, run: Run) -> tuple[str, ...]:
-        """Return what the route needs on top of a round's."""
-        return self.reached.equipment
+        """Return the hardware the route needs to make and transform the cargo."""
+        return (*self.reached.equipment, "Electroporator and cuvettes")
 
     def plates(self, run: Run) -> tuple[Plate, ...]:
         """Return the plates the route fills, which is the one PCR2 runs in where there is one."""
         return self.reached.plates
 
     def sources(self, run: Run) -> dict[str, Source]:
-        """Return the documents this page's reactions, gels and cycle count are cited to."""
-        return dict(self.reached.sources)
+        """Return the sources for the cloning and the route that supplied the cargo."""
+        return CREATION_SOURCES | dict(self.reached.sources)
 
 
 def pool_cycles(length_nt: int) -> tuple[int, int]:
@@ -622,7 +644,8 @@ def _assembly_step(run: Run, reached: Arrival) -> Step:
             "it up.",
             f"Set up one assembly a well, holding {reached.held}, the opened entry vector, and "
             "nothing from another well.",
-            f"Transform, plate on {plated}, and pick one colony a block.",
+            f"Electroporate into {DMX_RECIPIENT} following the manufacturer's instructions.",
+            f"Plate on {plated} and pick one colony a block.",
         ),
         tables=tables,
         programs=(assembly_program(enzyme, fragments=reached.most + 1, system=KIT),),
@@ -639,16 +662,18 @@ def _assembly_step(run: Run, reached: Arrival) -> Step:
             f"Every part enters on the same {len(scheme.entry_overhang)} bases, "
             f"{scheme.entry_overhang}, so one entry vector takes every block whatever position "
             "it fills.",
-            f"The cassette {scheme.entry.name} cuts out carries the counter-selection, so it "
-            "leaves with it: a vector that closed on no cargo is a vector that was never cut.",
+            Note(
+                f"For an entry vector carrying ccdB, {scheme.entry.name} removes the cassette. "
+                "Counter-selection requires cells that express ccdB from an intact vector "
+                "and are susceptible to CcdB.",
+                citation=CCDB_CITATION,
+            ),
         ),
         troubleshooting=(
             *reached.troubles,
             Troubleshooting(
                 "A plate comes up empty",
-                "The vector was not opened to completion, or the assembly did not close. Run a "
-                "little of the digest on a gel before setting the plate up again: an uncut "
-                "vector still carries its counter-selection and gives no colony either way.",
+                "Check a sample of the entry digest on a gel before repeating the assembly.",
             ),
         ),
     )
