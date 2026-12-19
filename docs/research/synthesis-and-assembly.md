@@ -547,8 +547,7 @@ first.
 
 **Whether a pool's members were read first is not an iGGA question.** An iGGA round consumes a
 pool of plasmids and asks nothing about their provenance. How a part reaches that pool, and
-whether it is validated on the way, belongs to cargo synthesis and the DMX read-out — 6.6 and
-6.12.
+whether it is validated on the way, belongs to **Fragment assembly** and **DMX validation**.
 
 ### 6.8 Clean-up ratios — iGGA
 
@@ -865,7 +864,7 @@ Nothing here should become a package default.
   per-plate pools, and nothing tells two plates apart on one flow cell. LevSeq carries plate
   identity in the reverse barcode and combines each plate's pool in equimolar amounts.
 - **The compacted plate's status is unstated** — whether it is frozen, becomes the archive, or
-  supersedes the one cargo synthesis makes.
+  supersedes the one fragment assembly makes.
 - **Two length conventions are in use for the same kind of block**, one counting the 5'
   overhang only and one counting through both. They agree in effect; applying the wrong one
   builds a capping block one base short.
@@ -1228,7 +1227,7 @@ added as the carrier plasmid, with no digest and no PCR of its own.
 **Undecided:** what the carrier's own BsaI site and ccdB do to a part added that way — one BsaI
 site, inside the counter-selection cassette. Section 6.11 holds this open.
 
-#### Cargo synthesis
+#### Fragment assembly
 
 Builds full-length cargo from an oligo pool and puts it in the DMX vector. From PCR2 onward,
 identity is held by well position.
@@ -1286,7 +1285,7 @@ build input, inside the 96 to 768 pieces the Baker anchors derive.
 **The archive.** Cells, not DNA, in duplicate plates. DNA is prepared when a set is drawn, one
 prep for the set. No per-well normalisation.
 
-#### Cargo validation (optional)
+#### DMX validation (optional)
 
 The cargo sits in the DMX vector either way; this section only reads each well. Identity stays
 with well position throughout. Choose the route per build. Each route states its own capacity

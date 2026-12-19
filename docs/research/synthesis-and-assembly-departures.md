@@ -53,7 +53,7 @@ Cargo now has to be clear of a 6 bp site instead of a 7 bp one. The paper alread
 all 72 of its domains, 23,103 bp including one of 1,046 bp, carry zero BbsI, zero BsaI, zero
 SrfI and zero PmeI, against 11 BsmBI and 15 PaqCI it never had to remove. Recoded for E. coli
 the cost is about 1.5 extra synonymous changes per 2.5 kb. Non-coding fragments are unaffected
-by the choice; `### Cargo synthesis` step 2 owns them.
+by the choice; `#### Fragment assembly` step 2 owns them.
 
 A destination that escapes BbsI is still linearised by SrfI into blunt ends, so the parent
 could only return if the ligase joined blunt. The T7 ligase in `## Reagents and equipment` does
@@ -133,7 +133,7 @@ Paper: every one of the 72 published blocks contains, by design, 2 BsaI, 2 BbsI,
 
 Why: our cargo passes through more hands. BsmBI puts it into the DMX vector, BsaI takes it out,
 BbsI and SrfI run the rounds, PmeI kills the donor backbone. Cost: a non-coding fragment cannot
-be recoded at all, which `### Cargo synthesis` step 2 already hands back to the user.
+be recoded at all, which `#### Fragment assembly` step 2 already hands back to the user.
 
 ## D7. The paper needs a position-specific terminal molecule, we do not
 
@@ -205,7 +205,7 @@ Paper: each domain codon-optimized and individually synthesized as a clonal plas
 Kan, then pooled equimolar per family. Measured CDS lengths 27 to 1,046 bp.
 
 Ours: fragments come from a Twist pool, assembled by DAD, split into wells by DMX and read by
-ONT (`## Goal`, `### Cargo synthesis`, `### Cargo validation (optional)`). The oligo length is a
+ONT (`## Goal`, `#### Fragment assembly`, `#### DMX validation (optional)`). The oligo length is a
 build input, not a method constant.
 
 The budget fits, and the figure to use is the method page's, not this one. An earlier revision

@@ -1,4 +1,4 @@
-# DMX: reading back many wells
+# DMX validation
 
 A plate of picked colonies tells you nothing until each well is named. DMX marks every well so
 that sequencing says which well a read came from, then calls each well a pass, a fail, or no
@@ -15,8 +15,9 @@ may run beside it.
 - The wells came from an assembly that is not clean every time, so identity must be read.
 - You are not running a pooled screen, which takes its identity from the screen itself.
 
-The [iGGA library](igga.md) reads its archived parts this way; here the same job stands on
-its own, over any frozen stock.
+In the [AP-1 library run](igga.md), DMX validation follows fragment assembly and checks
+a sample of each picked culture. iGGA uses the original cultures that pass. You can also run
+DMX validation on its own with any lab stock of known designs.
 
 ## What you need
 
@@ -43,7 +44,7 @@ pixi run synbio dmx plan docs/examples/ap1-readback/build.json --out readback/
 ```
 
 ```text
-AP-1 cargo read-back: 32 of 72 designs read back on index PCR, 128 wells over 1 picked plate
+AP-1 DMX validation: 32 of 72 designs read back on index PCR, 128 wells over 1 picked plate
 readback/protocol.json
 readback/protocol.html
 ```

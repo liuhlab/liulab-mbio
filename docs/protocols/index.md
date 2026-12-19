@@ -5,7 +5,7 @@ browser at the bench and work down it. Tick a step and the page remembers. Chang
 reactions you are running and every table rescales. Start an incubation and the timer keeps its
 deadline. A command wrote every page below, and nothing on them was typed by hand.
 
-The catalogue runs in the order a job does: design and order, build, validate.
+The AP-1 pages follow the order at the bench, from preparation through iGGA.
 
 ## Design and order
 
@@ -22,17 +22,19 @@ The catalogue runs in the order a job does: design and order, build, validate.
 | --- | --- |
 | [Golden Gate assembly: GFP into pUC19](../examples/pUC19-GFP/protocol.html) | one cloning run end to end: eleven steps, from two PCRs to sequencing |
 | [Part carrier](../examples/ap1-library/protocol/01-part-carrier.html) | putting each of 72 parts in its own plasmid, one part a well, so any can be released again |
-| [Cargo creation](../examples/ap1-library/protocol/04-cargo-creation.html) | pulling each block out of the pool and cloning it into its position's vector |
-| [Library assembly in rounds](../examples/ap1-library/protocol/06-library-assembly-in-rounds.html) | three Golden Gate rounds, one part list a round, over 27 steps |
-| [Final cargo ligation](../examples/ap1-library/protocol/07-final-cargo-ligation.html) | moving the finished library into the working vector an application needs |
 
-## Validate
+## AP-1 stages
 
 | Page | What it covers |
 | --- | --- |
-| [Cargo validation: barcode ligation](../examples/ap1-library/protocol/05-cargo-validation-barcode-ligation.html) | taking archived designs to clonal wells and marking each so sequencing names it: one of two routes |
-| [Cargo validation: index PCR](../examples/ap1-library/protocol/05-cargo-validation-index-pcr.html) | the same job marked by index PCR, the other route. A run picks one; nobody does both |
-| [AP-1 cargo read-back](../examples/ap1-readback/protocol.html) | the same job as a run of its own, over a plate of frozen stock and a list of names: array and pick, mark every well, then call each one |
+| [Fragment assembly](../examples/ap1-library/protocol/04-fragment-assembly.html) | amplifying groups of oligos, then assembling each design into the DMX entry vector |
+| [DMX validation: barcode ligation](../examples/ap1-library/protocol/05-dmx-validation-barcode-ligation.html) | picking colonies and sequencing barcoded samples to check each design |
+| [DMX validation: index PCR](../examples/ap1-library/protocol/05-dmx-validation-index-pcr.html) | checking the same designs using barcoded primers. Pick one DMX validation route |
+| [iGGA](../examples/ap1-library/protocol/06-igga.html) | building the library in three Golden Gate rounds with parts from the original cultures |
+| [Final cargo ligation](../examples/ap1-library/protocol/07-final-cargo-ligation.html) | moving the finished library into the working vector an application needs |
+
+[AP-1 DMX validation](../examples/ap1-readback/protocol.html) also runs on its own with a
+plate of frozen stock and a list of designs.
 
 ## Work through a run of many sittings
 

@@ -28,7 +28,10 @@ pixi run synbio igga plan project.json --out library/
 `reserved_extra`, `barcode`, `primers`, `bands` and `primer_plates` for the pool,
 `working_vector`, `carrier`, and `validate_from` with `routes` for the read back.
 Copy [the AP-1 build](../../docs/examples/ap1-library/project.json), a whole run with its
-inputs and outputs beside it.
+inputs and outputs beside it. The linked pages run **Fragment assembly**, then optional
+**DMX validation**, then **iGGA**. Fragment assembly puts one design in each DMX entry vector.
+DMX validation tests a sample of each picked culture. iGGA uses the original passing cultures
+to build the library.
 
 The entry vector is a shape and not one molecule: ask the user which one their lab holds, on any
 marker. The method owns the region around its cut sites and nothing else, not the marker and not

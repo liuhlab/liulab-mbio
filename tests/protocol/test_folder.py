@@ -284,14 +284,14 @@ def test_the_shape_written_follows_the_chain_length_and_not_the_pipeline(tmp_pat
 def test_a_run_of_one_hands_its_page_what_it_said_over_it(tmp_path: Path) -> None:
     """No index means no second home for the run's own title and background."""
     run = Project(
-        "AP-1 cargo read-back",
+        "AP-1 DMX validation",
         background=(Topic("Why one plate", ("Four colonies a design fills one plate.",)),),
-        protocols=(Protocol("Design read-back", steps=(Step("Pick four colonies", key="pick"),)),),
+        protocols=(Protocol("DMX validation", steps=(Step("Pick four colonies", key="pick"),)),),
     )
 
     page = parse(write_run_files(run, tmp_path).page.read_text(encoding="utf-8"))
 
-    assert page.find_all("h1")[0].text == "AP-1 cargo read-back"
+    assert page.find_all("h1")[0].text == "AP-1 DMX validation"
     [topic] = page.find_all("section", cls="topic")
     assert topic.find_all("h2")[0].text == "Why one plate"
 

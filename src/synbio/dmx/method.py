@@ -264,10 +264,13 @@ ROUTES: dict[str, Route] = {
     ROUTE_INDEX_PCR.name: ROUTE_INDEX_PCR,
 }
 
+#: The title shared by the standalone and library validation protocols.
+VALIDATION_TITLE = "DMX validation"
+
 #: The job both routes are a way of doing, in the words a bench reader uses for it. A run
 #: offering both titles its guidance with this, which is what puts each way's page one link
 #: from what to weigh. Written to sit inside a sentence, so `READ_BACK_TITLE` opens a heading.
-READ_BACK = "read every well back"
+READ_BACK = f"run {VALIDATION_TITLE}"
 
 #: The same job where it opens a line: the guidance topic's own heading.
 READ_BACK_TITLE = READ_BACK[:1].upper() + READ_BACK[1:]

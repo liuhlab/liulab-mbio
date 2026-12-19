@@ -85,7 +85,7 @@ from synbio.igga.reads import ReadPair
 from synbio.igga.rounds import Round
 
 #: What the page is headed and what the chain names it by.
-ASSEMBLY = "Library assembly in rounds"
+ASSEMBLY = "iGGA"
 
 
 class Assembly(Protocol):

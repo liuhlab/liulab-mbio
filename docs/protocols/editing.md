@@ -56,10 +56,10 @@ library/protocol/project.json
 library/protocol/01-part-carrier.html
 library/protocol/02-primer-plates.html
 library/protocol/03-cargo-ordering-and-pool-preparation.html
-library/protocol/04-cargo-creation.html
-library/protocol/05-cargo-validation-barcode-ligation.html
-library/protocol/05-cargo-validation-index-pcr.html
-library/protocol/06-library-assembly-in-rounds.html
+library/protocol/04-fragment-assembly.html
+library/protocol/05-dmx-validation-barcode-ligation.html
+library/protocol/05-dmx-validation-index-pcr.html
+library/protocol/06-igga.html
 library/protocol/07-final-cargo-ligation.html
 library/protocol/index.html
 library/protocol/reagents.html

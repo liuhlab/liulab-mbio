@@ -11,20 +11,18 @@ description: >-
   or which designs on a sheet are worth reading back at all.
 ---
 
-# DMX read-back
+# DMX validation
 
-`synbio.dmx` plans the sitting. DMX makes one design in one well and proves it right. Your job
+`synbio.dmx` plans the sitting. DMX validation checks one picked colony per well. Your job
 is to hand it the sheet of designs, the archive plate they are spotted from, and the route, then
 pass its plan on as written. Never call a well, a read count or a floor from your own reading:
 the package works each one out, and nothing checks one you invented
 (`docs/adr/0002-editable-protocols.md`).
 
-**DMX is not iGGA.** iGGA concatenates validated parts into a library, in rounds; DMX validates
-one part in one well. The two are compatible and have been written as one more than once, so:
-no round, no chopper (SrfI, PmeI), no T7 ligase and no destination vector belongs on a page
-this skill plans. DMX cuts with BsmBI, joins with T4 and rests on ccdB.
-`docs/reference/dmx-vectors.md` sets the two chemistries side by side. For a library, use
-`protein-assembly` instead.
+**Fragment assembly** puts each complete design into the DMX entry vector. **DMX
+validation** starts by picking colonies from the resulting stock and tests a sample of each
+culture. **iGGA** combines parts from the original cultures that passed. Use `protein-assembly`
+to plan the library. `docs/reference/dmx-vectors.md` describes the plasmid each stage handles.
 
 ## Run it
 
@@ -34,7 +32,7 @@ pixi run synbio dmx plan BUILD --out DIR
 
 `BUILD` is a JSON file the user writes. Required: `name`, `designs` (a path), `archive`,
 `route`, and `validate_from`. Optional: `selection` and `index_plate`. Copy
-[the AP-1 read-back](../../docs/examples/ap1-readback/build.json), a whole run with its sheet
+[the AP-1 DMX validation build](../../docs/examples/ap1-readback/build.json), a whole run with its sheet
 and its rendered protocol beside it.
 
 `designs` is a two-column tab-separated sheet, `name` and `fragments`, one design a row — any

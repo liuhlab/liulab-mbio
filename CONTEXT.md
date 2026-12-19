@@ -764,28 +764,27 @@ _Avoid_: validation, confirmation, QC
 
 ### DAD-GGA-DMX
 
-The experiment that makes cargo and reads it back, one design at a time. A gene is split into
-fragments, the fragments come out of an oligo pool by nested PCR and assemble into the DMX
-vector, and one design is archived per well. Reading it back is **DMX**: it takes that archive
-to clonal wells, marks each well by the DMX barcode kit or by index PCR, sequences it, and calls
-a pass per well, so identity is read per member and stays with well position. It is the only
-place a member is picked or read on its own. Whether a design is read back at all is a **build**
-choice, and the cargo an **iGGA** round consumes is made here.
+The experiment that makes and checks cargo one design at a time. **Fragment assembly**
+produces candidate colonies by design. **DMX validation** checks picked colonies where the
+**build** calls for it. **iGGA** uses the resulting parts to build a library.
 _Avoid_: cargo pipeline, the validation pipeline
 _Package_: synbio
 
-### DMX
+### Fragment assembly
 
-A protocol of its own for multiplexed validation: a design sits one per well, the well is
-marked, sequenced and called on its own, and identity stays with well position throughout. It
-takes any cargo, and what **iGGA** builds is one kind of cargo among others, so DMX stands
-beside iGGA rather than downstream of it — a caller chains it, and the `dmx plan` command runs
-it on its own from a **build**. Two routes mark a well, barcode ligation or index PCR, and one
-judgement reads them; the picking, the pass rule and the reformat are shared, while the marking
-step, the plate and the depth floor are the route's own. The two
-floors are not a strict and a lenient pair: one is where consensus calling starts, the other
-where a reader stops trusting a well, over different amplification and different read filters.
-_Avoid_: the validation pipeline, read-back pipeline, QC
+The stage that puts each complete design into a **DMX entry vector**. With an oligo pool, two
+rounds of PCR pull out each design's fragments and a BsmBI reaction joins them in the entry
+vector. A whole ordered block can enter the vector directly. The stage leaves candidate
+colonies tracked by design.
+
+### DMX validation
+
+A protocol for multiplexed validation. One picked clone sits in each well, and the well is
+marked, sequenced and called on its own. The `dmx plan` command can run it on its own from a
+**build**. Barcode ligation and index PCR share picking and the pass rule. Each route has its
+own marking step, plate and depth floor. In AP-1 the original cultures that pass go forward
+to **iGGA**.
+_Avoid_: cargo validation, the validation pipeline, read-back pipeline, QC
 _Package_: synbio
 
 ### Carrier

@@ -1,6 +1,6 @@
 {
-  "title": "AP-1 cargo read-back",
-  "key": "781eedf6c51221ca",
+  "title": "AP-1 DMX validation",
+  "key": "3a93dab45a5d28a8",
   "summary": "Take 32 archived designs to 128 clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
   "overview": {
     "Designs": "32 of 72 on the sheet",

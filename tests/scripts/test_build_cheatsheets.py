@@ -220,7 +220,7 @@ def test_the_igga_round_ledger_is_the_round_the_protocol_runs(
     assert f"{SPRI_AFTER_DIGEST:g}" in " ".join(rows["digest-cleanup"])
     assert f"{SPRI_AFTER_LIGATION:g}" in " ".join(rows["ligation-cleanup"])
     # `assembly_program` and its end soak belong outside the rounds, and the round reaches
-    # neither. Only one step on this sheet soaks: the validation, which is DMX's cargo entry and
+    # neither. Only one step on this sheet soaks: fragment assembly, which uses BsmBI entry and
     # runs NEB's T4 kit cycling whole. The transfer does not, its tube holding the blunt-refusing
     # ligase in PEG, which the page's own material rule forbids heating.
     assert not hasattr(assembly, "assembly_program")
@@ -230,4 +230,4 @@ def test_the_igga_round_ledger_is_the_round_the_protocol_runs(
         for row in layout.igga_rows()
         if not isinstance(row, str) and layout.SOAK in " ".join(row)
     ]
-    assert soaked == ["<b>Validate</b>"]
+    assert soaked == ["<b>Fragment assembly</b>"]

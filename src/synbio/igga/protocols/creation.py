@@ -59,7 +59,7 @@ from synbio.igga.protocols.protocol import Protocol
 from synbio.igga.protocols.run import RECOVERY, SELECTIVE, Run, vector_names
 
 #: What the page is headed and what the chain names it by.
-CREATION = "Cargo creation"
+CREATION = "Fragment assembly"
 
 #: The recipient named in the published DMX cloning method.
 DMX_RECIPIENT = "E. cloni EXPRESS BL21(DE3) electrocompetent cells"

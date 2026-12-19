@@ -288,7 +288,7 @@ def test_a_design_is_read_in_the_pieces_the_pool_was_split_into(plan):
 
 
 def test_a_build_with_no_floor_writes_a_protocol_with_no_validation(plan):
-    """Cargo validation is optional, and a build that asks for none gets none."""
+    """DMX validation is optional, and a build that asks for none gets none."""
     polyclonal = rerouted(plan, validate_from=None, routes=())
     assert polyclonal.validations == ()
     titles = [step.title for step in whole(polyclonal.chain()).steps]
@@ -304,19 +304,18 @@ def test_the_demo_carries_both_read_back_routes_as_the_two_ways_of_one_job(plan)
     checks = {check.name: check for check in chain.audit()}
 
     assert [one.title for one in ways] == [
-        "Cargo validation: barcode ligation",
-        "Cargo validation: index PCR",
+        "DMX validation: barcode ligation",
+        "DMX validation: index PCR",
     ]
-    assert {one.choice for one in ways} == {"read every well back"}
+    assert {one.choice for one in ways} == {"run DMX validation"}
     left = {"clonal picked plate", "well calls"}
     assert [{item.name for item in one.produces} for one in ways] == [left, left]
     assert checks["choices"].status == "pass"
     assert (
-        checks["choices"].detail
-        == "2 ways to read every well back, each leaving the same 2 things."
+        checks["choices"].detail == "2 ways to run DMX validation, each leaving the same 2 things."
     )
     assert checks["handoffs"].status == "pass"
-    said = next(one for one in chain.background if one.title == "Read every well back")
+    said = next(one for one in chain.background if one.title == "Run DMX validation")
     assert "Do one of them, never both." in said.body[0]
     assert [one.what for one in chain.inputs if "way only" in one.what] == [
         "the lab's own barcoding plasmids, one group a picked plate, for the barcode ligation "
@@ -338,7 +337,7 @@ def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
     index_pcr = protocol
     alone = rerouted(plan, routes=("barcode ligation",)).chain()
     # A build naming one route writes one page, offers no choice and is told nothing.
-    assert [one.title for one in alone.protocols][4] == "Cargo validation: barcode ligation"
+    assert [one.title for one in alone.protocols][4] == "DMX validation: barcode ligation"
     assert not [one for one in alone.protocols if one.choice]
     assert [one.title for one in alone.background] == ["How this library is designed"]
     assert [check.name for check in alone.audit()] == ["handoffs", "sources"]
@@ -506,7 +505,7 @@ def test_the_assembly_step_names_the_entry_vector_and_sizes_itself_from_nebs_tab
     assert step.instructions[0].startswith("Open DMX-entry (entry-vector.dna) with BsmBI")
 
 
-def test_cargo_creation_names_its_recipient_and_the_ccdb_condition(plan):
+def test_fragment_assembly_names_its_recipient_and_the_ccdb_condition(plan):
     """The cells in the transformation instruction are the ones the bench buys for DMX."""
     creation = next(one for one in plan.chain().protocols if one.title == CREATION)
     step = next(one for one in creation.steps if one.key == "assemble-cargo")
@@ -635,10 +634,10 @@ def test_the_run_is_one_protocol_a_sitting_and_every_handover_resolves(plan):
         "Part carrier",
         "Primer plates",
         "Cargo ordering and pool preparation",
-        "Cargo creation",
-        "Cargo validation: barcode ligation",
-        "Cargo validation: index PCR",
-        "Library assembly in rounds",
+        "Fragment assembly",
+        "DMX validation: barcode ligation",
+        "DMX validation: index PCR",
+        "iGGA",
         "Final cargo ligation",
     ]
     assert [len(one.steps) for one in chain.protocols] == [1, 5, 2, 3, 7, 6, 27, 5]
@@ -702,12 +701,12 @@ def test_a_repeated_caution_rides_its_material_and_no_step_of_the_run_stores_one
         ("Cargo ordering and pool preparation", "resuspend-pool"): (
             "Spin the tube down before taking the cap off.",
         ),
-        ("Cargo creation", "pcr1"): (POLYMERASE_ON_ICE,),
-        ("Cargo creation", "pcr2"): (POLYMERASE_ON_ICE,),
-        ("Cargo validation: index PCR", "index-pcr"): (POLYMERASE_ON_ICE,),
-        ("Library assembly in rounds", "round-1-electroporate"): (CUVETTE_ON_ICE,),
-        ("Library assembly in rounds", "round-2-electroporate"): (CUVETTE_ON_ICE,),
-        ("Library assembly in rounds", "round-3-electroporate"): (CUVETTE_ON_ICE,),
+        ("Fragment assembly", "pcr1"): (POLYMERASE_ON_ICE,),
+        ("Fragment assembly", "pcr2"): (POLYMERASE_ON_ICE,),
+        ("DMX validation: index PCR", "index-pcr"): (POLYMERASE_ON_ICE,),
+        ("iGGA", "round-1-electroporate"): (CUVETTE_ON_ICE,),
+        ("iGGA", "round-2-electroporate"): (CUVETTE_ON_ICE,),
+        ("iGGA", "round-3-electroporate"): (CUVETTE_ON_ICE,),
         ("Final cargo ligation", "electroporate-and-grow"): (CUVETTE_ON_ICE,),
     }
     written = {step.key for one in chain.protocols for step in one.steps if step.cautions}
@@ -717,7 +716,7 @@ def test_a_repeated_caution_rides_its_material_and_no_step_of_the_run_stores_one
 def test_every_step_sits_under_a_stage_of_its_own_protocol(plan):
     """A page of 27 steps reads as rounds, so each step says which stage it belongs to."""
     chain = plan.chain()
-    rounds = next(one for one in chain.protocols if one.title == "Library assembly in rounds")
+    rounds = next(one for one in chain.protocols if one.title == "iGGA")
 
     written = [one for one in chain.protocols if one.title not in {"Part carrier", "Primer plates"}]
     assert all(step.section for one in written for step in one.steps)

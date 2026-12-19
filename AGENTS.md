@@ -29,18 +29,17 @@ Every module is 0-based and half-open, and a span across the origin of a circula
 past the record's length. Read `docs/adr/0001-coordinates.md` before touching a span. File
 formats convert at their own boundary and nowhere else.
 
-## 3. DMX is DMX, and iGGA is iGGA
+## 3. Fragment assembly, DMX validation, and iGGA
 
-The two methods are **compatible, and not one method**: DMX makes one part in one well and
-proves it right, iGGA concatenates validated parts into a library. They have been written as one
-more than once.
+**Fragment assembly** loads each design into a DMX entry vector. **DMX validation** checks a
+sequenced sample of each picked clone. **iGGA** concatenates parts from the original cultures
+into a library. The three stages run in that order in the AP-1 example.
 
-| | DMX | iGGA |
-| --- | --- | --- |
-| Cuts with | BsmBI, the entry enzyme | BbsI opens the destination, BsaI frees the part |
-| Ligase | T4 | T7 |
-| Stops an empty clone | ccdB, which leaves on the entry cut | no counter-selection **in a round**: PmeI and SrfI cut what must not survive, and T7 joins no blunt end. The final transfer is the exception and does use ccdB |
-| PmeI and SrfI | no part in it | the whole of its selection |
+| | Fragment assembly | DMX validation, barcode ligation route | iGGA |
+| --- | --- | --- | --- |
+| Cuts with | BsmBI, the entry enzyme | BsaI releases the cargo for barcoding | BbsI opens the destination, BsaI frees the part |
+| Ligase | T4 | T4 | T7 |
+| Selection | ccdB leaves on the entry cut and selects against intact empty vector | sequence checks the picked clone | PmeI and SrfI cut what must not survive, and T7 joins no blunt end. The final transfer uses ccdB |
 
 Two hand-offs join them, both one-way: a loaded DMX entry vector is iGGA's donor, and DMX's part
 carrier (BsmBI) is the step an iGGA chain opens with. In code, `synbio.igga` imports

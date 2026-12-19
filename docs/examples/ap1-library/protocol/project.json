@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "c35c9fdafb32aaa3",
+  "key": "384f5152f87d5b5c",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "title": "Read every well back",
+      "title": "Run DMX validation",
       "body": [
         "Both routes mark every well so that sequencing says which well a read came from, and both end with a pass or a fail for each well. Do one of them, never both.",
         "How many wells each reaches is not what picks between them, and it does not rank them the way the bench's rule of thumb does. Barcode ligation addresses more than 330,000 wells from one plate of barcodes; index PCR addresses 9,216. Most runs sit well below either.",
@@ -2418,8 +2418,8 @@
       "bill": null
     },
     {
-      "title": "Cargo creation",
-      "key": "86b98bec75c720bb",
+      "title": "Fragment assembly",
+      "key": "b685a005b3a0fd04",
       "summary": "Pull every block out of the ordered pool and close each one's cargo into the DMX entry vector, one archived well a design.",
       "overview": {},
       "highlights": [],
@@ -3514,14 +3514,14 @@
       "bill": null
     },
     {
-      "title": "Cargo validation: barcode ligation",
-      "key": "ca1524337a289703",
+      "title": "DMX validation: barcode ligation",
+      "key": "7f0395f233ba9c62",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
       "background": [],
       "checks": [],
-      "choice": "read every well back",
+      "choice": "run DMX validation",
       "consumes": [
         {
           "name": "cargo archive plate",
@@ -7497,14 +7497,14 @@
       "bill": null
     },
     {
-      "title": "Cargo validation: index PCR",
-      "key": "64ccffa2869a956f",
+      "title": "DMX validation: index PCR",
+      "key": "e60473b0e8ffaa77",
       "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
       "background": [],
       "checks": [],
-      "choice": "read every well back",
+      "choice": "run DMX validation",
       "consumes": [
         {
           "name": "cargo archive plate",
@@ -11975,8 +11975,8 @@
       "bill": null
     },
     {
-      "title": "Library assembly in rounds",
-      "key": "c2ca0ea15a640b79",
+      "title": "iGGA",
+      "key": "a4f335d41ca371c9",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",

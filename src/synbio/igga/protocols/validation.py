@@ -16,8 +16,7 @@ from synbio import dmx
 from synbio.igga.protocols.protocol import Protocol
 from synbio.igga.protocols.run import Run
 
-#: What the page is headed, before the route that marks its wells is named after it.
-VALIDATION = "Cargo validation"
+VALIDATION = dmx.VALIDATION_TITLE
 
 
 def validation_title(one: dmx.Validation) -> str:

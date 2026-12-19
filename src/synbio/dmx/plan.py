@@ -21,6 +21,7 @@ from synbio.dmx.build import Build, read_build, read_designs
 from synbio.dmx.method import (
     PICKED_PLATE,
     SOURCES,
+    VALIDATION_TITLE,
     WELL_CALLS,
     Design,
     Validation,
@@ -88,7 +89,7 @@ class ReadBackPlan:
         stock = marking_stock(one)
         return citing(
             Protocol(
-                f"Design read-back: {one.route.name}",
+                f"{VALIDATION_TITLE}: {one.route.name}",
                 summary=(
                     f"Take {counted(len(one.designs), 'archived design')} to {one.wells} clonal "
                     "wells, "
