@@ -100,9 +100,8 @@ REGION_DESCRIPTION = (
 
 #: Every enzyme the method names. No step may spell a new site of one of these.
 #:
-#: A count of releasing sites is not a principle. The parent reads three BsaI sites and the rebuilds two,
-#: the third leaving with `AmpR`; `gate.check_entry_vector` holds a record to what its digest
-#: frees instead, so a lab keeping `AmpR` passes.
+#: The marker swap removes the parent's third BsaI site. The release check can accept that site
+#: in an AmpR vector if the BsaI digest still frees the cargo intact.
 METHOD = tuple(get_enzyme(name) for name in ("BsaI", "BsmBI", "BbsI", "PaqCI", "PmeI", "SrfI"))
 
 #: What else an inserted blunt site could spell: SmaI reads the inner six bases of SrfI's site,

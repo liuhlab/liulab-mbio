@@ -645,7 +645,8 @@ def _assembly_step(run: Run, reached: Arrival) -> Step:
             f"Set up one assembly a well, holding {reached.held}, the opened entry vector, and "
             "nothing from another well.",
             f"Electroporate into {DMX_RECIPIENT} following the manufacturer's instructions.",
-            f"Plate on {plated} and pick one colony a block.",
+            f"Plate on {plated}.",
+            "Pick one colony per block.",
         ),
         tables=tables,
         programs=(assembly_program(enzyme, fragments=reached.most + 1, system=KIT),),

@@ -180,8 +180,8 @@ def _order_step(run: Run) -> Step:
         notes=(
             f"{sheet} carries each block's barcode on its own row, so the sheet you order from "
             "is also what decodes the sequencing afterwards.",
-            "Keeping those sites out of the carrier backbone avoids extra cuts in later "
-            "Golden Gate digests.",
+            "For this order, keeping those sites out of the carrier backbone avoids extra "
+            "cuts in later Golden Gate digests.",
         ),
         troubleshooting=(
             Troubleshooting(

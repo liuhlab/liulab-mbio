@@ -167,31 +167,27 @@ def protocol(plan):
 
 
 def test_every_run_orders_its_blocks_makes_its_cargo_assembles_and_moves_the_library(plan):
-    """Both routes close a cargo into the entry vector, so both write the creation page."""
-    assert [one.title for one in plan.chain().protocols] == [ORDERING, CREATION, ASSEMBLY, FINAL]
-
-
-def test_a_pool_splits_ordering_from_making_the_cargo(pooled):
-    # This build states no primer plates, so the pool's primers are ordered with the pool.
-    assert [one.title for one in pooled.chain().protocols] == [ORDERING, CREATION, ASSEMBLY, FINAL]
-
-
-def test_whole_block_order_states_the_optional_supplier_carrier_requirement(plan, pooled):
-    whole_order, pool_order = (
-        next(one for one in made.chain().protocols if one.title == ORDERING)
-        for made in (plan, pooled)
-    )
-    carrier = next((line for line in whole_order.steps[0].instructions if "supplier" in line), "")
+    """Ordering whole blocks includes the optional supplier carrier requirement."""
+    protocols = plan.chain().protocols
+    assert [one.title for one in protocols] == [ORDERING, CREATION, ASSEMBLY, FINAL]
+    step = protocols[0].steps[0]
+    carrier = next((line for line in step.instructions if "supplier" in line), "")
 
     assert carrier.startswith("If the supplier delivers the block on a plasmid")
     assert "outside the ordered insert" in carrier
     assert "no BsaI, BsmBI, or BbsI recognition sites" in carrier
     assert any(
-        "Golden Gate" in note.text and "carrier backbone" in note.text
-        for note in whole_order.steps[0].noted
+        "Golden Gate" in note.text and "carrier backbone" in note.text for note in step.noted
     )
-    assert "as one synthesised oligo pool" in pool_order.steps[0].instructions[0]
-    assert all("carrier backbone" not in line for line in pool_order.steps[0].instructions)
+
+
+def test_a_pool_splits_ordering_from_making_the_cargo(pooled):
+    # This build states no primer plates, so the pool's primers are ordered with the pool.
+    protocols = pooled.chain().protocols
+    assert [one.title for one in protocols] == [ORDERING, CREATION, ASSEMBLY, FINAL]
+    instructions = protocols[0].steps[0].instructions
+    assert "as one synthesised oligo pool" in instructions[0]
+    assert all("carrier backbone" not in line for line in instructions)
 
 
 def test_a_well_weighs_its_own_block_and_never_the_mean_of_them_all(plan):

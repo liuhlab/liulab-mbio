@@ -20,7 +20,7 @@ Both rules now read the tube as it is set up:
 DMX0001 reads three BsaI sites, the third inside `AmpR`. The shipped entry vector reads two only
 because the marker swap takes `AmpR` out. Measured on a donor built on the parent, BsaI frees the
 124-base cargo on `AGGA`/`TTCC` and splits the backbone into 875 and 4,550 bases on `ACCG`. That
-molecule passed every principle an entry vector is held to and was refused twice.
+molecule passed the entry-vector checks in use at the time and was refused twice.
 `docs/research/dmx-destination.md` §5.6 holds the measurement.
 
 **The tube was under-modelled, not the rule.** A round's release digest is BsaI with PmeI, always,
@@ -57,4 +57,6 @@ itself. Its tube runs SrfI too, and under the pair even a clean entry vector rea
 off the package and printed it on a row of the iGGA round, which runs no soak. A page's reaction
 layout is now held to the step functions by a test, as its bases are held to the records.
 
-A lab holding unmodified AmpR DMX0001, plus two PmeI sites, plans every round.
+An AmpR entry vector can retain the third BsaI site if the digest frees intact cargo with the
+expected ends. The empty vector must also meet the separate BbsI-free stock requirement in
+[ADR 0026](0026-the-dmx-entry-vector-is-a-specification.md).

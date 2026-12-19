@@ -249,8 +249,9 @@ form is section 6.9.
 
 ### From Qian et al. 2026
 
-- **The vector is rebuilt rather than used as supplied.** The marker swap is forced by D11. The
-  BbsI removal is forced by D2. The PmeI additions are forced by D5.
+- **The vector is rebuilt rather than used as supplied.** The marker swap follows D11 and the
+  PmeI additions follow D5. Removing BbsI keeps empty DMX stock compatible with downstream
+  Golden Gate designs that use that enzyme.
 - **The route from a transformation to a clonal well is ours.** Qian goes transformation,
   dilution plates for a colony count, bulk plate, picker. The method page spots a frozen
   polyclonal archive and regrows it, which has no counterpart in any source and no stated
@@ -1081,7 +1082,7 @@ wherever the site itself sits.
 | --- | --- | --- |
 | Part carrier vector | BsmBI | — |
 | Parts | BsaI, BsmBI, the cargo enzyme | BsmBI (release the part) |
-| DMX vector | BsaI, BsmBI, BbsI | BsmBI (insert cargo), BsaI (add a plate barcode, release cargo, release the iGGA donor), PmeI (blunt the donor backbone) |
+| DMX entry vector | Extra BsmBI sites. BsaI sites that prevent intact cargo release. All BbsI sites in empty stock | BsmBI (insert cargo), BsaI (add a plate barcode or release cargo), PmeI (blunt the donor backbone) |
 | DMX barcode kit | — | BsaI (release a barcode) |
 | Cargo | BsaI, BsmBI, the cargo enzyme | BsmBI (insert into the DMX vector) |
 | iGGA cargo | BsaI, BsmBI, BbsI, SrfI, PmeI, the cargo enzyme | BsmBI (insert into the DMX vector), BsaI (release as the donor), BbsI (open the destination), SrfI (cut a destination BbsI missed) |

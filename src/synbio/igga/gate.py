@@ -434,12 +434,9 @@ def check_entry_vector(
     Entry, barcode ligation and BbsI-free stock belong to DMX. Cargo release and the outboard
     blunt sites are iGGA's requirements on the same plasmid.
 
-    Two things the principles deliberately say nothing about. The **marker is free**: a donor
-    sharing the destination's marker is no longer told apart by selection, which the blunt sites
-    do instead, so a shared marker is a consequence to know and not a rule to break. No round
-    runs an end soak; `docs/research/dmx-destination.md` §6 holds what each chopper reaches. And
-    the enzymes of the round's other tube, which never act on this molecule, may read it
-    anywhere.
+    A donor may share the destination's marker. The blunt sites help suppress donor background
+    when selection cannot tell them apart. BbsI-free stock is a separate compatibility rule
+    even though BbsI acts only in the destination's digest during an iGGA round.
 
     Principle 5 is asked only where a primer that reads a well binds this record. A backbone no
     such primer reads carries no blunt site any primer could reach, so there is no window to

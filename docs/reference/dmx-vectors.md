@@ -10,7 +10,7 @@ whole design only makes sense if the two are kept apart.
 | Its plasmid | the **DMX entry vector** | the **destination vector** |
 | Cut with | BsmBI, a Type IIS enzyme | BbsI opens the destination; BsaI frees the part from a loaded entry vector |
 | Joined with | T4 ligase | T7 ligase |
-| What stops an empty clone growing | **ccdB**. It leaves with the cut, so a vector that took nothing in still carries it and gives no colonies | **Nothing like it in a round.** PmeI and SrfI cut what should not survive, and T7 ligase cannot put a blunt end back together. The final transfer is the exception: it goes into a working vector fitted with a ccdB cassette, and that step does run a counter-selection |
+| What stops an empty clone growing | **ccdB** leaves with the cut. Cells that retain the intact cassette are selected against if they express ccdB and are sensitive to its product | **Nothing like it in a round.** PmeI and SrfI cut what should not survive, and T7 ligase cannot put a blunt end back together. The final transfer is the exception: it goes into a working vector fitted with a ccdB cassette, and that step does run a counter-selection |
 | PmeI and SrfI | **no part in it at all** | the whole of its selection |
 
 The two meet at exactly one point. A validated part sits in its entry vector, and iGGA takes that
@@ -24,7 +24,7 @@ A few words used below:
 | Type IIS enzyme | An enzyme that cuts beside its own recognition sequence, not inside it. The four bases it leaves are yours to choose. BsaI, BsmBI and BbsI are the three used here |
 | Overhang | The four-base single-stranded end such a cut leaves. Two pieces of DNA join only where their overhangs pair |
 | Blunt cutter | PmeI and SrfI cut straight across both strands and leave no overhang at all |
-| ccdB | A gene whose product kills ordinary *E. coli*. A plasmid still carrying it gives no colonies, so it weeds out vector that took no insert |
+| ccdB | A gene used to select against empty vector in *E. coli* that expresses it and is sensitive to its product |
 | AGGA and TTCC | The two overhangs every cargo carries, one at each end |
 
 ## The three plasmids side by side
