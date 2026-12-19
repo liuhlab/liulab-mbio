@@ -196,10 +196,9 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
         (
             "<b>Mark</b> <span class='in'>barcode ligation route</span>",
             "the lysate as template, plus one barcode from each of the four kit groups, "
-            "chosen by the well's own address, to 3.5 µL" + content.dmx_chain_strip(),
-            "<b>BsaI</b> + T4 ligase, in lysate",
-            "30 cycles of 37 °C for 60 s against 16 °C for 60 s, then 60 °C for 5 min. "
-            "It is a Golden Gate, so it cycles like one",
+            "chosen by the well's assignment, 2 ng per plasmid" + content.dmx_chain_strip(),
+            "<b>BsaI-HFv2</b> + Salt-T4 DNA ligase",
+            "37 °C for 60 min, then 60 °C for 5 min; hold at 4 °C",
             "one closed circle a well, carrying the design and all four barcodes. "
             "No transformation: a barcoded molecule never grows",
             f"{SAME} {PAR}",

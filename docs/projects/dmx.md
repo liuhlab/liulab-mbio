@@ -139,9 +139,11 @@ pick them again.
 
 ## Where the numbers come from
 
-Each depth floor, reaction and cycling program is the published route's own, and every number
-carries its **source** inside the protocol: the document, its edition, and the date it was
-read.
+The barcode ligation page uses Qian's holds at 37 °C and 60 °C. It explains how its recipe
+reconciles the supplement and notebook volumes. Use the assignment sheet for both barcode
+loading and demultiplexing. Set `LIULAB_SYNBIO_DMX_BARCODES` to your kit TSV to include the
+actual stock names and UMI sequences in those rows. Use the separate read-back primer sheet to order the six oligos
+for the three pooled PCRs.
 
 Two departures from the paper change what the bench does. The vector was rebuilt to carry
 kanamycin, because the last transfer moves cargo into a backbone carrying the other marker, so

@@ -141,6 +141,8 @@ GENERATORS: tuple[Generator, ...] = (
             "oligo.dna",
             "parts.tsv",
             "pool-primers.tsv",
+            "dmx-barcode-assignments.tsv",
+            "dmx-readback-primers.tsv",
             "pool.tsv",
             "product.dna",
             "protocol/01-part-carrier.html",

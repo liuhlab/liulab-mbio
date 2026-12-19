@@ -34,6 +34,7 @@ from typing import Literal
 from mbio.barcodes import BarcodeRules
 from mbio.bench.amounts import Amount
 from mbio.bench.coverage import RoundCoverage, constructs, plan_coverage
+from mbio.bench.plates import seat
 from mbio.bench.pools import oligo_record, pool_sheet, primer_inventory
 from mbio.bench.prices import PriceRecord, read_prices
 from mbio.checks import Check, Status
@@ -47,6 +48,7 @@ from mbio.snapgene import write_dna
 from mbio.translate import translate
 from synbio import dmx
 from synbio.dmx.carrier import SeatedParts, seat_parts
+from synbio.dmx.plan import write_barcode_sheets
 from synbio.igga.bench import (
     RoundBench,
     digest_amount,
@@ -73,7 +75,7 @@ from synbio.igga.parts import (
     design_parts,
     synthesis_sheet,
 )
-from synbio.igga.project import Build, read_build
+from synbio.igga.project import Build, PrimerPlates, read_build
 from synbio.igga.protocols import Run
 from synbio.igga.reads import ReadPairs, read_pairs, read_sheet
 from synbio.igga.rounds import Round, assemble_rounds, representative, write_records
@@ -180,6 +182,7 @@ class Files:
     read_primers: Path | None = None
     working_vector: Path | None = None
     maps: tuple[Path, ...] = ()
+    dmx_sheets: tuple[Path, ...] = ()
 
     @property
     def paths(self) -> tuple[Path, ...]:
@@ -202,6 +205,7 @@ class Files:
             self.pool_primers,
             self.oligo,
             self.read_primers,
+            *self.dmx_sheets,
         )
         return tuple(path for path in written if path is not None)
 
@@ -431,7 +435,9 @@ class LibraryPlan:
             pool = out / POOL_FILE
             pool.write_text(pool_sheet(self.pool.pool), encoding="utf-8")
             primers = out / POOL_PRIMER_FILE
-            primers.write_text(primer_inventory(self.pool.pool), encoding="utf-8")
+            primers.write_text(
+                pool_primer_order(self.pool, self.build.primer_plates), encoding="utf-8"
+            )
             oligo = out / OLIGO_FILE
             write_dna(
                 oligo_record(
@@ -460,7 +466,29 @@ class LibraryPlan:
             reads,
             working,
             written.maps,
+            tuple(path for one in self.validations for path in write_barcode_sheets(one, out)),
         )
+
+
+def pool_primer_order(pool: PoolPlan, plates: PrimerPlates | None) -> str:
+    """Add the actual pair and plate assignments to the oligo-pool primer inventory."""
+    heading, *inventory = primer_inventory(pool.pool).splitlines()
+    names = tuple(primer.name for primer in pool.pool.primers)
+    stock = {name: well for well, name in seat(names, plates.wells).items()} if plates else {}
+    uses: dict[str, dict[str, None]] = {name: {} for name in names}
+    for batch in pool.batches:
+        uses[batch.forward][f"PCR1 with {batch.outer}"] = None
+        uses[batch.outer][f"PCR1 with {batch.forward}"] = None
+    for oligo in pool.pool.oligos:
+        forward, reverse, _ = oligo.primers
+        uses[forward][f"PCR2 with {reverse} ({oligo.source})"] = None
+        uses[reverse][f"PCR2 with {forward} ({oligo.source})"] = None
+    rows = [heading + "\tstage_pair_and_design\tstock_well\tdelivery\tnmol_per_well"]
+    for name, row in zip(names, inventory, strict=True):
+        delivery = f"dry {plates.wells}-well plate" if plates else ""
+        nmol = f"{plates.nanomoles:g}" if plates else ""
+        rows.append("\t".join((row, "; ".join(uses[name]), stock.get(name, ""), delivery, nmol)))
+    return "\n".join(rows) + "\n"
 
 
 def designs(parts: Sequence[Part], pool: PoolPlan | None) -> tuple[dmx.Design, ...]:
