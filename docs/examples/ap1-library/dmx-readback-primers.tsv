@@ -1,0 +1,7 @@
+name	sequence_5to3	use	working_stock
+DMX 2_fw	CTGGTTGGGATCAGTCGCTTAGTGC	Read-back PCR pair 1, forward	10 µM
+DMX 1_rv	TCATGCCGCGACGCATACTTTAGAC	Read-back PCR pair 1, reverse	10 µM
+DMX 4_fw	CGACACCGAACGTGCGACAAAACTA	Read-back PCR pair 2, forward	10 µM
+DMX 3_rv	CTGGGTACTGTCCCAAGGACCACTC	Read-back PCR pair 2, reverse	10 µM
+DMX 6_fw	TTTATTCAGGGCACTACCCGGAGCT	Read-back PCR pair 3, forward	10 µM
+DMX 5_rv	CTCTGCGACCTAGCCGGTTTATCCA	Read-back PCR pair 3, reverse	10 µM
