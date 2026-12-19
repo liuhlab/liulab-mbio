@@ -168,6 +168,8 @@ def _order_step(run: Run) -> Step:
             f"Order every row of {sheet} as a double-stranded synthesised block.",
             "Ask for sequence-verified material: a block carries the scheme's sites at fixed "
             "offsets, and a base out of place stops it being cut where the design says.",
+            "If the supplier delivers the block on a plasmid, specify a carrier backbone with "
+            "no BsaI, BsmBI, or BbsI recognition sites outside the ordered insert.",
         ),
         expected=(
             f"{len(run.parts)} blocks, {min(lengths)} to {max(lengths)} bp.",
@@ -178,6 +180,8 @@ def _order_step(run: Run) -> Step:
         notes=(
             f"{sheet} carries each block's barcode on its own row, so the sheet you order from "
             "is also what decodes the sequencing afterwards.",
+            "Keeping those sites out of the carrier backbone avoids extra cuts in later "
+            "Golden Gate digests.",
         ),
         troubleshooting=(
             Troubleshooting(

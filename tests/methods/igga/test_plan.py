@@ -176,6 +176,24 @@ def test_a_pool_splits_ordering_from_making_the_cargo(pooled):
     assert [one.title for one in pooled.chain().protocols] == [ORDERING, CREATION, ASSEMBLY, FINAL]
 
 
+def test_whole_block_order_states_the_optional_supplier_carrier_requirement(plan, pooled):
+    whole_order, pool_order = (
+        next(one for one in made.chain().protocols if one.title == ORDERING)
+        for made in (plan, pooled)
+    )
+    carrier = next((line for line in whole_order.steps[0].instructions if "supplier" in line), "")
+
+    assert carrier.startswith("If the supplier delivers the block on a plasmid")
+    assert "outside the ordered insert" in carrier
+    assert "no BsaI, BsmBI, or BbsI recognition sites" in carrier
+    assert any(
+        "Golden Gate" in note.text and "carrier backbone" in note.text
+        for note in whole_order.steps[0].noted
+    )
+    assert "as one synthesised oligo pool" in pool_order.steps[0].instructions[0]
+    assert all("carrier backbone" not in line for line in pool_order.steps[0].instructions)
+
+
 def test_a_well_weighs_its_own_block_and_never_the_mean_of_them_all(plan):
     """The mass a well pipettes follows that well's own block, so one table holds one length.
 

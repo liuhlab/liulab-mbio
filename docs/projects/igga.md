@@ -152,6 +152,9 @@ Each page names the one before and after it, so you can mail one to whoever runs
 ## Before you order
 
 - Read the way in, then every page of the chain.
+- If the supplier delivers a block on a plasmid, ask for a carrier backbone with no BsaI,
+  BsmBI, or BbsI recognition sites outside the ordered insert. This avoids extra cuts in later
+  Golden Gate digests.
 - Replace this build's numbers with yours: completeness, barcode rules, linkage fidelity and
   final assembly.
 - Decide that each residue change in `changes.tsv` is harmless in your proteins.
