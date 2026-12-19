@@ -1,10 +1,14 @@
 """DMX: how a well is addressed, how deep its read must be, and what the kit has to be."""
 
+import csv
+from dataclasses import replace
+
 import pytest
 
-from mbio.bench.readback import reformat
+from mbio.bench.readback import WellVerdict, reformat
+from mbio.checks import Check
 from mbio.protocol.model import Citation, Step, Timer, Well
-from synbio.dmx import kit, method, steps
+from synbio.dmx import kit, method, plan_dmx, read_build, steps
 
 KIT = """name\tgroup\tindex\toverhang5\tumi\toverhang3\tfinal_seq
 """
@@ -177,6 +181,16 @@ def test_a_file_that_is_not_the_kit_says_what_one_is(tmp_path):
         kit.read_kit(write_kit(tmp_path, "name\tgroup\n"))
 
 
+@pytest.mark.parametrize(
+    ("name", "error"),
+    [("  ", "blank stock name"), (" DMX_1_2 ", "duplicate stock name")],
+)
+def test_a_kit_refuses_ambiguous_stock_names(tmp_path, name, error):
+    text = kit_text().replace("DMX_1_1\t", f"{name}\t", 1)
+    with pytest.raises(ValueError, match=error):
+        kit.read_kit(write_kit(tmp_path, text))
+
+
 def test_the_kit_is_not_shipped_and_the_refusal_says_where_to_put_one(monkeypatch):
     """Finding it the way the ligase matrix is found means an env var and no default file."""
     monkeypatch.delenv(kit.KIT_ENV, raising=False)
@@ -345,13 +359,17 @@ def test_the_lysis_step_places_the_figure_that_disagrees_with_the_protocol_text(
     assert "Qian SI" in method.SOURCES
 
 
-def test_the_barcode_ligation_cycles_on_the_five_pieces_every_well_joins():
-    """A well holds one closed plasmid, so the kit sets the program and the design never does."""
+def test_the_barcode_ligation_uses_the_published_hold():
+    """Fragment count does not change the lysate barcoding program."""
     few = barcoding((method.Design("few", 2),)).programs
     many = barcoding((method.Design("many", 7),)).programs
     assert len(few) == len(many) == 1
-    assert [stage.cycles for stage in few[0].stages] == [30, 1]
-    assert [one.seconds for one in few[0].stages[0].incubations] == [60, 60]
+    assert [stage.cycles for stage in few[0].stages] == [1]
+    assert [(one.temperature_c, one.seconds) for one in few[0].stages[0].incubations] == [
+        (37, 3600),
+        (60, 300),
+        (4, None),
+    ]
     assert many[0] == few[0]
     assert method.barcode_ligation_pieces() == kit.GROUPS + 1
 
@@ -361,23 +379,22 @@ def test_the_barcode_ligations_cycling_names_the_protocol_it_was_read_from():
     program = barcoding((method.Design("one", 2),)).programs[0]
     cited = [one.citation for one in program.stages if one.citation]
     assert len(cited) == len(program.stages)
-    assert {one.source for one in cited} == {"M1100"}
+    assert {one.source for one in cited} == {"Qian SI"}
     assert all(one.source in method.SOURCES for one in cited)
 
 
-def test_the_pool_is_cleaned_up_before_it_is_amplified_on_the_kits_own_pairs():
-    """Nothing counts the flanking pairs, so the page names them and prints no number."""
-    said = pooling(sized(method.ROUTE_LIGATION, (method.Design("one", 2),), 0))
-    assert [line.split(" ", 1)[0] for line in said.instructions] == [
-        "Pool",
-        "Clean",
-        "Amplify",
-        "Sequence",
+def test_each_barcode_pool_gets_three_separate_pcrs_before_sequencing():
+    one = sized(method.ROUTE_LIGATION, (method.Design("one", 2),), 0)
+    said = pooling(one)
+    assert [table.title for table in said.tables] == [
+        "DMX 2_fw and DMX 1_rv",
+        "DMX 4_fw and DMX 3_rv",
+        "DMX 6_fw and DMX 5_rv",
     ]
-    written = " ".join(said.instructions)
-    assert f"{method.POOL_COLUMNS} miniprep columns" in written
-    assert "the barcode kit's own flanking primer pairs" in written
-    assert "three" not in written.lower()
+    assert all(sum(c.volume_ul for c in table.components) == 25 for table in said.tables)
+    assert [stage.cycles for stage in said.programs[0].stages] == [1, 10, 1]
+    assert "200 × g" in said.instructions[0]
+    assert "SQK-LSK114" in said.instructions[-1]
 
 
 def test_the_flow_cell_note_counts_the_plates_this_read_pools():
@@ -401,20 +418,63 @@ def test_index_pcr_carries_a_hole_at_the_marks_and_ligation_carries_none():
     assert [hole.id for step in ligation for hole in step.holes] == []
 
 
-def test_every_route_names_an_instrument_that_cycles_the_plate_it_marks():
-    """A marking step prints a program, so the reader is given hardware that runs it.
-
-    Both routes cycle, on plates of different formats, and the equipment list is the only place
-    a reader learns what the bench has to have.
-    """
+def test_validation_equipment_matches_each_route():
     some = (method.Design("one", 2),)
-    for route in (method.ROUTE_LIGATION, method.ROUTE_INDEX_PCR):
-        one = sized(route, some, 0)
-        marking = [step for step in steps.validation_steps(one) if step.programs]
-        plate = steps.pooled_plates(one)[0]
+    ligation = sized(method.ROUTE_LIGATION, some, 0)
+    index_pcr = sized(method.ROUTE_INDEX_PCR, some, 0)
+    assert "Thermocycler for pooled read-back PCR" in method.validation_equipment(ligation)
+    assert "60 °C incubator" in method.validation_equipment(ligation)
+    assert "Thermocycler taking a 1536-well plate" not in method.validation_equipment(ligation)
+    assert "Thermocycler taking a 96-well plate" in method.validation_equipment(index_pcr)
 
-        assert len(marking) == 1
-        assert f"Thermocycler taking a {plate.wells}-well plate" in method.validation_equipment(one)
+
+def test_standalone_ligation_exports_traceable_assignments_and_primer_order(tmp_path, monkeypatch):
+    monkeypatch.delenv(kit.KIT_ENV, raising=False)
+    build = read_build("docs/examples/ap1-readback/build.json")
+    plan = plan_dmx(replace(build, route="barcode ligation", index_plate=""))
+    files = plan.write(tmp_path)
+    assignments, primers = files.barcode_sheets
+    rows = list(csv.DictReader(assignments.read_text().splitlines(), delimiter="\t"))
+    assert len(rows) == 128
+    assert len({(row["lysate_plate"], row["lysate_well"]) for row in rows}) == 128
+    assert [rows[0][f"barcode_{n}"] for n in range(1, 5)] == [
+        "DMX_1_1",
+        "DMX_2_1",
+        "DMX_3_1",
+        "DMX_4_1",
+    ]
+    pick = next(step for step in plan.protocol().steps if step.key == "pick-colonies")
+    assert assignments.name in pick.instructions[0]
+    assert all(field in pick.instructions[0] for field in ("design", "live_plate", "live_well"))
+    assert rows[0]["live_well"] == "A1"
+    assert len(list(csv.DictReader(primers.read_text().splitlines(), delimiter="\t"))) == 6
+
+
+def test_standalone_ligation_refuses_too_many_plates_before_writing(tmp_path, monkeypatch):
+    monkeypatch.delenv(kit.KIT_ENV, raising=False)
+    designs = tmp_path / "designs.tsv"
+    designs.write_text("name\tfragments\n" + "".join(f"D{n}\t{n}\n" for n in range(1, 26)))
+    build = read_build("docs/examples/ap1-readback/build.json")
+    plan = plan_dmx(
+        replace(build, designs=designs, validate_from=0, route="barcode ligation", index_plate=""),
+        by_fragments=True,
+    )
+    out = tmp_path / "run"
+    with pytest.raises(ValueError, match=r"25 barcoding plates; one run can mark at most 24"):
+        plan.write(out)
+    assert not out.exists()
+
+
+def test_representative_uses_the_first_pass_and_its_original_live_well():
+    one = sized(method.ROUTE_LIGATION, (method.Design("one", 2), method.Design("two", 3)), 0)
+    moves = one.compressions[0].moves
+    calls = [
+        WellVerdict(moves[2].destination, (Check("sequence", "pass", 1),)),
+        WellVerdict(moves[0].destination, (Check("sequence", "fail", 0),)),
+        WellVerdict(moves[1].destination, (Check("sequence", "pass", 1),)),
+        WellVerdict(moves[4].destination, (Check("sequence", "warn", 0.5),)),
+    ]
+    assert method.passing_representatives(one, calls) == {"one": moves[1].source}
 
 
 def test_the_plates_a_pick_fills_name_where_their_numbers_were_read():

@@ -1,23 +1,25 @@
-"""Protocol 05: take the archived designs to clonal wells and read each one back.
+"""Protocol 05: pick from the original colonies and read each one back.
 
-`synbio.dmx` is a method of its own and takes any cargo; what a library run builds is one
-cargo among others. So nothing of the read-back is written here: this page is only its title and
-its place in a library run's chain. The steps, the materials and the plates are `dmx`'s, for the
-route this page is written for.
+The library run supplies the selective plates. The read-back chemistry, materials and plate
+layouts come from DMX.
 
 A build stating no fragment-count floor reads nothing back and this protocol is not in its
 chain. A build naming more than one route writes one of these pages per route, and they are the
 ways of one job: the bench does one of them.
 """
 
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
+
+from mbio.protocol import model
 from mbio.protocol.model import Item as Handed
 from mbio.protocol.model import Material, Plate, Source, Step
 from synbio import dmx
+from synbio.dmx.method import BARCODE_FILES, readback_oligos
 from synbio.igga.protocols.protocol import Protocol
 from synbio.igga.protocols.run import Run
 
-#: What the page is headed, before the route that marks its wells is named after it.
-VALIDATION = "Cargo validation"
+VALIDATION = dmx.VALIDATION_TITLE
 
 
 def validation_title(one: dmx.Validation) -> str:
@@ -47,18 +49,64 @@ class ReadBack(Protocol):
     def summary(self, run: Run) -> str:
         """Return what reading the designs back comes to."""
         return (
-            "Take the archived designs to clonal wells, mark each well so sequencing says "
+            "Pick colonies from the original selective plates, mark each well so sequencing says "
             "which well it came from, and call a pass or a fail per well."
         )
 
     def steps(self, run: Run) -> tuple[Step, ...]:
-        """Return the route's own steps, each under the section `dmx` puts it in."""
-        return dmx.validation_steps(self.validation)
+        """Start with the original colonies from Fragment assembly."""
+        array, *read_back = dmx.validation_steps(self.validation)
+        source = replace(
+            array,
+            title="Set out the original selective plates",
+            instructions=(
+                "Set out the original selective plates for the designs chosen for DMX validation.",
+                "Match the design labels before picking.",
+            ),
+            expected=("Separate colonies from each design's original transformation.",),
+            notes=(),
+            troubleshooting=(),
+        )
+        return (source, *read_back)
+
+    def page(
+        self,
+        run: Run,
+        *,
+        steps: Sequence[Step],
+        materials: Sequence[Material],
+        sources: Mapping[str, Source],
+    ) -> model.Protocol:
+        """Attach the barcode-ligation route's own sheets to its bench page."""
+        page = super().page(run, steps=steps, materials=materials, sources=sources)
+        if self.validation.route is not dmx.ROUTE_LIGATION:
+            return page
+        sheets = tuple(run.records_at + name for name in BARCODE_FILES)
+        designs = {one.name for one in self.validation.designs}
+        # Each barcode contributes three 25-base primer/UMI segments and one
+        # 4-base junction. An additional junction is shared with the insert.
+        lengths = [part.length + 4 * (3 * 25 + 4) - 8 for part in run.parts if part.name in designs]
+        highlights = (
+            (
+                *page.highlights,
+                f"Expected barcoded PCR products span {min(lengths):,} to {max(lengths):,} bp. "
+                "Set Nanopore read length filters for that range.",
+            )
+            if lengths
+            else page.highlights
+        )
+        return replace(
+            page,
+            files=(*page.files, *sheets),
+            order_sheet=sheets[1],
+            oligos=readback_oligos(self.validation),
+            highlights=highlights,
+        )
 
     def consumes(self, run: Run) -> tuple[Handed, ...]:
-        """Return the archive plate, and the lab stock this page's own route marks with."""
+        """Return the original colonies and the stock used to mark them."""
         stock = dmx.marking_stock(self.validation)
-        return (run.archive, *((stock,) if stock else ()))
+        return (run.candidates, *((stock,) if stock else ()))
 
     def produces(self, run: Run) -> tuple[Handed, ...]:
         """One clone a well, and a call for each of them."""

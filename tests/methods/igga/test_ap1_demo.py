@@ -5,6 +5,7 @@ The inputs are `docs/examples/ap1-library`, specified by `docs/research/ap1-demo
 the blocks that make it, not on how the design reached them.
 """
 
+import csv
 import re
 from collections import Counter
 from dataclasses import replace
@@ -288,13 +289,30 @@ def test_a_design_is_read_in_the_pieces_the_pool_was_split_into(plan):
 
 
 def test_a_build_with_no_floor_writes_a_protocol_with_no_validation(plan):
-    """Cargo validation is optional, and a build that asks for none gets none."""
+    """DMX validation is optional, and a build that asks for none gets none."""
     polyclonal = rerouted(plan, validate_from=None, routes=())
     assert polyclonal.validations == ()
     titles = [step.title for step in whole(polyclonal.chain()).steps]
     assert "Pick 4 colonies of each design" not in titles
     assert "Order the oligo pool" in titles
     assert titles[titles.index("Order the oligo pool") + 5] == "Pool each part list"
+
+
+def test_ap1_exports_distinct_fragment_and_validation_primer_orders(plan, tmp_path, monkeypatch):
+    monkeypatch.delenv("LIULAB_SYNBIO_DMX_BARCODES", raising=False)
+    files = plan.write(tmp_path)
+    assert files.pool_primers is not None
+    pool = list(csv.DictReader(files.pool_primers.read_text().splitlines(), delimiter="\t"))
+    assignments, readback = files.dmx_sheets
+    primers = list(csv.DictReader(readback.read_text().splitlines(), delimiter="\t"))
+    assert len(pool) == 74
+    assert len(primers) == 6
+    assert {row["nmol_per_well"] for row in pool} == {"25"}
+    stock = next(page for page in plan.chain().protocols if page.title == PRIMER_PLATES)
+    assert {row["stock_well"]: row["name"] for row in pool} == dict(stock.plates[0].seating)
+    op1 = next(row for row in pool if row["name"] == "OP1")
+    assert "PCR2 with OP107 (N_JUN)" in op1["stage_pair_and_design"]
+    assert len(assignments.read_text().splitlines()) == 289
 
 
 def test_the_demo_carries_both_read_back_routes_as_the_two_ways_of_one_job(plan):
@@ -304,19 +322,18 @@ def test_the_demo_carries_both_read_back_routes_as_the_two_ways_of_one_job(plan)
     checks = {check.name: check for check in chain.audit()}
 
     assert [one.title for one in ways] == [
-        "Cargo validation: barcode ligation",
-        "Cargo validation: index PCR",
+        "DMX validation: barcode ligation",
+        "DMX validation: index PCR",
     ]
-    assert {one.choice for one in ways} == {"read every well back"}
+    assert {one.choice for one in ways} == {"run DMX validation"}
     left = {"clonal picked plate", "well calls"}
     assert [{item.name for item in one.produces} for one in ways] == [left, left]
     assert checks["choices"].status == "pass"
     assert (
-        checks["choices"].detail
-        == "2 ways to read every well back, each leaving the same 2 things."
+        checks["choices"].detail == "2 ways to run DMX validation, each leaving the same 2 things."
     )
     assert checks["handoffs"].status == "pass"
-    said = next(one for one in chain.background if one.title == "Read every well back")
+    said = next(one for one in chain.background if one.title == "Run DMX validation")
     assert "Do one of them, never both." in said.body[0]
     assert [one.what for one in chain.inputs if "way only" in one.what] == [
         "the lab's own barcoding plasmids, one group a picked plate, for the barcode ligation "
@@ -338,7 +355,7 @@ def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
     index_pcr = protocol
     alone = rerouted(plan, routes=("barcode ligation",)).chain()
     # A build naming one route writes one page, offers no choice and is told nothing.
-    assert [one.title for one in alone.protocols][4] == "Cargo validation: barcode ligation"
+    assert [one.title for one in alone.protocols][4] == "DMX validation: barcode ligation"
     assert not [one for one in alone.protocols if one.choice]
     assert [one.title for one in alone.background] == ["How this library is designed"]
     assert [check.name for check in alone.audit()] == ["handoffs", "sources"]
@@ -477,6 +494,33 @@ def test_pcr1_cites_its_cycles_from_the_pool_length_and_pcr2_leaves_them_blank(p
     assert [hole.id for hole in second.holes] == ["H30"]
 
 
+def test_pcr2_allocates_primers_per_design_well(plan):
+    primer_plates = plan.build.primer_plates
+    assert primer_plates is not None
+    configured = replace(
+        plan, build=replace(plan.build, primer_plates=replace(primer_plates, working_um=20))
+    )
+    creation = next(one for one in configured.chain().protocols if one.title == CREATION)
+    pcr2 = next(step for step in creation.steps if step.key == "pcr2")
+    rows = {one.name: one for one in pcr2.tables[0].components}
+    assert not rows["Reverse primer"].master_mix
+    assert not rows["Forward primer"].master_mix
+    assert rows["Reverse primer"].stock == "20 µM"
+    assert rows["Reverse primer"].volume_ul == 1.25
+    assert sum(row.volume_ul for row in rows.values()) == 50
+    assert rows["Q5 dNTP mix"].volume_ul == 1.0
+    dntp = next(one for one in creation.materials if one.name == "Q5 dNTP mix")
+    assert dntp.amount == "1 µL a reaction, 10 mM each"
+    pcr2_plate = next(one for one in creation.plates if one.name == "PCR2 plate")
+    assert len(pcr2_plate.labels) == 72
+    for position, label in pcr2_plate.labels.items():
+        design, _, reverse, _ = label.split(" | ")
+        primers = next(oligo.primers for oligo in plan.pool.pool.oligos if oligo.source == design)
+        assert reverse == f"reverse {primers[1]}"
+        archive = next(one for one in creation.plates if one.name == "cargo archive plate")
+        assert archive.labels[position] == design
+
+
 def test_the_pulse_prints_on_the_row_that_names_the_cells_manual(protocol):
     """The program belongs to the cells, so the settings and their source sit on one row."""
     cells = next(one for one in protocol.materials if one.catalog == "60242-2")
@@ -498,15 +542,24 @@ def test_the_assembly_step_names_the_entry_vector_and_sizes_itself_from_nebs_tab
     weighed = dna_amount("backbone", opened, pmol=0.05).nanograms
     assert rows["DMX-entry, opened"].final == f"0.05 pmol ({weighed:g} ng)"
     assert rows["T4 DNA Ligase Buffer"].stock == "10X"
-    assert [one.name for one in table.components if one.name.startswith("PCR2 piece")] == [
-        f"PCR2 piece {number}" for number in range(1, 6)
-    ]
+    expected_inputs = ["0.05", "0.1", "0.15", "0.2", "0.25"]
+    assert len(step.tables) == len(expected_inputs)
+    for reaction, expected_input in zip(step.tables, expected_inputs, strict=True):
+        inputs = [row for row in reaction.components if row.name.startswith("PCR2")]
+        assert len(inputs) == 1
+        assert inputs[0].final.startswith(f"{expected_input} pmol")
+        assert inputs[0].calculator is not None
+        assert sum(row.volume_ul for row in reaction.components) == 20
+        assert [row.volume_ul for row in reaction.components if row.final == "1X"] == [2]
+        assert not next(
+            row for row in reaction.components if row.name == "Nuclease-free water"
+        ).master_mix
     assert step.programs[0].stages[-1].incubations[0].temperature_c == 60.0
     assert not step.holes
     assert step.instructions[0].startswith("Open DMX-entry (entry-vector.dna) with BsmBI")
 
 
-def test_cargo_creation_names_its_recipient_and_the_ccdb_condition(plan):
+def test_fragment_assembly_names_its_recipient_and_the_ccdb_condition(plan):
     """The cells in the transformation instruction are the ones the bench buys for DMX."""
     creation = next(one for one in plan.chain().protocols if one.title == CREATION)
     step = next(one for one in creation.steps if one.key == "assemble-cargo")
@@ -519,6 +572,11 @@ def test_cargo_creation_names_its_recipient_and_the_ccdb_condition(plan):
         creation.sources[cells.citation.source].url == "https://doi.org/10.1038/s41467-026-76740-9"
     )
     assert any(f"Electroporate into {recipient}" in line for line in step.instructions)
+    assert any("4 separate colonies" in line for line in step.instructions)
+    assert "independent transformants" in creation.produces[0].what
+    for validation in (one for one in plan.chain().protocols if one.title.startswith(VALIDATION)):
+        assert creation.produces[1] in validation.consumes
+        assert validation.steps[0].title == "Set out the original selective plates"
     assert any(
         "express ccdB" in note.text and "susceptible to CcdB" in note.text
         for note in step.notes
@@ -635,10 +693,10 @@ def test_the_run_is_one_protocol_a_sitting_and_every_handover_resolves(plan):
         "Part carrier",
         "Primer plates",
         "Cargo ordering and pool preparation",
-        "Cargo creation",
-        "Cargo validation: barcode ligation",
-        "Cargo validation: index PCR",
-        "Library assembly in rounds",
+        "Fragment assembly",
+        "DMX validation: barcode ligation",
+        "DMX validation: index PCR",
+        "iGGA",
         "Final cargo ligation",
     ]
     assert [len(one.steps) for one in chain.protocols] == [1, 5, 2, 3, 7, 6, 27, 5]
@@ -702,12 +760,12 @@ def test_a_repeated_caution_rides_its_material_and_no_step_of_the_run_stores_one
         ("Cargo ordering and pool preparation", "resuspend-pool"): (
             "Spin the tube down before taking the cap off.",
         ),
-        ("Cargo creation", "pcr1"): (POLYMERASE_ON_ICE,),
-        ("Cargo creation", "pcr2"): (POLYMERASE_ON_ICE,),
-        ("Cargo validation: index PCR", "index-pcr"): (POLYMERASE_ON_ICE,),
-        ("Library assembly in rounds", "round-1-electroporate"): (CUVETTE_ON_ICE,),
-        ("Library assembly in rounds", "round-2-electroporate"): (CUVETTE_ON_ICE,),
-        ("Library assembly in rounds", "round-3-electroporate"): (CUVETTE_ON_ICE,),
+        ("Fragment assembly", "pcr1"): (POLYMERASE_ON_ICE,),
+        ("Fragment assembly", "pcr2"): (POLYMERASE_ON_ICE,),
+        ("DMX validation: index PCR", "index-pcr"): (POLYMERASE_ON_ICE,),
+        ("iGGA", "round-1-electroporate"): (CUVETTE_ON_ICE,),
+        ("iGGA", "round-2-electroporate"): (CUVETTE_ON_ICE,),
+        ("iGGA", "round-3-electroporate"): (CUVETTE_ON_ICE,),
         ("Final cargo ligation", "electroporate-and-grow"): (CUVETTE_ON_ICE,),
     }
     written = {step.key for one in chain.protocols for step in one.steps if step.cautions}
@@ -717,7 +775,7 @@ def test_a_repeated_caution_rides_its_material_and_no_step_of_the_run_stores_one
 def test_every_step_sits_under_a_stage_of_its_own_protocol(plan):
     """A page of 27 steps reads as rounds, so each step says which stage it belongs to."""
     chain = plan.chain()
-    rounds = next(one for one in chain.protocols if one.title == "Library assembly in rounds")
+    rounds = next(one for one in chain.protocols if one.title == "iGGA")
 
     written = [one for one in chain.protocols if one.title not in {"Part carrier", "Primer plates"}]
     assert all(step.section for one in written for step in one.steps)
@@ -829,7 +887,8 @@ def test_a_page_lists_only_the_reagents_its_own_steps_reach(plan):
 
     # Protocol 04 opens the entry vector, cleans up and transforms; it preps nothing, never
     # opens the destination and never reaches the vector the library ends in.
-    assert {"DMX-entry vector", CUTSMART, SPRI_BEADS} <= creation
+    assert {"DMX-entry vector", CUTSMART, "Zymoclean Gel DNA Recovery Kit"} <= creation
+    assert "DNA Clean & Concentrator-5" in creation
     assert STRAIN not in creation
     assert STRAIN in rounds & final
     assert destination not in creation

@@ -61,10 +61,10 @@ library/protocol/index.html
 library/protocol/01-part-carrier.html
 library/protocol/02-primer-plates.html
 library/protocol/03-cargo-ordering-and-pool-preparation.html
-library/protocol/04-cargo-creation.html
-library/protocol/05-cargo-validation-barcode-ligation.html
-library/protocol/05-cargo-validation-index-pcr.html
-library/protocol/06-library-assembly-in-rounds.html
+library/protocol/04-fragment-assembly.html
+library/protocol/05-dmx-validation-barcode-ligation.html
+library/protocol/05-dmx-validation-index-pcr.html
+library/protocol/06-igga.html
 library/protocol/07-final-cargo-ligation.html
 library/protocol/reagents.html
 library/protocol/references.html
@@ -130,21 +130,23 @@ Figures, drawn by `mbio plot map`:
 
 ## What the bench works through
 
-The run is not one sitting. The `protocol/` folder holds a page for each, in order.
+The `protocol/` folder lists the bench pages in order. **Fragment assembly** makes one
+DMX entry plasmid per design. **DMX validation** picks colonies and checks a sample of each
+culture. **iGGA** builds the combinatorial library from those parts. The AP-1 example uses
+the original cultures of the clones that passed DMX validation.
 
 | Page | Handed | Leaves |
 | --- | --- | --- |
 | [Part carrier](../examples/ap1-library/protocol/01-part-carrier.html) | the 72 parts | one carrier plasmid a part, one part a well |
 | [Primer plates](../examples/ap1-library/protocol/02-primer-plates.html) | nothing yet | a primer stock plate, and a working copy |
 | [Cargo ordering and pool preparation](../examples/ap1-library/protocol/03-cargo-ordering-and-pool-preparation.html) | nothing yet | the oligo pool |
-| [Cargo creation](../examples/ap1-library/protocol/04-cargo-creation.html) | the pool, the working plate, and the DMX entry vector | one archived well a design |
-| [Cargo validation: barcode ligation](../examples/ap1-library/protocol/05-cargo-validation-barcode-ligation.html) | the archive plate, and the DMX barcode kit | clonal wells, and a call for each |
-| [Cargo validation: index PCR](../examples/ap1-library/protocol/05-cargo-validation-index-pcr.html) | the archive plate, and the index primer plate | clonal wells, and a call for each |
-| [Library assembly in rounds](../examples/ap1-library/protocol/06-library-assembly-in-rounds.html) | the carrier plate, and the clonal wells and their calls | the library after round 3 |
+| [Fragment assembly](../examples/ap1-library/protocol/04-fragment-assembly.html) | the pool, the working primer plate, and the DMX entry vector | candidate colonies on the original plates, plus a frozen stock per design |
+| [DMX validation: barcode ligation](../examples/ap1-library/protocol/05-dmx-validation-barcode-ligation.html) | the original selective plates and the DMX barcode kit | clonal wells, and a call for each |
+| [DMX validation: index PCR](../examples/ap1-library/protocol/05-dmx-validation-index-pcr.html) | the original selective plates and the index primer plate | clonal wells, and a call for each |
+| [iGGA](../examples/ap1-library/protocol/06-igga.html) | the carrier plate, the original picked cultures, and their DMX calls | the library after round 3 |
 | [Final cargo ligation](../examples/ap1-library/protocol/07-final-cargo-ligation.html) | the library after round 3 | the library in a working vector |
 
-Reading every well back has a page for each route, and the bench does one, never both;
-[DMX](dmx.md) covers that job.
+[DMX validation](dmx.md) has one page per route. Pick one route for a run.
 [The way in](../examples/ap1-library/protocol/index.html) draws the chain, lists the checks,
 names every number with no source, and schedules the run: 49 steps, 19 of which hold the bench.
 Each page names the one before and after it, so you can mail one to whoever runs that sitting.

@@ -11,23 +11,23 @@ Every number a read-back prints is here, with the document it was read from besi
 `synbio.dmx.steps` writes them up as steps.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import KW_ONLY, dataclass, replace
 
 from mbio.bench import plates
-from mbio.bench.goldengate import SOURCES as GOLDEN_GATE_SOURCES
-from mbio.bench.goldengate import assembly_program
 from mbio.bench.materials import material
 from mbio.bench.readback import WellVerdict, clean_colony_chance
 from mbio.checks import Check, Status, counted
-from mbio.enzymes import get_enzyme
 from mbio.protocol.model import (
+    AmountToVolume,
     Citation,
     Component,
     Hole,
     Incubation,
     Item,
     Material,
+    Move,
+    Oligo,
     Plate,
     ReactionTable,
     Source,
@@ -63,13 +63,15 @@ PLATES_COMPRESSED = COMPRESSED_WELLS // PICKED_WELLS
 #: Medium in a picked well, µL, and what grows in it. Qian SI Day 3.
 CULTURE_UL = 60.0
 
-#: One well of the barcoding reaction, µL: lysate, barcodes, water and mastermix to 3.5 µL.
-#: Qian SI Day 4.1.
+#: Reaction components and target mass for Qian SI Day 4.1.
 LYSATE_UL = 2.0
-BARCODE_UL = 0.5
-WATER_UL = 0.5
-MASTERMIX_UL = 0.5
-WELL_UL = LYSATE_UL + BARCODE_UL + WATER_UL + MASTERMIX_UL
+BARCODE_WATER_UL = 1.0
+BARCODE_NG = 2.0
+LIGATION_BUFFER_UL = 0.35
+BSAI_UL = 0.06
+SALT_T4_UL = 0.10
+MASTERMIX_UL = LIGATION_BUFFER_UL + BSAI_UL + SALT_T4_UL
+WELL_UL = LYSATE_UL + BARCODE_WATER_UL + MASTERMIX_UL
 
 #: How long the picked plates stand inverted before they are compressed. Qian SI Day 4.1.
 INVERT_SECONDS = 1800
@@ -168,9 +170,18 @@ SOURCES: dict[str, Source] = {
         date="2026-10-08",
         note="docs/research/route-b-index-pcr.md",
     ),
-    # The barcode ligation cycles on the general package's Golden Gate program, so a page on
-    # that route cites a document this method never reads itself.
-    "M1100": GOLDEN_GATE_SOURCES["M1100"],
+    "DMX notebook": Source(
+        "Baker lab, SAPP_DMX wetlab notebook",
+        url="https://github.com/bwicky/SAPP_DMX/blob/main/DMX/DMX_notebook.ipynb",
+    ),
+    "NEB BsaI": Source(
+        "New England Biolabs, BsaI-HFv2",
+        url="https://www.neb.com/en-us/products/r3733-bsai-hfv2",
+    ),
+    "NEB Salt-T4": Source(
+        "New England Biolabs, Salt-T4 DNA Ligase",
+        url="https://www.neb.com/en-us/products/m0467-salt-t4-dna-ligase",
+    ),
 }
 
 
@@ -264,10 +275,13 @@ ROUTES: dict[str, Route] = {
     ROUTE_INDEX_PCR.name: ROUTE_INDEX_PCR,
 }
 
+#: The title shared by the standalone and library validation protocols.
+VALIDATION_TITLE = "DMX validation"
+
 #: The job both routes are a way of doing, in the words a bench reader uses for it. A run
 #: offering both titles its guidance with this, which is what puts each way's page one link
 #: from what to weigh. Written to sit inside a sentence, so `READ_BACK_TITLE` opens a heading.
-READ_BACK = "read every well back"
+READ_BACK = f"run {VALIDATION_TITLE}"
 
 #: The same job where it opens a line: the guidance topic's own heading.
 READ_BACK_TITLE = READ_BACK[:1].upper() + READ_BACK[1:]
@@ -296,13 +310,8 @@ def route_choice() -> Topic:
             "from $19.52 a design over 100 designs to $3.38 over 2,000. Nobody has published "
             "the same table for index PCR, so no price for it, and no price per well for "
             "either route, is stated anywhere here.",
-            "Index PCR runs one thermocycled reaction in every well, so thousands of wells need "
-            "many thermocyclers. The barcode ligation route's own authors hold their ligation "
-            "at 37 °C, so a whole 1536-well plate marks in a single incubator. The ligation in "
-            "this plan is cycled like any Golden Gate, so that advantage belongs to their route "
-            "and not to this one. Theirs is the only direct comparison of the two in print, and "
-            "they wrote it about the route they replaced; no independent measurement of one "
-            "against the other was found.",
+            "Index PCR runs one thermocycled reaction in every well. Qian holds the whole "
+            "barcoding plate at 37 °C, then amplifies each pooled plate in three reactions.",
             "Doing neither is also a choice. Every well is then enriched for the design it was "
             "built from, and nothing firmer than that can be said: the one published purity "
             "figure, 89.3% of 929 wells at 90% clonal purity or better, was measured on short "
@@ -872,6 +881,16 @@ class Validation:
         if self.colonies < 1:
             raise ValueError(f"{self.colonies} colonies a design reads nothing back")
 
+    def check_barcode_capacity(self) -> None:
+        """Refuse a barcode ligation run that exhausts its plate marks."""
+        if self.route is ROUTE_LIGATION:
+            plates_needed = len(self.pooled)
+            if plates_needed > self.route.plate_axis:
+                raise ValueError(
+                    f"barcode ligation needs {plates_needed} barcoding plates; one run can mark "
+                    f"at most {self.route.plate_axis}. Split the designs into separate runs."
+                )
+
     @property
     def wells(self) -> int:
         """How many wells the read takes: one a colony a design."""
@@ -1194,19 +1213,190 @@ def barcode_ligation_pieces() -> int:
 
 
 def barcode_ligation_program() -> ThermocyclerProgram:
-    """Return the cycling every barcode ligation runs.
+    """Return Qian's incubations for ligating barcodes in lysate."""
+    day = Citation("Qian SI", "Day 4.1")
+    return ThermocyclerProgram(
+        (
+            Stage(
+                (
+                    Incubation("Ligate", 37, 3600),
+                    Incubation("Heat", 60, 300),
+                    Incubation("Hold", 4, None),
+                ),
+                citation=day,
+            ),
+        ),
+        title="Barcode ligation",
+    )
 
-    The reaction is a Golden Gate, so the cycling is `mbio.bench.goldengate`'s, tiered on the
-    piece count and carrying the manufacturer's own protocol as its citation. Nothing about it
-    is this method's: cycling reads the same whoever ligates. The source holds this reaction at
-    37 °C instead, and cycling is a chosen departure: `docs/research/bench-numbers.md`, Day 4.1.
 
-    Examples
-    --------
-    >>> [stage.cycles for stage in barcode_ligation_program().stages]
-    [30, 1]
-    """
-    return assembly_program(get_enzyme(LIGATION_ENZYME), fragments=barcode_ligation_pieces())
+BARCODE_ASSIGNMENTS_FILE = "dmx-barcode-assignments.tsv"
+READBACK_PRIMERS_FILE = "dmx-readback-primers.tsv"
+BARCODE_FILES = (BARCODE_ASSIGNMENTS_FILE, READBACK_PRIMERS_FILE)
+
+
+def _barcode_wells(one: Validation) -> Iterator[tuple[str, tuple[int, int, Move]]]:
+    """Pair picked designs with their lysate transfers in picking order."""
+    ordered_designs = (
+        (design.name for group in one.groups for design in group for _ in range(one.colonies))
+        if one.grouped
+        else (design.name for design in one.designs for _ in range(one.colonies))
+    )
+    locations = (
+        (number, well, move)
+        for number, transfer in enumerate(one.compressions)
+        for well, move in enumerate(transfer.moves)
+    )
+    return zip(ordered_designs, locations, strict=True)
+
+
+def passing_representatives(one: Validation, verdicts: Sequence[WellVerdict]) -> dict[str, Well]:
+    """Select each design's first passing original live well, from lysate-well calls."""
+    passing = {entry.well for entry in verdicts if entry.status == "pass"}
+    selected: dict[str, Well] = {}
+    for design, (_, _, move) in _barcode_wells(one):
+        if move.destination in passing:
+            selected.setdefault(design, move.source)
+    return selected
+
+
+def barcode_assignments(one: Validation, kit: Kit | None = None) -> str:
+    """Return one row per sampled lysate well, linking labels to the original live wells."""
+    header = (
+        "design",
+        "live_plate",
+        "live_well",
+        "lysate_plate",
+        "lysate_well",
+        "barcode_1",
+        "barcode_2",
+        "barcode_3",
+        "barcode_4",
+    )
+    if kit is not None:
+        header += tuple(f"umi_{group}_5to3" for group in range(1, GROUPS + 1))
+    rows = ["\t".join(header)]
+    for design, (number, well, move) in _barcode_wells(one):
+        selected = address(one.route, plate=number, well=well)
+        if kit is None:
+            labels = tuple(f"DMX_{group}_{mark}" for group, mark in enumerate(selected.marks, 1))
+        else:
+            barcodes = barcodes_for(kit, selected)
+            labels = (
+                *(barcode.name for barcode in barcodes),
+                *(barcode.umi for barcode in barcodes),
+            )
+        source, dest = move.source, move.destination
+        rows.append("\t".join((design, source.plate, source.well, dest.plate, dest.well, *labels)))
+    return "\n".join(rows) + "\n"
+
+
+def barcode_master_mix(one: Validation) -> ReactionTable:
+    """Return the shared mix each ligation well takes."""
+    return ReactionTable(
+        (
+            Component(
+                "T4 DNA Ligase Buffer",
+                LIGATION_BUFFER_UL,
+                stock="10×",
+                citation=Citation("DMX notebook", "GGA master mix"),
+            ),
+            Component(
+                "BsaI-HFv2",
+                BSAI_UL,
+                stock="20 U/µL",
+                final="1.2 U",
+                citation=Citation("NEB BsaI", "Stock concentration"),
+            ),
+            Component(
+                "Salt-T4 DNA Ligase",
+                SALT_T4_UL,
+                stock="400 U/µL",
+                final="40 U",
+                citation=Citation("NEB Salt-T4", "Stock concentration"),
+            ),
+        ),
+        title="Barcode ligation master mix",
+        reactions=one.wells,
+    )
+
+
+# Qian SI Supplementary Table 4 lists each reverse primer before its forward partner.
+_READBACK_PAIRS = (
+    (("DMX 2_fw", "CTGGTTGGGATCAGTCGCTTAGTGC"), ("DMX 1_rv", "TCATGCCGCGACGCATACTTTAGAC")),
+    (("DMX 4_fw", "CGACACCGAACGTGCGACAAAACTA"), ("DMX 3_rv", "CTGGGTACTGTCCCAAGGACCACTC")),
+    (("DMX 6_fw", "TTTATTCAGGGCACTACCCGGAGCT"), ("DMX 5_rv", "CTCTGCGACCTAGCCGGTTTATCCA")),
+)
+
+
+def readback_oligos(one: Validation) -> tuple[Oligo, ...]:
+    """Return the three published barcode-ligation read-back primer pairs."""
+    if one.route is not ROUTE_LIGATION:
+        return ()
+    return tuple(
+        Oligo(name, sequence, purpose=f"Read-back PCR pair {number}, {direction}", stock="10 µM")
+        for number, pair in enumerate(_READBACK_PAIRS, 1)
+        for (name, sequence), direction in zip(pair, ("forward", "reverse"), strict=True)
+    )
+
+
+def readback_primer_order(one: Validation) -> str:
+    """Return the six read-back oligos in the same order as the protocol."""
+    header = "name\tsequence_5to3\tuse\tworking_stock"
+    rows = ("\t".join((p.name, p.sequence, p.purpose, p.stock)) for p in readback_oligos(one))
+    return "\n".join((header, *rows)) + "\n"
+
+
+def readback_reactions(one: Validation) -> tuple[ReactionTable, ...]:
+    """Return one PCR recipe per barcode-ligation primer pair."""
+    day = Citation("Qian SI", "Day 4.1")
+    return tuple(
+        ReactionTable(
+            (
+                Component("KAPA HiFi HotStart ReadyMix", 12.5, stock="2×", citation=day),
+                Component(forward[0], 1.25, stock="10 µM", citation=day),
+                Component(reverse[0], 1.25, stock="10 µM", citation=day),
+                Component(
+                    "Purified pooled DNA",
+                    1.0,
+                    master_mix=False,
+                    citation=day,
+                    calculator=AmountToVolume(
+                        20,
+                        made_up_by="Water",
+                        too_dilute="Concentrate the purified pool before setting up the PCR.",
+                    ),
+                ),
+                Component("Water", 9.0, master_mix=False, citation=day),
+            ),
+            title=f"{forward[0]} and {reverse[0]}",
+            reactions=len(one.compressed),
+        )
+        for forward, reverse in _READBACK_PAIRS
+    )
+
+
+def readback_pcr_program() -> ThermocyclerProgram:
+    """Return the shared program for the three barcode-ligation pool PCRs."""
+    day = Citation("Qian SI", "Day 4.1")
+    return ThermocyclerProgram(
+        (
+            Stage((Incubation("Initial denature", 95, 180),), citation=day),
+            Stage(
+                (
+                    Incubation("Denature", 98, 20),
+                    Incubation("Anneal", 65, 15),
+                    Incubation("Extend", 72, 40),
+                ),
+                cycles=10,
+                citation=day,
+            ),
+            Stage(
+                (Incubation("Final extension", 72, 60), Incubation("Hold", 4, None)), citation=day
+            ),
+        ),
+        title="DMX read-back PCR",
+    )
 
 
 def plates_pooled(one: Validation) -> str:
@@ -1262,12 +1452,44 @@ def validation_materials(one: Validation) -> tuple[Material, ...]:
                 amount=f"{GROUPS * GROUP_SIZE} plasmids, {GROUPS} groups of {GROUP_SIZE}",
                 note="the lab's own stock; its sequences are read from the copy you hold",
             ),
+            Material("Breathe-Easier sealing membrane", citation=Citation("Qian SI", "Day 3")),
+            Material(
+                "T4 DNA Ligase Buffer",
+                amount="10×",
+                citation=Citation("DMX notebook", "GGA master mix"),
+            ),
+            Material("BsaI-HFv2", supplier="NEB", catalog="R3733", citation=Citation("NEB BsaI")),
+            Material(
+                "Salt-T4 DNA Ligase",
+                supplier="NEB",
+                catalog="M0467",
+                citation=Citation("NEB Salt-T4"),
+            ),
+            Material(
+                "Zyppy Plasmid Miniprep Kit",
+                supplier="Zymo Research",
+                catalog="D4036",
+                citation=Citation("Qian SI", "Day 4.1"),
+            ),
+            Material("KAPA HiFi HotStart ReadyMix", citation=Citation("Qian SI", "Day 4.1")),
+            Material(
+                "Zymoclean Gel DNA Recovery Kit",
+                supplier="Zymo Research",
+                catalog="D4007/D4008",
+                citation=Citation("Qian SI", "Day 4.1"),
+            ),
+            Material("Qubit dsDNA HS", catalog="Q32851", citation=Citation("Qian SI", "Day 4.1")),
+            Material(
+                "Ligation Sequencing Kit V14",
+                supplier="Oxford Nanopore Technologies",
+                catalog="SQK-LSK114",
+                citation=Citation("Qian SI", "Day 4.2"),
+            ),
             Material(
                 "Barcoding master mix",
                 storage="-20 °C",
                 amount=f"{MASTERMIX_UL:g} µL a well",
-                note=f"a well is {WELL_UL:g} µL: {LYSATE_UL:g} µL lysate, {BARCODE_UL:g} µL "
-                f"barcodes, {WATER_UL:g} µL water and {MASTERMIX_UL:g} µL master mix",
+                note="combine the buffer and both enzymes according to the reaction table",
                 citation=Citation("Qian SI", "Day 4.1"),
             ),
         ]
@@ -1329,14 +1551,13 @@ def validation_materials(one: Validation) -> tuple[Material, ...]:
 
 def validation_equipment(one: Validation) -> tuple[str, ...]:
     """Return the hardware reading these designs back needs and no reagent table covers."""
-    # The barcode ligation is cycled here, so its whole plate needs an instrument that cycles
-    # that format; the published route holds the reaction at one temperature and needs none.
     route = (
         (
             ACOUSTIC,
             "Vacuum sealer taking a plate",
             f"Water bath at {LYSIS_C:g} °C",
-            f"Thermocycler taking a {COMPRESSED_WELLS}-well plate",
+            "60 °C incubator",
+            "Thermocycler for pooled read-back PCR",
         )
         if one.route is ROUTE_LIGATION
         else (

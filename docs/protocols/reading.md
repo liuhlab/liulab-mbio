@@ -130,7 +130,7 @@ follows: a short list of a problem and what to do about it. Read it before the s
 it has gone wrong.
 
 Where the result is a count you have to work out, the expected result gives you the sum. Each
-round of [the library page](../examples/ap1-library/protocol/06-library-assembly-in-rounds.html)
+round of [the iGGA page](../examples/ap1-library/protocol/06-igga.html)
 asks for a number of colonies. The count box starts empty, with the floor greyed inside it as
 the number to beat, and the line below reads `—` until you fill it in: a plate nobody has
 counted has passed nothing. Type what you counted, what grew on the control plate and how

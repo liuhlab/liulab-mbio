@@ -344,8 +344,16 @@ class Run:
         """One well a design, which is what making the cargo leaves."""
         return Handed(
             ARCHIVE_ITEM,
-            "one well a design, polyclonal, sealed and frozen",
+            "one well per design with pooled independent transformants, sealed and frozen",
             storage="-80 °C glycerol stock",
+        )
+
+    @property
+    def candidates(self) -> Handed:
+        """The original isolated colonies available to DMX validation."""
+        return Handed(
+            "original selective plates",
+            "isolated colonies from each design's transformation, labeled by design",
         )
 
     @property

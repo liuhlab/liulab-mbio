@@ -44,7 +44,7 @@ plates holding each slot's pair. A slot always means the same pair.
 | Retailoring primers | only for a part whose default pair is wrong: `5'-[spacer]-CGTCTC-N-[new overhang]-[annealing]-3'` |
 | DB3.1 or ccdB Survival 2 T1R | Propagating the working vector with constitutive `ccdB`. [Addgene strain guidance](https://blog.addgene.org/plasmids-101-ccdb-the-toxic-key-to-efficient-cloning) |
 
-## Cargo synthesis
+## Fragment assembly
 
 | Item | Note |
 | --- | --- |
@@ -65,11 +65,11 @@ The DMX paper's own library primers, which carry the BsmBI sites that give `AGGA
 These amplify a whole library in one reaction. The three-primer scheme replaces them with the
 per-batch and per-gene pairs drawn from the orthogonal set.
 
-## Cargo validation
+## DMX validation
 
 Two read-outs, one of which is chosen.
 
-### DMX barcoding
+### Barcode ligation
 
 | Item | Note |
 | --- | --- |

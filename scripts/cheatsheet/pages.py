@@ -16,10 +16,12 @@ from mbio.bench.goldengate import END_SOAK_CELSIUS
 
 from . import content, facts, render
 
+DMX_SHEET_TITLE = "Fragment assembly and DMX validation"
+
 #: Each page, as the file it is written to and the type size its layout takes.
 SHEETS = (
     ("golden-gate.html", "Golden Gate", "dense"),
-    ("dmx.html", "DMX", "tight"),
+    ("dmx.html", DMX_SHEET_TITLE, "tight"),
     ("igga.html", "iGGA", "tight"),
 )
 
@@ -128,9 +130,9 @@ def ledger(
 
 
 def dmx_rows() -> list[str | tuple[str, ...]]:
-    """DMX, reaction by reaction: out of the pool, into the vector, then read every well back."""
+    """Show fragment assembly followed by DMX validation."""
     return [
-        "Out of the pool <em>— two nested PCRs, the forward primer shared</em>",
+        "Fragment assembly <em>— two nested PCRs and BsmBI entry</em>",
         (
             "<b>PCR 1</b>",
             "the synthesised pool \u2014 its anatomy is below the ledger",
@@ -147,7 +149,6 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
             "one block, about 1 to 8 oligos a well, down from hundreds",
             f"{NEW} {PAR}",
         ),
-        "Into the vector <em>— the only reaction that joins DNA</em>",
         (
             "<b>Cargo entry</b>",
             "the block's fragments and the DMX entry vector, cut open at its nested cassette",
@@ -157,6 +158,7 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
             "are selected against in a sensitive host that expresses ccdB",
             f"{SAME}",
         ),
+        "DMX validation <em>— pick single colonies, mark the wells, and sequence</em>",
         (
             "<b>Array</b>",
             "the transformed library, one spot a design",
@@ -194,10 +196,9 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
         (
             "<b>Mark</b> <span class='in'>barcode ligation route</span>",
             "the lysate as template, plus one barcode from each of the four kit groups, "
-            "chosen by the well's own address, to 3.5 µL" + content.dmx_chain_strip(),
-            "<b>BsaI</b> + T4 ligase, in lysate",
-            "30 cycles of 37 °C for 60 s against 16 °C for 60 s, then 60 °C for 5 min. "
-            "It is a Golden Gate, so it cycles like one",
+            "chosen by the well's assignment, 2 ng per plasmid" + content.dmx_chain_strip(),
+            "<b>BsaI-HFv2</b> + Salt-T4 DNA ligase",
+            "37 °C for 60 min, then 60 °C for 5 min; hold at 4 °C",
             "one closed circle a well, carrying the design and all four barcodes. "
             "No transformation: a barcoded molecule never grows",
             f"{SAME} {PAR}",
@@ -318,7 +319,7 @@ def igga_rows() -> list[str | tuple[str, ...]]:
     entry, scar = facts.INTERFACE["cargo"]
     work5, work3 = facts.INTERFACE["working cassette"]
     return [
-        "Before any round <em>— the part is made, validated and parked</em>",
+        "Before iGGA <em>— fragment assembly and DMX validation</em>",
         (
             "<b>Recode</b>",
             "the protein's coding sequence",
@@ -338,12 +339,19 @@ def igga_rows() -> list[str | tuple[str, ...]]:
             f"{NEW} {PAR}",
         ),
         (
-            "<b>Validate</b>",
+            "<b>Fragment assembly</b>",
             "the synthesised part and the DMX entry vector",
             "<b>BsmBI</b> + T4 ligase",
             f"42 °C against 16 °C, then {SOAK}",
-            "a sequence-verified clone on its DMX entry vector — which is the donor. "
-            "See the DMX sheet",
+            "candidate colonies carrying the part on its DMX entry vector",
+            f"{NEW} {SEQ}",
+        ),
+        (
+            "<b>DMX validation</b>",
+            "single colonies from fragment assembly",
+            "route-dependent",
+            "see the preceding sheet",
+            "sequence-verified clones on their original DMX entry vectors",
             f"{NEW} {SEQ}",
         ),
         "The round <em>— two digests in two tubes, and a clean-up either side of the ligation. "
@@ -402,9 +410,9 @@ L1_RXN = (
 L1_RULES = "What a set of four-base overhangs has to satisfy before you order DNA carrying it."
 
 L2_LEDGER = (
-    "One synthesised oligo pool becomes one validated clone a well, then every well is read back "
-    "on one flow cell. Read the <b>Tube</b> column to see what shares a vessel and what may run "
-    "at the same time."
+    "Fragment assembly loads each design into its entry vector. DMX validation checks a "
+    "sample from each picked culture. The <b>Tube</b> column shows which steps share a vessel "
+    "and which can run at the same time."
 )
 L2_OLIGO = (
     "What you order from the vendor. The three <b>named primer sites</b> are drawn as boxes, not "
@@ -419,9 +427,9 @@ L2_ROUTES = "Two ways to stamp a well\u2019s address onto its DNA. Pick one per 
 
 L3_LEDGER = (
     "One round joins one part list to the library over seven steps, and <b>never in one tube</b>: "
-    "the two digests are cleaned up before the ligase goes in. Parts are made and validated by "
-    "DMX first — the DMX sheet. The three rows under the round are how it selects itself, there "
-    "being <b>no toxin gene in a round</b>. The transfer after the last round is the exception: "
+    "the two digests are cleaned up before the ligase goes in. The donor clones come from "
+    "fragment assembly and DMX validation. The three rows under the round show how it selects "
+    "without a toxin gene. The transfer after the last round is the exception: "
     "it goes into a working vector that carries one."
 )
 L3_FRAME = "Why joining parts on a four-base overhang never breaks the reading frame."
@@ -472,14 +480,15 @@ def golden_gate() -> str:
 
 
 def dmx() -> str:
-    """Page 2: DMX as a ledger of reactions, with the oligo and the entry vector under it."""
+    """Page 2: fragment assembly and DMX validation, with the oligo and entry vector diagrams."""
     return (
-        render.page_head("2", "DMX", content.DMX_SUB, content.dmx_tag() + render.KEY_COMPACT)
+        render.page_head(
+            "2", DMX_SHEET_TITLE, content.DMX_SUB, content.dmx_tag() + render.KEY_COMPACT
+        )
         + '<div class="body" style="grid-template-rows:1fr auto auto;gap:2.4mm">'
         + card(
             ledger(LEDGER_HEAD, dmx_rows(), small=True, widths=(2, 8, 24, 10, 18, 25, 13))
             + content.LEGEND_TUBE,
-            "DMX, reaction by reaction",
             lede=L2_LEDGER,
             fill=True,
         )

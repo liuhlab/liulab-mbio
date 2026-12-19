@@ -456,7 +456,7 @@ def test_the_index_hands_every_page_its_key_so_it_can_show_how_far_the_bench_got
     ]
 
 
-JOB = "read every well back"
+JOB = "run DMX validation"
 CALLS = Item("well calls", "one design name per well")
 
 
@@ -468,14 +468,14 @@ def choosing() -> Project:
         protocols=(
             Protocol("Pick the colonies", produces=(VECTOR,), steps=(Step("Pick"),)),
             Protocol(
-                "Cargo validation: barcode ligation",
+                "DMX validation: barcode ligation",
                 choice=JOB,
                 consumes=(VECTOR,),
                 produces=(CALLS,),
                 steps=(Step("Ligate"),),
             ),
             Protocol(
-                "Cargo validation: index PCR",
+                "DMX validation: index PCR",
                 choice=JOB,
                 consumes=(VECTOR,),
                 produces=(CALLS,),
@@ -490,8 +490,8 @@ def test_two_ways_of_one_job_take_one_place_in_the_run_and_two_file_names(tmp_pa
     written = write_project_files(choosing(), tmp_path)
     assert [path.name for path in written.protocols] == [
         "01-pick-the-colonies.html",
-        "02-cargo-validation-barcode-ligation.html",
-        "02-cargo-validation-index-pcr.html",
+        "02-dmx-validation-barcode-ligation.html",
+        "02-dmx-validation-index-pcr.html",
         "03-report.html",
     ]
 
@@ -501,15 +501,15 @@ def test_a_way_names_its_sibling_and_the_page_after_a_choice_names_neither(
 ) -> None:
     write_project_files(choosing(), tmp_path)
     read = {path.name: parse(path.read_text(encoding="utf-8")) for path in tmp_path.glob("*.html")}
-    [line] = read["02-cargo-validation-barcode-ligation.html"].find_all("p", cls="neighbours")
+    [line] = read["02-dmx-validation-barcode-ligation.html"].find_all("p", cls="neighbours")
     assert line.text.startswith(
-        "Protocol 2 of 3, and one of two ways to read every well back — do this one or "
-        "Cargo validation: index PCR, not both."
+        "Protocol 2 of 3, and one of two ways to run DMX validation — do this one or "
+        "DMX validation: index PCR, not both."
     )
     [guide] = [a for a in line.find_all("a") if a.text == "How to choose"]
-    assert guide.attrs["href"] == "index.html#topic-read-every-well-back"
+    assert guide.attrs["href"] == "index.html#topic-run-dmx-validation"
     [after] = read["03-report.html"].find_all("p", cls="neighbours")
-    assert "Comes after whichever of the two ways to read every well back you did." in after.text
+    assert "Comes after whichever of the two ways to run DMX validation you did." in after.text
 
 
 def test_the_index_lists_a_choice_as_one_entry_with_the_ways_under_it() -> None:
@@ -519,12 +519,12 @@ def test_the_index_lists_a_choice_as_one_entry_with_the_ways_under_it() -> None:
     # Three entries, because the run has three places and not four pages.
     assert [one.tag for one in listed.children if isinstance(one, Node)] == ["li", "li", "li"]
     [choice] = listed.find_all("li", cls="chain-choice")
-    assert choice.find_all("span", cls="choice-job")[0].text == "Read every well back"
+    assert choice.find_all("span", cls="choice-job")[0].text == "Run DMX validation"
     assert "do one of these two" in choice.text
     [ways] = choice.find_all("ul", cls="chain-ways")
     assert [a.text for a in ways.find_all("a")] == [
-        "Cargo validation: barcode ligation",
-        "Cargo validation: index PCR",
+        "DMX validation: barcode ligation",
+        "DMX validation: index PCR",
     ]
     assert [one.attrs["data-steps"] for one in ways.find_all("li")] == ["ligate", "amplify pool"]
 
@@ -533,10 +533,10 @@ def test_the_flow_chart_draws_one_box_for_a_choice_and_hands_on_what_every_way_l
     run = choosing()
     index = parse(render_index(run, Folder.of(run)))
     [box] = index.find_all("div", cls="flow-choice")
-    assert box.find_all("span", cls="flow-title")[0].text == "Read every well back"
+    assert box.find_all("span", cls="flow-title")[0].text == "Run DMX validation"
     assert [a.text for a in box.find_all("ul", cls="flow-ways")[0].find_all("a")] == [
-        "Cargo validation: barcode ligation",
-        "Cargo validation: index PCR",
+        "DMX validation: barcode ligation",
+        "DMX validation: index PCR",
     ]
     said = {
         item.find_all("span", cls="flow-item")[0].text: item.find_all("span", cls="flow-from")[
@@ -544,7 +544,7 @@ def test_the_flow_chart_draws_one_box_for_a_choice_and_hands_on_what_every_way_l
         ].text
         for item in index.find_all("li", cls="flow-hand-item")
     }
-    assert said["well calls"] == "from whichever way to read every well back you did"
+    assert said["well calls"] == "from whichever way to run DMX validation you did"
 
 
 def timed(title: str, held: int, hands: int | None = None, choice: str = "") -> Protocol:
@@ -576,7 +576,7 @@ def test_the_schedule_gives_a_choice_one_row_spanning_the_ways_standing_under_it
     rows, _ = schedule(index)
     assert [row[0] for row in rows[1:-1]] == [
         "Pick the colonies",
-        "Read every well back",
+        "Run DMX validation",
         "Barcode ligation",
         "Index PCR",
         "Report",

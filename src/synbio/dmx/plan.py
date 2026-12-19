@@ -18,13 +18,20 @@ from mbio.cloning.plan import as_project
 from mbio.protocol.model import Item, Project, Protocol, Topic, citing
 from mbio.protocol.render import write_run_files
 from synbio.dmx.build import Build, read_build, read_designs
+from synbio.dmx.kit import KIT_ENV, read_kit
 from synbio.dmx.method import (
+    BARCODE_FILES,
     PICKED_PLATE,
+    ROUTE_LIGATION,
     SOURCES,
+    VALIDATION_TITLE,
     WELL_CALLS,
     Design,
     Validation,
+    barcode_assignments,
     marking_stock,
+    readback_oligos,
+    readback_primer_order,
     selected_on,
     validation,
     validation_equipment,
@@ -48,11 +55,12 @@ class Files:
 
     protocol_data: Path
     protocol: Path
+    barcode_sheets: tuple[Path, ...] = ()
 
     @property
     def paths(self) -> tuple[Path, ...]:
-        """Both, in the order they were written."""
-        return (self.protocol_data, self.protocol)
+        """The protocol and route-specific sheets."""
+        return (self.protocol_data, self.protocol, *self.barcode_sheets)
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,7 +96,7 @@ class ReadBackPlan:
         stock = marking_stock(one)
         return citing(
             Protocol(
-                f"Design read-back: {one.route.name}",
+                f"{VALIDATION_TITLE}: {one.route.name}",
                 summary=(
                     f"Take {counted(len(one.designs), 'archived design')} to {one.wells} clonal "
                     "wells, "
@@ -100,6 +108,9 @@ class ReadBackPlan:
                 consumes=(self.archive, *((stock,) if stock else ())),
                 produces=(PICKED_PLATE, WELL_CALLS),
                 materials=validation_materials(one),
+                files=BARCODE_FILES if one.route is ROUTE_LIGATION else (),
+                oligos=readback_oligos(one),
+                order_sheet=BARCODE_FILES[1] if one.route is ROUTE_LIGATION else "",
                 equipment=validation_equipment(one),
                 plates=one.plates,
                 steps=validation_steps(one),
@@ -122,8 +133,11 @@ class ReadBackPlan:
         `mbio.protocol.render`, and a second run over the same inputs writes the same
         bytes. A run of one protocol is one page, so nothing here is a folder.
         """
-        written = write_run_files(self.chain(), Path(directory))
-        return Files(written.data, written.page)
+        out = Path(directory)
+        pending = barcode_sheet_contents(self.validation)
+        written = write_run_files(self.chain(), out)
+        sheets = write_barcode_sheets(pending, out)
+        return Files(written.data, written.page, sheets)
 
     def _overview(self) -> dict[str, str]:
         """Return the facts a reader scans before starting."""
@@ -183,6 +197,27 @@ class ReadBackPlan:
                 ),
             ),
         )
+
+
+def barcode_sheet_contents(one: Validation) -> dict[str, str]:
+    """Prepare the barcode sheets before creating any run output."""
+    if one.route is not ROUTE_LIGATION:
+        return {}
+    one.check_barcode_capacity()
+    kit = read_kit() if os.environ.get(KIT_ENV) else None
+    return dict(
+        zip(BARCODE_FILES, (barcode_assignments(one, kit), readback_primer_order(one)), strict=True)
+    )
+
+
+def write_barcode_sheets(contents: dict[str, str], directory: Path) -> tuple[Path, ...]:
+    """Write the checked assignment and primer orders beside the protocol."""
+    sheets = []
+    for name, content in contents.items():
+        path = directory / name
+        path.write_text(content, encoding="utf-8")
+        sheets.append(path)
+    return tuple(sheets)
 
 
 def plan_dmx(build: Build | str | os.PathLike[str], *, by_fragments: bool = False) -> ReadBackPlan:

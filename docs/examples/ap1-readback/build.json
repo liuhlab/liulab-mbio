@@ -1,5 +1,5 @@
 {
-  "name": "AP-1 cargo read-back",
+  "name": "AP-1 DMX validation",
   "designs": "designs.tsv",
   "archive": "AP-1 cargo archive plate",
   "route": "index PCR",

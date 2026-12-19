@@ -34,7 +34,7 @@ KIT_COLUMNS = ("name", "group", "index", "overhang5", "umi", "overhang3", "final
 KIT_EXPECTED = (
     f"a tab-separated file with the columns {', '.join(KIT_COLUMNS)}, holding "
     f"{GROUPS * GROUP_SIZE} rows: {GROUPS} groups of {GROUP_SIZE}, indexed 1 to {GROUP_SIZE} "
-    "within each group, every UMI distinct"
+    "within each group, every stock name and UMI distinct"
 )
 
 
@@ -151,7 +151,7 @@ def _kit_rows(lines: Sequence[str]) -> tuple[KitBarcode, ...]:
         raise ValueError(f"missing column(s) {', '.join(missing)}")
     found = [
         KitBarcode(
-            row["name"],
+            (row["name"] or "").strip(),
             group=int(row["group"]),
             index=int(row["index"]),
             overhang5=row["overhang5"].upper(),
@@ -175,6 +175,11 @@ def _check_kit(found: Sequence[KitBarcode]) -> None:
     """
     if len(found) != GROUPS * GROUP_SIZE:
         raise ValueError(f"{len(found)} rows, not {GROUPS * GROUP_SIZE}")
+    names = {one.name for one in found}
+    if "" in names:
+        raise ValueError("a barcode row has a blank stock name")
+    if len(names) != len(found):
+        raise ValueError("two barcode rows share a duplicate stock name")
     if len({one.umi for one in found}) != len(found):
         raise ValueError("two rows share a UMI")
     for group in range(1, GROUPS + 1):

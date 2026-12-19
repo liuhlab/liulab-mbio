@@ -11,7 +11,7 @@ Everything below was retrieved on **2026-10-07** unless a row carries its own da
 
 ## The contradiction
 
-As read on 2026-10-07, the two cargo creation steps passed no `cycles`, so `pcr_program` fell
+As read on 2026-10-07, the two PCRs in fragment assembly passed no `cycles`, so `pcr_program` fell
 through to the polymerase's own profile and the rendered protocol printed **30** for both PCR1
 and PCR2, while the same step's troubleshooting said *"Take the fewest cycles that give a
 visible band."* A reader at the bench had a printed count and a rule that contradicted it.

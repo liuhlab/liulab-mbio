@@ -1,4 +1,4 @@
-# DMX: reading back many wells
+# DMX validation
 
 A plate of picked colonies tells you nothing until each well is named. DMX marks every well so
 that sequencing says which well a read came from, then calls each well a pass, a fail, or no
@@ -15,8 +15,9 @@ may run beside it.
 - The wells came from an assembly that is not clean every time, so identity must be read.
 - You are not running a pooled screen, which takes its identity from the screen itself.
 
-The [iGGA library](igga.md) reads its archived parts this way; here the same job stands on
-its own, over any frozen stock.
+In the [AP-1 library run](igga.md), DMX validation follows fragment assembly and checks
+a sample of each picked culture. iGGA uses the original cultures that pass. You can also run
+DMX validation on its own with any lab stock of known designs.
 
 ## What you need
 
@@ -43,7 +44,7 @@ pixi run synbio dmx plan docs/examples/ap1-readback/build.json --out readback/
 ```
 
 ```text
-AP-1 cargo read-back: 32 of 72 designs read back on index PCR, 128 wells over 1 picked plate
+AP-1 DMX validation: 32 of 72 designs read back on index PCR, 128 wells over 1 picked plate
 readback/protocol.json
 readback/protocol.html
 ```
@@ -89,9 +90,9 @@ which is how two plates are told apart on one flow cell. The run above holds the
 | What marks a well | four kit barcodes, ligated into the construct in lysate | one barcoded primer pair |
 | What addresses what | three groups the well, the fourth the plate | 96 forward marks the well, 96 reverse the plate |
 | Where it runs | one 1536-well plate, compressed from four 384-well picked plates | one 96-well plate for each quarter of a picked plate |
-| Wells it reaches | over 330,000 | 9,216, on 192 primers already held |
+| Wells per run | up to 36,864 across 24 barcoding plates | 9,216, on 192 primers already held |
 | Called above | 150 reads | 20 reads, and a well at 10 or more still carries a verdict, with a warning |
-| What it asks of the bench | one cycled run for the whole 1536-well plate | one thermocycled reaction in every well |
+| What it asks of the bench | a 37 °C hold for the whole 1536-well plate, followed by pooled PCR | one thermocycled reaction in every well |
 
 **Do one, never both.** Barcode ligation pays $695 of sequencing and five days whatever the
 library's size, so it costs less for each design the more designs share it: $19.52 a design
@@ -138,9 +139,11 @@ pick them again.
 
 ## Where the numbers come from
 
-Each depth floor, reaction and cycling program is the published route's own, and every number
-carries its **source** inside the protocol: the document, its edition, and the date it was
-read.
+The barcode ligation page uses Qian's holds at 37 °C and 60 °C. It explains how its recipe
+reconciles the supplement and notebook volumes. Use the assignment sheet for both barcode
+loading and demultiplexing. Set `LIULAB_SYNBIO_DMX_BARCODES` to your kit TSV to include the
+actual stock names and UMI sequences in those rows. Use the separate read-back primer sheet to order the six oligos
+for the three pooled PCRs.
 
 Two departures from the paper change what the bench does. The vector was rebuilt to carry
 kanamycin, because the last transfer moves cargo into a backbone carrying the other marker, so

@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "c35c9fdafb32aaa3",
+  "key": "7525175c761fc4c1",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -15,12 +15,12 @@
       ]
     },
     {
-      "title": "Read every well back",
+      "title": "Run DMX validation",
       "body": [
         "Both routes mark every well so that sequencing says which well a read came from, and both end with a pass or a fail for each well. Do one of them, never both.",
         "How many wells each reaches is not what picks between them, and it does not rank them the way the bench's rule of thumb does. Barcode ligation addresses more than 330,000 wells from one plate of barcodes; index PCR addresses 9,216. Most runs sit well below either.",
         "Barcode ligation carries a fixed cost and a fixed delay, paid once whatever the library's size: $695 of sequencing, and five days. Because they are paid once, the whole route costs less for each design the more designs there are, falling from $19.52 a design over 100 designs to $3.38 over 2,000. Nobody has published the same table for index PCR, so no price for it, and no price per well for either route, is stated anywhere here.",
-        "Index PCR runs one thermocycled reaction in every well, so thousands of wells need many thermocyclers. The barcode ligation route's own authors hold their ligation at 37 °C, so a whole 1536-well plate marks in a single incubator. The ligation in this plan is cycled like any Golden Gate, so that advantage belongs to their route and not to this one. Theirs is the only direct comparison of the two in print, and they wrote it about the route they replaced; no independent measurement of one against the other was found.",
+        "Index PCR runs one thermocycled reaction in every well. Qian holds the whole barcoding plate at 37 °C, then amplifies each pooled plate in three reactions.",
         "Doing neither is also a choice. Every well is then enriched for the design it was built from, and nothing firmer than that can be said: the one published purity figure, 89.3% of 929 wells at 90% clonal purity or better, was measured on short arrayed fragments under 314 bases rather than on cargo from an oligo pool, and the same work found that polyclonality grows with length. Nothing measured says the material is even. To know what a well holds, read it back."
       ]
     }
@@ -2418,8 +2418,8 @@
       "bill": null
     },
     {
-      "title": "Cargo creation",
-      "key": "86b98bec75c720bb",
+      "title": "Fragment assembly",
+      "key": "cb6206cdb4531987",
       "summary": "Pull every block out of the ordered pool and close each one's cargo into the DMX entry vector, one archived well a design.",
       "overview": {},
       "highlights": [],
@@ -2463,9 +2463,16 @@
       "produces": [
         {
           "name": "cargo archive plate",
-          "what": "one well a design, polyclonal, sealed and frozen",
+          "what": "one well per design with pooled independent transformants, sealed and frozen",
           "spec": [],
           "storage": "-80 °C glycerol stock",
+          "rules": []
+        },
+        {
+          "name": "original selective plates",
+          "what": "isolated colonies from each design's transformation, labeled by design",
+          "spec": [],
+          "storage": "",
           "rules": []
         }
       ],
@@ -2509,6 +2516,45 @@
           "citation": null
         },
         {
+          "name": "Q5 dNTP mix",
+          "supplier": "NEB",
+          "catalog": "N0447",
+          "storage": "-20 °C",
+          "amount": "1 µL a reaction, 10 mM each",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "M0491",
+            "locator": "reaction setup"
+          }
+        },
+        {
+          "name": "DNA Clean & Concentrator-5",
+          "supplier": "Zymo Research",
+          "catalog": "D4003",
+          "storage": "",
+          "amount": "one column per assembly, plus one per PCR2 well if using a pool",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": null
+        },
+        {
+          "name": "Zymoclean Gel DNA Recovery Kit",
+          "supplier": "Zymo Research",
+          "catalog": "D4007",
+          "storage": "",
+          "amount": "one column per entry vector digest",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": null
+        },
+        {
           "name": "E. cloni EXPRESS BL21(DE3) electrocompetent cells",
           "supplier": "Lucigen",
           "catalog": "",
@@ -2521,6 +2567,36 @@
           "citation": {
             "source": "Qian-DMX",
             "locator": "Cloning into DMX vector"
+          }
+        },
+        {
+          "name": "T4 DNA Ligase Buffer",
+          "supplier": "",
+          "catalog": "",
+          "storage": "",
+          "amount": "10×",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "DMX notebook",
+            "locator": "GGA master mix"
+          }
+        },
+        {
+          "name": "Zymoclean Gel DNA Recovery Kit",
+          "supplier": "Zymo Research",
+          "catalog": "D4007/D4008",
+          "storage": "",
+          "amount": "",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "Qian SI",
+            "locator": "Day 4.1"
           }
         },
         {
@@ -2575,18 +2651,6 @@
           "citation": null
         },
         {
-          "name": "SPRI paramagnetic beads",
-          "supplier": "",
-          "catalog": "",
-          "storage": "",
-          "amount": "2 volumes after a digest, 1 after a ligation",
-          "note": "the two ratios differ; both elute in water",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
           "name": "Recovery medium",
           "supplier": "",
           "catalog": "",
@@ -2627,7 +2691,8 @@
       "equipment": [
         "Thermocycler taking a 96-well plate",
         "Gel tank and a transilluminator",
-        "Electroporator and cuvettes"
+        "Electroporator and cuvettes",
+        "Microcentrifuge and fluorometer (Qubit)"
       ],
       "vessels": [],
       "plates": [
@@ -2635,7 +2700,90 @@
           "name": "PCR2 plate",
           "wells": 96,
           "catalog": "",
-          "holds": "one block a well, in the order its batch allotted the inner primers",
+          "holds": "one design per well, from PCR1 batch 1",
+          "seating": {},
+          "labels": {
+            "A1": "N_JUN | forward OP107 | reverse OP1 | 3 fragments",
+            "A2": "N_JUNB | forward OP107 | reverse OP2 | 4 fragments",
+            "A3": "N_JUND | forward OP107 | reverse OP3 | 4 fragments",
+            "A4": "N_ATF2 | forward OP107 | reverse OP4 | 5 fragments",
+            "A5": "N_ATF3 | forward OP107 | reverse OP5 | 2 fragments",
+            "A6": "N_ATF4 | forward OP107 | reverse OP6 | 4 fragments",
+            "A7": "N_ATF5 | forward OP107 | reverse OP11 | 3 fragments",
+            "A8": "N_ATF6 | forward OP107 | reverse OP12 | 4 fragments",
+            "A9": "N_ATF6B | forward OP107 | reverse OP13 | 4 fragments",
+            "A10": "N_ATF7 | forward OP107 | reverse OP14 | 4 fragments",
+            "A11": "N_BATF | forward OP107 | reverse OP15 | 1 fragment",
+            "A12": "N_BATF2 | forward OP107 | reverse OP16 | 1 fragment",
+            "B1": "N_BATF3 | forward OP107 | reverse OP17 | 1 fragment",
+            "B2": "N_JDP2 | forward OP107 | reverse OP18 | 1 fragment",
+            "B3": "N_MAF | forward OP107 | reverse OP20 | 4 fragments",
+            "B4": "N_MAFA | forward OP107 | reverse OP21 | 3 fragments",
+            "B5": "N_MAFB | forward OP107 | reverse OP22 | 3 fragments",
+            "B6": "N_MAFF | forward OP107 | reverse OP23 | 1 fragment",
+            "B7": "N_MAFG | forward OP107 | reverse OP24 | 1 fragment",
+            "B8": "N_MAFK | forward OP107 | reverse OP25 | 1 fragment",
+            "B9": "N_FOS | forward OP107 | reverse OP26 | 2 fragments",
+            "B10": "N_FOSB | forward OP107 | reverse OP27 | 2 fragments",
+            "B11": "N_FOSL1 | forward OP107 | reverse OP28 | 2 fragments",
+            "B12": "N_FOSL2 | forward OP107 | reverse OP29 | 2 fragments",
+            "C1": "DBD_JUN | forward OP107 | reverse OP30 | 1 fragment",
+            "C2": "DBD_JUNB | forward OP107 | reverse OP31 | 1 fragment",
+            "C3": "DBD_JUND | forward OP107 | reverse OP32 | 1 fragment",
+            "C4": "DBD_ATF2 | forward OP107 | reverse OP33 | 1 fragment",
+            "C5": "DBD_ATF3 | forward OP107 | reverse OP34 | 1 fragment",
+            "C6": "DBD_ATF4 | forward OP107 | reverse OP35 | 1 fragment",
+            "C7": "DBD_ATF5 | forward OP107 | reverse OP36 | 1 fragment",
+            "C8": "DBD_ATF6 | forward OP107 | reverse OP37 | 1 fragment",
+            "C9": "DBD_ATF6B | forward OP107 | reverse OP38 | 1 fragment",
+            "C10": "DBD_ATF7 | forward OP107 | reverse OP39 | 1 fragment",
+            "C11": "DBD_BATF | forward OP107 | reverse OP40 | 1 fragment",
+            "C12": "DBD_BATF2 | forward OP107 | reverse OP41 | 1 fragment",
+            "D1": "DBD_BATF3 | forward OP107 | reverse OP42 | 1 fragment",
+            "D2": "DBD_JDP2 | forward OP107 | reverse OP43 | 1 fragment",
+            "D3": "DBD_MAF | forward OP107 | reverse OP44 | 2 fragments",
+            "D4": "DBD_MAFA | forward OP107 | reverse OP45 | 2 fragments",
+            "D5": "DBD_MAFB | forward OP107 | reverse OP46 | 2 fragments",
+            "D6": "DBD_MAFF | forward OP107 | reverse OP47 | 2 fragments",
+            "D7": "DBD_MAFG | forward OP107 | reverse OP48 | 2 fragments",
+            "D8": "DBD_MAFK | forward OP107 | reverse OP49 | 2 fragments",
+            "D9": "DBD_FOS | forward OP107 | reverse OP50 | 1 fragment",
+            "D10": "DBD_FOSB | forward OP107 | reverse OP51 | 1 fragment",
+            "D11": "DBD_FOSL1 | forward OP107 | reverse OP52 | 1 fragment",
+            "D12": "DBD_FOSL2 | forward OP107 | reverse OP53 | 1 fragment",
+            "E1": "C_JUN | forward OP107 | reverse OP54 | 1 fragment",
+            "E2": "C_JUNB | forward OP107 | reverse OP55 | 1 fragment",
+            "E3": "C_JUND | forward OP107 | reverse OP56 | 1 fragment",
+            "E4": "C_ATF2 | forward OP107 | reverse OP57 | 2 fragments",
+            "E5": "C_ATF3 | forward OP107 | reverse OP58 | 1 fragment",
+            "E6": "C_ATF4 | forward OP107 | reverse OP59 | 1 fragment",
+            "E7": "C_ATF5 | forward OP107 | reverse OP60 | 1 fragment",
+            "E8": "C_ATF6 | forward OP107 | reverse OP61 | 4 fragments",
+            "E9": "C_ATF6B | forward OP107 | reverse OP62 | 4 fragments",
+            "E10": "C_ATF7 | forward OP107 | reverse OP63 | 2 fragments",
+            "E11": "C_BATF | forward OP107 | reverse OP64 | 1 fragment",
+            "E12": "C_BATF2 | forward OP107 | reverse OP65 | 3 fragments",
+            "F1": "C_BATF3 | forward OP107 | reverse OP67 | 1 fragment",
+            "F2": "C_JDP2 | forward OP107 | reverse OP68 | 1 fragment",
+            "F3": "C_MAF | forward OP107 | reverse OP69 | 1 fragment",
+            "F4": "C_MAFA | forward OP107 | reverse OP70 | 1 fragment",
+            "F5": "C_MAFB | forward OP107 | reverse OP71 | 1 fragment",
+            "F6": "C_MAFF | forward OP107 | reverse OP73 | 1 fragment",
+            "F7": "C_MAFG | forward OP107 | reverse OP74 | 1 fragment",
+            "F8": "C_MAFK | forward OP107 | reverse OP75 | 1 fragment",
+            "F9": "C_FOS | forward OP107 | reverse OP77 | 3 fragments",
+            "F10": "C_FOSB | forward OP107 | reverse OP78 | 2 fragments",
+            "F11": "C_FOSL1 | forward OP107 | reverse OP79 | 2 fragments",
+            "F12": "C_FOSL2 | forward OP107 | reverse OP80 | 2 fragments"
+          },
+          "rules": [],
+          "note": ""
+        },
+        {
+          "name": "cargo archive plate",
+          "wells": 96,
+          "catalog": "",
+          "holds": "one pooled stock of independent candidates per design",
           "seating": {},
           "labels": {
             "A1": "N_JUN",
@@ -2712,7 +2860,7 @@
             "F12": "C_FOSL2"
           },
           "rules": [],
-          "note": "1 plate, one a batch; batch 1 holds 72"
+          "note": ""
         }
       ],
       "steps": [
@@ -2750,7 +2898,7 @@
                   "calculator": null
                 },
                 {
-                  "name": "dNTP mix",
+                  "name": "Q5 dNTP mix",
                   "volume_ul": 1.0,
                   "stock": "10 mM each",
                   "final": "200 µM each",
@@ -2974,8 +3122,9 @@
           "key": "pcr2",
           "section": "Amplify the pool",
           "instructions": [
-            "Set up one reaction a block, 72 in all, in PCR2 plate.",
-            "Give each its batch's PCR1 product as template, that batch's forward primer, and the block's own inner primer.",
+            "Set up 72 reactions, one per design, using the PCR2 plate maps.",
+            "Add the named forward and reverse primers separately to each well.",
+            "Add its plate's PCR1 batch as the template.",
             "Run the program below. Nobody published a cycle count for this reaction, so run it on a real-time instrument with an intercalating dye and stop before the curve plateaus."
           ],
           "cautions": [],
@@ -2996,7 +3145,7 @@
                   "calculator": null
                 },
                 {
-                  "name": "dNTP mix",
+                  "name": "Q5 dNTP mix",
                   "volume_ul": 1.0,
                   "stock": "10 mM each",
                   "final": "200 µM each",
@@ -3009,7 +3158,7 @@
                   "volume_ul": 2.5,
                   "stock": "10 µM",
                   "final": "500 nM",
-                  "master_mix": true,
+                  "master_mix": false,
                   "citation": null,
                   "calculator": null
                 },
@@ -3018,7 +3167,7 @@
                   "volume_ul": 2.5,
                   "stock": "10 µM",
                   "final": "500 nM",
-                  "master_mix": true,
+                  "master_mix": false,
                   "citation": null,
                   "calculator": null
                 },
@@ -3217,16 +3366,37 @@
           "key": "assemble-cargo",
           "section": "Close each cargo into its vector",
           "instructions": [
-            "Open DMX-entry (entry-vector.dna) with BsmBI, the digest that admits a cargo, and clean it up.",
-            "Set up one assembly a well, holding that block's own PCR2 pieces, the opened entry vector, and nothing from another well.",
+            "Open DMX-entry (entry-vector.dna) with BsmBI in CutSmart buffer using the enzyme manual.",
+            "Gel-isolate the 5,359 bp backbone and recover it with Zymoclean Gel DNA Recovery Kit.",
+            "Clean each PCR2 mixture separately with DNA Clean & Concentrator-5.",
+            "Measure the cleaned backbone and each insert input with a dsDNA fluorometer.",
+            "Set up one assembly per design with its own cleaned PCR2 mixture and the opened entry vector.",
+            "Enter both measured concentrations in the matching table and add water to 20 µL.",
+            "Run the Golden Gate program below.",
+            "Clean each assembly with DNA Clean & Concentrator-5 and elute it in 10 µL water.",
+            "Measure the cleaned DNA with a dsDNA fluorometer.",
+            "Calculate the volume for 90 ng of cleaned DNA per 50 µL of cells.",
+            "Keep within the cell manual's sample volume limit, and record the mass transferred.",
             "Electroporate into E. cloni EXPRESS BL21(DE3) electrocompetent cells following the manufacturer's instructions.",
-            "Plate on 50 µg/mL kanamycin.",
-            "Pick one colony per block."
+            "Recover each transformation in 1 mL recovery medium at 37 °C and 250 rpm for 1 hour.",
+            "Spread each design in a labeled area on 50 µg/mL kanamycin to yield isolated colonies.",
+            "Grow the plates overnight at 37 °C.",
+            "Pool a small sample from each of at least 4 separate colonies in the matching cargo archive well.",
+            "Freeze the pooled stocks at -80 °C in glycerol and keep the design and well labels.",
+            "Keep the original labeled selective plates for DMX validation."
           ],
           "cautions": [],
           "notes": [
             "BsmBI cuts each oligo back to its fragment, so the primer sites, the recognition sites and the padding all stay outside the cargo.",
-            "The table is sized at the most pieces any block takes, so one master mix covers the plate; a well with fewer pieces fills fewer of its DNA rows.",
+            "Each PCR2 well contains one mixture of equally long amplicons. Its table gives the target total for the fragment count on the PCR2 plate map.",
+            "The DNA measurement gives total mass. It cannot determine the share from each fragment in the mixture.",
+            {
+              "text": "The cleanup and recovery follow Qian's library workflow. Their pulse used 90 ng in 50 µL of cells. For these separate designs, keep the DNA volume and mass within the cell manual's limits.",
+              "citation": {
+                "source": "Qian assembly SI",
+                "locator": "Day 1.2"
+              }
+            },
             "Every part enters on the same 4 bases, AGGA, so one entry vector takes every block whatever position it fills.",
             {
               "text": "For an entry vector carrying ccdB, BsmBI removes the cassette. Counter-selection requires cells that express ccdB from an intact vector and are susceptible to CcdB.",
@@ -3249,10 +3419,16 @@
                     "source": "NEBioCalculator",
                     "locator": "dsDNA molecular weight"
                   },
-                  "calculator": null
+                  "calculator": {
+                    "nanograms": 165.04,
+                    "made_up_by": "Nuclease-free water",
+                    "too_dilute": "Too dilute to fit in the reaction",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
                 },
                 {
-                  "name": "PCR2 piece 1",
+                  "name": "PCR2 mixture, 1 fragment",
                   "volume_ul": 1.0,
                   "stock": "",
                   "final": "0.05 pmol (10.16 ng)",
@@ -3261,55 +3437,13 @@
                     "source": "NEBioCalculator",
                     "locator": "dsDNA molecular weight"
                   },
-                  "calculator": null
-                },
-                {
-                  "name": "PCR2 piece 2",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.05 pmol (10.16 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "PCR2 piece 3",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.05 pmol (10.16 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "PCR2 piece 4",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.05 pmol (10.16 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "PCR2 piece 5",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.05 pmol (10.16 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
+                  "calculator": {
+                    "nanograms": 10.16,
+                    "made_up_by": "Nuclease-free water",
+                    "too_dilute": "Too dilute to fit in the reaction",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
                 },
                 {
                   "name": "T4 DNA Ligase Buffer",
@@ -3337,16 +3471,320 @@
                 },
                 {
                   "name": "Nuclease-free water",
-                  "volume_ul": 11.0,
+                  "volume_ul": 15.0,
                   "stock": "",
                   "final": "to 20 µL",
-                  "master_mix": true,
+                  "master_mix": false,
                   "citation": null,
                   "calculator": null
                 }
               ],
-              "title": "Golden Gate assembly, NEBridge kit E1602",
-              "reactions": 72,
+              "title": "Golden Gate assembly, NEBridge kit E1602: PCR2 mixture, 1 fragment",
+              "reactions": 40,
+              "overage": 0.1
+            },
+            {
+              "components": [
+                {
+                  "name": "DMX-entry, opened",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "0.05 pmol (165.04 ng)",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "NEBioCalculator",
+                    "locator": "dsDNA molecular weight"
+                  },
+                  "calculator": {
+                    "nanograms": 165.04,
+                    "made_up_by": "Nuclease-free water",
+                    "too_dilute": "Too dilute to fit in the reaction",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "PCR2 mixture, 2 fragments",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "0.1 pmol (20.33 ng)",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "NEBioCalculator",
+                    "locator": "dsDNA molecular weight"
+                  },
+                  "calculator": {
+                    "nanograms": 20.33,
+                    "made_up_by": "Nuclease-free water",
+                    "too_dilute": "Too dilute to fit in the reaction",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "T4 DNA Ligase Buffer",
+                  "volume_ul": 2.0,
+                  "stock": "10X",
+                  "final": "1X",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "E1602",
+                    "locator": "assembly protocol"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "NEBridge Golden Gate Enzyme Mix",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "E1602",
+                    "locator": "assembly protocol"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "Nuclease-free water",
+                  "volume_ul": 15.0,
+                  "stock": "",
+                  "final": "to 20 µL",
+                  "master_mix": false,
+                  "citation": null,
+                  "calculator": null
+                }
+              ],
+              "title": "Golden Gate assembly, NEBridge kit E1602: PCR2 mixture, 2 fragments",
+              "reactions": 16,
+              "overage": 0.1
+            },
+            {
+              "components": [
+                {
+                  "name": "DMX-entry, opened",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "0.05 pmol (165.04 ng)",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "NEBioCalculator",
+                    "locator": "dsDNA molecular weight"
+                  },
+                  "calculator": {
+                    "nanograms": 165.04,
+                    "made_up_by": "Nuclease-free water",
+                    "too_dilute": "Too dilute to fit in the reaction",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "PCR2 mixture, 3 fragments",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "0.15 pmol (30.49 ng)",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "NEBioCalculator",
+                    "locator": "dsDNA molecular weight"
+                  },
+                  "calculator": {
+                    "nanograms": 30.49,
+                    "made_up_by": "Nuclease-free water",
+                    "too_dilute": "Too dilute to fit in the reaction",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "T4 DNA Ligase Buffer",
+                  "volume_ul": 2.0,
+                  "stock": "10X",
+                  "final": "1X",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "E1602",
+                    "locator": "assembly protocol"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "NEBridge Golden Gate Enzyme Mix",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "E1602",
+                    "locator": "assembly protocol"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "Nuclease-free water",
+                  "volume_ul": 15.0,
+                  "stock": "",
+                  "final": "to 20 µL",
+                  "master_mix": false,
+                  "citation": null,
+                  "calculator": null
+                }
+              ],
+              "title": "Golden Gate assembly, NEBridge kit E1602: PCR2 mixture, 3 fragments",
+              "reactions": 6,
+              "overage": 0.1
+            },
+            {
+              "components": [
+                {
+                  "name": "DMX-entry, opened",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "0.05 pmol (165.04 ng)",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "NEBioCalculator",
+                    "locator": "dsDNA molecular weight"
+                  },
+                  "calculator": {
+                    "nanograms": 165.04,
+                    "made_up_by": "Nuclease-free water",
+                    "too_dilute": "Too dilute to fit in the reaction",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "PCR2 mixture, 4 fragments",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "0.2 pmol (40.66 ng)",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "NEBioCalculator",
+                    "locator": "dsDNA molecular weight"
+                  },
+                  "calculator": {
+                    "nanograms": 40.66,
+                    "made_up_by": "Nuclease-free water",
+                    "too_dilute": "Too dilute to fit in the reaction",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "T4 DNA Ligase Buffer",
+                  "volume_ul": 2.0,
+                  "stock": "10X",
+                  "final": "1X",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "E1602",
+                    "locator": "assembly protocol"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "NEBridge Golden Gate Enzyme Mix",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "E1602",
+                    "locator": "assembly protocol"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "Nuclease-free water",
+                  "volume_ul": 15.0,
+                  "stock": "",
+                  "final": "to 20 µL",
+                  "master_mix": false,
+                  "citation": null,
+                  "calculator": null
+                }
+              ],
+              "title": "Golden Gate assembly, NEBridge kit E1602: PCR2 mixture, 4 fragments",
+              "reactions": 9,
+              "overage": 0.1
+            },
+            {
+              "components": [
+                {
+                  "name": "DMX-entry, opened",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "0.05 pmol (165.04 ng)",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "NEBioCalculator",
+                    "locator": "dsDNA molecular weight"
+                  },
+                  "calculator": {
+                    "nanograms": 165.04,
+                    "made_up_by": "Nuclease-free water",
+                    "too_dilute": "Too dilute to fit in the reaction",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "PCR2 mixture, 5 fragments",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "0.25 pmol (50.82 ng)",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "NEBioCalculator",
+                    "locator": "dsDNA molecular weight"
+                  },
+                  "calculator": {
+                    "nanograms": 50.82,
+                    "made_up_by": "Nuclease-free water",
+                    "too_dilute": "Too dilute to fit in the reaction",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "T4 DNA Ligase Buffer",
+                  "volume_ul": 2.0,
+                  "stock": "10X",
+                  "final": "1X",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "E1602",
+                    "locator": "assembly protocol"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "NEBridge Golden Gate Enzyme Mix",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "E1602",
+                    "locator": "assembly protocol"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "Nuclease-free water",
+                  "volume_ul": 15.0,
+                  "stock": "",
+                  "final": "to 20 µL",
+                  "master_mix": false,
+                  "citation": null,
+                  "calculator": null
+                }
+              ],
+              "title": "Golden Gate assembly, NEBridge kit E1602: PCR2 mixture, 5 fragments",
+              "reactions": 1,
               "overage": 0.1
             }
           ],
@@ -3453,6 +3891,14 @@
           "date": "",
           "note": "docs/research/figure-sources.md"
         },
+        "M0491": {
+          "document": "New England Biolabs #M0491 Q5 High-Fidelity DNA Polymerase protocol page",
+          "edition": "capture 2024-08-04",
+          "url": "",
+          "read_as": "Wayback Machine",
+          "date": "2026-09-12",
+          "note": ""
+        },
         "DOC-4060": {
           "document": "Twist Bioscience, Twist Oligo Pools Amplification Protocol",
           "edition": "DOC-4060 REV 1.0",
@@ -3465,6 +3911,14 @@
           "document": "Qian et al. 2026, Accelerating protein design by scaling experimental characterization",
           "edition": "",
           "url": "https://doi.org/10.1038/s41467-026-76740-9",
+          "read_as": "",
+          "date": "",
+          "note": ""
+        },
+        "Qian assembly SI": {
+          "document": "Qian et al., supplementary methods for DMX",
+          "edition": "",
+          "url": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41467-026-76740-9/MediaObjects/41467_2026_76740_MOESM1_ESM.pdf",
           "read_as": "",
           "date": "",
           "note": ""
@@ -3485,12 +3939,28 @@
           "date": "2026-10-07",
           "note": ""
         },
+        "Qian SI": {
+          "document": "Qian et al. 2026, Supplementary Information",
+          "edition": "Nat. Commun. 10.1038/s41467-026-76740-9",
+          "url": "https://doi.org/10.1038/s41467-026-76740-9",
+          "read_as": "held under reference_docs/",
+          "date": "2026-10-06",
+          "note": ""
+        },
         "LevSeq": {
           "document": "Long, Y. et al. 2025, LevSeq, Supporting Information",
           "edition": "",
           "url": "https://doi.org/10.1021/acssynbio.4c00625",
           "read_as": "held under reference_docs/",
           "date": "2026-10-06",
+          "note": ""
+        },
+        "DMX notebook": {
+          "document": "Baker lab, SAPP_DMX wetlab notebook",
+          "edition": "",
+          "url": "https://github.com/bwicky/SAPP_DMX/blob/main/DMX/DMX_notebook.ipynb",
+          "read_as": "",
+          "date": "",
           "note": ""
         },
         "NEBioCalculator": {
@@ -3514,20 +3984,22 @@
       "bill": null
     },
     {
-      "title": "Cargo validation: barcode ligation",
-      "key": "ca1524337a289703",
-      "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
+      "title": "DMX validation: barcode ligation",
+      "key": "e9e3a840265bd649",
+      "summary": "Pick colonies from the original selective plates, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
-      "highlights": [],
+      "highlights": [
+        "Expected barcoded PCR products span 391 to 1,407 bp. Set Nanopore read length filters for that range."
+      ],
       "background": [],
       "checks": [],
-      "choice": "read every well back",
+      "choice": "run DMX validation",
       "consumes": [
         {
-          "name": "cargo archive plate",
-          "what": "one well a design, polyclonal, sealed and frozen",
+          "name": "original selective plates",
+          "what": "isolated colonies from each design's transformation, labeled by design",
           "spec": [],
-          "storage": "-80 °C glycerol stock",
+          "storage": "",
           "rules": []
         },
         {
@@ -3628,12 +4100,72 @@
           "citation": null
         },
         {
-          "name": "Barcoding master mix",
+          "name": "Breathe-Easier sealing membrane",
           "supplier": "",
           "catalog": "",
-          "storage": "-20 °C",
-          "amount": "0.5 µL a well",
-          "note": "a well is 3.5 µL: 2 µL lysate, 0.5 µL barcodes, 0.5 µL water and 0.5 µL master mix",
+          "storage": "",
+          "amount": "",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "Qian SI",
+            "locator": "Day 3"
+          }
+        },
+        {
+          "name": "T4 DNA Ligase Buffer",
+          "supplier": "",
+          "catalog": "",
+          "storage": "",
+          "amount": "10×",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "DMX notebook",
+            "locator": "GGA master mix"
+          }
+        },
+        {
+          "name": "BsaI-HFv2",
+          "supplier": "NEB",
+          "catalog": "R3733",
+          "storage": "",
+          "amount": "",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "NEB BsaI",
+            "locator": ""
+          }
+        },
+        {
+          "name": "Salt-T4 DNA Ligase",
+          "supplier": "NEB",
+          "catalog": "M0467",
+          "storage": "",
+          "amount": "",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "NEB Salt-T4",
+            "locator": ""
+          }
+        },
+        {
+          "name": "Zyppy Plasmid Miniprep Kit",
+          "supplier": "Zymo Research",
+          "catalog": "D4036",
+          "storage": "",
+          "amount": "",
+          "note": "",
           "contains": [],
           "rules": [],
           "cautions": [],
@@ -3641,10 +4173,143 @@
             "source": "Qian SI",
             "locator": "Day 4.1"
           }
+        },
+        {
+          "name": "KAPA HiFi HotStart ReadyMix",
+          "supplier": "",
+          "catalog": "",
+          "storage": "",
+          "amount": "",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "Qian SI",
+            "locator": "Day 4.1"
+          }
+        },
+        {
+          "name": "Qubit dsDNA HS",
+          "supplier": "",
+          "catalog": "Q32851",
+          "storage": "",
+          "amount": "",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "Qian SI",
+            "locator": "Day 4.1"
+          }
+        },
+        {
+          "name": "Ligation Sequencing Kit V14",
+          "supplier": "Oxford Nanopore Technologies",
+          "catalog": "SQK-LSK114",
+          "storage": "",
+          "amount": "",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "Qian SI",
+            "locator": "Day 4.2"
+          }
+        },
+        {
+          "name": "Barcoding master mix",
+          "supplier": "",
+          "catalog": "",
+          "storage": "-20 °C",
+          "amount": "0.51 µL a well",
+          "note": "combine the buffer and both enzymes according to the reaction table",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "Qian SI",
+            "locator": "Day 4.1"
+          }
+        },
+        {
+          "name": "BsaI-HFv2",
+          "supplier": "New England Biolabs",
+          "catalog": "R3733",
+          "storage": "-20 °C",
+          "amount": "2.5 µL per digest",
+          "note": "releases a part from its donor",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": null
         }
       ],
-      "oligos": [],
-      "order_sheet": "",
+      "oligos": [
+        {
+          "name": "DMX 2_fw",
+          "sequence": "CTGGTTGGGATCAGTCGCTTAGTGC",
+          "purpose": "Read-back PCR pair 1, forward",
+          "tm_c": null,
+          "stock": "10 µM",
+          "note": "",
+          "status": null,
+          "checks": []
+        },
+        {
+          "name": "DMX 1_rv",
+          "sequence": "TCATGCCGCGACGCATACTTTAGAC",
+          "purpose": "Read-back PCR pair 1, reverse",
+          "tm_c": null,
+          "stock": "10 µM",
+          "note": "",
+          "status": null,
+          "checks": []
+        },
+        {
+          "name": "DMX 4_fw",
+          "sequence": "CGACACCGAACGTGCGACAAAACTA",
+          "purpose": "Read-back PCR pair 2, forward",
+          "tm_c": null,
+          "stock": "10 µM",
+          "note": "",
+          "status": null,
+          "checks": []
+        },
+        {
+          "name": "DMX 3_rv",
+          "sequence": "CTGGGTACTGTCCCAAGGACCACTC",
+          "purpose": "Read-back PCR pair 2, reverse",
+          "tm_c": null,
+          "stock": "10 µM",
+          "note": "",
+          "status": null,
+          "checks": []
+        },
+        {
+          "name": "DMX 6_fw",
+          "sequence": "TTTATTCAGGGCACTACCCGGAGCT",
+          "purpose": "Read-back PCR pair 3, forward",
+          "tm_c": null,
+          "stock": "10 µM",
+          "note": "",
+          "status": null,
+          "checks": []
+        },
+        {
+          "name": "DMX 5_rv",
+          "sequence": "CTCTGCGACCTAGCCGGTTTATCCA",
+          "purpose": "Read-back PCR pair 3, reverse",
+          "tm_c": null,
+          "stock": "10 µM",
+          "note": "",
+          "status": null,
+          "checks": []
+        }
+      ],
+      "order_sheet": "../dmx-readback-primers.tsv",
       "files": [
         "../parts.tsv",
         "../barcodes.tsv",
@@ -3654,14 +4319,17 @@
         "../library-read-primers.tsv",
         "../destination.dna",
         "../entry-vector.dna",
-        "../working-vector-ccdb.dna"
+        "../working-vector-ccdb.dna",
+        "../dmx-barcode-assignments.tsv",
+        "../dmx-readback-primers.tsv"
       ],
       "equipment": [
         "QPix XE Microbial Colony Picker",
         "ECHO 525 acoustic liquid handler",
         "Vacuum sealer taking a plate",
         "Water bath at 98 °C",
-        "Thermocycler taking a 1536-well plate",
+        "60 °C incubator",
+        "Thermocycler for pooled read-back PCR",
         "Incubator at 37 °C",
         "A sequencer, and a demultiplexer that can check an address"
       ],
@@ -3970,7 +4638,7 @@
           "name": "lysate 1",
           "wells": 1536,
           "catalog": "Greiner #782270",
-          "holds": "3.5 µL: 2 µL lysate, barcodes, water and mastermix",
+          "holds": "3.51 µL: 2 µL lysate, barcodes, water and mastermix",
           "seating": {},
           "labels": {},
           "rules": [],
@@ -3979,18 +4647,15 @@
       ],
       "steps": [
         {
-          "title": "Array 72 designs and grow",
+          "title": "Set out the original selective plates",
           "key": "array-designs",
           "section": "Array and pick",
           "instructions": [
-            "Spot each design from its archive plate as its own spot on a 25 cm BioAssay plate.",
-            "Grow overnight at 37 °C on 50 µg/mL kanamycin."
+            "Set out the original selective plates for the designs chosen for DMX validation.",
+            "Match the design labels before picking."
           ],
           "cautions": [],
-          "notes": [
-            "This run reads back every design, which a floor of zero does: 72 designs. The rest stay polyclonal and are never read one design at a time.",
-            "The archive is untouched: this reads a copy of it."
-          ],
+          "notes": [],
           "tables": [],
           "programs": [],
           "timers": [],
@@ -4000,16 +4665,10 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "One spot a design, at about 2,500 colonies a plate, which is the density picking wants."
+            "Separate colonies from each design's original transformation."
           ],
           "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "A spot grows nothing",
-              "solution": "That design has no clone to read. Re-transform it from the archive before anyone re-synthesises it.",
-              "citation": null
-            }
-          ],
+          "troubleshooting": [],
           "holes": []
         },
         {
@@ -4017,9 +4676,10 @@
           "key": "pick-colonies",
           "section": "Array and pick",
           "instructions": [
+            "Use dmx-barcode-assignments.tsv as the pick list. Pick the colony for each design into its live_plate and live_well.",
             "Pick 4 colonies a design into 60 µL low-salt LB with 50 µg/mL kanamycin, with the QPix XE Microbial Colony Picker.",
             "Fill one quarter of each 384-well plate before starting the next.",
-            "Grow overnight at 37 °C."
+            "Seal the culture plate with a Breathe-Easier membrane and grow overnight at 37 °C with shaking at 1,000 rpm."
           ],
           "cautions": [],
           "notes": [
@@ -7314,74 +7974,109 @@
           "key": "barcode-wells",
           "section": "Mark every well",
           "instructions": [
-            "Add one barcode from each of the 4 kit groups to every well, by the address that well's position gives.",
-            "Make each well up to 3.5 µL with 0.5 µL barcodes, 0.5 µL water and 0.5 µL master mix.",
-            "Seal the plate with fresh foil, spin it down, and run the program below."
+            "Use dmx-barcode-assignments.tsv for both loading and demultiplexing.",
+            "Add 2 ng of each of the 4 listed plasmids to its well. Divide the mass in ng by each measured stock concentration in ng/µL to get µL.",
+            "Subtract the four barcode volumes from 1 µL to get the water volume. Concentrate the stocks if the total exceeds that volume.",
+            "Add 0.51 µL of master mix to each 2 µL lysate well with its barcode and water additions for 3.51 µL total.",
+            "Seal the plate with fresh foil and incubate as shown below."
           ],
           "cautions": [],
           "notes": [
-            "The address is worked out from where the well is, not looked up: three groups name the well and the fourth goes across the whole plate from a reservoir.",
-            "The kit's sequences are not shipped. Read them from the copy you hold.",
             {
-              "text": "Qian holds this reaction at 37 °C for 60 minutes and cycles it nowhere. This page cycles it on purpose, as an ordinary Golden Gate is run.",
+              "text": "The supplement's 0.40 µL buffer plus both enzyme stocks totals 0.56 µL before water. Using the notebook's 0.35 µL buffer totals 0.51 µL. This recipe uses that sum for the mix.",
               "citation": {
                 "source": "Qian SI",
                 "locator": "Day 4.1"
               }
             },
             {
-              "text": "The cycling is the one the ligase master mix publishes for 5 pieces, which is what this well joins: one barcode a group, and the colony's own plasmid closing the circle.",
+              "text": "The combined barcode and water volume follows the Echo notebook.",
               "citation": {
-                "source": "M1100",
-                "locator": "cycling"
+                "source": "DMX notebook",
+                "locator": "Barcode and master mix transfers"
               }
             }
           ],
-          "tables": [],
+          "tables": [
+            {
+              "components": [
+                {
+                  "name": "T4 DNA Ligase Buffer",
+                  "volume_ul": 0.35,
+                  "stock": "10×",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "DMX notebook",
+                    "locator": "GGA master mix"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "BsaI-HFv2",
+                  "volume_ul": 0.06,
+                  "stock": "20 U/µL",
+                  "final": "1.2 U",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "NEB BsaI",
+                    "locator": "Stock concentration"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "Salt-T4 DNA Ligase",
+                  "volume_ul": 0.1,
+                  "stock": "400 U/µL",
+                  "final": "40 U",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "NEB Salt-T4",
+                    "locator": "Stock concentration"
+                  },
+                  "calculator": null
+                }
+              ],
+              "title": "Barcode ligation master mix",
+              "reactions": 288,
+              "overage": 0.1
+            }
+          ],
           "programs": [
             {
               "stages": [
                 {
                   "incubations": [
                     {
-                      "label": "Digest",
-                      "temperature_c": 37.0,
-                      "seconds": 60,
+                      "label": "Ligate",
+                      "temperature_c": 37,
+                      "seconds": 3600,
                       "delta_c": null,
                       "citation": null
                     },
                     {
-                      "label": "Ligate",
-                      "temperature_c": 16.0,
-                      "seconds": 60,
+                      "label": "Heat",
+                      "temperature_c": 60,
+                      "seconds": 300,
                       "delta_c": null,
                       "citation": null
-                    }
-                  ],
-                  "cycles": 30,
-                  "citation": {
-                    "source": "M1100",
-                    "locator": "cycling"
-                  }
-                },
-                {
-                  "incubations": [
+                    },
                     {
-                      "label": "End soak",
-                      "temperature_c": 60.0,
-                      "seconds": 300,
+                      "label": "Hold",
+                      "temperature_c": 4,
+                      "seconds": null,
                       "delta_c": null,
                       "citation": null
                     }
                   ],
                   "cycles": 1,
                   "citation": {
-                    "source": "M1100",
-                    "locator": "cycling"
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
                   }
                 }
               ],
-              "title": "Golden Gate assembly",
+              "title": "Barcode ligation",
               "lid_temperature_c": null
             }
           ],
@@ -7403,19 +8098,322 @@
           "key": "pool-and-sequence",
           "section": "Mark every well",
           "instructions": [
-            "Pool each barcoding plate into its own reservoir.",
-            "Clean up each pool across 2 miniprep columns.",
-            "Amplify each cleaned pool with the barcode kit's own flanking primer pairs, one reaction a pair.",
-            "Sequence the pool."
+            "Invert each barcoding plate over its own reservoir and spin at 200 × g.",
+            "Clean up each pool across 2 Zyppy miniprep columns and elute in 20 µL.",
+            "Amplify each cleaned pool in three separate PCRs using the pairs below.",
+            "Separate each product on a 1% agarose gel and extract each band with Zymoclean. Elute in 9 µL.",
+            "Combine the three purified amplicons and quantify with Qubit dsDNA HS.",
+            "Prepare 200 fmol of pooled amplicons with ONT Ligation Sequencing Kit V14 (SQK-LSK114) following the kit protocol, then load the MinION R10.4.1 flow cell (FLO-MIN114)."
           ],
           "cautions": [],
           "notes": [
-            "A pool saturates one miniprep column, which is why Qian's clean-up runs 2 columns.",
-            "Each pair starts at a different barcode, so every amplicon still carries the design and all four barcodes. Qian runs the pairs separately and pools what they make.",
-            "This read pools 1 plate. One axis of the address is the plate, so the marks tell 24 plates apart on one flow cell."
+            {
+              "text": "Each PCR amplifies a different junction. All three products retain the insert and its four barcodes. DMX0 and DMX7 identify internal sites. Order the six primers on the sheet for these PCRs. Set read length filters from the amplicon sizes.",
+              "citation": {
+                "source": "Qian SI",
+                "locator": "Day 4.1 and 4.2, Table 4"
+              }
+            },
+            "This read pools 1 plate. The plate mark can tell 24 plates apart."
           ],
-          "tables": [],
-          "programs": [],
+          "tables": [
+            {
+              "components": [
+                {
+                  "name": "KAPA HiFi HotStart ReadyMix",
+                  "volume_ul": 12.5,
+                  "stock": "2×",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "DMX 2_fw",
+                  "volume_ul": 1.25,
+                  "stock": "10 µM",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "DMX 1_rv",
+                  "volume_ul": 1.25,
+                  "stock": "10 µM",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "Purified pooled DNA",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": {
+                    "nanograms": 20,
+                    "made_up_by": "Water",
+                    "too_dilute": "Concentrate the purified pool before setting up the PCR.",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "Water",
+                  "volume_ul": 9.0,
+                  "stock": "",
+                  "final": "",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                }
+              ],
+              "title": "DMX 2_fw and DMX 1_rv",
+              "reactions": 1,
+              "overage": 0.1
+            },
+            {
+              "components": [
+                {
+                  "name": "KAPA HiFi HotStart ReadyMix",
+                  "volume_ul": 12.5,
+                  "stock": "2×",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "DMX 4_fw",
+                  "volume_ul": 1.25,
+                  "stock": "10 µM",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "DMX 3_rv",
+                  "volume_ul": 1.25,
+                  "stock": "10 µM",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "Purified pooled DNA",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": {
+                    "nanograms": 20,
+                    "made_up_by": "Water",
+                    "too_dilute": "Concentrate the purified pool before setting up the PCR.",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "Water",
+                  "volume_ul": 9.0,
+                  "stock": "",
+                  "final": "",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                }
+              ],
+              "title": "DMX 4_fw and DMX 3_rv",
+              "reactions": 1,
+              "overage": 0.1
+            },
+            {
+              "components": [
+                {
+                  "name": "KAPA HiFi HotStart ReadyMix",
+                  "volume_ul": 12.5,
+                  "stock": "2×",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "DMX 6_fw",
+                  "volume_ul": 1.25,
+                  "stock": "10 µM",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "DMX 5_rv",
+                  "volume_ul": 1.25,
+                  "stock": "10 µM",
+                  "final": "",
+                  "master_mix": true,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                },
+                {
+                  "name": "Purified pooled DNA",
+                  "volume_ul": 1.0,
+                  "stock": "",
+                  "final": "",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": {
+                    "nanograms": 20,
+                    "made_up_by": "Water",
+                    "too_dilute": "Concentrate the purified pool before setting up the PCR.",
+                    "least_ul": null,
+                    "too_concentrated": ""
+                  }
+                },
+                {
+                  "name": "Water",
+                  "volume_ul": 9.0,
+                  "stock": "",
+                  "final": "",
+                  "master_mix": false,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  },
+                  "calculator": null
+                }
+              ],
+              "title": "DMX 6_fw and DMX 5_rv",
+              "reactions": 1,
+              "overage": 0.1
+            }
+          ],
+          "programs": [
+            {
+              "stages": [
+                {
+                  "incubations": [
+                    {
+                      "label": "Initial denature",
+                      "temperature_c": 95,
+                      "seconds": 180,
+                      "delta_c": null,
+                      "citation": null
+                    }
+                  ],
+                  "cycles": 1,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  }
+                },
+                {
+                  "incubations": [
+                    {
+                      "label": "Denature",
+                      "temperature_c": 98,
+                      "seconds": 20,
+                      "delta_c": null,
+                      "citation": null
+                    },
+                    {
+                      "label": "Anneal",
+                      "temperature_c": 65,
+                      "seconds": 15,
+                      "delta_c": null,
+                      "citation": null
+                    },
+                    {
+                      "label": "Extend",
+                      "temperature_c": 72,
+                      "seconds": 40,
+                      "delta_c": null,
+                      "citation": null
+                    }
+                  ],
+                  "cycles": 10,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  }
+                },
+                {
+                  "incubations": [
+                    {
+                      "label": "Final extension",
+                      "temperature_c": 72,
+                      "seconds": 60,
+                      "delta_c": null,
+                      "citation": null
+                    },
+                    {
+                      "label": "Hold",
+                      "temperature_c": 4,
+                      "seconds": null,
+                      "delta_c": null,
+                      "citation": null
+                    }
+                  ],
+                  "cycles": 1,
+                  "citation": {
+                    "source": "Qian SI",
+                    "locator": "Day 4.1"
+                  }
+                }
+              ],
+              "title": "DMX read-back PCR",
+              "lid_temperature_c": null
+            }
+          ],
           "timers": [],
           "waits": [],
           "hands_on_seconds": null,
@@ -7423,7 +8421,7 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "Reads for 288 wells, every well told from the rest by the marks it carries."
+            "Reads for 288 wells, each identifiable by its four barcodes."
           ],
           "calculator": null,
           "troubleshooting": [],
@@ -7434,13 +8432,13 @@
           "key": "call-wells",
           "section": "Call the wells",
           "instructions": [
-            "Demultiplex the reads by address, checking each address rather than trusting a file.",
+            "Demultiplex with dmx-barcode-assignments.tsv and the sequences of your barcode kit.",
             "Call a consensus a well, then compare it with that well's design base for base.",
-            "Reformat, compacting out the wells that failed."
+            "For downstream work, take the first passing original live well in the assignment sheet for each design."
           ],
           "cautions": [],
           "notes": [
-            "A well read too thinly carries no verdict and is not a failure, so reformatting does not compact it out.",
+            "A shallow well carries no verdict, so wait for another read before selecting it.",
             "More than one consensus is mixed, and mixed fails.",
             "A design with no passing well is picked again from the same archive spot before anyone re-synthesises it."
           ],
@@ -7484,33 +8482,49 @@
           "date": "",
           "note": "docs/research/synthesis-and-assembly.md"
         },
-        "M1100": {
-          "document": "New England Biolabs, Protocol for NEBridge Ligase Master Mix (NEB #M1100)",
-          "edition": "capture 2023-03-31",
-          "url": "https://web.archive.org/web/20230331002719id_/https://www.neb.com/protocols/2021/09/14/protocol-for-nebridge-ligase-master-mix-neb-m1100",
-          "read_as": "Wayback Machine",
+        "DMX notebook": {
+          "document": "Baker lab, SAPP_DMX wetlab notebook",
+          "edition": "",
+          "url": "https://github.com/bwicky/SAPP_DMX/blob/main/DMX/DMX_notebook.ipynb",
+          "read_as": "",
           "date": "",
-          "note": "docs/research/golden-gate-assembly.md"
+          "note": ""
+        },
+        "NEB BsaI": {
+          "document": "New England Biolabs, BsaI-HFv2",
+          "edition": "",
+          "url": "https://www.neb.com/en-us/products/r3733-bsai-hfv2",
+          "read_as": "",
+          "date": "",
+          "note": ""
+        },
+        "NEB Salt-T4": {
+          "document": "New England Biolabs, Salt-T4 DNA Ligase",
+          "edition": "",
+          "url": "https://www.neb.com/en-us/products/m0467-salt-t4-dna-ligase",
+          "read_as": "",
+          "date": "",
+          "note": ""
         }
       },
       "holes": [],
       "bill": null
     },
     {
-      "title": "Cargo validation: index PCR",
-      "key": "64ccffa2869a956f",
-      "summary": "Take the archived designs to clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
+      "title": "DMX validation: index PCR",
+      "key": "b4f9e63b8dbc349b",
+      "summary": "Pick colonies from the original selective plates, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
       "background": [],
       "checks": [],
-      "choice": "read every well back",
+      "choice": "run DMX validation",
       "consumes": [
         {
-          "name": "cargo archive plate",
-          "what": "one well a design, polyclonal, sealed and frozen",
+          "name": "original selective plates",
+          "what": "isolated colonies from each design's transformation, labeled by design",
           "spec": [],
-          "storage": "-80 °C glycerol stock",
+          "storage": "",
           "rules": []
         },
         {
@@ -8308,18 +9322,15 @@
       ],
       "steps": [
         {
-          "title": "Array 72 designs and grow",
+          "title": "Set out the original selective plates",
           "key": "array-designs",
           "section": "Array and pick",
           "instructions": [
-            "Spot each design from its archive plate as its own spot on a 25 cm BioAssay plate.",
-            "Grow overnight at 37 °C on 50 µg/mL kanamycin."
+            "Set out the original selective plates for the designs chosen for DMX validation.",
+            "Match the design labels before picking."
           ],
           "cautions": [],
-          "notes": [
-            "This run reads back every design, which a floor of zero does: 72 designs. The rest stay polyclonal and are never read one design at a time.",
-            "The archive is untouched: this reads a copy of it."
-          ],
+          "notes": [],
           "tables": [],
           "programs": [],
           "timers": [],
@@ -8329,16 +9340,10 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "One spot a design, at about 2,500 colonies a plate, which is the density picking wants."
+            "Separate colonies from each design's original transformation."
           ],
           "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "A spot grows nothing",
-              "solution": "That design has no clone to read. Re-transform it from the archive before anyone re-synthesises it.",
-              "citation": null
-            }
-          ],
+          "troubleshooting": [],
           "holes": []
         },
         {
@@ -11975,8 +12980,8 @@
       "bill": null
     },
     {
-      "title": "Library assembly in rounds",
-      "key": "c2ca0ea15a640b79",
+      "title": "iGGA",
+      "key": "3801e9ec13531941",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -12040,6 +13045,21 @@
         }
       ],
       "materials": [
+        {
+          "name": "BsaI-HFv2",
+          "supplier": "NEB",
+          "catalog": "R3733",
+          "storage": "",
+          "amount": "",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "NEB BsaI",
+            "locator": ""
+          }
+        },
         {
           "name": "N part list",
           "supplier": "",
@@ -14299,6 +15319,14 @@
           "date": "",
           "note": "docs/research/figure-sources.md"
         },
+        "NEB BsaI": {
+          "document": "New England Biolabs, BsaI-HFv2",
+          "edition": "",
+          "url": "https://www.neb.com/en-us/products/r3733-bsai-hfv2",
+          "read_as": "",
+          "date": "",
+          "note": ""
+        },
         "takacsi-nagy-2026": {
           "document": "Takacsi-Nagy, O. et al. (2026) Synthetic transcription factors designed by domain recombination enhance CAR T cell antitumor function. Cell 189, 1-20",
           "edition": "STAR Methods, METHOD DETAILS pp. e4-e5",
@@ -14377,7 +15405,7 @@
     },
     {
       "title": "Final cargo ligation",
-      "key": "19a54bb4d386aa9f",
+      "key": "0583c4efa7547560",
       "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
       "overview": {},
       "highlights": [],
@@ -14410,6 +15438,21 @@
         }
       ],
       "materials": [
+        {
+          "name": "BsaI-HFv2",
+          "supplier": "NEB",
+          "catalog": "R3733",
+          "storage": "",
+          "amount": "",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "NEB BsaI",
+            "locator": ""
+          }
+        },
         {
           "name": "pLVX-TetOne-dom vector",
           "supplier": "",
@@ -15090,13 +16133,13 @@
           "date": "",
           "note": "docs/research/figure-sources.md"
         },
-        "M1100": {
-          "document": "New England Biolabs, Protocol for NEBridge Ligase Master Mix (NEB #M1100)",
-          "edition": "capture 2023-03-31",
-          "url": "https://web.archive.org/web/20230331002719id_/https://www.neb.com/protocols/2021/09/14/protocol-for-nebridge-ligase-master-mix-neb-m1100",
-          "read_as": "Wayback Machine",
+        "NEB BsaI": {
+          "document": "New England Biolabs, BsaI-HFv2",
+          "edition": "",
+          "url": "https://www.neb.com/en-us/products/r3733-bsai-hfv2",
+          "read_as": "",
           "date": "",
-          "note": "docs/research/golden-gate-assembly.md"
+          "note": ""
         },
         "takacsi-nagy-2026": {
           "document": "Takacsi-Nagy, O. et al. (2026) Synthetic transcription factors designed by domain recombination enhance CAR T cell antitumor function. Cell 189, 1-20",
@@ -15121,6 +16164,14 @@
           "read_as": "Wayback Machine",
           "date": "",
           "note": "docs/research/primer-design-and-pcr.md"
+        },
+        "M1100": {
+          "document": "New England Biolabs, Protocol for NEBridge Ligase Master Mix (NEB #M1100)",
+          "edition": "capture 2023-03-31",
+          "url": "https://web.archive.org/web/20230331002719id_/https://www.neb.com/protocols/2021/09/14/protocol-for-nebridge-ligase-master-mix-neb-m1100",
+          "read_as": "Wayback Machine",
+          "date": "",
+          "note": "docs/research/golden-gate-assembly.md"
         }
       },
       "holes": [],
@@ -15461,6 +16512,54 @@
         }
       },
       {
+        "item": "Q5 dNTP mix",
+        "quantity": null,
+        "unit": "1 µL a reaction, 10 mM each",
+        "key": "N0447",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P17",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "Q5 dNTP mix, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "DNA Clean & Concentrator-5",
+        "quantity": null,
+        "unit": "one column per assembly, plus one per PCR2 well if using a pool",
+        "key": "D4003",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P18",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "DNA Clean & Concentrator-5, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "Zymoclean Gel DNA Recovery Kit",
+        "quantity": null,
+        "unit": "one column per entry vector digest",
+        "key": "D4007",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P19",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "Zymoclean Gel DNA Recovery Kit, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
         "item": "E. cloni EXPRESS BL21(DE3) electrocompetent cells",
         "quantity": null,
         "unit": "72 aliquots, one per assembly",
@@ -15469,7 +16568,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P17",
+          "id": "P20",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "E. cloni EXPRESS BL21(DE3) electrocompetent cells, money",
@@ -15477,18 +16576,34 @@
         }
       },
       {
-        "item": "dNTP mix",
+        "item": "T4 DNA Ligase Buffer",
         "quantity": null,
-        "unit": "0.2 µL a reaction, 10 mM each",
-        "key": "N0447",
+        "unit": "10×",
+        "key": "T4 DNA Ligase Buffer",
         "charge": "",
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P18",
+          "id": "P21",
           "missing": "nothing prices this item",
           "kind": "price",
-          "where": "dNTP mix, money",
+          "where": "T4 DNA Ligase Buffer, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "Zymoclean Gel DNA Recovery Kit",
+        "quantity": null,
+        "unit": "",
+        "key": "D4007/D4008",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P22",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "Zymoclean Gel DNA Recovery Kit, money",
           "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
         }
       },
@@ -15501,7 +16616,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P19",
+          "id": "P23",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMX-entry vector, money",
@@ -15517,7 +16632,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P20",
+          "id": "P24",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "BsmBI-v2, money",
@@ -15533,26 +16648,10 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P21",
+          "id": "P25",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "CutSmart Buffer, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "SPRI paramagnetic beads",
-        "quantity": null,
-        "unit": "2 volumes after a digest, 1 after a ligation",
-        "key": "SPRI paramagnetic beads",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P22",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "SPRI paramagnetic beads, money",
           "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
         }
       },
@@ -15565,7 +16664,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P23",
+          "id": "P26",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Recovery medium, money",
@@ -15581,7 +16680,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P24",
+          "id": "P27",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Selective broth and plates, money",
@@ -15597,7 +16696,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P25",
+          "id": "P28",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "25 cm BioAssay plate, money",
@@ -15613,7 +16712,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P26",
+          "id": "P29",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "384-well culture plate, money",
@@ -15629,7 +16728,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P27",
+          "id": "P30",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "1536-well barcoding plate, money",
@@ -15645,7 +16744,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P28",
+          "id": "P31",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Axygen aluminium sealing foil, money",
@@ -15661,7 +16760,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P29",
+          "id": "P32",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMX barcode kit, money",
@@ -15669,15 +16768,111 @@
         }
       },
       {
+        "item": "Breathe-Easier sealing membrane",
+        "quantity": null,
+        "unit": "",
+        "key": "Breathe-Easier sealing membrane",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P33",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "Breathe-Easier sealing membrane, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "Salt-T4 DNA Ligase",
+        "quantity": null,
+        "unit": "",
+        "key": "M0467",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P34",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "Salt-T4 DNA Ligase, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "Zyppy Plasmid Miniprep Kit",
+        "quantity": null,
+        "unit": "",
+        "key": "D4036",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P35",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "Zyppy Plasmid Miniprep Kit, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "KAPA HiFi HotStart ReadyMix",
+        "quantity": null,
+        "unit": "",
+        "key": "KAPA HiFi HotStart ReadyMix",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P36",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "KAPA HiFi HotStart ReadyMix, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "Qubit dsDNA HS",
+        "quantity": null,
+        "unit": "",
+        "key": "Q32851",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P37",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "Qubit dsDNA HS, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "Ligation Sequencing Kit V14",
+        "quantity": null,
+        "unit": "",
+        "key": "SQK-LSK114",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P38",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "Ligation Sequencing Kit V14, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
         "item": "Barcoding master mix",
         "quantity": null,
-        "unit": "0.5 µL a well",
+        "unit": "0.51 µL a well",
         "key": "Barcoding master mix",
         "charge": "",
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P30",
+          "id": "P39",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoding master mix, money",
@@ -15693,7 +16888,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P31",
+          "id": "P40",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "96-well half-skirted PCR plate, money",
@@ -15709,7 +16904,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P32",
+          "id": "P41",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoded index primer plate, money",
@@ -15725,7 +16920,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P33",
+          "id": "P42",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "ThermoPol Reaction Buffer, money",
@@ -15741,7 +16936,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P34",
+          "id": "P43",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Taq DNA Polymerase, money",
@@ -15757,7 +16952,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P35",
+          "id": "P44",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMSO, molecular biology grade, money",
@@ -15773,7 +16968,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P36",
+          "id": "P45",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "N part list, money",
@@ -15789,7 +16984,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P37",
+          "id": "P46",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DBD part list, money",
@@ -15805,7 +17000,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P38",
+          "id": "P47",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "C part list, money",
@@ -15821,7 +17016,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P39",
+          "id": "P48",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMX-iGGA vector, money",
@@ -15837,7 +17032,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P40",
+          "id": "P49",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "T7 DNA Ligase, money",
@@ -15853,10 +17048,26 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P41",
+          "id": "P50",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "StickTogether DNA Ligase Buffer, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "SPRI paramagnetic beads",
+        "quantity": null,
+        "unit": "2 volumes after a digest, 1 after a ligation",
+        "key": "SPRI paramagnetic beads",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P51",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "SPRI paramagnetic beads, money",
           "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
         }
       },
@@ -15869,7 +17080,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P42",
+          "id": "P52",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "pLVX-TetOne-dom vector, money",
@@ -15885,7 +17096,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P43",
+          "id": "P53",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "PaqCI, money",
@@ -15901,7 +17112,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P44",
+          "id": "P54",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Selective plates for the final transfer, money",

@@ -159,7 +159,7 @@ def gg_tag() -> str:
 # ================================================================== PAGE 2
 
 DMX_SUB = (
-    "One synthesised oligo, two nested PCRs, one BsmBI entry, then every well read back. "
+    "Fragment assembly loads the DMX entry vector. DMX validation checks the clones by sequencing. "
     "The three-primer scheme is the Baker lab's and is unpublished."
 )
 
