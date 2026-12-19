@@ -10,9 +10,14 @@ chain. A build naming more than one route writes one of these pages per route, a
 ways of one job: the bench does one of them.
 """
 
+from collections.abc import Mapping, Sequence
+from dataclasses import replace
+
+from mbio.protocol import model
 from mbio.protocol.model import Item as Handed
 from mbio.protocol.model import Material, Plate, Source, Step
 from synbio import dmx
+from synbio.dmx.method import BARCODE_FILES, readback_oligos
 from synbio.igga.protocols.protocol import Protocol
 from synbio.igga.protocols.run import Run
 
@@ -53,6 +58,40 @@ class ReadBack(Protocol):
     def steps(self, run: Run) -> tuple[Step, ...]:
         """Return the route's own steps, each under the section `dmx` puts it in."""
         return dmx.validation_steps(self.validation)
+
+    def page(
+        self,
+        run: Run,
+        *,
+        steps: Sequence[Step],
+        materials: Sequence[Material],
+        sources: Mapping[str, Source],
+    ) -> model.Protocol:
+        """Attach the barcode-ligation route's own sheets to its bench page."""
+        page = super().page(run, steps=steps, materials=materials, sources=sources)
+        if self.validation.route is not dmx.ROUTE_LIGATION:
+            return page
+        sheets = tuple(run.records_at + name for name in BARCODE_FILES)
+        designs = {one.name for one in self.validation.designs}
+        # Each barcode contributes three 25-base primer/UMI segments and one
+        # 4-base junction. An additional junction is shared with the insert.
+        lengths = [part.length + 4 * (3 * 25 + 4) - 8 for part in run.parts if part.name in designs]
+        highlights = (
+            (
+                *page.highlights,
+                f"Expected barcoded PCR products span {min(lengths):,} to {max(lengths):,} bp. "
+                "Set Nanopore read length filters for that range.",
+            )
+            if lengths
+            else page.highlights
+        )
+        return replace(
+            page,
+            files=(*page.files, *sheets),
+            order_sheet=sheets[1],
+            oligos=readback_oligos(self.validation),
+            highlights=highlights,
+        )
 
     def consumes(self, run: Run) -> tuple[Handed, ...]:
         """Return the archive plate, and the lab stock this page's own route marks with."""

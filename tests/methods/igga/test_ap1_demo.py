@@ -5,6 +5,7 @@ The inputs are `docs/examples/ap1-library`, specified by `docs/research/ap1-demo
 the blocks that make it, not on how the design reached them.
 """
 
+import csv
 import re
 from collections import Counter
 from dataclasses import replace
@@ -295,6 +296,23 @@ def test_a_build_with_no_floor_writes_a_protocol_with_no_validation(plan):
     assert "Pick 4 colonies of each design" not in titles
     assert "Order the oligo pool" in titles
     assert titles[titles.index("Order the oligo pool") + 5] == "Pool each part list"
+
+
+def test_ap1_exports_distinct_fragment_and_validation_primer_orders(plan, tmp_path, monkeypatch):
+    monkeypatch.delenv("LIULAB_SYNBIO_DMX_BARCODES", raising=False)
+    files = plan.write(tmp_path)
+    assert files.pool_primers is not None
+    pool = list(csv.DictReader(files.pool_primers.read_text().splitlines(), delimiter="\t"))
+    assignments, readback = files.dmx_sheets
+    primers = list(csv.DictReader(readback.read_text().splitlines(), delimiter="\t"))
+    assert len(pool) == 74
+    assert len(primers) == 6
+    assert {row["nmol_per_well"] for row in pool} == {"25"}
+    stock = next(page for page in plan.chain().protocols if page.title == PRIMER_PLATES)
+    assert {row["stock_well"]: row["name"] for row in pool} == dict(stock.plates[0].seating)
+    op1 = next(row for row in pool if row["name"] == "OP1")
+    assert "PCR2 with OP107 (N_JUN)" in op1["stage_pair_and_design"]
+    assert len(assignments.read_text().splitlines()) == 289
 
 
 def test_the_demo_carries_both_read_back_routes_as_the_two_ways_of_one_job(plan):

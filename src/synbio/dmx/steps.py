@@ -25,7 +25,9 @@ from mbio.protocol.model import (
 )
 from synbio.dmx.kit import GROUPS
 from synbio.dmx.method import (
-    BARCODE_UL,
+    BARCODE_ASSIGNMENTS_FILE,
+    BARCODE_NG,
+    BARCODE_WATER_UL,
     BIOASSAY_COLONIES,
     COMPRESSED_WELLS,
     CULTURE_UL,
@@ -52,15 +54,16 @@ from synbio.dmx.method import (
     ROUTE_LIGATION,
     SAMPLE_UL,
     SEAL_CATALOG,
-    WATER_UL,
     WELL_UL,
     Design,
     Validation,
-    barcode_ligation_pieces,
     barcode_ligation_program,
+    barcode_master_mix,
     index_pcr_program,
     index_pcr_reaction,
     plates_pooled,
+    readback_pcr_program,
+    readback_reactions,
     sampling,
     selected_on,
 )
@@ -151,8 +154,7 @@ def _array_step(one: Validation) -> Step:
         troubleshooting=(
             Troubleshooting(
                 "A spot grows nothing",
-                "That design has no clone to read. Re-transform it from the archive before "
-                "anyone re-synthesises it.",
+                "Replate from another aliquot of the archive before re-synthesising the design.",
             ),
         ),
     )
@@ -168,7 +170,10 @@ def _pick_step(one: Validation) -> Step:
             f"Pick {one.colonies} colonies a design into {CULTURE_UL:g} µL low-salt LB with "
             f"{selected_on(one.selection)}, with the {PICKER}.",
             f"Fill one quarter of each {PICKED_WELLS}-well plate before starting the next.",
-            "Grow overnight at 37 °C.",
+            "Seal the culture plate with a Breathe-Easier membrane and grow overnight at 37 °C "
+            "with shaking at 1,000 rpm."
+            if one.route is ROUTE_LIGATION
+            else "Grow overnight at 37 °C.",
         ),
         expected=(
             f"{one.wells} wells over {counted(len(one.picked), 'plate')}: {sizes} picked.",
@@ -240,47 +245,60 @@ def _ligation_steps(one: Validation) -> tuple[Step, ...]:
             "Barcode each well in lysate",
             key="barcode-wells",
             instructions=(
-                f"Add one barcode from each of the {GROUPS} kit groups to every well, by the "
-                "address that well's position gives.",
-                f"Make each well up to {WELL_UL:g} µL with {BARCODE_UL:g} µL barcodes, "
-                f"{WATER_UL:g} µL water and {MASTERMIX_UL:g} µL master mix.",
-                "Seal the plate with fresh foil, spin it down, and run the program below.",
+                f"Use {BARCODE_ASSIGNMENTS_FILE} for both loading and demultiplexing.",
+                f"Add {BARCODE_NG:g} ng of each of the {GROUPS} listed plasmids to its well. "
+                "Divide the mass in ng by each measured stock concentration in ng/µL to get µL.",
+                f"Subtract the four barcode volumes from {BARCODE_WATER_UL:g} µL to get "
+                "the water volume. Concentrate the stocks if the total exceeds that volume.",
+                f"Add {MASTERMIX_UL:g} µL of master mix to each {LYSATE_UL:g} µL lysate well "
+                f"with its barcode and water additions for {WELL_UL:g} µL total.",
+                "Seal the plate with fresh foil and incubate as shown below.",
             ),
+            tables=(barcode_master_mix(one),),
             programs=(barcode_ligation_program(),),
             expected=(
                 "One barcoded construct a well, carrying four barcodes chained head to tail.",
             ),
             notes=(
-                "The address is worked out from where the well is, not looked up: three groups "
-                "name the well and the fourth goes across the whole plate from a reservoir.",
-                "The kit's sequences are not shipped. Read them from the copy you hold.",
                 Note(
-                    "Qian holds this reaction at 37 °C for 60 minutes and cycles it nowhere. "
-                    "This page cycles it on purpose, as an ordinary Golden Gate is run.",
+                    "The supplement's 0.40 µL buffer plus both enzyme stocks totals 0.56 µL "
+                    "before water. Using the notebook's 0.35 µL buffer totals 0.51 µL. "
+                    "This recipe uses that sum for the mix.",
                     citation=Citation("Qian SI", "Day 4.1"),
                 ),
                 Note(
-                    f"The cycling is the one the ligase master mix publishes for "
-                    f"{counted(barcode_ligation_pieces(), 'piece')}, which is what this well "
-                    "joins: one barcode a group, and the colony's own plasmid closing the circle.",
-                    citation=Citation("M1100", "cycling"),
+                    "The combined barcode and water volume follows the Echo notebook.",
+                    citation=Citation("DMX notebook", "Barcode and master mix transfers"),
                 ),
             ),
         ),
-        _sequencing_step(
-            one,
+        Step(
+            "Pool and sequence",
+            key="pool-and-sequence",
             instructions=(
-                "Pool each barcoding plate into its own reservoir.",
-                f"Clean up each pool across {counted(POOL_COLUMNS, 'miniprep column')}.",
-                "Amplify each cleaned pool with the barcode kit's own flanking primer pairs, "
-                "one reaction a pair.",
+                "Invert each barcoding plate over its own reservoir and spin at 200 × g.",
+                f"Clean up each pool across {counted(POOL_COLUMNS, 'Zyppy miniprep column')} "
+                "and elute in 20 µL.",
+                "Amplify each cleaned pool in three separate PCRs using the pairs below.",
+                "Separate each product on a 1% agarose gel and extract each band with Zymoclean. "
+                "Elute in 9 µL.",
+                "Combine the three purified amplicons and quantify with Qubit dsDNA HS.",
+                "Prepare 200 fmol of pooled amplicons with ONT Ligation Sequencing Kit V14 "
+                "(SQK-LSK114) following the kit protocol, then load the MinION flow cell.",
             ),
+            tables=readback_reactions(one),
+            programs=(readback_pcr_program(),),
+            expected=(f"Reads for {one.wells} wells, each identifiable by its four barcodes.",),
             notes=(
-                f"A pool saturates one miniprep column, which is why Qian's clean-up runs "
-                f"{counted(POOL_COLUMNS, 'column')}.",
-                "Each pair starts at a different barcode, so every amplicon still carries the "
-                "design and all four barcodes. Qian runs the pairs separately and pools what "
-                "they make.",
+                Note(
+                    "Each PCR amplifies a different junction. All three products retain the "
+                    "insert and its four barcodes. DMX0 and DMX7 identify internal sites. "
+                    "Order the six primers on the sheet for these PCRs. "
+                    "Set read length filters from the amplicon sizes.",
+                    citation=Citation("Qian SI", "Day 4.1 and 4.2, Table 4"),
+                ),
+                f"This read pools {counted(len(one.compressed), 'plate')}. The plate mark "
+                f"can tell {counted(one.route.plate_axis, 'plate')} apart.",
             ),
         ),
     )
@@ -398,9 +416,18 @@ def _call_step(one: Validation) -> Step:
         "Call every well",
         key="call-wells",
         instructions=(
-            "Demultiplex the reads by address, checking each address rather than trusting a file.",
+            (
+                f"Demultiplex with {BARCODE_ASSIGNMENTS_FILE} and the sequences of your barcode kit."
+                if one.route is ROUTE_LIGATION
+                else "Demultiplex the reads by address, checking each address rather than trusting a file."
+            ),
             "Call a consensus a well, then compare it with that well's design base for base.",
-            "Reformat, compacting out the wells that failed.",
+            (
+                "For downstream work, take the first passing original live well in the "
+                "assignment sheet for each design."
+                if one.route is ROUTE_LIGATION
+                else "Reformat, compacting out the wells that failed."
+            ),
         ),
         expected=(
             f"A well read more than {one.route.wanted_reads} times is called{tolerated}",
@@ -408,8 +435,12 @@ def _call_step(one: Validation) -> Step:
             "fragment, the stuffer and the barcode.",
         ),
         notes=(
-            "A well read too thinly carries no verdict and is not a failure, so reformatting "
-            "does not compact it out.",
+            (
+                "A shallow well carries no verdict, so wait for another read before selecting it."
+                if one.route is ROUTE_LIGATION
+                else "A well read too thinly carries no verdict and is not a failure, so reformatting "
+                "does not compact it out."
+            ),
             "More than one consensus is mixed, and mixed fails.",
             "A design with no passing well is picked again from the same archive spot before "
             "anyone re-synthesises it.",
