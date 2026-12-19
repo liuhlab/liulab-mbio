@@ -28,7 +28,8 @@ and marked with it; anything still unknown is marked **pending** rather than gue
 
 The DMX vector is rebuilt from its parent before first use: AmpR replaced with KanR, the four
 BbsI sites removed (two in `lacI`, two in the backbone), one PmeI site added outboard of each
-BsaI site. One of DMX0001's three BsaI sites sits inside AmpR, so the marker swap removes it.
+BsaI site. BbsI-free empty stock supports downstream Golden Gate designs that use BbsI. One of
+DMX0001's three BsaI sites sits inside AmpR, so the marker swap removes it.
 
 Primer plates are laid out once and kept: source plates by role, plus pre-made combination
 plates holding each slot's pair. A slot always means the same pair.

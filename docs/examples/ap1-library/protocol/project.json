@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "54bc750f9472ecea",
+  "key": "de1673a2d404f9e8",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -15146,6 +15146,11 @@
       "name": "barcode chain",
       "status": "pass",
       "detail": "BsaI frees the design of the DMX entry vector on AGGA and TTCC, the pair the kit's barcode chain closes on"
+    },
+    {
+      "name": "BbsI sites",
+      "status": "pass",
+      "detail": "the DMX entry vector carries no BbsI recognition sites"
     },
     {
       "name": "destination opens",

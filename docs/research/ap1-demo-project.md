@@ -65,12 +65,11 @@ The lab-resources build: a rebuilt DMX parent, BbsI-free, one PmeI site outboard
 site. Which parent is a method decision and not this build's, and this build uses whatever
 the lab-resources build settles on.
 
-`scripts/build_dmx_vector.py` now builds it from DMX0001 and the demo is planned against the
-result. The worry recorded here — that inserting PmeI outboard of the right-hand cassette BsaI
-lands in or abuts the `6xHis` coding sequence — is measured and wrong: the window runs 416..503
-and `6xHis` ends at 432, so the site goes at 437 and sacrifices nothing. The marker is KanR:
-departure D11 forces the swap, because the final transfer moves cargo into an AmpR or CarbR
-working vector. `docs/research/dmx-destination.md` carries both.
+`scripts/build_dmx_vector.py` builds it from DMX0001. All four backbone BbsI sites are removed
+for downstream Golden Gate compatibility. The 3′ PmeI site starts on the final G of the new
+TAG stop codon, past the 6xHis coding sequence. The marker is KanR because the final transfer
+moves cargo into an AmpR or CarbR working vector. `docs/research/dmx-destination.md` has the
+site and marker details.
 
 ### 2.2 The working vector: a Tet-on lentiviral backbone
 

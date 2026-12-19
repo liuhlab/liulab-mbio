@@ -49,8 +49,9 @@ serving as one must satisfy.
 
 ## What this does not change
 
-No domestication. The donor is only ever cut by BsaI and PmeI; the parent's BbsI sites sit far down
-the backbone and its one SrfI site leaves with ccdB. Nothing rests on a marker either: donor and
+The iGGA donor digest uses BsaI and PmeI; the parent's one SrfI site leaves with ccdB. The DMX
+stock has a separate BbsI-free requirement for downstream Golden Gate compatibility (ADR 0026).
+Nothing rests on a marker either: donor and
 destination both carry KanR, and what keeps a non-product off the plate is the selection below, not
 a resistance gene.
 

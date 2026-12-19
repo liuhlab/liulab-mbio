@@ -207,24 +207,23 @@ it.
 codon, no ribosome binding site and no tag. The 527-base span §5.5 measures is what a vendor is
 sent. A lab that orders these 378 bases expecting a default entry vector gets a dead plasmid.
 
-### 5.2 A vector is judged on shape, never on bases
+### 5.2 How the empty stock is judged
 
-`gate.check_entry_vector` is the four principles as code, each read off a digest or off the
-record's own primer footprints, so a lab that orders its own backbone passes on the same terms as
-the default:
+`gate.check_entry_vector` reads a digest, the record's primer footprints, or its whole sequence.
+A lab that orders its own backbone passes on the same terms as the default:
 
 | Count | What it reads |
 | --- | --- |
 | `entry cassette` | the entry enzyme gives up one piece on the entry overhang and the cloning scar, and reads no site outside it |
 | `donor release` | the external enzyme frees that same piece, so a loaded vector is a donor |
 | `barcode chain` | the pair it frees on is the pair the kit's barcode chain closes on, or barcode ligation marks nothing |
+| `BbsI sites` | zero recognition sites across empty stock, including across its origin |
 | `blunt sites` | one blunt site outboard of each releasing cut, inside the windows the primers that read a well leave clear, and at least one in each window |
 
 It takes the method and not a build: no choice a build makes bears on a vector's shape.
 
-Two things the principles do not state. The **marker is free**, and the consequence of a shared one
-is in §5.4. The enzymes of the round's other tube never act on this molecule, so they may read it
-anywhere: the default record carries four BbsI sites and plans every round.
+The **marker is free**, and the consequence of a shared one is in §5.4. BbsI-free empty stock is
+a DMX compatibility requirement. A loaded part can bring the BbsI sites its own design needs.
 
 A **count of releasing sites is not one of them.** `donor releases` reads what the digest frees and
 `ends distinguishable` reads which ends can be told apart, because both counted before and both
@@ -233,8 +232,7 @@ refused a correct molecule. §5.6 measures it.
 ### 5.3 The default record
 
 `entry_vector` writes one: DMX0001's own entry region, the marker swapped to kanamycin by
-§2.3's step, and the two blunt sites put in. It is the default, one conforming instance and not
-the only molecule that passes.
+§2.3's step, the two blunt sites put in, and the backbone BbsI sites removed as in §2.4.
 
 **The 5' site goes upstream of the ribosome binding site.** The parent leaves a 14-base spacer,
 `CCTCTAGAAATAAT` at `[307, 321)`, between the end of its `lac operator` and the start of its
@@ -260,23 +258,19 @@ open.
 | --- | --- |
 | BsaI | 2 — 363 F, 805 R |
 | BsmBI | 2 — 375 R, 793 F |
-| BbsI | 4 — 4080 F, 4440 F, 4828 R, 5167 R |
+| BbsI | 0 |
 | PaqCI | 0 |
 | PmeI | 2 — 314 F, 833 F |
 | SrfI | 1 — 565 F, inside the cassette |
 
 - Both pairs cut at 370 and 800, giving up the same 430 bp piece on AGGA/TTCC, as both pairs
   cut at 362 and 792 on the parent.
-- `gate.check_entry_vector` passes all four principles: 430 for the entry cassette, the donor
-  release and the barcode chain alike, and two blunt sites "in 277 .. 363 or 812 .. 899".
+- `gate.check_entry_vector` passes: 430 for the entry cassette, the donor release and the
+  barcode chain alike, zero BbsI sites, and two blunt sites "in 277 .. 363 or 812 .. 899".
 - `gate._read_by_a_well_primer` is `True`: the LevSeq primers bind at 245 F and 899 R, flanking
   the cassette.
 - `KanR` is at `[1540, 2335)` reverse, with `KanR promoter` at `[2335, 2440)` reverse behind it,
   and `bench.phenotype.selection_marker` reads it.
-- The parent's four BbsI sites are carried through to 4080, 4440, 4828 and 5167. Nothing
-  domesticates them: no tube this record is cut in holds BbsI, and all four lie outside the
-  cassette, so no released part carries one but its own stuffer's.
-
 - Every element §5.5 draws on the region is drawn on the plasmid too, in its own coordinates:
   both releasing and both entry sites, SrfI, the two overhangs, the start codon, the ccdB leader
   and the stop. `entry_region` now carries them in rather than drawing its own, so a map of the
@@ -356,7 +350,7 @@ Measured on a donor built on that AmpR record, BsaI frees three pieces:
 
 `ACCG` is neither overhang a part carries nor the reverse complement of either, so the two
 backbone halves rejoin each other and nothing else, and the cargo comes out whole. The molecule
-passed all four principles and was then refused twice:
+passed the entry-vector checks used then and was refused twice:
 
 - `gate._cutting` counted cuts against `CUTS = 2`, and reported "BsaI leaves 1 of 1 donor of round
   1 release uncut in the 2 places this method cuts them".

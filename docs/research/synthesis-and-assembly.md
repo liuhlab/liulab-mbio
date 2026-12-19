@@ -1090,6 +1090,9 @@ wherever the site itself sits.
 
 `docs/research/synthesis-and-assembly-barcode-kit.md` has all 96 barcodes.
 
+Empty DMX stock has no BbsI sites anywhere. This preserves compatibility with downstream Golden
+Gate designs that use BbsI. An installed cargo carries the sites its own design needs.
+
 ##### The cargo enzyme is chosen per working vector
 
 Every other enzyme above is fixed by something physical: parts carry BsmBI flanks, the DMX

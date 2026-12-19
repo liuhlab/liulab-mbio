@@ -280,14 +280,13 @@ def dmx_entry_bases(size: float = 8.6) -> str:
         f'<div class="kv"><b>5\u2032 side</b><div>{five}</div></div>'
         f'<div class="kv"><b>ccdB</b><div>'
         f"{seq([('ccdB — counter-selection, with SrfI inside it', 'kill')], 8.2)}"
-        f'<div class="note">It leaves with the cassette, so an empty vector never reaches a '
-        f"colony.</div></div></div>"
+        '<div class="note">It leaves with the cassette. A sensitive host that expresses ccdB '
+        "selects against empty clones.</div></div></div>"
         f'<div class="kv"><b>3\u2032 side</b><div>{three}</div></div>'
-        f'<div class="note"><b>Two nested pairs, and two blunt sites outside them.</b> '
-        f"<b>BsmBI</b> opens the vector for the cargo and leaves with ccdB, so it is gone from "
-        f"the clone. <b>BsaI</b> survives into the clone: that is what later barcodes it, or "
-        f"releases it as an iGGA donor. <b>PmeI</b> sits outboard of each BsaI, so releasing a "
-        f"part also shreds the backbone that carried it. {facts.ENTRY_LENGTH:,} bp, KanR.</div>"
+        '<div class="note">The <b>BsmBI</b> sites leave with ccdB. <b>BsaI</b> sites stay on the '
+        "clone for barcoding or cargo release. When added to a release digest, <b>PmeI</b> cuts "
+        "the spent backbone. Empty stock is <b>BbsI-free</b> for downstream Golden Gate designs. "
+        f"An insert can carry its own sites. {facts.ENTRY_LENGTH:,} bp, KanR.</div>"
     )
 
 

@@ -47,10 +47,10 @@ carrier (BsmBI) is the step an iGGA chain opens with. In code, `synbio.igga` imp
 `synbio.dmx.carrier` and nothing else of DMX's; **DMX imports iGGA nowhere.**
 
 Attribute each requirement to the method that needs it, not to the package the check lives in.
-Of the four rules `igga.gate.check_entry_vector` enforces, 1 and 3 are DMX's own — a cargo going
-in, and a well being marked — and only 2 and 4 are iGGA's requirements on a DMX plasmid. Rule 3
-sits in iGGA's gate because DMX's own types cannot express it, which is a code-placement fact and
-not an ownership one. `docs/reference/dmx-vectors.md` is the whole comparison, and
+In `igga.gate.check_entry_vector`, cargo entry, barcode ligation and BbsI-free stock are DMX's
+requirements. Cargo release and the outboard blunt sites belong to iGGA. The stock checks live
+in iGGA's gate because the DMX read-back types describe designs and wells, not plasmid stock.
+`docs/reference/dmx-vectors.md` is the whole comparison, and
 `tests/methods/igga/test_ap1_demo.py` pins the split on every planned page.
 
 ## 4. Restraint

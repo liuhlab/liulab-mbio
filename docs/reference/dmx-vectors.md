@@ -14,8 +14,8 @@ whole design only makes sense if the two are kept apart.
 | PmeI and SrfI | **no part in it at all** | the whole of its selection |
 
 The two meet at exactly one point. A validated part sits in its entry vector, and iGGA takes that
-loaded plasmid as its donor. Everything on the entry vector that DMX itself has no use for is
-there for that hand-off.
+loaded plasmid as its donor. Two PmeI sites support that hand-off. BbsI-free empty stock supports
+later Golden Gate designs that use BbsI.
 
 A few words used below:
 
@@ -37,7 +37,7 @@ Every number here was measured from the files, not copied from a map.
 | Marker | AmpR (ampicillin) | KanR (kanamycin) | KanR (kanamycin) |
 | BsaI sites | 3 | 2 | 2 |
 | BsmBI sites | 2 | 2 | 0 |
-| BbsI sites | 4, all in the backbone | 4, all in the backbone | 2, both inside the spacer |
+| BbsI sites | 4, all in the backbone | 0 | 2, both inside the spacer |
 | PmeI sites | 0 | 2 | 2 |
 | SrfI sites | 1 (inside ccdB) | 1 (inside ccdB) | 1 (inside the spacer) |
 | ccdB | yes | yes | no |
@@ -48,16 +48,16 @@ other, around the ccdB it carries, and both pairs cut at the same two places and
 TTCC — exactly the overhangs the parts carry. A cargo enters by the inner pair and takes the ccdB
 away with it; the outer pair survives, and can free the part again later.
 
-## The DMX entry vector: two changes
+## The DMX entry vector: three changes
 
 | # | Change | Why |
 | --- | --- | --- |
 | 1 | AmpR is replaced by KanR, and the parent's third BsaI site goes with it | The library ends up in an ampicillin backbone, and the two must not share a marker. That third site sat inside AmpR, so the swap removes it for free |
 | 2 | A PmeI site goes in ahead of the ribosome binding site, and a second past the 6xHis tag | **Not for DMX.** DMX never cuts this plasmid with PmeI. They are there so that a loaded entry vector can be handed to iGGA, which needs a blunt cut outside each of the two sites that free the part |
+| 3 | The four BbsI sites go | The empty vector can then be used in downstream Golden Gate designs that use BbsI. The sites in a loaded cargo follow that cargo's design |
 
-Nothing else changed, and nothing was taken out. DMX's own chemistry is the parent's: BsmBI
-admits the cargo, T4 ligase joins it, and the ccdB that leaves with the cut is what keeps an
-empty vector from growing. No blunt cutter is involved in any of it.
+DMX keeps the parent's entry chemistry. BsmBI admits the cargo, T4 ligase joins it, and the ccdB
+that leaves with the cut selects against empty vector in a sensitive host that expresses it.
 
 Two things follow, and both are worth saying out loud:
 
@@ -69,33 +69,27 @@ Two things follow, and both are worth saying out loud:
 
 ### One entry vector, not the only one
 
-The lab will build more, on whatever marker and backbone it holds. What is fixed is the region
-around the cut sites — 527 bases, blunt site through blunt site — and nothing else: not the
-length, not the marker, not a base of the backbone. Four rules decide whether a plasmid can
-serve, and they do not all belong to one method:
+The lab can choose a marker and backbone for the 527-base region around the cut sites. Check the
+whole assembled plasmid against these rules:
 
 1. A cargo enters by the inner enzyme pair, facing inward around the piece they take out.
 2. The outer pair frees that same piece again.
 3. The pair it frees on is the pair the barcode chain closes on.
-4. A blunt site sits outside each freeing cut, clear of the primers that read a well.
+4. The empty vector has no BbsI sites, even across the origin.
+5. A blunt site sits outside each freeing cut, clear of the primers that read a well.
 
-Rules 1 and 3 are **DMX's own**: a cargo going in, and a well being marked by barcode ligation,
-which runs on the same pair the outer enzyme frees. DMX cannot ask for rule 3 itself — it takes a
-design as a name and a fragment count — so the check lives on iGGA's side of the code while the
-requirement stays DMX's. Rules 2 and 4 are **iGGA's requirements on a DMX plasmid**: no DMX step
-cuts the blunt sites rule 4 asks for.
+Rules 1, 3 and 4 cover DMX entry, barcode ligation and stock compatibility. Rules 2 and 5 cover
+iGGA's use of the loaded vector as a donor. Each round keeps donor release and destination
+opening in separate digests.
 
-Each rule reads a simulated digest and never the bases, so **ccdB itself is not required by the
-rules**: a plasmid with inert filler in its place passes all four. It is required by DMX, which
-is a different matter — without it, nothing stops an empty well growing. Rule 4 is only asked
-where a primer that reads a well binds the plasmid, since there is no window to judge a blunt
-site against otherwise.
+The sequence checks can pass a stock with inert filler in the cassette. Bench counter-selection
+requires ccdB. Rule 5 applies where a primer that reads a well binds the plasmid.
 
 The file that ships is the default instance on one chosen backbone:
 [entry-vector.dna](../examples/ap1-library/entry-vector.dna) to open in SnapGene,
 [entry-vector.gb](../examples/ap1-library/entry-vector.gb) as plain text, and
 [entry-region.gb](../examples/ap1-library/entry-region.gb) for the 527 bases alone, which is what
-a lab orders. A lab naming its own plasmid is held to the four rules and to nothing else.
+a lab orders for its choice of backbone.
 
 ## The iGGA destination: four changes
 
@@ -121,8 +115,7 @@ stand in its place:
 
 ## Does it all hold up?
 
-Four claims are measured on the files, one is reasoning nobody has tested at the bench, and
-three points are open.
+Four claims are measured on the files and one is reasoning nobody has tested at the bench.
 
 | Claim | Standing |
 | --- | --- |
@@ -142,7 +135,7 @@ never opened at all is still a circle, carries no toxin, and transforms. Nothing
 removes it. That is why every round plates a no-donor control, so the background can be
 subtracted before the round is judged against its colony floor.
 
-One measured point and three open ones on the plasmids themselves:
+One measured point and two open ones on the plasmids themselves:
 
 **The 6xHis tag reads on every block but the one that ends a chain.** Once a cargo goes in, 21
 bases of the vector stand in the reading path, the start codon among them: 11 from that codon to
@@ -157,11 +150,6 @@ library's, so a validated clone's read is not cut short by the barcode in front 
 destination would keep a stray entry vector off an iGGA plate. No version of this design ever had
 that, so it is a safeguard passed up rather than one lost. The marker is free to change, so a lab
 that wants it can put its own entry vector on ampicillin.
-
-**Four BbsI sites stay in the entry vector.** The argument is that no tube this plasmid sits in
-ever holds BbsI, and that all four lie outside the piece a round frees. Both hold on the current
-files, and both would stop holding if anyone opened an entry vector with BbsI. Worth re-checking
-before any change to the enzyme choices.
 
 **The 3' blunt site and the stop codon share a base.** Putting PmeI in past the tag respelled the
 parent's stop from TAA to TAG, the new G being the blunt site's first base. The tag still

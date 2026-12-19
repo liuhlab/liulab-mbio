@@ -4,16 +4,15 @@ DEFINITION  The DMX entry region: the span that makes a plasmid a DMX entry
             which is the only one of three readings that is orderable -- the
             span between the blunt cuts is 8 bases shorter and the span between
             the sites 16, and a plasmid built from either carries no blunt site.
-            Put it in any backbone and the result passes the principles in
-            docs/adr/0026: it is not the 378-base entry cassette
-            synbio.igga.vector.entry_cassette composes, which carries no leader,
-            start codon, ribosome binding site or tag and is not a thing to
-            order. Two overlaps make it fragile to edit: the stop codon's last
-            base is the first base of the 3' PmeI site, and the 3' BsaI site
-            covers the 6xHis tag's first base. The start codon reads in frame
-            into ccdB; it does not read in frame into the 6xHis tag, which the
-            length of whatever cargo goes in decides. Built by
-            scripts/build_dmx_vector.py.
+            The entry vector uses a BbsI-free backbone. This region is not the
+            378-base entry cassette synbio.igga.vector.entry_cassette composes,
+            which carries no leader, start codon, ribosome binding site or tag
+            and is not a thing to order. Two overlaps make it fragile to edit:
+            the stop codon's last base is the first base of the 3' PmeI site,
+            and the 3' BsaI site covers the 6xHis tag's first base. The start
+            codon reads in frame into ccdB; it does not read in frame into the
+            6xHis tag, which the length of whatever cargo goes in decides. Built
+            by scripts/build_dmx_vector.py.
 ACCESSION   DMX-entry-region
 VERSION     DMX-entry-region
 KEYWORDS    .
