@@ -1,0 +1,66 @@
+LOCUS       DMX-entry-region         527 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  The DMX entry region: the span that makes a plasmid a DMX entry
+            vector, as a lab orders it. PmeI site through PmeI site, both whole,
+            which is the only one of three readings that is orderable -- the
+            span between the blunt cuts is 8 bases shorter and the span between
+            the sites 16, and a plasmid built from either carries no blunt site.
+            The entry vector uses a BbsI-free backbone. This region is not the
+            378-base entry cassette synbio.igga.vector.entry_cassette composes,
+            which carries no leader, start codon, ribosome binding site or tag
+            and is not a thing to order. Two overlaps make it fragile to edit:
+            the stop codon's last base is the first base of the 3' PmeI site,
+            and the 3' BsaI site covers the 6xHis tag's first base. The start
+            codon reads in frame into ccdB; it does not read in frame into the
+            6xHis tag, which the length of whatever cargo goes in decides. Built
+            by scripts/build_dmx_vector.py.
+ACCESSION   DMX-entry-region
+VERSION     DMX-entry-region
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+     CDS             497..514
+                     /label="6xHis"
+                     /note="color: #cc99b2"
+     RBS             16..38
+                     /label="RBS"
+                     /note="color: #a6acb3"
+     CDS             172..477
+                     /label="ccdB"
+                     /note="color: #993366"
+     protein_bind    1..8
+                     /label="PmeI"
+     protein_bind    520..527
+                     /label="PmeI"
+     protein_bind    50..55
+                     /label="BsaI"
+     protein_bind    complement(492..497)
+                     /label="BsaI"
+     protein_bind    complement(62..67)
+                     /label="BsmBI"
+     protein_bind    480..485
+                     /label="BsmBI"
+     protein_bind    252..259
+                     /label="SrfI"
+     misc_feature    57..60
+                     /label="entry overhang"
+     misc_feature    487..490
+                     /label="cloning scar"
+     misc_feature    46..48
+                     /label="start codon"
+     misc_feature    68..171
+                     /label="ccdB leader"
+     misc_feature    518..520
+                     /label="stop codon"
+ORIGIN
+        1 gtttaaacaa ataattttgt ttaactttaa gaaggagata tacatatggg gtctcaagga
+       61 ggagacggaa agcgtattac agtgacagtt gacagcgaca gctatcagtt gctcaaggca
+      121 tatatgatgt caatatctcc ggtctggtat gcacaaccaa gaatgaagcc catgcagttt
+      181 aaggtttaca cctataaaag agagagccgt tatcgtctgt ttgtggatgt acagagtgat
+      241 attattgaca cgcccgggcg acggatggtg atccccctgg ccagtgcacg tctgctgtca
+      301 gataaagtct cccgtgaact ttacccggtg gtgcatatcg gggatgaaag ctggcgcatg
+      361 atgaccaccg atatggccag tgtgccggtt tccgttatcg gggaagaagt ggctgatctc
+      421 agccaccgcg aaaatgacat caaaaacgcc attaacctga tgttctgggg aatatgaacc
+      481 gtctcgttcc ggagaccacc accaccacca ccactggtag tttaaac
+//

@@ -1,0 +1,1929 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Molecular biology design and analysis tools for DNA sequences, enzymes, primers and cloning.">
+      
+      
+      
+        <link rel="canonical" href="https://liuhlab.github.io/liulab-mbio/research/cargo-site-freedom/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.57">
+    
+    
+      
+        <title>Which enzymes a cargo must be free of, and which tube decides it - liulab-mbio</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5da3a30f.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#which-enzymes-a-cargo-must-be-free-of-and-which-tube-decides-it" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="liulab-mbio" class="md-header__button md-logo" aria-label="liulab-mbio" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            liulab-mbio
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Which enzymes a cargo must be free of, and which tube decides it
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/liuhlab/liulab-mbio" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    liuhlab/liulab-mbio
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="liulab-mbio" class="md-nav__button md-logo" aria-label="liulab-mbio" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    liulab-mbio
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/liuhlab/liulab-mbio" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    liuhlab/liulab-mbio
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Home
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  liulab-mbio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../two-packages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Two commands
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Methods
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Methods
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Choosing a method
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/golden-gate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Golden Gate assembly
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/gibson/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gibson assembly
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/restriction-ligation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Restriction and ligation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/gateway/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gateway cloning
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/primers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Primer design
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/barcodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Barcode sets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/codon-optimisation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Codon optimisation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/sequence-verification/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sequence verification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../methods/maps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Maps and figures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocols
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Protocols
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../protocols/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocols
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../protocols/reading/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How to read a protocol page
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../protocols/editing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Change a protocol
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Projects
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projects/igga/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  iGGA: a barcoded combinatorial library
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../projects/dmx/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  DMX validation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Reference
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cheatsheet/golden-gate.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cheatsheet: Golden Gate
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cheatsheet/dmx.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cheatsheet: Fragment assembly and DMX validation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../cheatsheet/igga.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cheatsheet: iGGA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Command line
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Python reference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/ligation-fidelity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How fidelity is predicted
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/dmx-barcode-kit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The DMX barcode kit
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/dmx-vectors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The vectors built from DMX0001
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What ships with it
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-short-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The short answer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-to-read-this-note" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How to read this note
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-every-tube-and-the-enzyme-acting-in-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Every tube, and the enzyme acting in it
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-measured-what-one-native-bsai-site-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Measured: what one native BsaI site does
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-what-the-sources-do-about-cargo-sites" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. What the sources do about cargo sites
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. What the sources do about cargo sites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qian-2026-the-dmx-paper" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Qian 2026, the DMX paper
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#takacsi-nagy-2026-the-igga-paper" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Takacsi-Nagy 2026, the iGGA paper
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-the-table-a-page-has-to-print" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. The table a page has to print
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-where-the-package-enforces-this-and-where-it-does-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Where the package enforces this, and where it does not
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-what-nobody-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. What nobody states
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sources
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="which-enzymes-a-cargo-must-be-free-of-and-which-tube-decides-it">Which enzymes a cargo must be free of, and which tube decides it<a class="headerlink" href="#which-enzymes-a-cargo-must-be-free-of-and-which-tube-decides-it" title="Permanent link">&para;</a></h1>
+<p>Research note for issue #629. It tests one premise: that moving iGGA's external stuffers into
+the block vector — the rebuilt DMX vector a cargo is cloned into — means "we do not have the
+issue of BsaI inside GOI". The premise is wrong, and the reason is that the stuffers were never
+where the problem was. Everything below was measured or retrieved on <strong>2026-12-16</strong>.</p>
+<h2 id="the-short-answer">The short answer<a class="headerlink" href="#the-short-answer" title="Permanent link">&para;</a></h2>
+<p>Moving the stuffers into the vector removes <strong>the stuffers' own sites from the DNA that is
+ordered</strong>, and nothing else. It does not remove a BsaI site native to the coding sequence, and
+it cannot: BsaI has three jobs on that molecule, and every one of them is done by the vector's
+own sites, cutting in a tube the cargo is in.</p>
+<ul>
+<li>BsaI <strong>releases the cargo from its block vector</strong> so a round can take it, and the released
+  piece has to be one piece. A native site inside it is a third cut, and the part arrives in two
+  halves.</li>
+<li>BsaI <strong>releases the finished library</strong> into its working vector, on the same two sites.</li>
+<li>BsaI <strong>marks the well</strong> in barcode ligation, which runs in lysate on the whole design plasmid.
+  The design has to be the one piece that shuts the barcode chain's circle.</li>
+</ul>
+<p>Those are the three jobs <code>docs/research/synthesis-and-assembly-barcode-kit.md</code> already names, and
+the point of that paragraph was that they do not conflict. None of them stops being BsaI's
+because the recognition site moved from the block into the backbone.</p>
+<p>So synonymous recoding against BsaI is mandatory for every cargo, whatever the vector carries.
+<code>synbio.igga.parts</code> already does it unasked, and already refuses a cargo where no synonymous
+codon removes the site. The departure note said this before the vector change was proposed:
+<code>docs/research/synthesis-and-assembly-departures.md</code> D6, "Our cargo must be clear of five
+enzymes", lists BsaI first and names the reason — "BsmBI puts it into the DMX vector, BsaI takes
+it out".</p>
+<h2 id="how-to-read-this-note">How to read this note<a class="headerlink" href="#how-to-read-this-note" title="Permanent link">&para;</a></h2>
+<p>Measurements were made by running the package over the committed example corpus in
+<code>docs/examples/ap1-library/</code>, which holds the block vector and the designed blocks of the worked
+build. Coordinates are the package's own: 0-based and half-open. A claim read from code names
+its module; a claim read from a paper names the section or figure; and where nobody states
+something, this note says so rather than filling the gap.</p>
+<table>
+<thead>
+<tr>
+<th>Read</th>
+<th>Works</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/examples/ap1-library/block-vector-1.dna</code>, read by <code>mbio.io.read_record</code></td>
+<td>yes</td>
+<td>every site coordinate, and the release simulation</td>
+</tr>
+<tr>
+<td><code>docs/examples/ap1-library/parts.tsv</code>, the worked build's blocks</td>
+<td>yes</td>
+<td>the cargo the simulation puts in that vector</td>
+</tr>
+<tr>
+<td>Qian 2026, main text and Methods from PMC (PMC13586242)</td>
+<td>yes</td>
+<td>what the DMX paper designs out of a cargo</td>
+</tr>
+<tr>
+<td>Qian 2026, Supplementary Information PDF</td>
+<td>yes</td>
+<td>Supplementary Fig. 4's architecture, Tables 1, 3 and 4</td>
+</tr>
+<tr>
+<td><code>nature.com/articles/s41467-026-76740-9</code></td>
+<td>no</td>
+<td>redirects to a sign-in page; PMC was read instead</td>
+</tr>
+<tr>
+<td>Takacsi-Nagy 2026, the published article</td>
+<td>no</td>
+<td><code>cell.com</code> and <code>sciencedirect.com</code> return HTTP 403, and it is in neither PMC nor Europe PMC</td>
+</tr>
+<tr>
+<td>Takacsi-Nagy, the authors' bioRxiv preprint and its Table S1</td>
+<td>yes</td>
+<td>the enzyme roles, the absent statement, and the sites measured in their own sequences</td>
+</tr>
+<tr>
+<td><code>docs/research/protein-library-assembly.md</code>, this repository's reading of the published Figure S1A</td>
+<td>yes</td>
+<td>the published version of the same architecture and the same swap</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-every-tube-and-the-enzyme-acting-in-it">1. Every tube, and the enzyme acting in it<a class="headerlink" href="#1-every-tube-and-the-enzyme-acting-in-it" title="Permanent link">&para;</a></h2>
+<p>One run of the library pipeline, in the order the bench works through it. "Shares a tube" is the
+point: an enzyme reaches a cargo only where the cargo and the enzyme are in the same vessel.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>The tube holds</th>
+<th>Acting</th>
+<th>A cargo site here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Part carrier seating</td>
+<td>linearised <code>pCR-Blunt II-TOPO</code>, one part</td>
+<td>topoisomerase I; no restriction enzyme</td>
+<td>nothing is cut, but BsmBI releases the part later</td>
+</tr>
+<tr>
+<td>PCR1, PCR2</td>
+<td>the oligo pool, its primers</td>
+<td>polymerase only</td>
+<td>nothing is cut</td>
+</tr>
+<tr>
+<td>Block vector opening</td>
+<td>the block vector alone, cleaned up after</td>
+<td>BbsI + SrfI</td>
+<td>the cargo is not in this tube yet</td>
+</tr>
+<tr>
+<td>Cargo assembly</td>
+<td>that block's PCR2 pieces, the opened block vector, ligase</td>
+<td><strong>BsmBI</strong></td>
+<td>cuts the cargo, in the tube that builds it</td>
+</tr>
+<tr>
+<td>Barcode ligation (route A)</td>
+<td>one well's lysate, four kit plasmids, ligase, 30 cycles</td>
+<td><strong>BsaI</strong></td>
+<td>cuts the finished design, in lysate</td>
+</tr>
+<tr>
+<td>Index PCR (route B)</td>
+<td>one well's culture, one barcoded primer pair</td>
+<td>polymerase only</td>
+<td>nothing is cut</td>
+</tr>
+<tr>
+<td>Round N opening</td>
+<td>the library built so far, cleaned up after</td>
+<td>BbsI + SrfI</td>
+<td>cuts the library, cargo and all</td>
+</tr>
+<tr>
+<td>Round N release</td>
+<td>that position's donor plasmids, cleaned up after</td>
+<td><strong>BsaI</strong> + PmeI</td>
+<td>cuts the donor, cargo and all</td>
+</tr>
+<tr>
+<td>Round N ligation</td>
+<td>both cleaned digests, T7 ligase</td>
+<td>ligase only</td>
+<td>nothing is cut</td>
+</tr>
+<tr>
+<td>Final release</td>
+<td>the library prep, stage one of one tube</td>
+<td><strong>BsaI</strong> + the blunt chopper</td>
+<td>cuts the library, cargo and all</td>
+</tr>
+<tr>
+<td>Final opening and ligation</td>
+<td>the same tube after a heat kill, plus the working vector</td>
+<td>the <strong>cargo enzyme</strong>, chosen per working vector</td>
+<td>cuts the cargo</td>
+</tr>
+</tbody>
+</table>
+<p>Which of these share a tube:</p>
+<ul>
+<li><strong>A round's two digests do not.</strong> They run apart and are SPRI-cleaned apart, and the ligation
+  is a third tube holding no restriction enzyme (<code>synbio.igga.protocols.assembly</code>, the open,
+  release, clean-up and ligation steps). That is what lets one molecule keep BbsI sites through a
+  BsaI digest, which is D2's design.</li>
+<li><strong>Within one digest, the Type IIS enzyme and its blunt chopper do.</strong> The chopper goes in an
+  hour after the first enzyme, with no heat kill before the beads — the method's own procedure,
+  and <code>H23</code> of <code>synbio.igga.stages</code> records that nobody has published it.</li>
+<li><strong>The final release and the final ligation share one tube,</strong> staged: the releasing enzymes are
+  heat-killed and nothing is purified before the working vector goes in
+  (<code>synbio.igga.protocols.final</code>).</li>
+<li><strong>Barcode ligation is one tube per well</strong>: lysate, barcodes, water and mastermix to 3.5 µL
+  (<code>synbio.dmx.method</code>, Qian SI Day 4.1).</li>
+</ul>
+<h2 id="2-measured-what-one-native-bsai-site-does">2. Measured: what one native BsaI site does<a class="headerlink" href="#2-measured-what-one-native-bsai-site-does" title="Permanent link">&para;</a></h2>
+<p>Run over the worked build's own molecules. The design plasmid is the block vector
+<code>DMX-iGGA</code> with the <code>N_JUN</code> cargo in place of the piece BsaI releases, which is what cargo
+creation hands to read-back. The mutant is the same cargo with <code>GGTCTCA</code> written over seven bases
+60 into the cargo, which is inside its coding bases.</p>
+<p>Measured on the block vector as it ships:</p>
+<table>
+<thead>
+<tr>
+<th>Enzyme</th>
+<th>Sites</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BsaI</td>
+<td>2 — 363 forward, 409 reverse</td>
+</tr>
+<tr>
+<td>BbsI</td>
+<td>2 — 376 reverse, 392 forward</td>
+</tr>
+<tr>
+<td>BsmBI</td>
+<td>0</td>
+</tr>
+<tr>
+<td>SrfI</td>
+<td>1 — 383</td>
+</tr>
+<tr>
+<td>PmeI</td>
+<td>2 — 350, 437</td>
+</tr>
+</tbody>
+</table>
+<p>Measured on the two design plasmids, both 6,161 bp:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>BsaI sites</th>
+<th>What a BsaI digest leaves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>clean design</td>
+<td>2, at 363 and 1177</td>
+<td>802 bp <code>AGGA</code>/<code>TTCC</code>, and 5,359 bp <code>TTCC</code>/<code>AGGA</code></td>
+</tr>
+<tr>
+<td>one cargo BsaI site</td>
+<td>3, at 363, 430 and 1177</td>
+<td>67 bp <code>AGGA</code>/<code>GAGA</code>, 735 bp <code>GAGA</code>/<code>TTCC</code>, and 5,359 bp <code>TTCC</code>/<code>AGGA</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>No piece carries both ends.</strong> The barcode chain runs <code>AGGA</code>-BC1-<code>GTTC</code>-BC2-<code>CCTT</code>-BC3-<code>TCAG</code>-
+BC4-<code>TTCC</code> (<code>docs/research/synthesis-and-assembly-barcode-kit.md</code>), and it closes its circle
+through one piece carrying <code>AGGA</code> at one end and <code>TTCC</code> at the other. With the cargo cut, no
+such piece exists, so no molecule in that well carries the whole design between the barcodes and
+the <code>dmx7</code>-design-<code>dmx0</code> amplicon cannot form full length. The same two halves are what a round's
+release digest would hand the ligation, so the part goes in as a fragment or not at all.</p>
+<p>The gate says so in its own words. <code>synbio.igga.gate._cutting</code>, given that plasmid as a round's
+donor:</p>
+<div class="highlight"><pre><span></span><code>clean:                    pass — BsaI cuts 1 donor of round 1 release, each in 2 places
+with a cargo BsaI site:   fail — BsaI leaves 1 of 1 donor of round 1 release uncut in the
+                                 2 places this method cuts them
+</code></pre></div>
+<p><strong>The two halves can re-ligate, and that does not rescue the design.</strong> Both carry <code>GAGA</code>, the
+overhangs of one cut, so they anneal to each other — and joining them restores the recognition
+site, which BsaI reads again on the next of the ligation's 30 cycles. That is the mechanism every
+Golden Gate reaction rests on, and it is inferred here rather than measured: <strong>nobody has
+published what share of an intact design survives a barcode ligation run on a cargo carrying a
+third site.</strong></p>
+<h2 id="3-what-the-sources-do-about-cargo-sites">3. What the sources do about cargo sites<a class="headerlink" href="#3-what-the-sources-do-about-cargo-sites" title="Permanent link">&para;</a></h2>
+<h3 id="qian-2026-the-dmx-paper">Qian 2026, the DMX paper<a class="headerlink" href="#qian-2026-the-dmx-paper" title="Permanent link">&para;</a></h3>
+<p>One sentence in the paper constrains the cargo, and it names one enzyme. Methods, "DNA fragment
+generation": codon optimisation runs DNA Chisel on an objective that, among other things,
+"avoids BsaI restriction endonuclease recognition sites". That is synonymous recoding in
+substance; the paper never calls it domestication. The words <em>domestication</em>, <em>recode</em>,
+<em>synonymous</em> and <em>stuffer</em> appear nowhere in the main text or the Supplementary Information.</p>
+<p>Three things follow, each worth carrying:</p>
+<ul>
+<li><strong>The SI drops the clause.</strong> Its own step-by-step version of the same step — "Gene fragment
+  sequence design and ordering" — says the script optimises for the target organism and "removes
+  alternative start sites where possible", and says nothing about BsaI.</li>
+<li><strong>No BsmBI or PaqCI constraint on a cargo is stated anywhere</strong>, although the DMX route enters
+  the pool library by BsmBI and releases the gene by BsaI. There is no library-design Methods
+  section at all; the DMX methods begin at amplification from the oligo pool.</li>
+<li><strong>What happens to a design whose site survives is answered by the deposited code, not by the
+  paper.</strong> <code>JB/JohnBercow.py</code> in <code>github.com/bwicky/SAPP_DMX</code> re-checks the reverse-translated
+  DNA against <code>avoid_seq</code> and, where a site is still there, skips the design with an error rather
+  than trying a second strategy. <code>avoid_seq</code> holds only the one chosen enzyme. Treat that as
+  code, not as a claim the paper makes.</li>
+</ul>
+<p>The one explicit, long site-exclusion list in the paper is about the <strong>barcodes</strong>, not the cargo:
+the 25 bp UMIs are filtered for pairwise Hamming distance above 5, no homopolymer over 4 bp, and
+absence of twenty named restriction sites, BsaI and BsmBI among them (Methods, "DMX barcode
+design").</p>
+<p><strong>The architecture is nested, and that is what the figure shows.</strong> Supplementary Fig. 4's caption
+reads: "BsmBI enzyme is used to clone GOI library into the DMX vector. BsaI enzyme can be used for
+barcoding as well as swapping GOI with AGGA/TTCC overhangs into other SAPP entry vectors." The
+annotated sequence under it puts an inward-facing BsmBI pair around the ccdB cassette and a BsaI
+pair outside the <code>AGGA</code>/<code>TTCC</code> overhangs:</p>
+<div class="highlight"><pre><span></span><code>BsaI →  [ AGGA | ← BsmBI | ccdB | BsmBI → | TTCC ]  ← BsaI
+</code></pre></div>
+<p>The BsmBI pair is <strong>consumed</strong> when the library enters — the insert's BsmBI sites come in on the
+PCR primers, not on the synthesised oligo (SI step 1.1; Supplementary Table 4). The BsaI pair
+<strong>survives</strong>, which is exactly why one enzyme does both the lysate barcoding and the later
+release. Supplementary Table 1 names both deposited plasmids that way,
+<code>M-BsaI_AGGA_BsmBI-promoter-ccdb-BsmBI_TTCC_BsaI_his-W__AMPR</code>, and records that every SAPP vector
+"are compatible with BsaI using AGGA/TTCC overhangs". Fig. 4b's caption says the same in prose:
+"multi-use vector cloning for pool entry (BsmBI), barcoding (BsaI), and GOI excision (BsaI)".</p>
+<p>This is the paper agreeing with this note's conclusion from the other direction. A cargo in that
+vector is cut by BsaI twice over, for two different purposes, and the sites doing the cutting are
+the vector's. The paper designs BsaI out of the cargo and says nothing about the two enzymes it
+does not design out.</p>
+<p><strong>No stuffer stands between the cargo-release sites.</strong> The word never appears. The only filler in
+the paper sits outside the BsaI sites on the ordered eBlock, to clear IDT's 300 bp minimum
+("random filler sequences are added to the outer parts"); the only thing between the entry sites
+is the ccdB cassette, and its stated job is counter-selection, not spacing.</p>
+<h3 id="takacsi-nagy-2026-the-igga-paper">Takacsi-Nagy 2026, the iGGA paper<a class="headerlink" href="#takacsi-nagy-2026-the-igga-paper" title="Permanent link">&para;</a></h3>
+<p><strong>The published text could not be read this time.</strong> <code>cell.com</code> and <code>sciencedirect.com</code> return
+HTTP 403 to an automated fetch, and the article is in neither PMC nor Europe PMC, although
+Unpaywall and OpenAlex both record it as hybrid open access under CC BY with the publisher's page
+as the only location. What was read instead is the authors' own preprint, bioRxiv
+2024.11.06.622344, in full, with its Supplementary Table 1 and its figure images. Its METHOD
+DETAILS heading is the same, "DNA Constructs and HDR Templates", and its Extended Data Fig. 1a is
+the architecture schematic. The repository's own earlier reading of the <strong>published</strong> Figure S1A
+and <code>mmc1.pdf</code> is in <code>docs/research/protein-library-assembly.md</code>; this section says which claim
+rests on which version.</p>
+<p><strong>Nothing in the paper requires the insert to be free of a site.</strong> The preprint's whole text was
+searched for <em>domestication</em>, <em>recognition</em>, <em>cut site</em>, <em>silent</em>, <em>synonymous</em>, <em>recode</em>, <em>free
+of</em>, <em>absent</em> and <em>remove</em>: there is no such statement. The two sentences that do modify a
+sequence are about something else. The domains were "codon optimized, commercially synthesized
+(Twist Bioscience)" with no purpose stated for the optimisation (METHOD DETAILS, "Pooled
+Cloning"); and the one to two amino acids a domain gives up are there "to standardize the four-bp
+overhangs" (Extended Data Fig. 1a legend), which is the overhang standard this package costs in
+<code>igga.standard</code>, not site removal. <strong>Nobody states what happens to a domain carrying an internal
+BsaI or BbsI site.</strong> There is no fallback, no second enzyme and no dropped design.</p>
+<p><strong>Their constructs are nonetheless site-free, which is a measurement and not a claim they make.</strong>
+Measured over the deposited sequences on 2026-12-16: all 72 domain coding sequences carry zero
+<code>GGTCTC</code>/<code>GAGACC</code>, zero <code>GAAGAC</code>/<code>GTCTTC</code>, zero <code>GCCCGGGC</code> and zero <code>GTTTAAAC</code>, and the 6,143 bp
+annotated CAR vector carries two BsaI sites and one SrfI site, all inside its internal stuffer,
+and no BbsI or PmeI site anywhere. That agrees with what this repository measured from the
+published Table S1 and recorded in <code>synthesis-and-assembly-departures.md</code> D6 — 23,103 bp of
+domains carrying zero BbsI, BsaI, SrfI and PmeI, against 11 BsmBI and 15 PaqCI it never had to
+remove. Two readings, two versions of the paper, same answer: <strong>the method assumes clean parts
+and never says so.</strong></p>
+<p><strong>The donor and destination enzymes are swapped in the text, and the figure is right.</strong> The
+figure puts BbsI and PmeI on the donor's external stuffers and BsaI and SrfI on the destination's
+internal stuffer; the methods sentence gives the domain pools BsaI and SrfI and "the destination
+backbone plasmids were digested with BbsI and PmeI". The preprint's sequences settle it the same
+way the published ones did: the destination CAR vector holds no BbsI or PmeI site at all, so the
+sentence cannot be executed as written. <code>protein-library-assembly.md</code> already carries the verdict
+for the published version; this is independent confirmation from the preprint, with the caveat
+that the published METHOD DETAILS was not re-read word for word this time.</p>
+<p><strong>Their barcoding runs no enzyme of its own.</strong> The barcode rides with the domain and is appended
+by the same cut and ligate, separated by the constant <code>AGCG</code> cloning scar, and the retained
+internal stuffer carries the Illumina Read 1 primer that reads the barcodes out (METHOD DETAILS,
+"T Cell Screening"). Nothing is ever cut in lysate on a finished clone. That is the difference
+that matters here: plate barcoding is Qian's enzyme job, not theirs, and it is the third job this
+method's BsaI does.</p>
+<p><strong>Their stuffers do stand between the cargo-release sites, and ours do not.</strong> That is the whole
+of the departure. Their 5' and 3' external stuffers — <code>GTTTAAACACATTCAGCGAAGACGGCTCC</code> and
+<code>AGCGATGTCTTCACTCAGCGAGTTTAAAC</code> on the N domain — are synthesised on every block and carry the
+BbsI site that releases the cargo and the PmeI site that shreds the remnant. Ours carry the same
+two roles in the vector (D4 and D5). <strong>The departure moves where the releasing site is
+synthesised. It does not move what the releasing enzyme cuts.</strong></p>
+<h2 id="4-the-table-a-page-has-to-print">4. The table a page has to print<a class="headerlink" href="#4-the-table-a-page-has-to-print" title="Permanent link">&para;</a></h2>
+<p>Every enzyme a cargo must be free of, the reaction that forces it, and whether the package checks
+it. "Outside its own stuffer" is implied throughout: the method's sites belong on the stuffers
+and the vector, and a cargo is what lies between them.</p>
+<table>
+<thead>
+<tr>
+<th>Enzyme</th>
+<th>Forced by</th>
+<th>In whose tube</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BsaI</strong></td>
+<td>the round's release digest; the final release; barcode ligation in lysate</td>
+<td>the donor block vector; the library prep; one well's lysate</td>
+</tr>
+<tr>
+<td><strong>BsmBI</strong></td>
+<td>cargo assembly, which cuts each oligo back to its fragment; releasing a part from its carrier</td>
+<td>the assembly well; the carrier</td>
+</tr>
+<tr>
+<td><strong>BbsI</strong></td>
+<td>the round's opening digest, which cuts the library the cargo is already in</td>
+<td>the destination</td>
+</tr>
+<tr>
+<td><strong>SrfI</strong></td>
+<td>the same tube — the chopper that shreds the excised internal stuffer</td>
+<td>the destination</td>
+</tr>
+<tr>
+<td><strong>PmeI</strong></td>
+<td>the release digest's chopper, which strips the donor backbone</td>
+<td>the donor</td>
+</tr>
+<tr>
+<td><strong>the cargo enzyme</strong></td>
+<td>the final transfer, which opens the working vector while the freed cargo sits in the same tube</td>
+<td>the final tube's second stage</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The sixth one is not a fixed enzyme.</strong> <code>igga.vector.cargo_enzyme</code> searches it per working vector
+among <code>BbsI, BsaI, BspQI, PaqCI, SapI</code> — measured, the Golden Gate enzymes this package ships a
+protocol for, less its last resort <code>BtgZI</code> and less anything reading a reserved site. <code>plan_igga</code>
+reads it off the working vector alone and then adds it to the build's reserved list, with the
+comment that says why: "Every block has to be free of the cargo enzyme, so it is read off the
+working vector alone." So the cargo is not held to a sixth site by luck — the enzyme is chosen
+first, then designed out.</p>
+<p>Two freedoms that are not about enzymes, and belong beside them on the same page:</p>
+<ul>
+<li>A cargo must give the <strong>primers that read a well</strong> nowhere to bind, or that well hands its read
+  a second priming site (<code>gate.check_cargo</code>'s "well primers" check;
+  <code>docs/research/route-b-index-primers.md</code> §2.7).</li>
+<li>A cargo another part follows is <strong>whole codons</strong>; the one that ends the chain is one base past
+  them (<code>gate.check_cargo</code>'s "cargo frame" check).</li>
+</ul>
+<h2 id="5-where-the-package-enforces-this-and-where-it-does-not">5. Where the package enforces this, and where it does not<a class="headerlink" href="#5-where-the-package-enforces-this-and-where-it-does-not" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>igga.parts.design_parts</code></td>
+<td>calls <code>mbio.sites.domesticate</code> over <code>_enzymes(scheme, reserved)</code> — BbsI, BsaI, SrfI, PmeI, BsmBI — on every block before it is a block. A coding sequence the build was given is kept as given, and only a forbidden site moves a codon</td>
+</tr>
+<tr>
+<td><code>igga.parts._check_sites</code></td>
+<td>refuses a block spelling any site the stuffers do not put there. <code>SiteNotRemovableError</code> where it lies in the coding bases, naming the part and the site; a plain <code>ValueError</code> where it lies in the barcode or a junction</td>
+</tr>
+<tr>
+<td><code>igga.gate._cutting</code></td>
+<td>fails any molecule of a reaction's pools not cut in exactly <code>CUTS = 2</code> places, which is where a cargo BsaI site surfaces as a reaction failure</td>
+</tr>
+<tr>
+<td><code>igga.gate.check_cargo</code></td>
+<td>checks a released cargo against <code>build.reserved_enzymes</code> only — BsmBI, plus the cargo enzyme where the build names a working vector, plus whatever the build reserved itself. A cargo BsaI site is <strong>not</strong> caught here, by design: a reserved enzyme cuts the cargo in a tube of its own, where no cut count would show it</td>
+</tr>
+<tr>
+<td><code>synbio.dmx</code>, read-back</td>
+<td><strong>nothing</strong>. <code>Design</code> is a name and a fragment count, and <code>judge_well</code> compares called bases to designed bases without looking for a site. A cargo with a native BsaI site reaches the barcoding plate unremarked</td>
+</tr>
+<tr>
+<td><code>synbio.dmx.carrier</code></td>
+<td>the one place in <code>dmx</code> that reads sequence: it requires an inward-facing BsmBI pair around the part and a carrier free of BsmBI</td>
+</tr>
+</tbody>
+</table>
+<p>So the enforcement is real but it lives entirely on the iGGA side, and it is reached only by a
+cargo the package designed. A design handed straight to read-back — the thing <code>plan_dmx</code> plans —
+is never checked against an enzyme at all. <strong>If DMX should refuse a cargo on sequence grounds,
+that is a change to make deliberately and not here</strong>: the issue says to leave a pointer, and this
+is it. The check that would do it already exists next door, as <code>gate.check_cargo</code> with the
+releasing enzyme added to the enzymes it reads.</p>
+<h2 id="6-what-nobody-states">6. What nobody states<a class="headerlink" href="#6-what-nobody-states" title="Permanent link">&para;</a></h2>
+<ul>
+<li>What share of a design survives a barcode ligation whose cargo carries a third BsaI site.
+  Section 2's mechanism is inferred from the cycling, not measured by anyone.</li>
+<li>Why Qian's SI drops the BsaI clause its own Methods section carries. Neither version is marked
+  as superseding the other.</li>
+<li>Whether a cargo must be clear of BsmBI or PaqCI in the published DMX route. The route cuts with
+  both BsmBI and BsaI and the paper designs out only BsaI.</li>
+<li>What Takacsi-Nagy's method does with a domain carrying an internal site. Their 72 domains carry
+  none, measured twice from their own tables, and the paper never says how that came about.</li>
+<li>Whether the published Cell text still carries the donor-destination swap word for word. The
+  repository read it once, in <code>protein-library-assembly.md</code>; it could not be re-read this time.</li>
+</ul>
+<h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Qian, Z.; Milles, L. F.; Wicky, B. I. M.; Ragotte, R. J. et al. Accelerating protein design by
+  scaling experimental characterization. <em>Nat. Commun.</em> <strong>2026</strong>, <em>17</em>, 9945.
+  <a href="https://doi.org/10.1038/s41467-026-76740-9">doi:10.1038/s41467-026-76740-9</a>. Main text and
+  Methods read from PubMed Central (PMC13586242) as JATS XML; the Supplementary Information PDF
+  read from Springer's static content host; Fig. 4 read as the published image. Methods sections
+  "DNA fragment generation", "Cloning", "Cloning into DMX vector", "DMX barcode design"; Fig. 4b;
+  Supplementary Fig. 4; Supplementary Tables 1, 3 and 4. Read 2026-12-16.</li>
+<li>Wicky, B. I. M. et al. <em>SAPP_DMX</em>, the code deposited under the paper's Code availability
+  statement, <code>github.com/bwicky/SAPP_DMX</code>, files <code>JB/JohnBercow.py</code> and <code>JB/domesticator.py</code>.
+  Read 2026-12-16.</li>
+<li>Takacsi-Nagy, O. et al. Synthetic transcription factors designed by domain recombination
+  enhance CAR T cell antitumor function. <em>Cell</em> <strong>2026</strong>, <em>189</em>, 6024-6043.e10.
+  <a href="https://doi.org/10.1016/j.cell.2026.07.054">doi:10.1016/j.cell.2026.07.054</a>. CC BY 4.0. The
+  published article could not be fetched on 2026-12-16; the pagination above is Crossref's and
+  PubMed's (PMID 42617595), where this repository's older notes cite the in-press "189, 1-20".</li>
+<li>The same authors' preprint: Evolutionarily guided transcription factor design programs novel T
+  cell states. <em>bioRxiv</em> 2024.11.06.622344, posted 2024-11-08, one version.
+  <a href="https://doi.org/10.1101/2024.11.06.622344">doi:10.1101/2024.11.06.622344</a>. Read in full on
+  2026-12-16, with its Supplementary Table 1 and the Extended Data Fig. 1a image. METHOD DETAILS,
+  "DNA Constructs and HDR Templates" — subsections "Pooled Cloning" and "Arrayed Cloning" — and
+  "T Cell Screening". The sites in their domains and in their CAR vector were measured from
+  Supplementary Table 1 on 2026-12-16.</li>
+<li><code>docs/research/synthesis-and-assembly-barcode-kit.md</code> for the kit's layout, the chain of four
+  overhangs, and BsaI's three jobs on the DMX vector.</li>
+<li><code>docs/research/synthesis-and-assembly-departures.md</code>, D1, D4, D5 and D6: which enzyme took
+  which role, why a block carries no external stuffers, why PmeI sits in the vector, and the
+  five-enzyme rule this note tests.</li>
+<li><code>docs/research/protein-library-assembly.md</code> for the published Figure S1A, the published METHOD
+  DETAILS, and the verdict on the swap that this note confirms from the preprint.</li>
+<li><code>docs/research/dmx-destination.md</code> for the rebuilt vector's sites and what the rebuild kept.</li>
+<li><code>docs/research/route-b-index-primers.md</code> §2.7 for the well primers a cargo must not carry.</li>
+<li><code>docs/examples/ap1-library/block-vector-1.dna</code> and <code>parts.tsv</code>, the committed example corpus.
+  Measured 2026-12-16 with <code>mbio.io.read_record</code>, <code>mbio.sites.find_sites</code>,
+  <code>mbio.sites.released</code> and <code>synbio.igga.gate._cutting</code>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":[],"search":"../../assets/javascripts/workers/search.7d14d953.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.49251538.min.js"></script>
+      
+    
+  </body>
+</html>
