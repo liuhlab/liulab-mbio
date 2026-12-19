@@ -48,7 +48,7 @@ from mbio.snapgene import write_dna
 from mbio.translate import translate
 from synbio import dmx
 from synbio.dmx.carrier import SeatedParts, seat_parts
-from synbio.dmx.plan import write_barcode_sheets
+from synbio.dmx.plan import barcode_sheet_contents, write_barcode_sheets
 from synbio.igga.bench import (
     RoundBench,
     digest_amount,
@@ -413,6 +413,11 @@ class LibraryPlan:
         for the records and by `mbio.protocol.render`, which puts a chain of protocols in
         its own `PROTOCOL_DIR`, and a second run over the same inputs writes the same bytes.
         """
+        pending = {
+            name: content
+            for one in self.validations
+            for name, content in barcode_sheet_contents(one).items()
+        }
         out = Path(directory)
         out.mkdir(parents=True, exist_ok=True)
         sheet = out / PARTS_FILE
@@ -466,7 +471,7 @@ class LibraryPlan:
             reads,
             working,
             written.maps,
-            tuple(path for one in self.validations for path in write_barcode_sheets(one, out)),
+            write_barcode_sheets(pending, out),
         )
 
 

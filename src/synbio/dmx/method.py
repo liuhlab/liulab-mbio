@@ -881,6 +881,16 @@ class Validation:
         if self.colonies < 1:
             raise ValueError(f"{self.colonies} colonies a design reads nothing back")
 
+    def check_barcode_capacity(self) -> None:
+        """Refuse a barcode ligation run that exhausts its plate marks."""
+        if self.route is ROUTE_LIGATION:
+            plates_needed = len(self.pooled)
+            if plates_needed > self.route.plate_axis:
+                raise ValueError(
+                    f"barcode ligation needs {plates_needed} barcoding plates; one run can mark "
+                    f"at most {self.route.plate_axis}. Split the designs into separate runs."
+                )
+
     @property
     def wells(self) -> int:
         """How many wells the read takes: one a colony a design."""

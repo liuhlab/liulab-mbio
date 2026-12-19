@@ -163,10 +163,19 @@ def _array_step(one: Validation) -> Step:
 def _pick_step(one: Validation) -> Step:
     """Pick the colonies, a quarter of a plate at a time, and print what each pick is worth."""
     sizes = ", ".join(f"{len(plate.labels)}" for plate in one.picked)
+    assignments = (
+        (
+            f"Use {BARCODE_ASSIGNMENTS_FILE} as the pick list. Pick the colony for each "
+            "design into its live_plate and live_well.",
+        )
+        if one.route is ROUTE_LIGATION
+        else ()
+    )
     return Step(
         f"Pick {one.colonies} colonies of each design",
         key="pick-colonies",
         instructions=(
+            *assignments,
             f"Pick {one.colonies} colonies a design into {CULTURE_UL:g} µL low-salt LB with "
             f"{selected_on(one.selection)}, with the {PICKER}.",
             f"Fill one quarter of each {PICKED_WELLS}-well plate before starting the next.",
@@ -284,7 +293,7 @@ def _ligation_steps(one: Validation) -> tuple[Step, ...]:
                 "Elute in 9 µL.",
                 "Combine the three purified amplicons and quantify with Qubit dsDNA HS.",
                 "Prepare 200 fmol of pooled amplicons with ONT Ligation Sequencing Kit V14 "
-                "(SQK-LSK114) following the kit protocol, then load the MinION flow cell.",
+                "(SQK-LSK114) following the kit protocol, then load the MinION R10.4.1 flow cell (FLO-MIN114).",
             ),
             tables=readback_reactions(one),
             programs=(readback_pcr_program(),),

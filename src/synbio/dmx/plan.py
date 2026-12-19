@@ -134,8 +134,9 @@ class ReadBackPlan:
         bytes. A run of one protocol is one page, so nothing here is a folder.
         """
         out = Path(directory)
+        pending = barcode_sheet_contents(self.validation)
         written = write_run_files(self.chain(), out)
-        sheets = write_barcode_sheets(self.validation, out)
+        sheets = write_barcode_sheets(pending, out)
         return Files(written.data, written.page, sheets)
 
     def _overview(self) -> dict[str, str]:
@@ -198,17 +199,25 @@ class ReadBackPlan:
         )
 
 
-def write_barcode_sheets(one: Validation, directory: Path) -> tuple[Path, ...]:
-    """Write this barcode-ligation run's assignment and primer orders."""
+def barcode_sheet_contents(one: Validation) -> dict[str, str]:
+    """Prepare the barcode sheets before creating any run output."""
     if one.route is not ROUTE_LIGATION:
-        return ()
+        return {}
+    one.check_barcode_capacity()
     kit = read_kit() if os.environ.get(KIT_ENV) else None
-    sheets = tuple(directory / name for name in BARCODE_FILES)
-    for path, content in zip(
-        sheets, (barcode_assignments(one, kit), readback_primer_order(one)), strict=True
-    ):
+    return dict(
+        zip(BARCODE_FILES, (barcode_assignments(one, kit), readback_primer_order(one)), strict=True)
+    )
+
+
+def write_barcode_sheets(contents: dict[str, str], directory: Path) -> tuple[Path, ...]:
+    """Write the checked assignment and primer orders beside the protocol."""
+    sheets = []
+    for name, content in contents.items():
+        path = directory / name
         path.write_text(content, encoding="utf-8")
-    return sheets
+        sheets.append(path)
+    return tuple(sheets)
 
 
 def plan_dmx(build: Build | str | os.PathLike[str], *, by_fragments: bool = False) -> ReadBackPlan:

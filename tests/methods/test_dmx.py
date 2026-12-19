@@ -181,6 +181,16 @@ def test_a_file_that_is_not_the_kit_says_what_one_is(tmp_path):
         kit.read_kit(write_kit(tmp_path, "name\tgroup\n"))
 
 
+@pytest.mark.parametrize(
+    ("name", "error"),
+    [("  ", "blank stock name"), (" DMX_1_2 ", "duplicate stock name")],
+)
+def test_a_kit_refuses_ambiguous_stock_names(tmp_path, name, error):
+    text = kit_text().replace("DMX_1_1\t", f"{name}\t", 1)
+    with pytest.raises(ValueError, match=error):
+        kit.read_kit(write_kit(tmp_path, text))
+
+
 def test_the_kit_is_not_shipped_and_the_refusal_says_where_to_put_one(monkeypatch):
     """Finding it the way the ligase matrix is found means an env var and no default file."""
     monkeypatch.delenv(kit.KIT_ENV, raising=False)
@@ -433,8 +443,26 @@ def test_standalone_ligation_exports_traceable_assignments_and_primer_order(tmp_
         "DMX_3_1",
         "DMX_4_1",
     ]
+    pick = next(step for step in plan.protocol().steps if step.key == "pick-colonies")
+    assert assignments.name in pick.instructions[0]
+    assert all(field in pick.instructions[0] for field in ("design", "live_plate", "live_well"))
     assert rows[0]["live_well"] == "A1"
     assert len(list(csv.DictReader(primers.read_text().splitlines(), delimiter="\t"))) == 6
+
+
+def test_standalone_ligation_refuses_too_many_plates_before_writing(tmp_path, monkeypatch):
+    monkeypatch.delenv(kit.KIT_ENV, raising=False)
+    designs = tmp_path / "designs.tsv"
+    designs.write_text("name\tfragments\n" + "".join(f"D{n}\t{n}\n" for n in range(1, 26)))
+    build = read_build("docs/examples/ap1-readback/build.json")
+    plan = plan_dmx(
+        replace(build, designs=designs, validate_from=0, route="barcode ligation", index_plate=""),
+        by_fragments=True,
+    )
+    out = tmp_path / "run"
+    with pytest.raises(ValueError, match=r"25 barcoding plates; one run can mark at most 24"):
+        plan.write(out)
+    assert not out.exists()
 
 
 def test_representative_uses_the_first_pass_and_its_original_live_well():
