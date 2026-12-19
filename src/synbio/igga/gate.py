@@ -416,12 +416,10 @@ def check_entry_vector(
 
     "The DMX entry vector" is a specification and not a molecule, which
     `docs/adr/0026-the-dmx-entry-vector-is-a-specification.md` records. A lab makes many, on whatever
-    marker and whatever backbone it has, so the method owns the region around the cut sites and
-    nothing else: not the length, not the marker, not a base of the backbone. Every rule here is
-    therefore read off a digest or off the windows the primers that read a well leave clear, and
-    none compares bases with the record this repo ships.
+    marker and whatever backbone it has. The stock must be BbsI-free for downstream Golden Gate
+    designs. The other checks read the digest or the windows left clear by the well primers.
 
-    Four principles, in the order a molecule meets them:
+    Five principles:
 
     1. **A cargo enters by the entry enzyme**, whose two sites face inward around the
        counter-selection they leave with, so a loaded vector cannot be opened that way again.
@@ -429,22 +427,18 @@ def check_entry_vector(
        a round releases a part from, rather than a plasmid with a cargo in it.
     3. **The pair it frees on is the pair the kit's barcode chain closes on**, or the read-back
        can put no barcode on the design.
-    4. **A blunt site sits outboard of each releasing cut**, where it strips the discarded
+    4. **The empty vector has no BbsI recognition site**, including across the origin.
+    5. **A blunt site sits outboard of each releasing cut**, where it strips the discarded
        backbone of the overhangs that would let it recapture its own cargo.
 
-    The four are not one method's. 1 and 3 are **DMX's own**: a cargo entering, and a well being
-    marked by barcode ligation, which DMX cannot ask for itself, taking a design as a name and a
-    fragment count. 2 and 4 are **iGGA's requirements on a DMX plasmid**: no DMX step cuts the
-    blunt sites principle 4 asks for.
+    Entry, barcode ligation and BbsI-free stock belong to DMX. Cargo release and the outboard
+    blunt sites are iGGA's requirements on the same plasmid.
 
-    Two things the principles deliberately say nothing about. The **marker is free**: a donor
-    sharing the destination's marker is no longer told apart by selection, which the blunt sites
-    do instead, so a shared marker is a consequence to know and not a rule to break. No round
-    runs an end soak; `docs/research/dmx-destination.md` §6 holds what each chopper reaches. And
-    the enzymes of the round's other tube, which never act on this molecule, may read it
-    anywhere.
+    A donor may share the destination's marker. The blunt sites help suppress donor background
+    when selection cannot tell them apart. BbsI-free stock is a separate compatibility rule
+    even though BbsI acts only in the destination's digest during an iGGA round.
 
-    Principle 4 is asked only where a primer that reads a well binds this record. A backbone no
+    Principle 5 is asked only where a primer that reads a well binds this record. A backbone no
     such primer reads carries no blunt site any primer could reach, so there is no window to
     judge one against; where one primer binds and the other does not, the window reading fails
     and says so rather than passing.
@@ -452,7 +446,8 @@ def check_entry_vector(
     Parameters
     ----------
     vector
-        The entry vector, as the lab holds it, loaded or not.
+        The empty entry vector before a cargo is inserted. A loaded donor is judged in its
+        release reaction, where the cargo can carry its own BbsI sites.
     scheme
         The method, which names the enzymes and the two overhangs a cargo carries. A vector is
         judged against the method and not against a build: no choice of one bears on its shape.
@@ -465,10 +460,25 @@ def check_entry_vector(
         _admits_a_cargo(vector, scheme, where),
         _releases_a_cargo(vector, scheme, where),
         _barcode_chain(vector, scheme, where),
+        _bbsi_free_stock(vector, where),
     ]
     if _read_by_a_well_primer(vector, annealing):
         judged.append(_blunt_sites(vector, scheme, scheme.external, annealing, where))
     return tuple(judged)
+
+
+def _bbsi_free_stock(vector: SequenceRecord, where: str) -> Judgement:
+    """Check the empty vector independently of the downstream assembly scheme."""
+    sites = find_sites(vector, "BbsI")
+    positions = listed([_printed(vector, site.span) for site in sites])
+    detail = (
+        f"{where} reads BbsI at {positions}; entry stock must be BbsI-free"
+        if sites
+        else f"{where} carries no BbsI recognition sites"
+    )
+    return Judgement(
+        Check("BbsI sites", "fail" if sites else "pass", len(sites), detail), where, sites
+    )
 
 
 def _shredded_stuffer(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgement:

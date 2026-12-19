@@ -20,7 +20,7 @@ from mbio.bench.materials import CUVETTE_ON_ICE, POLYMERASE_ON_ICE
 from mbio.bench.steps import WORKING_PLATE_SINGLE_USE
 from mbio.enzymes import get_enzyme
 from mbio.io import read_record
-from mbio.protocol.model import Citation, write_project, write_protocol
+from mbio.protocol.model import Citation, Note, write_project, write_protocol
 from mbio.protocol.render import render_html
 from mbio.sequence import SequenceRecord, span_text
 from mbio.sites import digest, find_sites
@@ -506,6 +506,26 @@ def test_the_assembly_step_names_the_entry_vector_and_sizes_itself_from_nebs_tab
     assert step.instructions[0].startswith("Open DMX-entry (entry-vector.dna) with BsmBI")
 
 
+def test_cargo_creation_names_its_recipient_and_the_ccdb_condition(plan):
+    """The cells in the transformation instruction are the ones the bench buys for DMX."""
+    creation = next(one for one in plan.chain().protocols if one.title == CREATION)
+    step = next(one for one in creation.steps if one.key == "assemble-cargo")
+    recipient = "E. cloni EXPRESS BL21(DE3) electrocompetent cells"
+
+    cells = next(one for one in creation.materials if one.name == recipient)
+    assert cells.supplier == "Lucigen"
+    assert cells.citation is not None
+    assert (
+        creation.sources[cells.citation.source].url == "https://doi.org/10.1038/s41467-026-76740-9"
+    )
+    assert any(f"Electroporate into {recipient}" in line for line in step.instructions)
+    assert any(
+        "express ccdB" in note.text and "susceptible to CcdB" in note.text
+        for note in step.notes
+        if isinstance(note, Note)
+    )
+
+
 def test_the_final_assembly_is_written_out_from_what_the_build_states(protocol):
     """Five steps, every one of them there, and no hole left where the build names its own."""
     steps = protocol.steps[-5:]
@@ -809,7 +829,9 @@ def test_a_page_lists_only_the_reagents_its_own_steps_reach(plan):
 
     # Protocol 04 opens the entry vector, cleans up and transforms; it preps nothing, never
     # opens the destination and never reaches the vector the library ends in.
-    assert {"DMX-entry vector", CUTSMART, SPRI_BEADS, STRAIN} <= creation
+    assert {"DMX-entry vector", CUTSMART, SPRI_BEADS} <= creation
+    assert STRAIN not in creation
+    assert STRAIN in rounds & final
     assert destination not in creation
     assert any(one.startswith(IGGA.entry.name) for one in creation)
     assert not {carried, PREP_KIT, CUVETTES, FINAL_SELECTIVE} & creation

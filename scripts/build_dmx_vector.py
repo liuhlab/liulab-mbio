@@ -73,7 +73,7 @@ ENTRY_NAME = "DMX-entry"
 ENTRY_DESCRIPTION = (
     "DMX entry vector, one instance of the specification and not the only molecule the method "
     "takes: the DMX entry region of DMX0001 (Addgene 247434), with one PmeI site ahead of the "
-    "ribosome binding site and one past the 6xHis tag, on a KanR backbone. The marker is free "
+    "ribosome binding site and one past the 6xHis tag, on a BbsI-free KanR backbone. The marker is free "
     "and this one shares the destination's. Built by scripts/build_dmx_vector.py"
 )
 
@@ -88,8 +88,8 @@ REGION_DESCRIPTION = (
     "The DMX entry region: the span that makes a plasmid a DMX entry vector, as a lab orders it. "
     "PmeI site through PmeI site, both whole, which is the only one of three readings that is "
     "orderable -- the span between the blunt cuts is 8 bases shorter and the span between the "
-    "sites 16, and a plasmid built from either carries no blunt site. Put it in any backbone and "
-    "the result passes the principles in docs/adr/0026: it is not the 378-base entry cassette "
+    "sites 16, and a plasmid built from either carries no blunt site. The entry vector uses a "
+    "BbsI-free backbone. This region is not the 378-base entry cassette "
     "synbio.igga.vector.entry_cassette composes, which carries no leader, start codon, ribosome "
     "binding site or tag and is not a thing to order. Two overlaps make it fragile to edit: the "
     "stop codon's last base is the first base of the 3' PmeI site, and the 3' BsaI site covers "
@@ -100,9 +100,8 @@ REGION_DESCRIPTION = (
 
 #: Every enzyme the method names. No step may spell a new site of one of these.
 #:
-#: A count of them is not a principle. The parent reads three BsaI sites and the rebuilds two,
-#: the third leaving with `AmpR`; `gate.check_entry_vector` holds a record to what its digest
-#: frees instead, so a lab keeping `AmpR` passes.
+#: The marker swap removes the parent's third BsaI site. The release check can accept that site
+#: in an AmpR vector if the BsaI digest still frees the cargo intact.
 METHOD = tuple(get_enzyme(name) for name in ("BsaI", "BsmBI", "BbsI", "PaqCI", "PmeI", "SrfI"))
 
 #: What else an inserted blunt site could spell: SmaI reads the inner six bases of SrfI's site,
@@ -168,7 +167,7 @@ def rebuild(
     stuffer = _cassette(record)
     record, _ = insert(record, stuffer.end + BLUNT_AFTER, PMEI_SITE)
     record = _marked(record, marker_source)
-    record, changes = _domesticated(record)
+    record, changes = _domesticated(record, (get_enzyme("BbsI"), get_enzyme("BsaI")))
     return _annotated(record), changes
 
 
@@ -179,13 +178,11 @@ def entry_vector(parent: SequenceRecord, marker_source: SequenceRecord) -> Seque
     record's two blunt sites. The parent already spells the cassette's inner three quarters —
     the releasing pair outboard of an entry pair facing inward around ccdB — so the build is the
     marker and the two blunt sites: one in the spacer ahead of the ribosome binding site, one
-    past the 6xHis tag.
+    past the 6xHis tag. The stock uses the same BbsI-free backbone as the destination.
 
     This is the default instance and not the only molecule that passes. What the method requires
-    is the region around the cut sites, which `synbio.igga.gate.check_entry_vector` reads off a
-    record, so a lab ordering its own backbone is held to the same four principles as this one and
-    to nothing else. Not to a length, not to a marker, and not to a count of releasing sites: the
-    parent reads three and this record two only because the swap takes `AmpR` out.
+    is checked by `synbio.igga.gate.check_entry_vector`. A lab can choose its backbone, marker
+    and length. The marker swap removes the third BsaI site along with the parent's `AmpR`.
 
     Raises
     ------
@@ -197,6 +194,7 @@ def entry_vector(parent: SequenceRecord, marker_source: SequenceRecord) -> Seque
     binding = _one_binding_site(record)
     record, _ = insert(record, binding.segments[0].start - BLUNT_BEFORE, PMEI_SITE)
     record, _ = insert(record, _cassette(record).end + BLUNT_AFTER, PMEI_SITE)
+    record, _ = _domesticated(record, (get_enzyme("BbsI"),))
     _check_entry(record)
     return _annotated_entry(record)
 
@@ -244,7 +242,7 @@ def _one_binding_site(record: SequenceRecord) -> Feature:
 def _check_entry(record: SequenceRecord) -> None:
     """Refuse a result the method would not take as an entry vector, on shape and not on bases.
 
-    The same four principles `gate.check_entry_vector` holds a record to, read here so the script
+    The principles `gate.check_entry_vector` holds a record to, read here so the script
     never writes one the pipeline would turn away, and one more the gate has no reason to make: no
     blunt chopper may read the backbone this record keeps, because a round throws that backbone
     away and the chopper is what stops it ligating back.
@@ -472,8 +470,10 @@ def _excised(record: SequenceRecord) -> Segment:
     return destination_vector(record, IGGA).stuffer
 
 
-def _domesticated(record: SequenceRecord) -> tuple[SequenceRecord, list[Change]]:
-    """Take the method's enzymes out of the backbone, leaving the cassette's own sites alone.
+def _domesticated(
+    record: SequenceRecord, enzymes: tuple[Enzyme, ...]
+) -> tuple[SequenceRecord, list[Change]]:
+    """Take the given enzymes out of the backbone, leaving the cassette's own sites alone.
 
     A site inside a coding sequence goes by a synonymous codon, which is `mbio.sites`'
     own rule. A site in no coding sequence is one that rule leaves, because changing it changes
@@ -481,7 +481,7 @@ def _domesticated(record: SequenceRecord) -> tuple[SequenceRecord, list[Change]]
     base and says which.
     """
     changes: list[Change] = []
-    for enzyme in (get_enzyme("BbsI"), get_enzyme("BsaI")):
+    for enzyme in enzymes:
         record, _ = domesticate(record, (enzyme,), avoid=METHOD)
         for site in _strayed(record, enzyme):
             record, change = _one_base(record, site)

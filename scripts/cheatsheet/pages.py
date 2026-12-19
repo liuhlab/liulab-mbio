@@ -153,8 +153,8 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
             "the block's fragments and the DMX entry vector, cut open at its nested cassette",
             "<b>BsmBI</b> + T4 ligase",
             f"42 °C against 16 °C, cycled, then {SOAK}",
-            "the design in frame on AGGA and TTCC; ccdB leaves with the cassette, "
-            "so an empty vector never reaches a colony",
+            "the design in frame on AGGA and TTCC; ccdB leaves with the cassette. Empty clones "
+            "are selected against in a sensitive host that expresses ccdB",
             f"{SAME}",
         ),
         (
@@ -413,7 +413,7 @@ L2_OLIGO = (
 )
 L2_ENTRY = (
     "Where the cargo lands. The vector carries two nested pairs of sites: BsmBI brings the cargo "
-    "in, and the BsaI pair outboard of it releases that cargo again later, for iGGA."
+    "in, and the BsaI pair outboard of it frees the cargo later."
 )
 L2_ROUTES = "Two ways to stamp a well\u2019s address onto its DNA. Pick one per run."
 

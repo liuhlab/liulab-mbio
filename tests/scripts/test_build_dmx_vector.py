@@ -92,7 +92,7 @@ def test_the_entry_vector_reads_the_cassette_outboard_of_two_blunt_sites(
     assert counted["PmeI"] == [(314, "F"), (833, "F")]
     assert counted["BsaI"] == [(363, "F"), (805, "R")]
     assert counted["BsmBI"] == [(375, "R"), (793, "F")]
-    assert counted["BbsI"] == [(4080, "F"), (4440, "F"), (4828, "R"), (5167, "R")]
+    assert counted["BbsI"] == []
     assert (counted["PaqCI"], counted["SrfI"], counted["SmaI"]) == ([], [(565, "F")], [(566, "F")])
     assert _cds(made, script.MARKER_IN).name == "KanR"
 
@@ -121,7 +121,7 @@ def test_the_entry_vectors_blunt_sites_spare_the_binding_site_and_the_stop(
 def test_the_reference_entry_vector_passes_the_shape_the_method_asks_for(
     dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
 ) -> None:
-    """The four principles a lab's own backbone is held to, on the one this repo ships.
+    """The principles a lab's own backbone is held to, on the one this repo ships.
 
     The chopper aimed at the piece a round throws away leaves with it: the one SrfI site is
     inside the cassette, so the backbone carries none.
@@ -137,10 +137,11 @@ def test_the_reference_entry_vector_passes_the_shape_the_method_asks_for(
         "entry cassette",
         "donor release",
         "barcode chain",
+        "BbsI sites",
         "blunt sites",
     ]
     assert {one.status for one in judged} == {"pass"}
-    assert [one.check.value for one in judged] == [430, 430, 430, 2]
+    assert [one.check.value for one in judged] == [430, 430, 430, 0, 2]
     (srfi,) = find_sites(made, get_enzyme("SrfI"))
     assert made.covers(judged[0].findings[0], srfi.span)
 

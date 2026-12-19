@@ -938,15 +938,11 @@ _Package_: synbio
 The plasmid **DMX** admits a cargo into and the cargo then stays on. The entry enzyme opens it on
 two inward-facing sites, which leave with the counter-selection cassette, so the product cannot be
 opened again. Outboard of them sit the external enzyme's two sites, which survive every entry, and
-outboard of those a PmeI site each — **iGGA**'s alone, put there for it and cut by no **DMX** step.
-That outer pair makes a loaded entry vector an iGGA donor, the external enzyme releasing the cargo
-and the **chopper** shredding the backbone behind it. The external pair itself is not iGGA's: the
-vector carried it first, for the **barcode ligation** and for releasing the cargo into a working
-vector. DMX cuts by the entry enzyme, joins with T4 ligase and rests on the counter-selection —
-`docs/reference/dmx-vectors.md` sets the two chemistries side by side. It is not what a **round**
-opens; that is the **destination vector**. It names a shape, not one molecule: a lab holds several,
-on any marker.
-`docs/adr/0025-dmx-entry-vector-carries-the-external-stuffers.md` records the decision.
+outboard of those a PmeI site each, which **iGGA** uses. The external pair serves **barcode
+ligation** and cargo release. iGGA opens the **destination vector** separately and uses the
+loaded entry vector as its donor. DMX joins with T4 ligase and relies on counter-selection.
+Empty stock is BbsI-free for downstream Golden Gate compatibility. An installed cargo can
+carry sites set by its own design. See `docs/reference/dmx-vectors.md`.
 _Avoid_: block vector, block backbone, donor plasmid, part vector, the DMX entry vector as one record
 _Package_: synbio
 
@@ -955,8 +951,8 @@ _Package_: synbio
 The span that makes a plasmid a **DMX entry vector**: one blunt site's first base through the
 other's last, with the releasing pair, the entry pair, the counter-selection and the reading frame
 between them. It is the DNA a lab orders, so it carries both blunt sites whole rather than the
-shorter span a digest leaves. A backbone is unconstrained, which is why the region and not the
-plasmid is what the method specifies.
+shorter span a digest leaves. The empty **DMX entry vector** must be BbsI-free across the whole
+plasmid.
 _Avoid_: entry cassette, entry block, insertion block, the PmeI fragment
 _Package_: synbio
 

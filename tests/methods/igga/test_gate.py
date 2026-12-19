@@ -281,6 +281,7 @@ def test_the_gate_judges_every_molecule_of_the_design(good, build):
         "entry cassette",
         "donor release",
         "barcode chain",
+        "BbsI sites",
         "barcode spacing",
         "barcode reading",
         "barcode block",
@@ -581,7 +582,7 @@ def test_a_vector_a_primer_no_longer_reads_says_so_rather_than_passing():
 
 
 def test_an_entry_vector_is_judged_on_the_principles_and_a_destination_is_not_one(build):
-    """The four the method asks of one, and the molecule they tell apart.
+    """What the method asks of entry stock, and the molecule the checks tell apart.
 
     A destination carries an internal stuffer where an entry vector carries the entry pair and
     the counter-selection, so the enzyme a cargo enters by reads nothing in it. One word for the
@@ -593,6 +594,7 @@ def test_an_entry_vector_is_judged_on_the_principles_and_a_destination_is_not_on
         "entry cassette",
         "donor release",
         "barcode chain",
+        "BbsI sites",
         "blunt sites",
     ]
     assert {one.status for one in judged} == {"pass"}
@@ -601,6 +603,20 @@ def test_an_entry_vector_is_judged_on_the_principles_and_a_destination_is_not_on
     (named,) = [one for one in refused if one.name == "entry cassette"]
     assert named.status == "fail"
     assert f"no cassette for {IGGA.entry.name} to excise" in named.check.detail
+
+
+def test_entry_stock_reports_bbsi_on_both_strands_even_across_its_origin():
+    bases = "TCTTC" + str(_entry_vector().sequence) + "GAAGACCAG"
+    stock = SequenceRecord(bases, topology="circular", name="stock")
+
+    (judged,) = [one for one in check_entry_vector(stock) if one.name == "BbsI sites"]
+
+    assert judged.status == "fail"
+    assert [one.span for one in judged.findings if isinstance(one, CutSite)] == [
+        Segment(len(bases) - 9, len(bases) - 3),
+        Segment(len(bases) - 1, len(bases) + 5),
+    ]
+    assert span_text(len(bases) - 1, len(bases) + 5, len(bases)) in judged.check.detail
 
 
 def test_the_barcode_chain_is_judged_on_the_donor_and_not_on_what_a_round_opens(build):

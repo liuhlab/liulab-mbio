@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "1d112d807deb224d",
+  "key": "c35c9fdafb32aaa3",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -2419,7 +2419,7 @@
     },
     {
       "title": "Cargo creation",
-      "key": "009174127b9dafe4",
+      "key": "86b98bec75c720bb",
       "summary": "Pull every block out of the ordered pool and close each one's cargo into the DMX entry vector, one archived well a design.",
       "overview": {},
       "highlights": [],
@@ -2509,6 +2509,21 @@
           "citation": null
         },
         {
+          "name": "E. cloni EXPRESS BL21(DE3) electrocompetent cells",
+          "supplier": "Lucigen",
+          "catalog": "",
+          "storage": "",
+          "amount": "72 aliquots, one per assembly",
+          "note": "",
+          "contains": [],
+          "rules": [],
+          "cautions": [],
+          "citation": {
+            "source": "Qian-DMX",
+            "locator": "Cloning into DMX vector"
+          }
+        },
+        {
           "name": "dNTP mix",
           "supplier": "NEB",
           "catalog": "N0447",
@@ -2572,23 +2587,6 @@
           "citation": null
         },
         {
-          "name": "Endura ElectroCompetent Cells",
-          "supplier": "Lucigen",
-          "catalog": "60242-2",
-          "storage": "-80 °C",
-          "amount": "4 aliquots, one a pulse, 25 µL each",
-          "note": "pulsed at 1800 V, 600 Ω and 10 µF in a 1 mm cuvette",
-          "contains": [],
-          "rules": [],
-          "cautions": [
-            "Keep the cells and the cuvette on ice; a warm cuvette arcs."
-          ],
-          "citation": {
-            "source": "MA133",
-            "locator": "p. 4-5"
-          }
-        },
-        {
           "name": "Recovery medium",
           "supplier": "",
           "catalog": "",
@@ -2628,7 +2626,8 @@
       ],
       "equipment": [
         "Thermocycler taking a 96-well plate",
-        "Gel tank and a transilluminator"
+        "Gel tank and a transilluminator",
+        "Electroporator and cuvettes"
       ],
       "vessels": [],
       "plates": [
@@ -3220,14 +3219,22 @@
           "instructions": [
             "Open DMX-entry (entry-vector.dna) with BsmBI, the digest that admits a cargo, and clean it up.",
             "Set up one assembly a well, holding that block's own PCR2 pieces, the opened entry vector, and nothing from another well.",
-            "Transform, plate on 50 µg/mL kanamycin, and pick one colony a block."
+            "Electroporate into E. cloni EXPRESS BL21(DE3) electrocompetent cells following the manufacturer's instructions.",
+            "Plate on 50 µg/mL kanamycin.",
+            "Pick one colony per block."
           ],
           "cautions": [],
           "notes": [
             "BsmBI cuts each oligo back to its fragment, so the primer sites, the recognition sites and the padding all stay outside the cargo.",
             "The table is sized at the most pieces any block takes, so one master mix covers the plate; a well with fewer pieces fills fewer of its DNA rows.",
             "Every part enters on the same 4 bases, AGGA, so one entry vector takes every block whatever position it fills.",
-            "The cassette BsmBI cuts out carries the counter-selection, so it leaves with it: a vector that closed on no cargo is a vector that was never cut."
+            {
+              "text": "For an entry vector carrying ccdB, BsmBI removes the cassette. Counter-selection requires cells that express ccdB from an intact vector and are susceptible to CcdB.",
+              "citation": {
+                "source": "Addgene-ccdB",
+                "locator": "CcdB resistant E. coli strains complete the system"
+              }
+            }
           ],
           "tables": [
             {
@@ -3430,7 +3437,7 @@
             },
             {
               "problem": "A plate comes up empty",
-              "solution": "The vector was not opened to completion, or the assembly did not close. Run a little of the digest on a gel before setting the plate up again: an uncut vector still carries its counter-selection and gives no colony either way.",
+              "solution": "Check a sample of the entry digest on a gel before repeating the assembly.",
               "citation": null
             }
           ],
@@ -3438,14 +3445,6 @@
         }
       ],
       "sources": {
-        "MA133": {
-          "document": "Endura Competent Cells manual, Lucigen / Biosearch Technologies",
-          "edition": "MA133 26Feb2018",
-          "url": "",
-          "read_as": "plain curl",
-          "date": "2026-10-06",
-          "note": ""
-        },
         "figure-sources": {
           "document": "liulab-mbio, Figure sources for four designs",
           "edition": "",
@@ -3461,6 +3460,22 @@
           "read_as": "held under reference_docs/",
           "date": "",
           "note": "docs/research/oligo-pool-pcr-cycles.md"
+        },
+        "Qian-DMX": {
+          "document": "Qian et al. 2026, Accelerating protein design by scaling experimental characterization",
+          "edition": "",
+          "url": "https://doi.org/10.1038/s41467-026-76740-9",
+          "read_as": "",
+          "date": "",
+          "note": ""
+        },
+        "Addgene-ccdB": {
+          "document": "Addgene, Plasmids 101: CcdB",
+          "edition": "",
+          "url": "https://blog.addgene.org/plasmids-101-ccdb-the-toxic-key-to-efficient-cloning",
+          "read_as": "",
+          "date": "",
+          "note": ""
         },
         "FRM-001034": {
           "document": "Twist Bioscience, Amplifying Twist Oligo Pools",
@@ -15134,6 +15149,11 @@
       "detail": "BsaI frees the design of the DMX entry vector on AGGA and TTCC, the pair the kit's barcode chain closes on"
     },
     {
+      "name": "BbsI sites",
+      "status": "pass",
+      "detail": "the DMX entry vector carries no BbsI recognition sites"
+    },
+    {
       "name": "destination opens",
       "status": "pass",
       "detail": "4 judged, worst: BbsI cuts 1 destination of round 1 opening, each in 2 places"
@@ -15441,6 +15461,22 @@
         }
       },
       {
+        "item": "E. cloni EXPRESS BL21(DE3) electrocompetent cells",
+        "quantity": null,
+        "unit": "72 aliquots, one per assembly",
+        "key": "E. cloni EXPRESS BL21(DE3) electrocompetent cells",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P17",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "E. cloni EXPRESS BL21(DE3) electrocompetent cells, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
         "item": "dNTP mix",
         "quantity": null,
         "unit": "0.2 µL a reaction, 10 mM each",
@@ -15449,7 +15485,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P17",
+          "id": "P18",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "dNTP mix, money",
@@ -15465,7 +15501,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P18",
+          "id": "P19",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMX-entry vector, money",
@@ -15481,7 +15517,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P19",
+          "id": "P20",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "BsmBI-v2, money",
@@ -15497,7 +15533,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P20",
+          "id": "P21",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "CutSmart Buffer, money",
@@ -15513,7 +15549,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P21",
+          "id": "P22",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "SPRI paramagnetic beads, money",
@@ -15529,7 +15565,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P22",
+          "id": "P23",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Recovery medium, money",
@@ -15545,7 +15581,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P23",
+          "id": "P24",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Selective broth and plates, money",
@@ -15561,7 +15597,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P24",
+          "id": "P25",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "25 cm BioAssay plate, money",
@@ -15577,7 +15613,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P25",
+          "id": "P26",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "384-well culture plate, money",
@@ -15593,7 +15629,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P26",
+          "id": "P27",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "1536-well barcoding plate, money",
@@ -15609,7 +15645,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P27",
+          "id": "P28",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Axygen aluminium sealing foil, money",
@@ -15625,7 +15661,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P28",
+          "id": "P29",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMX barcode kit, money",
@@ -15641,7 +15677,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P29",
+          "id": "P30",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoding master mix, money",
@@ -15657,7 +15693,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P30",
+          "id": "P31",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "96-well half-skirted PCR plate, money",
@@ -15673,7 +15709,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P31",
+          "id": "P32",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoded index primer plate, money",
@@ -15689,7 +15725,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P32",
+          "id": "P33",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "ThermoPol Reaction Buffer, money",
@@ -15705,7 +15741,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P33",
+          "id": "P34",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Taq DNA Polymerase, money",
@@ -15721,7 +15757,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P34",
+          "id": "P35",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMSO, molecular biology grade, money",
@@ -15737,7 +15773,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P35",
+          "id": "P36",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "N part list, money",
@@ -15753,7 +15789,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P36",
+          "id": "P37",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DBD part list, money",
@@ -15769,7 +15805,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P37",
+          "id": "P38",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "C part list, money",
@@ -15785,7 +15821,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P38",
+          "id": "P39",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMX-iGGA vector, money",
@@ -15801,7 +15837,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P39",
+          "id": "P40",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "T7 DNA Ligase, money",
@@ -15817,7 +15853,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P40",
+          "id": "P41",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "StickTogether DNA Ligase Buffer, money",
@@ -15833,7 +15869,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P41",
+          "id": "P42",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "pLVX-TetOne-dom vector, money",
@@ -15849,7 +15885,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P42",
+          "id": "P43",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "PaqCI, money",
@@ -15865,7 +15901,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P43",
+          "id": "P44",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Selective plates for the final transfer, money",

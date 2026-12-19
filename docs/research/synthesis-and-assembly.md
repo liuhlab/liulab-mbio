@@ -100,7 +100,7 @@ candidate models are real; which to buy is undecided and is not a design questio
 - Barcoding in heat-lysed lysate on a throwaway aliquot, so a barcoded molecule never grows.
 - The acoustic dispense into a 1536-well plate, and the compression of four 384-well plates
   into one.
-- The strain rule for the counter-selection cassette, inherited as written. See section 8.
+- The reported stock and cargo recipient strains. See section 8 for the limits of the evidence.
 
 ### Qian et al. — ours
 
@@ -249,8 +249,9 @@ form is section 6.9.
 
 ### From Qian et al. 2026
 
-- **The vector is rebuilt rather than used as supplied.** The marker swap is forced by D11. The
-  BbsI removal is forced by D2. The PmeI additions are forced by D5.
+- **The vector is rebuilt rather than used as supplied.** The marker swap follows D11 and the
+  PmeI additions follow D5. Removing BbsI keeps empty DMX stock compatible with downstream
+  Golden Gate designs that use that enzyme.
 - **The route from a transformation to a clonal well is ours.** Qian goes transformation,
   dilution plates for a colony count, bulk plate, picker. The method page spots a frozen
   polyclonal archive and regrows it, which has no counterpart in any source and no stated
@@ -809,20 +810,24 @@ method is tracked, as the three documents named at the top of this note.
 
 Twist prices move. The screenshots are dated and any figure taken from them carries that date.
 
-## 8. Two things the review got wrong, and one inherited claim
-
-Recorded so they are not acted on.
+## 8. Review findings and the DMX strain evidence
 
 - **A missing equipment row is not a defect.** One lens compared the equipment table against a
   five-row version that had been superseded; the instruction afterwards was that an
   electroporator is basic equipment and should not be listed. The page is right.
-- **The strain claim is inherited, not a transcription error.** The source states that target
-  plasmids must be propagated in a strain resistant to the counter-selection cassette and names
-  one. That strain's published genotype carries no resistance allele. The resolution is not a
-  resistance question at all: the cassette is transcribed from a T7 promoter under a *lac*
-  operator with the repressor on the plasmid, so a strain without T7 polymerase never
-  transcribes it. The consequence the method page does not state is that the strain
-  **receiving** cargo must carry T7 polymerase, or there is no counter-selection.
+- **The stock and cargo recipient use different strains.** The DMX0001 deposit lists NEB Stable
+  for stock propagation. Qian et al. transformed the BsmBI assembly into Lucigen E. cloni
+  EXPRESS BL21(DE3) electrocompetent cells. [DMX0001 deposit](https://www.addgene.org/247434/) ·
+  [Qian et al., Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13586242/)
+- **Expression and sensitivity both affect counter-selection.** The annotated DMX0001 promoter
+  requires T7 RNA polymerase for transcription from that promoter. NEB Stable also carries F′,
+  whose CcdA can inhibit CcdB. The contribution of each factor to the observed stock growth is
+  unknown. CcdA can weaken counter-selection, and its protection may be incomplete.
+  [DMX0001 deposit](https://www.addgene.org/247434/) ·
+  [NEB on T7 expression](https://www.neb.com/en/faqs/what-is-the-difference-between-bl21-and-bl21-de3-competent-e-coli-cells) ·
+  [NEB Stable genotype](https://www.neb.com/en-us/products/c3040-neb-stable-competent-e-coli-high-efficiency) ·
+  [Addgene on CcdA and F′](https://blog.addgene.org/plasmids-101-ccdb-the-toxic-key-to-efficient-cloning) ·
+  [Thermo Fisher strain guidance](https://www.thermofisher.com/us/en/home/life-science/cloning/cloning-learning-center/invitrogen-school-of-molecular-biology/molecular-cloning/transformation/competent-cell-selection-applications.html)
 - **Two lenses disagreed about which supplementary table holds the index-PCR primers.** They do
   not conflict: the raw barcodes are in the first two tables, the full-length barcode-linked
   primers in the next two, and the plate maps in the eight after that. The method page pointed
@@ -1077,7 +1082,7 @@ wherever the site itself sits.
 | --- | --- | --- |
 | Part carrier vector | BsmBI | — |
 | Parts | BsaI, BsmBI, the cargo enzyme | BsmBI (release the part) |
-| DMX vector | BsaI, BsmBI, BbsI | BsmBI (insert cargo), BsaI (add a plate barcode, release cargo, release the iGGA donor), PmeI (blunt the donor backbone) |
+| DMX entry vector | Extra BsmBI sites. BsaI sites that prevent intact cargo release. All BbsI sites in empty stock | BsmBI (insert cargo), BsaI (add a plate barcode or release cargo), PmeI (blunt the donor backbone) |
 | DMX barcode kit | — | BsaI (release a barcode) |
 | Cargo | BsaI, BsmBI, the cargo enzyme | BsmBI (insert into the DMX vector) |
 | iGGA cargo | BsaI, BsmBI, BbsI, SrfI, PmeI, the cargo enzyme | BsmBI (insert into the DMX vector), BsaI (release as the donor), BbsI (open the destination), SrfI (cut a destination BbsI missed) |
@@ -1085,6 +1090,9 @@ wherever the site itself sits.
 | Final vector | — | — |
 
 `docs/research/synthesis-and-assembly-barcode-kit.md` has all 96 barcodes.
+
+Empty DMX stock has no BbsI sites anywhere. This preserves compatibility with downstream Golden
+Gate designs that use BbsI. An installed cargo carries the sites its own design needs.
 
 ##### The cargo enzyme is chosen per working vector
 
@@ -1149,18 +1157,17 @@ where the answer is already known.
   - no C part: `[BsmBI.AGGA.CE]─[promoter+ccdB]─[CE.TTCC]─GG─[CTAA.BsmBI]`
   - neither: `[BsmBI.TATG]─GG─[AGGA.CE]─[promoter+ccdB]─[CE.TTCC]─GG─[CTAA.BsmBI]`
   - All four expose `AGGA`/`TTCC` for the cargo; a skipped side adds one Gly
-- The cassette's promoter is `J23119` with a `B0034` RBS, so it counter-selects in any
-  ccdB-sensitive strain. The DMX cassette's T7 arrangement below does not
+- The cassette uses the constitutive `J23119` promoter and `B0034` RBS. Propagate the stock
+  carrying this cassette in a CcdB-resistant strain such as DB3.1 or ccdB Survival 2 T1R.
+  [Addgene strain guidance](https://blog.addgene.org/plasmids-101-ccdb-the-toxic-key-to-efficient-cloning)
 
 #### DMX vector
 
 - The modified DMX vector has no BsaI, BsmBI, BbsI or SrfI outside the ccdB cassette, carries one PmeI site outboard of each BsaI site, uses KanR
 - The PmeI site blunts the donor backbone in iGGA; the DMX pipeline does not use it
 - DMX ccdB cassette: `[PmeI]─[BsaI.AGGA.BsmBI]─[promoter+ccdB]─[BsmBI.TTCC.BsaI]─[PmeI]`
-- The ccdB cassette reads from a T7 promoter under a *lac* operator, with the repressor on the
-  plasmid. Only a strain carrying T7 polymerase counter-selects
-- So a DMX stock grows in an ordinary strain because its toxin is silent there, not because the
-  strain resists ccdB. Those are two different things, and only the first one holds here
+- DMX0001 carries a T7 promoter under a *lac* operator, with the repressor on the plasmid. For
+  the reported stock and recipient strains and the limits of the evidence, see section 8.
 
 #### Final vector
 
@@ -1479,10 +1486,8 @@ Neither by-product needs a check.
 | Ligases | T4 DNA ligase; T7 DNA ligase with StickTogether buffer |
 | Clean-up | SPRI beads; a column clean-up kit; a plasmid prep kit |
 | Cloning kit | Zero Blunt TOPO |
-| Strains | DB3.1 or ccdB Survival 2 T1R (growing a stock whose ccdB is expressed); NEB Stable (a DMX stock, whose ccdB is T7-silent); a ccdB-sensitive strain carrying T7 polymerase (receiving cargo); electrocompetent BL21(DE3) (libraries); Endura (iGGA rounds) |
+| DMX0001 stock | NEB Stable, as reported in the [DMX0001 deposit](https://www.addgene.org/247434/) |
+| DMX cargo recipient | E. cloni EXPRESS BL21(DE3) electrocompetent cells, as reported in [Qian et al., Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13586242/) |
+| Working-vector stock with the constitutive ccdB cassette | DB3.1 or ccdB Survival 2 T1R. [Addgene strain guidance](https://blog.addgene.org/plasmids-101-ccdb-the-toxic-key-to-efficient-cloning) |
+| iGGA rounds | Endura |
 | Media and selection | low-salt LB; carbenicillin, kanamycin; glycerol for the archive |
-
-**NEB Stable and Endura are ccdB-sensitive.** Neither published genotype carries a resistance
-allele. That sensitivity is the point: it is why the ccdB cassette kills every vector that keeps
-it after assembly. So a stock whose ccdB is expressed has to be grown in DB3.1 or ccdB Survival
-2 T1R instead. Neither vendor names the allele those two are sold on.

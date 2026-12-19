@@ -104,7 +104,7 @@ block spells cannot be the one that admits the library.
 | [round-1.dna](../examples/ap1-library/round-1.dna), [round-2.dna](../examples/ap1-library/round-2.dna) | one annotated record a round. Opens in SnapGene |
 | [product.dna](../examples/ap1-library/product.dna) | one member of the library, 6,435 bases, before the move into the working vector. The product is the plasmid; an assembly product is a kit |
 | [destination.dna](../examples/ap1-library/destination.dna) | the vector a round opens, 5,393 bases, with whatever the retrofit changed in it |
-| [entry-vector.dna](../examples/ap1-library/entry-vector.dna) | the DMX entry vector every position's blocks close into and every round releases a part from, 5,789 bases, one for the whole run. The default instance; a lab may name any plasmid carrying the same region, and [entry-region.gb](../examples/ap1-library/entry-region.gb) is the 527 bases that make one. [The vectors built from DMX0001](../reference/dmx-vectors.md) compares both plasmids with the parent they come from |
+| [entry-vector.dna](../examples/ap1-library/entry-vector.dna) | the DMX entry vector every position's blocks close into and every round releases a part from, 5,789 bases, one for the whole run. A lab can put the [527-base entry region](../examples/ap1-library/entry-region.gb) on its own BbsI-free backbone. [The vectors built from DMX0001](../reference/dmx-vectors.md) gives the stock requirements and compares both plasmids with their parent |
 | [working-vector-ccdb.dna](../examples/ap1-library/working-vector-ccdb.dna) | the backbone with a ccdB cassette put in at `--working-site`, 10,284 bases: what the last sitting opens |
 | [library-read-primers.tsv](../examples/ap1-library/library-read-primers.tsv) | the pairs that read linkage and representation back, with each amplicon |
 | [protocol/round-1-map.html](../examples/ap1-library/protocol/round-1-map.html) and one like it for each record a figure draws | that record as a map you can explore, which the figure on the protocol page opens |
@@ -152,6 +152,9 @@ Each page names the one before and after it, so you can mail one to whoever runs
 ## Before you order
 
 - Read the way in, then every page of the chain.
+- If the supplier delivers a block on a plasmid, ask for a carrier backbone with no BsaI,
+  BsmBI, or BbsI recognition sites outside the ordered insert. This avoids extra cuts in later
+  Golden Gate digests.
 - Replace this build's numbers with yours: completeness, barcode rules, linkage fidelity and
   final assembly.
 - Decide that each residue change in `changes.tsv` is harmless in your proteins.

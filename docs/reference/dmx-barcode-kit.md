@@ -88,9 +88,9 @@ The file is read only if all of this holds:
 
 Anything else is refused, and the refusal says which of these failed.
 
-Write both overhangs as they read on the strand the cargo reads on, the strand of the table
-above. A plasmid map may show the other strand. That strand spells the chain backwards and
-complemented, and a file written from it is refused.
+The table above shows the cargo strand. A file can also use the opposite strand shown on a
+plasmid map. In either case, `read_kit` checks that each group closes on the overhang the next
+one opens on. It returns the overhangs in the file's strand orientation.
 
 ## The calls
 
