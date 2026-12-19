@@ -281,8 +281,12 @@ positions than theirs.
 The iGGA rounds themselves are unchanged: Endura, recover and grow at 30 °C every round
 (`### iGGA pipeline`; the temperature itself belongs to the detail protocol, not the method
 page), exactly as the paper. The extra strains belong to the DMX entry step and the
-final transfer, which are layers the paper has no counterpart for. A ccdB-sensitive strain
-and NEB Stable for anything carrying ccdB, both in `## Reagents and equipment`.
+final transfer, which are layers the paper has no counterpart for. NEB Stable is the reported
+DMX0001 stock strain. Qian et al. used electrocompetent E. cloni EXPRESS BL21(DE3) to receive the
+DMX assembly. The final working-vector stock carries constitutive `ccdB` and calls for a
+CcdB-resistant strain. [DMX0001 deposit](https://www.addgene.org/247434/) ·
+[Qian et al., Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13586242/) ·
+[Addgene strain guidance](https://blog.addgene.org/plasmids-101-ccdb-the-toxic-key-to-efficient-cloning)
 
 ## D16. Withdrawn: the paper sequences whole plasmids too
 

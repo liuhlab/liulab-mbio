@@ -141,8 +141,8 @@ cells, at -85 to -68 °C (UG pp. 5-6).
 
 ## Stage 2 — Working cassette assembly
 
-The BsmBI digest of the input working vector, the gel purification, the one-pot assembly, the
-white-colony pick and NEB Stable.
+The BsmBI digest of the input working vector, the gel purification, the one-pot assembly and the
+white-colony pick.
 
 **This is the thinnest-sourced stage.** No published protocol runs this exact step: it is the
 method page's own, assembled from the DMX vector's GGA protocol and NEB's kit. The enzyme and
@@ -204,11 +204,15 @@ kit is **NEB #E1602**; the BsaI kit, which stage 5 uses, is **#E1601S/L**.
 | Scale-down | 2- to 3-fold, except for a very complex assembly | E1601 manual, FAQ 12 |
 | Insert tiers | the current manuals band at 1, 2-10 and 11-20+ inserts | E1601 manual p. 6 |
 
-### The pick, and NEB Stable
+### The pick and vector stock strains
+
+Use a CcdB-resistant strain such as DB3.1 or ccdB Survival 2 T1R to propagate the working vector
+with constitutive `ccdB`. The NEB Stable rows are stock and vendor references for DMX0001.
+[Addgene strain guidance](https://blog.addgene.org/plasmids-101-ccdb-the-toxic-key-to-efficient-cloning) ·
+[DMX0001 deposit](https://www.addgene.org/247434/)
 
 | Number | Value | Source |
 | --- | --- | --- |
-| Strain for a stock whose ccdB is expressed | DB3.1 or ccdB Survival 2 T1R | the method page. Qian SI, "GGA cloning", names NEB Stable, which is ccdB-sensitive; it works there because DMX0001's ccdB is T7-silent — #300 |
 | NEB Stable culture | pick a single clone into 50 mL LB — **not** a rich medium such as Terrific Broth — in a 250 mL baffled flask, overnight | Qian SI, "Preparing GGA vector stocks" |
 | Plasmid prep | midiprep; typical yield 50-100 µg | Qian SI, "Preparing GGA vector stocks" |
 | NEB Stable, #C3040H/I | >1 × 10⁹ cfu/µg, measured on 50 µL of cells with 100 pg pUC19 on LB-amp at 37 °C; stored at -80 °C; 12-month shelf life | C3040 product specification PS-C3040H/I v1.0 |
@@ -786,9 +790,9 @@ before that pass still resolves. What closed:
 - **H8.** **Nothing quantifies the white-colony pick.** No expected white fraction, no false-positive
   rate, no colonies to pick. *Filled by:* a pilot, or by dropping the RFP route for the
   ccdB counter-selection the DMX vector already uses.
-- **H9.** **Nothing names the strain, medium or antibiotic for this assembly's transformation.**
-  NEB Stable is named; its volumes are the C3040H protocol's, above. What this step
-  needs and nobody states is which of them applies here. *Filled by:* a decision.
+- **H9.** **This assembly has no transformation conditions of its own.** The working-vector stock
+  requires a CcdB-resistant strain while it carries constitutive `ccdB`. *Filled by:* the chosen
+  strain's protocol and the working vector's marker.
 - **H10.** **The carrier's own BsaI site and ccdB, in a part added without a digest**, is undecided in
   the method itself. *Filled by:* a decision, not a source.
 
