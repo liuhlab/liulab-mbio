@@ -151,10 +151,18 @@ def test_one_command_plans_the_library_and_prints_the_paths(build, tmp_path):
         "round-2-map.html",
         "product-map.html",
         "library-read-primers.tsv",
+        "checks.json",
+        "checks.html",
     ]
     for path in written:
         assert path.is_file()
         assert path.read_bytes()
+    report = json.loads((out / "checks.json").read_text())
+    assert not report["orders_blocked"]
+    skipped = next(row for row in report["checks"] if row["name"] == "ligation on-target rate")
+    assert skipped["status"] is None
+    assert "matrix" in skipped["detail"]
+    assert skipped["detail"] in (out / "checks.html").read_text()
     bill = one_run(out).bill
     assert bill is not None
     assert bill.rows[0].charge == "1200.00"
@@ -178,9 +186,13 @@ def test_a_working_vector_carrying_no_cassette_is_planned_from_the_site_named(tm
         "100-140",
     )
 
-    assert result.exit_code == 0, result.output
-    titles = [step.title for step in one_run(out).steps]
-    assert any(one.startswith("Pick the working vector and confirm") for one in titles)
+    assert result.exit_code == 1, result.output
+    assert "order export" in result.output
+    assert {path.name for path in out.iterdir()} == {"checks.json", "checks.html"}
+    report = json.loads((out / "checks.json").read_text())
+    failed = [row for row in report["checks"] if row["status"] == "fail"]
+    assert any("final assembly release" in row["detail"] for row in failed)
+    assert "final assembly release" in (out / "checks.html").read_text()
 
 
 # A ligase matrix as a supplement serves one: several sheets, one per ligase and buffer, so a
@@ -216,6 +228,9 @@ def test_a_ligase_matrix_reports_each_round_on_the_sheet_it_names(build, tmp_pat
     assert checks
     assert all(SHEETS[1] in one.detail for one in checks)
     assert SHEETS[0] not in checks[0].detail
+    report = json.loads((out / "checks.json").read_text())
+    rates = [row["status"] for row in report["checks"] if row["name"] == "ligation on-target rate"]
+    assert rates == [checks[0].status]
 
 
 def test_a_workbook_of_several_sheets_is_refused_until_one_is_named(build, tmp_path, ligase_matrix):

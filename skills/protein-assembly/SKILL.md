@@ -112,6 +112,10 @@ and the tube.
 
 ## Before you hand it over
 
+Read `checks.html` or `checks.json` first. If a check fails, report the failure and the
+paths to both reports. Stop there. Never present an earlier order as this run's output.
+For each `NOT EVALUATED` result, give the reason the report lists.
+
 Open `protocol/index.html` and read the pages back, as `build-protocol` asks. Then tell the user
 what the design chose and what it cost: the amino acids changed, the construct count, the colonies
 each round needs, whether their vector was retrofitted, and what the gate said about their entry
@@ -130,7 +134,8 @@ It raises rather than guessing, and the message names the cause:
   `barcode-design` owns that call.
 - **The vector reads an enzyme site outside its stuffer.** A round would cut the backbone.
 - **The entry vector releases nothing.** Without the releasing pair there is no span to load a part
-  into. Every other fault in an entry vector is a failed check on a finished plan, not a refusal.
+  into. Other entry vector faults can leave a finished plan with a failed check. A failed
+  check blocks order export.
 
 ## The neighbouring skills
 

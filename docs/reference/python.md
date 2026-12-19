@@ -236,6 +236,11 @@ combination of the part lists it is given, one round at a time. `plan_igga` is t
 it reads what one build chooses from a `Build`. `check_library` judges a design that nothing
 here planned, by the same rules.
 
+`LibraryPlan.status` covers design checks. `LibraryPlan.write` also checks the project
+and its protocols. If a check fails, `write` saves `checks.json` and `checks.html`,
+then raises `ValueError` before it writes an order. In the JSON report, a check with
+no verdict has a null `status` and the `state` label `NOT EVALUATED`.
+
 ::: synbio.igga.plan_igga
 
 ::: synbio.igga.LibraryPlan
@@ -253,6 +258,10 @@ here planned, by the same rules.
 DMX reads back designs the lab already holds. One design sits in one well, and that well is
 marked, sequenced and called on its own. The 96 barcode sequences do not ship, so `read_kit`
 reads a copy you hold; see [the DMX barcode kit](dmx-barcode-kit.md) for the file it reads.
+
+For barcode ligation, `plan_dmx` reads the kit when it creates the plan. If a file was
+supplied, `plan.kit.sha256` identifies the bytes read. The report and the assignments
+use that same copy even if the file later changes.
 
 ::: synbio.dmx.plan_dmx
 

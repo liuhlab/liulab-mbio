@@ -21,7 +21,7 @@ One direction, bottom to top — nothing lower imports anything higher.
 | plot | `plot/` | every drawing's one way into liulab-molviz: `converter`, a record and a drawing's options in molviz's format; `drawing`, every call into molviz: a record drawn as a map, and a still drawing a page inlines with the faces it draws in; `cli`, the `plot` verbs |
 | primers | `primers/` | `polymerase`: Tm, Ta and its PCR profile; `thresholds` and their wording; `placement`, `evaluation`, `design`; `genome`, which runs `ipcr` |
 | verification | `verification/` | holding a clone's sequencing results against its record: `result`, the one type every route hands over; `trace`, a Sanger trace read into one, and its four channels; `align`, one result laid on the record; `judge`, `verify`, a verdict per region and per result, and every disagreement placed, and `regions`, the junctions a plan tagged and the inserts between them; `converter`, a verification in molviz's format, and what it names each result and disagreement; `page`, one clone's verification as a page; `cli`, `sequence-verify` |
-| protocol | `protocol/` | `model`, read from and written to JSON, `figures`, a named figure a step shows, `converter`, a figure, gel and plate in molviz's formats, and `render`, its self-contained HTML page |
+| protocol | `protocol/` | `model`, read from and written to JSON, `figures`, a named figure a step shows, `converter`, a figure, gel and plate in molviz's formats, `render`, the HTML page, and `report`, the checks in JSON and HTML |
 | bench | `bench/` | what any pipeline shares: `amounts`, `reactions`, `pcr`, `gels`, `validation`, `inactivation`, `phenotype`, `oligos`, `readback`, `steps`; `plates`, the format parameter and the moves between wells; `materials`, a material's own parameters, rules and cautions keyed by catalogue number; `prices`, a price record the user holds and the bill it makes. Three are imported by module, not re-exported: `goldengate`, NEB's enzymes, reaction and cycling; `coverage`, the colonies a library round takes; `pools`, an oligo pool as a vendor takes it |
 | pipeline | `cloning/` | `plan`, what every cloning plan writes and how it is judged; `goldengate/`: `design`, `assembly`, `oligos`, `steps`, joined by its own `plan`, its reaction and cycling being `bench/goldengate`'s; `gibson/`: those modules plus `bench`, where `design` chooses each junction's overlap and lays out a stitched part's and a bridging oligo, and `bench` holds each assembly product's own numbers; `restriction/`: the same again, plus `digest`, `amplify`, `ligation` and `verdicts`, where `design` chooses the enzyme pair; `gateway/`: `att`, the site sequences and the arithmetic a junction follows, then `design` for the attB tail and its PCR, `recombination` for one reaction on two records, `checks`, `oligos`, `bench` and `steps` |
 | pipeline | `synbio.dmx/` | DMX, standing beside `igga/` and taking any cargo: `method`, the two marking routes, a well's derived address, each route's depth floor and the pass rule; `kit`, the barcode kit a user holds; `carrier`, one part a well in its own plasmid, which ends in no library; `build`, what one run chooses; `steps`; and `plan`, its way in |
@@ -32,10 +32,11 @@ Each pipeline has one way in. `plan_assembly`, `plan_gibson` and `plan_restricti
 four files and their maps: the product, the primer sheet, `protocol.json` and the
 `protocol.html` rendered from it; `plan_assembly` adds each amplicon, and `plan_gateway` the
 entry clone where it planned a BP reaction.
-`synbio.igga.plan_igga` writes the synthesis order sheet, the barcode and amino-acid change
+`synbio.igga.plan_igga` reports checks first. A failure stops export there. Otherwise
+it writes the synthesis order sheet, the barcode and amino-acid change
 tables, a record per round, destination and DMX entry vectors, the product, maps and a
-`protocol` folder: the run as a chain of protocols, one page each. `synbio.dmx.plan_dmx` turns
-its output directory into the protocol folder, and writes no record and no sheet. The method
+`protocol` folder: the run as a chain of protocols, one page each. `synbio.dmx.plan_dmx` writes
+one page with reference details. Barcode ligation adds two sheets. The method
 is code and one build's choices are a file: `docs/adr/0010-method-in-code.md` draws that
 line. A pipeline's protocol is data an agent may edit and render again, never a place to
 invent a number the package computes: `build-protocol` says how, `docs/adr/0002-editable-protocols.md` why.

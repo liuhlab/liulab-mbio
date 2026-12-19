@@ -27,7 +27,7 @@ whole or built from the pool. They are two molecules in two tubes, each cut by i
 import os
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 
@@ -41,14 +41,16 @@ from mbio.checks import Check, Status
 from mbio.cloning.plan import as_record, status
 from mbio.codons import codon_usage
 from mbio.ligase import LigaseProfile, read_profile
+from mbio.protocol.model import Check as Badge
 from mbio.protocol.model import Project
 from mbio.protocol.render import write_run_files
+from mbio.protocol.report import write_checks
 from mbio.sequence import SequenceRecord
 from mbio.snapgene import write_dna
 from mbio.translate import translate
 from synbio import dmx
 from synbio.dmx.carrier import SeatedParts, seat_parts
-from synbio.dmx.plan import barcode_sheet_contents, write_barcode_sheets
+from synbio.dmx.plan import prepare_barcode_sheets, write_barcode_sheets
 from synbio.igga.bench import (
     RoundBench,
     digest_amount,
@@ -166,6 +168,8 @@ class Files:
         build names none.
     maps
         The map each record a figure draws opens to, an interactive page beside the protocol.
+    reports
+        The checks in JSON and HTML.
     """
 
     parts: Path
@@ -183,6 +187,7 @@ class Files:
     working_vector: Path | None = None
     maps: tuple[Path, ...] = ()
     dmx_sheets: tuple[Path, ...] = ()
+    reports: tuple[Path, ...] = ()
 
     @property
     def paths(self) -> tuple[Path, ...]:
@@ -206,6 +211,7 @@ class Files:
             self.oligo,
             self.read_primers,
             *self.dmx_sheets,
+            *self.reports,
         )
         return tuple(path for path in written if path is not None)
 
@@ -264,6 +270,8 @@ class LibraryPlan:
     seated
         Every part in its own well of the carrier the build names. `None` where it names none,
         and the parts are already in hand.
+    has_profile
+        Whether the gate had a supplied ligase matrix.
     """
 
     build: Build
@@ -285,6 +293,7 @@ class LibraryPlan:
     pool: PoolPlan | None = None
     working: Working | None = None
     seated: SeatedParts | None = None
+    has_profile: bool = False
     # Where `reads` keeps its one design: `slots=True` leaves no room for a `cached_property`.
     _designed: list[ReadPairs] = field(default_factory=list, init=False, repr=False, compare=False)
 
@@ -412,14 +421,24 @@ class LibraryPlan:
         `synbio.igga.rounds`
         for the records and by `mbio.protocol.render`, which puts a chain of protocols in
         its own `PROTOCOL_DIR`, and a second run over the same inputs writes the same bytes.
+
+        Raises
+        ------
+        ValueError
+            If a check fails. The reports are written and order export stops.
         """
-        pending = {
-            name: content
-            for one in self.validations
-            for name, content in barcode_sheet_contents(one).items()
-        }
         out = Path(directory)
-        out.mkdir(parents=True, exist_ok=True)
+        project = self.chain()
+        checks = project.checks
+        if not self.has_profile:
+            skipped = Badge("ligation on-target rate", None, "No ligase matrix was supplied.")
+            checks = (*checks, skipped)
+        try:
+            pending, references = prepare_barcode_sheets(self.validations)
+        except ValueError as error:
+            checks = (*checks, Badge("DMX barcode sheets", "fail", str(error)))
+            pending, references = {}, {}
+        reports = write_checks(replace(project, checks=checks), out, references=references)
         sheet = out / PARTS_FILE
         sheet.write_text(synthesis_sheet(self.parts), encoding="utf-8")
         barcodes = out / BARCODE_FILE
@@ -453,7 +472,7 @@ class LibraryPlan:
                 oligo,
             )
         # The pages draw the records beside them, so every record is written before they render.
-        written = write_run_files(self.chain(), out)
+        written = write_run_files(project, out)
         reads = out / READ_PRIMER_FILE
         reads.write_text(read_sheet(self.reads), encoding="utf-8")
         return Files(
@@ -472,6 +491,7 @@ class LibraryPlan:
             working,
             written.maps,
             write_barcode_sheets(pending, out),
+            reports,
         )
 
 
@@ -709,6 +729,7 @@ def plan_igga(
         pool,
         working,
         seated,
+        has_profile=ligase is not None,
     )
 
 

@@ -31,6 +31,7 @@ from synbio.igga import plan_igga
 from synbio.igga.bench import CUTSMART, LIGASE, SPRI_BEADS, STRAIN
 from synbio.igga.cargo import cargo_record, carrier_part
 from synbio.igga.method import IGGA
+from synbio.igga.plan import WORKING_VECTOR_FILE
 from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES, VALIDATION
 from synbio.igga.protocols.run import (
     CARRIER_ITEM,
@@ -301,6 +302,11 @@ def test_a_build_with_no_floor_writes_a_protocol_with_no_validation(plan):
 def test_ap1_exports_distinct_fragment_and_validation_primer_orders(plan, tmp_path, monkeypatch):
     monkeypatch.delenv("LIULAB_SYNBIO_DMX_BARCODES", raising=False)
     files = plan.write(tmp_path)
+    assert plan.working is not None
+    assert files.working_vector is not None
+    assert files.working_vector.name == WORKING_VECTOR_FILE
+    assert read_record(files.working_vector).sequence == plan.working.record.sequence
+    assert files.working_vector in files.paths
     assert files.pool_primers is not None
     pool = list(csv.DictReader(files.pool_primers.read_text().splitlines(), delimiter="\t"))
     assignments, readback = files.dmx_sheets

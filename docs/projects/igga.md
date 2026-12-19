@@ -72,6 +72,10 @@ library/pool.tsv
 library/pool-primers.tsv
 library/oligo.dna
 library/library-read-primers.tsv
+library/dmx-barcode-assignments.tsv
+library/dmx-readback-primers.tsv
+library/checks.json
+library/checks.html
 ```
 
 Read that line first. 72 parts in three lists make 13,824 constructs. Every list enters on the
@@ -152,6 +156,11 @@ names every number with no source, and schedules the run: 49 steps, 19 of which 
 Each page names the one before and after it, so you can mail one to whoever runs that sitting.
 
 ## Before you order
+
+Read [the check report](../examples/ap1-library/checks.html). Each `NOT EVALUATED` row
+explains what the plan could not check. If a check fails, the command writes the report
+and [its JSON data](../examples/ap1-library/checks.json), then stops. Order files left
+in that folder belong to a previous run.
 
 - Read the way in, then every page of the chain.
 - If the supplier delivers a block on a plasmid, ask for a carrier backbone with no BsaI,

@@ -1,6 +1,8 @@
 """DMX: how a well is addressed, how deep its read must be, and what the kit has to be."""
 
 import csv
+import hashlib
+import json
 from dataclasses import replace
 
 import pytest
@@ -175,6 +177,8 @@ def test_a_kit_the_user_holds_is_read_and_its_chain_checked(tmp_path):
 
 def test_a_file_that_is_not_the_kit_says_what_one_is(tmp_path):
     """A short file, a missing column and a broken chain are each refused with the shape."""
+    with pytest.raises(ValueError, match=r"missing\.tsv"):
+        kit.read_kit(tmp_path / "missing.tsv")
     with pytest.raises(ValueError, match="rows, not 96"):
         kit.read_kit(write_kit(tmp_path, kit_text(size=2)))
     with pytest.raises(ValueError, match="missing column"):
@@ -433,6 +437,11 @@ def test_standalone_ligation_exports_traceable_assignments_and_primer_order(tmp_
     build = read_build("docs/examples/ap1-readback/build.json")
     plan = plan_dmx(replace(build, route="barcode ligation", index_plate=""))
     files = plan.write(tmp_path)
+    overview = json.loads(files.protocol_data.read_text())["overview"]
+    assert overview["Barcode kit"] == "Stock names only"
+    assert overview["Reference source"] == "Unavailable"
+    assert overview["Reference version"] == "Unknown"
+    assert "Stock names only" in files.protocol.read_text()
     assignments, primers = files.barcode_sheets
     rows = list(csv.DictReader(assignments.read_text().splitlines(), delimiter="\t"))
     assert len(rows) == 128
@@ -448,6 +457,27 @@ def test_standalone_ligation_exports_traceable_assignments_and_primer_order(tmp_
     assert all(field in pick.instructions[0] for field in ("design", "live_plate", "live_well"))
     assert rows[0]["live_well"] == "A1"
     assert len(list(csv.DictReader(primers.read_text().splitlines(), delimiter="\t"))) == 6
+
+
+def test_the_kit_report_identifies_the_file_used_for_this_run(tmp_path, monkeypatch):
+    path = write_kit(tmp_path, kit_text())
+    monkeypatch.setenv(kit.KIT_ENV, str(path))
+    build = read_build("docs/examples/ap1-readback/build.json")
+    plan = plan_dmx(replace(build, route="barcode ligation", index_plate=""))
+    monkeypatch.delenv(kit.KIT_ENV)
+    files = plan.write(tmp_path / "run")
+    assert "umi_1_5to3" in files.barcode_sheets[0].read_text().splitlines()[0]
+    overview = json.loads(files.protocol_data.read_text())["overview"]
+    assert overview["Barcode kit"] == "96 records"
+    assert overview["Reference source"] == "User file"
+    assert overview["Reference version"] == "Unknown"
+    with path.open("rb") as source:
+        digest = hashlib.file_digest(source, "sha256").hexdigest()
+    assert overview["File SHA-256"] == digest
+    assert "kanamycin" in overview["Selection"]
+    page = files.protocol.read_text()
+    assert path.name not in page
+    assert digest in page
 
 
 def test_standalone_ligation_refuses_too_many_plates_before_writing(tmp_path, monkeypatch):

@@ -135,6 +135,8 @@ GENERATORS: tuple[Generator, ...] = (
         writes=(
             "barcodes.tsv",
             "changes.tsv",
+            "checks.html",
+            "checks.json",
             "destination.dna",
             "entry-vector.dna",
             "library-read-primers.tsv",

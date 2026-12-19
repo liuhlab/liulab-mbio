@@ -17,8 +17,9 @@ from mbio.checks import counted
 from mbio.cloning.plan import as_project
 from mbio.protocol.model import Item, Project, Protocol, Topic, citing
 from mbio.protocol.render import write_run_files
+from mbio.protocol.report import write_checks
 from synbio.dmx.build import Build, read_build, read_designs
-from synbio.dmx.kit import KIT_ENV, read_kit
+from synbio.dmx.kit import KIT_ENV, Kit, read_kit
 from synbio.dmx.method import (
     BARCODE_FILES,
     PICKED_PLATE,
@@ -75,11 +76,14 @@ class ReadBackPlan:
         Every design the sheet named, before the floor chose among them.
     validation
         What reading the chosen designs back takes: the wells, the plates and the depth.
+    kit
+        The barcode file read at planning time, if supplied and used by this route.
     """
 
     build: Build
     designs: tuple[Design, ...]
     validation: Validation
+    kit: Kit | None = None
 
     @property
     def archive(self) -> Item:
@@ -134,8 +138,11 @@ class ReadBackPlan:
         bytes. A run of one protocol is one page, so nothing here is a folder.
         """
         out = Path(directory)
-        pending = barcode_sheet_contents(self.validation)
-        written = write_run_files(self.chain(), out)
+        pending = _barcode_sheets(self.validation, self.kit)
+        project = self.chain()
+        references = reference_facts((self.validation,), self.kit)
+        write_checks(project, out, only_on_failure=True, references=references)
+        written = write_run_files(project, out)
         sheets = write_barcode_sheets(pending, out)
         return Files(written.data, written.page, sheets)
 
@@ -147,6 +154,7 @@ class ReadBackPlan:
             "Route": one.route.name,
             "Wells": f"{one.wells} over {counted(len(one.picked), 'picked plate')}",
             "Selection": selected_on(one.selection),
+            **reference_facts((one,), self.kit),
         }
 
     def _highlights(self) -> tuple[str, ...]:
@@ -199,12 +207,46 @@ class ReadBackPlan:
         )
 
 
-def barcode_sheet_contents(one: Validation) -> dict[str, str]:
-    """Prepare the barcode sheets before creating any run output."""
+def _kit_for(one: Validation) -> Kit | None:
+    """Read a supplied kit only on the route that uses it."""
+    path = os.environ.get(KIT_ENV)
+    return read_kit(path) if one.route is ROUTE_LIGATION and path else None
+
+
+def reference_facts(validations: tuple[Validation, ...], kit: Kit | None) -> dict[str, str]:
+    """Describe the reference records available on each requested route."""
+    if not validations:
+        return {}
+    facts = {}
+    for one in validations:
+        if one.route is ROUTE_LIGATION:
+            facts["Barcode kit"] = (
+                counted(len(kit.barcodes), "record") if kit else "Stock names only"
+            )
+        else:
+            facts["Index primers"] = "Plate name only" if one.index_plate else "Unavailable"
+    facts["Reference source"] = "User file" if kit else "Unavailable"
+    facts["Reference version"] = "Unknown"
+    if kit and kit.sha256:
+        facts["File SHA-256"] = kit.sha256
+    return facts
+
+
+def prepare_barcode_sheets(
+    validations: tuple[Validation, ...],
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Return the sheets and the source of their assignments from the same read."""
+    ligation = next((one for one in validations if one.route is ROUTE_LIGATION), None)
+    kit = _kit_for(ligation) if ligation else None
+    sheets = _barcode_sheets(ligation, kit) if ligation else {}
+    return sheets, reference_facts(validations, kit)
+
+
+def _barcode_sheets(one: Validation, kit: Kit | None) -> dict[str, str]:
+    """Use the same kit for the assignments and their source report."""
     if one.route is not ROUTE_LIGATION:
         return {}
     one.check_barcode_capacity()
-    kit = read_kit() if os.environ.get(KIT_ENV) else None
     return dict(
         zip(BARCODE_FILES, (barcode_assignments(one, kit), readback_primer_order(one)), strict=True)
     )
@@ -242,7 +284,8 @@ def plan_dmx(build: Build | str | os.PathLike[str], *, by_fragments: bool = Fals
     Raises
     ------
     ValueError
-        If the build or its designs sheet cannot be read, or its floor reads no design back.
+        If the build, its designs sheet or the supplied barcode kit is invalid, or its floor
+        reads no design back.
 
     Examples
     --------
@@ -265,4 +308,4 @@ def plan_dmx(build: Build | str | os.PathLike[str], *, by_fragments: bool = Fals
             f"built from that many fragments: {counted(len(designs), 'design')} read, "
             "none of them back"
         )
-    return ReadBackPlan(one, designs, sized)
+    return ReadBackPlan(one, designs, sized, _kit_for(sized))

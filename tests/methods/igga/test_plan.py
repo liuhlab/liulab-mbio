@@ -36,7 +36,6 @@ from synbio.igga.plan import (
     DESTINATION_FILE,
     ENTRY_VECTOR_FILE,
     PARTS_FILE,
-    WORKING_VECTOR_FILE,
     Kind,
     _blocks,
     _donors,
@@ -591,19 +590,16 @@ def test_a_working_vector_fixes_the_cargo_enzyme_before_a_block_is_designed(inpu
     assert [one.site.enzyme for one in changed.changes] == [alone]
 
 
-def test_a_working_vector_is_written_out_with_its_cassette_in(inputs, tmp_path):
-    """The backbone the build names does not open; the record the plan writes does."""
+def test_a_failed_plan_retains_its_working_vector_for_review(inputs, tmp_path):
     made = plan_igga(
         build(inputs, working="bare.dna"), parts=coded(), kind="dna", working_site=(100, 140)
     )
 
-    files = made.write(tmp_path)
-
     assert made.working is not None
-    assert files.working_vector is not None
-    assert files.working_vector.name == WORKING_VECTOR_FILE
-    assert read_record(files.working_vector).sequence == made.working.record.sequence
-    assert files.working_vector in files.paths
+    titles = [step.title for step in whole(made.chain()).steps]
+    assert any(one.startswith("Pick the working vector and confirm") for one in titles)
+    with pytest.raises(ValueError, match="order export"):
+        made.write(tmp_path)
 
 
 def test_a_build_naming_no_working_vector_reserves_nothing_of_its_own(inputs):

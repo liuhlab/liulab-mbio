@@ -145,7 +145,8 @@ def test_every_plate_a_transfer_names_is_drawn_on_the_page(tmp_path, planned):
 def test_naming_the_index_plate_closes_its_hole_and_leaves_it_open_otherwise(tmp_path, planned):
     """The index PCR marks are a plate the lab holds, so naming it is what fills the hole."""
     assert INDEX_MARKS in planned.protocol().all_holes
-    named = plan_dmx(written(tmp_path, index_plate="index plate IDX-1")).protocol()
+    run = plan_dmx(written(tmp_path, index_plate="index plate IDX-1"))
+    named = run.protocol()
     assert named.all_holes == ()
     assert any(
         "index plate IDX-1" in instruction
@@ -153,6 +154,13 @@ def test_naming_the_index_plate_closes_its_hole_and_leaves_it_open_otherwise(tmp
         for instruction in step.instructions
     )
     assert any("index plate IDX-1" in item.what for item in named.consumes)
+    assert planned.protocol().overview["Index primers"] == "Unavailable"
+    files = run.write(tmp_path / "run")
+    overview = json.loads(files.protocol_data.read_text())["overview"]
+    assert overview["Index primers"] == "Plate name only"
+    assert overview["Reference source"] == "Unavailable"
+    assert overview["Reference version"] == "Unknown"
+    assert "Plate name only" in files.protocol.read_text()
 
 
 def test_the_background_counts_the_plates_this_run_pools(planned):

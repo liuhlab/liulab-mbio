@@ -339,13 +339,16 @@ A barcoding plate is pooled and amplified whole, so every well on it competes wi
 from seven, at the cost of a plate per count. It changes nothing on the index PCR route, which
 amplifies a well at a time.
 
-A read-back is one sitting, so the folder gets one page and its data: `protocol.html` and
-`protocol.json`. There is no sequence file and no order sheet, because a design is read back as
-a name and a count of its pieces rather than as bases.
+Both routes write `protocol.html` and `protocol.json`. The overview says which reference
+data the plan used.
 
-The two routes are `barcode ligation` and `index PCR`. Barcode ligation uses the lab's own
-barcode kit, whose sequences this package does not ship.
-[The DMX barcode kit](dmx-barcode-kit.md) says what that file holds.
+| Route | What the report can confirm |
+| --- | --- |
+| `barcode ligation` | With a [barcode kit file](dmx-barcode-kit.md), the report lists the record count and SHA-256 checksum. Without a file, the plan uses stock names alone. |
+| `index PCR` | A plate name identifies the plate. The full set of index primer sequences remains unavailable. |
+
+Barcode ligation also writes `dmx-barcode-assignments.tsv` and `dmx-readback-primers.tsv`.
+The checksum identifies the file even when its release version is unknown.
 
 ## Plan a library
 
@@ -376,7 +379,14 @@ Without `--prices` the quantities still compute, and every money cell is left as
 what went unpriced, because nothing here is ever estimated. Nothing is designed on the ligase
 file either: it only reports.
 
-It writes the sheets, a record per round, and the run's protocols as a folder:
+`checks.html` and `checks.json` show the same results. Each row names the check and its
+result. `PASS` and `WARN` allow export. `NOT EVALUATED` means the check has no verdict.
+The JSON row keeps `status` set to `null` and gives the reason in `detail`.
+
+If any check returns `FAIL`, the command exits with code 1. Both reports remain available.
+The JSON report sets `orders_blocked` to `true`. The command writes no order sheets for that run.
+
+When export proceeds, the folder also contains the following files.
 
 | File | What it holds |
 | --- | --- |
