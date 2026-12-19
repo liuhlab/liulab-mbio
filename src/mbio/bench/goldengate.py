@@ -269,6 +269,7 @@ def assembly_reaction(
     system: System = LIGASE_MASTER_MIX,
     reactions: int = 1,
     measured: bool = False,
+    fragments: int | None = None,
 ) -> ReactionTable:
     """Return the Golden Gate reaction for these fragments, the vector counted among them.
 
@@ -284,7 +285,9 @@ def assembly_reaction(
     if len(amounts) < 2:
         raise ValueError("a Golden Gate reaction joins at least two fragments")
     golden_gate_temperature(enzyme)
-    fragments = len(amounts)
+    fragments = len(amounts) if fragments is None else fragments
+    if fragments < len(amounts):
+        raise ValueError("fragment count cannot be less than the number of DNA inputs")
     total, components = (
         _kit_components(enzyme, fragments)
         if system == KIT

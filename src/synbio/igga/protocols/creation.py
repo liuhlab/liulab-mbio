@@ -13,16 +13,21 @@ of the page reads it rather than asking again which route this is.
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass, field, replace
+from itertools import batched
 
 from mbio.bench.gels import choose_ladder
 from mbio.bench.goldengate import (
+    INSERT_RATIO,
     KIT,
     assembly_amounts,
     assembly_program,
     assembly_reaction,
 )
-from mbio.bench.pcr import pcr_program, pcr_reaction
+from mbio.bench.materials import kit
+from mbio.bench.pcr import PRIMER_STOCK_UM, pcr_program, pcr_reaction
+from mbio.bench.pcr import SOURCES as PCR_SOURCES
 from mbio.bench.plates import plate, seat
+from mbio.bench.reactions import WATER
 from mbio.bench.steps import listed
 from mbio.enzymes import get_enzyme
 from mbio.primers.polymerase import melting_temperature
@@ -35,6 +40,7 @@ from mbio.protocol.model import (
     Material,
     Note,
     Plate,
+    ReactionTable,
     Source,
     Step,
     Troubleshooting,
@@ -44,7 +50,7 @@ from mbio.protocol.model import (
 from mbio.protocol.model import (
     Item as Handed,
 )
-from synbio.igga.bench import CUTSMART, SPRI_BEADS
+from synbio.igga.bench import CUTSMART
 from synbio.igga.cargo import Batch, PoolPlan
 from synbio.igga.figures import PoolStage, pool_pcr_figure
 from synbio.igga.method import SYNTHESIS_ENZYME, Scheme
@@ -56,7 +62,7 @@ from synbio.igga.protocols.ordering import (
 )
 from synbio.igga.protocols.primer_plates import working_plate
 from synbio.igga.protocols.protocol import Protocol
-from synbio.igga.protocols.run import RECOVERY, SELECTIVE, Run, vector_names
+from synbio.igga.protocols.run import ARCHIVE_ITEM, RECOVERY, SELECTIVE, Run, vector_names
 
 #: What the page is headed and what the chain names it by.
 CREATION = "Fragment assembly"
@@ -64,11 +70,22 @@ CREATION = "Fragment assembly"
 #: The recipient named in the published DMX cloning method.
 DMX_RECIPIENT = "E. cloni EXPRESS BL21(DE3) electrocompetent cells"
 DMX_CLONING_CITATION = Citation("Qian-DMX", "Cloning into DMX vector")
+DMX_SI = Citation("Qian assembly SI", "Day 1.2")
+DNA_CONCENTRATOR = kit("D4003")
+GEL_EXTRACTION = kit("D4007")
+Q5_DNTP = "Q5 dNTP mix"
 CCDB_CITATION = Citation("Addgene-ccdB", "CcdB resistant E. coli strains complete the system")
 CREATION_SOURCES: dict[str, Source] = {
     DMX_CLONING_CITATION.source: Source(
         "Qian et al. 2026, Accelerating protein design by scaling experimental characterization",
         url="https://doi.org/10.1038/s41467-026-76740-9",
+    ),
+    DMX_SI.source: Source(
+        "Qian et al., supplementary methods for DMX",
+        url=(
+            "https://media.springernature.com/original/springer-static/esm/art%3A"
+            "10.1038%2Fs41467-026-76740-9/MediaObjects/41467_2026_76740_MOESM1_ESM.pdf"
+        ),
     ),
     CCDB_CITATION.source: Source(
         "Addgene, Plasmids 101: CcdB",
@@ -121,10 +138,13 @@ class AssemblyTable:
         One row each: what the row is called, and how long that DNA is in base pairs.
     wells
         How many wells the table is set up for.
+    insert_count
+        How many fragments the single measured insert input represents.
     """
 
     dna: tuple[tuple[str, int], ...]
     wells: int
+    insert_count: int = 1
 
 
 def block_tables(lengths: Sequence[int]) -> tuple[AssemblyTable, ...]:
@@ -222,28 +242,33 @@ def arrival(run: Run) -> Arrival:
                 ),
             ),
         )
-    pieces = tuple(sorted({split.pieces for split in pool.splits}))
+    counts = Counter(split.pieces for split in pool.splits)
+    pieces = tuple(sorted(counts))
     piece_bp = pool.pool.layout.length - pool.pool.layout.primer_length
     return Arrival(
         pieces,
-        tables=(
+        tables=tuple(
             AssemblyTable(
-                tuple((f"PCR2 piece {number}", piece_bp) for number in range(1, pieces[-1] + 1)),
-                len(run.parts),
-            ),
+                ((f"PCR2 mixture, {_counted(count, 'fragment')}", piece_bp),),
+                counts[count],
+                insert_count=count,
+            )
+            for count in pieces
         ),
         # A pool whose cargo fits one oligo gives every block in one piece, like an ordered block.
         counted=(
             "one piece each" if pieces == (1,) else f"from its {pieces[0]} to {pieces[-1]} pieces"
         ),
-        held="that block's own PCR2 pieces",
+        held="its own cleaned PCR2 mixture",
         opening="Pull every block out of the ordered pool and close",
         ahead=_amplified(run, pool),
         notes=(
             f"{SYNTHESIS_ENZYME} cuts each oligo back to its fragment, so the primer sites, the "
             "recognition sites and the padding all stay outside the cargo.",
-            "The table is sized at the most pieces any block takes, so one master mix covers "
-            "the plate; a well with fewer pieces fills fewer of its DNA rows.",
+            "Each PCR2 well contains one mixture of equally long amplicons. Its table gives "
+            "the target total for the fragment count on the PCR2 plate map.",
+            "The DNA measurement gives total mass. It cannot determine the share from each "
+            "fragment in the mixture.",
         ),
         troubles=(
             Troubleshooting(
@@ -252,10 +277,13 @@ def arrival(run: Run) -> Arrival:
                 "assembling it again; the pieces of one block are not interchangeable.",
             ),
         ),
-        materials=pool_materials(pool, run.pool_sheet, run.primer_sheet),
+        materials=(
+            *pool_materials(pool, run.pool_sheet, run.primer_sheet),
+            _pcr_dntp_material(),
+        ),
         equipment=POOL_EQUIPMENT,
-        plates=(_pcr2_plate(pool),),
-        sources=dict(POOL_SOURCES) | dict(CYCLE_SOURCES),
+        plates=_pcr2_plates(pool),
+        sources=dict(POOL_SOURCES) | CYCLE_SOURCES | dict(PCR_SOURCES),
     )
 
 
@@ -296,13 +324,18 @@ class Creation(Protocol):
         return (run.ordered, *working_plate(run), *run.blocks)
 
     def produces(self, run: Run) -> tuple[Handed, ...]:
-        """One well a design, sealed and frozen."""
-        return (run.archive,)
+        """Hand on the original colonies and a frozen stock for each design."""
+        return (run.archive, run.candidates)
 
     def carried(self, run: Run) -> tuple[Material, ...]:
         """Return what the route buys and the cells that receive its cargo."""
         return (
             *self.reached.materials,
+            replace(
+                DNA_CONCENTRATOR,
+                amount="one column per assembly, plus one per PCR2 well if using a pool",
+            ),
+            replace(GEL_EXTRACTION, amount="one column per entry vector digest"),
             Material(
                 DMX_RECIPIENT,
                 supplier="Lucigen",
@@ -321,18 +354,40 @@ class Creation(Protocol):
             run.entry_reagent,
             run.scheme.entry.name,
             CUTSMART,
-            SPRI_BEADS,
             RECOVERY,
             SELECTIVE,
         )
 
     def equipment(self, run: Run) -> tuple[str, ...]:
         """Return the hardware the route needs to make and transform the cargo."""
-        return (*self.reached.equipment, "Electroporator and cuvettes")
+        return tuple(
+            dict.fromkeys(
+                (
+                    *self.reached.equipment,
+                    "Gel tank and a transilluminator",
+                    "Electroporator and cuvettes",
+                    "Microcentrifuge and fluorometer (Qubit)",
+                )
+            )
+        )
 
     def plates(self, run: Run) -> tuple[Plate, ...]:
-        """Return the plates the route fills, which is the one PCR2 runs in where there is one."""
-        return self.reached.plates
+        """Label candidate stocks in the same order as their assembly inputs."""
+        batches = (
+            tuple(batch.blocks for batch in run.pool.batches)
+            if run.pool is not None
+            else tuple(batched((part.name for part in run.parts), PCR2_WELLS, strict=False))
+        )
+        stocks = tuple(
+            plate(
+                ARCHIVE_ITEM if len(batches) == 1 else f"{ARCHIVE_ITEM} {number}",
+                PCR2_WELLS,
+                holds="one pooled stock of independent candidates per design",
+                labels=seat(blocks, PCR2_WELLS),
+            )
+            for number, blocks in enumerate(batches, 1)
+        )
+        return (*self.reached.plates, *stocks)
 
     def sources(self, run: Run) -> dict[str, Source]:
         """Return the sources for the cloning and the route that supplied the cargo."""
@@ -369,8 +424,9 @@ def _amplified(run: Run, pool: PoolPlan) -> tuple[Step, ...]:
     batches = pool.batches
     first = _annealing(((one.forward, one.outer) for one in batches), sequences)
     second = _annealing(pool.inner_pairs, sequences)
+    stock = run.primer_plates.working_um if run.primer_plates is not None else PRIMER_STOCK_UM
     made = (
-        _pcr1_step(batches, first, layout.length, run.pcr1_cycles),
+        _pcr1_step(batches, first, layout.length, run.pcr1_cycles, stock),
         _pcr2_step(
             pool,
             batches,
@@ -378,6 +434,7 @@ def _amplified(run: Run, pool: PoolPlan) -> tuple[Step, ...]:
             second,
             layout.length - layout.primer_length,
             run.pcr2_cycles,
+            stock,
         ),
     )
     return sectioned(
@@ -389,22 +446,64 @@ def _amplified(run: Run, pool: PoolPlan) -> tuple[Step, ...]:
     )
 
 
-def _pcr2_plate(pool: PoolPlan) -> Plate:
-    """Return the plate PCR2 runs in, one block a well, drawn as the first batch fills it.
-
-    The wells are labelled rather than seated: a block is no material, oligo, vessel or plate,
-    so its name describes the well instead of naming an occupant the protocol declares.
-    """
+def _pcr2_plates(pool: PoolPlan) -> tuple[Plate, ...]:
+    """Label each PCR2 well with its design, primers and assembly table."""
+    reverse = {oligo.source: oligo.primers[1] for oligo in pool.pool.oligos}
+    counts = Counter(oligo.source for oligo in pool.pool.oligos)
     batches = pool.batches
-    return plate(
-        PCR2_PLATE,
-        PCR2_WELLS,
-        holds="one block a well, in the order its batch allotted the inner primers",
-        labels=seat(batches[0].blocks, PCR2_WELLS) if batches else {},
-        note=(
-            f"{_counted(len(batches), 'plate')}, one a batch; "
-            f"{', '.join(f'batch {one.number} holds {len(one.blocks)}' for one in batches)}"
+    return tuple(
+        plate(
+            PCR2_PLATE if len(batches) == 1 else f"{PCR2_PLATE} {batch.number}",
+            PCR2_WELLS,
+            holds=f"one design per well, from PCR1 batch {batch.number}",
+            labels=seat(
+                (
+                    f"{name} | forward {batch.forward} | reverse {reverse[name]} | "
+                    f"{_counted(counts[name], 'fragment')}"
+                    for name in batch.blocks
+                ),
+                PCR2_WELLS,
+            ),
+        )
+        for batch in batches
+    )
+
+
+def _pool_pcr_table(
+    *,
+    reactions: int,
+    title: str,
+    primer_stock_um: float = PRIMER_STOCK_UM,
+    per_well_primers: bool = False,
+) -> ReactionTable:
+    """Keep the dNTP row specific to Q5 and mark varying primers as per-well additions."""
+    table = pcr_reaction(
+        POOL_POLYMERASE, reactions=reactions, title=title, primer_stock_um=primer_stock_um
+    )
+    return replace(
+        table,
+        components=tuple(
+            replace(row, name=Q5_DNTP)
+            if row.name == "dNTP mix"
+            else replace(row, master_mix=False)
+            if per_well_primers and row.name in {"Forward primer", "Reverse primer"}
+            else row
+            for row in table.components
         ),
+    )
+
+
+def _pcr_dntp_material() -> Material:
+    """Name the same Q5 dNTP dose on the shopping list and in the reaction."""
+    table = _pool_pcr_table(reactions=1, title="")
+    row = next(component for component in table.components if component.name == Q5_DNTP)
+    return Material(
+        row.name,
+        supplier="NEB",
+        catalog="N0447",
+        storage="-20 °C",
+        amount=f"{row.volume_ul:g} µL a reaction, {row.stock}",
+        citation=Citation(POOL_POLYMERASE.pcr.cycles_source, "reaction setup"),
     )
 
 
@@ -447,6 +546,7 @@ def _pcr1_step(
     annealing: tuple[float, float],
     length_bp: int,
     measured: int | None,
+    primer_stock_um: float,
 ) -> Step:
     """Pull one batch of blocks out of the whole pool, which is what PCR1 is for.
 
@@ -478,7 +578,12 @@ def _pcr1_step(
             "before the curve plateaus; the printed count is what to run without one.",
         ),
         tables=(
-            pcr_reaction(POOL_POLYMERASE, reactions=len(batches), title="PCR1, one tube a batch"),
+            _pool_pcr_table(
+                reactions=len(batches),
+                title="PCR1, one tube a batch",
+                primer_stock_um=primer_stock_um,
+                per_well_primers=len(batches) > 1,
+            ),
         ),
         programs=(
             pcr_program(
@@ -534,6 +639,7 @@ def _pcr2_step(
     annealing: tuple[float, float],
     length_bp: int,
     measured: int | None,
+    primer_stock_um: float,
 ) -> Step:
     """Pull one block out of its batch, after which a block is named by the well it sits in.
 
@@ -556,12 +662,19 @@ def _pcr2_step(
         f"PCR2: pull each of the {blocks} blocks out of its batch",
         key="pcr2",
         instructions=(
-            f"Set up one reaction a block, {blocks} in all, in {PCR2_PLATE}.",
-            "Give each its batch's PCR1 product as template, that batch's forward primer, and "
-            "the block's own inner primer.",
+            f"Set up {blocks} reactions, one per design, using the PCR2 plate maps.",
+            "Add the named forward and reverse primers separately to each well.",
+            "Add its plate's PCR1 batch as the template.",
             stopping,
         ),
-        tables=(pcr_reaction(POOL_POLYMERASE, reactions=blocks, title="PCR2, one well a block"),),
+        tables=(
+            _pool_pcr_table(
+                reactions=blocks,
+                title="PCR2, one well a block",
+                primer_stock_um=primer_stock_um,
+                per_well_primers=True,
+            ),
+        ),
         programs=(
             pcr_program(
                 POOL_POLYMERASE,
@@ -624,31 +737,58 @@ def _assembly_step(run: Run, reached: Arrival) -> Step:
     cargo = [part.length for part in run.parts]
     named = listed(vector_names((run.entry_named,)))
     plated = run.entry_selection or "the entry vector's own marker, which this plan does not name"
-    mixed = [
-        assembly_reaction(
-            enzyme, assembly_amounts(opened, one.dna), system=KIT, reactions=one.wells
+    tables = []
+    for recipe in reached.tables:
+        table = assembly_reaction(
+            enzyme,
+            assembly_amounts(opened, recipe.dna, insert_ratio=INSERT_RATIO * recipe.insert_count),
+            system=KIT,
+            reactions=recipe.wells,
+            measured=True,
+            fragments=recipe.insert_count + 1,
         )
-        for one in reached.tables
-    ]
-    # Several tables of one step hold the same reaction and differ in the DNA row alone, so each
-    # is headed by that row; one table needs nothing to tell it from.
-    tables = tuple(
-        one if len(mixed) == 1 else replace(one, title=f"{one.title}: {takes.dna[0][0]}")
-        for one, takes in zip(mixed, reached.tables, strict=True)
-    )
+        tables.append(
+            replace(
+                table,
+                title=(
+                    f"{table.title}: {recipe.dna[0][0]}" if len(reached.tables) > 1 else table.title
+                ),
+                components=tuple(
+                    replace(row, master_mix=False) if row.name == WATER else row
+                    for row in table.components
+                ),
+            )
+        )
     return Step(
         f"Assemble each cargo into the entry vector, {reached.counted}",
         key="assemble-cargo",
         instructions=(
-            f"Open {named} with {scheme.entry.name}, the digest that admits a cargo, and clean "
-            "it up.",
-            f"Set up one assembly a well, holding {reached.held}, the opened entry vector, and "
-            "nothing from another well.",
+            f"Open {named} with {scheme.entry.name} in CutSmart buffer using the enzyme manual.",
+            f"Gel-isolate the {opened[1]:,} bp backbone and recover it with {GEL_EXTRACTION.name}.",
+            *(
+                ()
+                if run.pool is None
+                else (f"Clean each PCR2 mixture separately with {DNA_CONCENTRATOR.name}.",)
+            ),
+            "Measure the cleaned backbone and each insert input with a dsDNA fluorometer.",
+            f"Set up one assembly per design with {reached.held} and the opened entry vector.",
+            "Enter both measured concentrations in the matching table and add water to 20 µL.",
+            "Run the Golden Gate program below.",
+            f"Clean each assembly with {DNA_CONCENTRATOR.name} and elute it in 10 µL water.",
+            "Measure the cleaned DNA with a dsDNA fluorometer.",
+            "Calculate the volume for 90 ng of cleaned DNA per 50 µL of cells.",
+            "Keep within the cell manual's sample volume limit, and record the mass transferred.",
             f"Electroporate into {DMX_RECIPIENT} following the manufacturer's instructions.",
-            f"Plate on {plated}.",
-            "Pick one colony per block.",
+            "Recover each transformation in 1 mL recovery medium at 37 °C and 250 rpm for 1 hour.",
+            f"Spread each design in a labeled area on {plated} to yield isolated colonies.",
+            "Grow the plates overnight at 37 °C.",
+            f"Pool a small sample from each of at least "
+            f"{max((one.colonies for one in run.validations), default=2)} "
+            "separate colonies in the matching cargo archive well.",
+            "Freeze the pooled stocks at -80 °C in glycerol and keep the design and well labels.",
+            "Keep the original labeled selective plates for DMX validation.",
         ),
-        tables=tables,
+        tables=tuple(tables),
         programs=(assembly_program(enzyme, fragments=reached.most + 1, system=KIT),),
         expected=(
             f"{len(run.parts)} plasmids, one a block: the entry vector carrying that block's "
@@ -660,6 +800,12 @@ def _assembly_step(run: Run, reached: Arrival) -> Step:
         ),
         notes=(
             *reached.notes,
+            Note(
+                "The cleanup and recovery follow Qian's library workflow. Their pulse used "
+                "90 ng in 50 µL of cells. For these separate designs, keep the DNA volume and "
+                "mass within the cell manual's limits.",
+                citation=DMX_SI,
+            ),
             f"Every part enters on the same {len(scheme.entry_overhang)} bases, "
             f"{scheme.entry_overhang}, so one entry vector takes every block whatever position "
             "it fills.",

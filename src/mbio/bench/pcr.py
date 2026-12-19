@@ -98,19 +98,22 @@ def pcr_reaction(
     volume_ul: float = 50.0,
     reactions: int = 1,
     template_volume_ul: float = DNA_VOLUME_UL,
+    primer_stock_um: float = PRIMER_STOCK_UM,
     title: str = "PCR",
 ) -> ReactionTable:
     """Return the PCR NEB's protocol sets up for this polymerase, in its own order.
 
     Volumes follow from the concentrations NEB's table gives: the buffer, the dNTP mix at
-    `DNTP_STOCK_MM`, each primer at `PRIMER_STOCK_UM`, and the polymerase from its own tube.
+    `DNTP_STOCK_MM`, each primer at `primer_stock_um`, and the polymerase from its own tube.
     Template is added per tube.
 
     Raises
     ------
     ValueError
-        If the components do not fit `volume_ul`.
+        If the primer stock is not positive or the components do not fit `volume_ul`.
     """
+    if primer_stock_um <= 0:
+        raise ValueError("primer stock concentration must be positive")
     profile = polymerase.pcr
     components = [
         Component(
@@ -128,8 +131,8 @@ def pcr_reaction(
         *(
             Component(
                 f"{end} primer",
-                round(volume_ul * polymerase.primer_nm / 1000 / PRIMER_STOCK_UM, 2),
-                stock=f"{PRIMER_STOCK_UM:g} µM",
+                round(volume_ul * polymerase.primer_nm / 1000 / primer_stock_um, 2),
+                stock=f"{primer_stock_um:g} µM",
                 final=f"{polymerase.primer_nm:g} nM",
             )
             for end in ("Forward", "Reverse")

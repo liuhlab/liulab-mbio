@@ -140,9 +140,9 @@ the original cultures of the clones that passed DMX validation.
 | [Part carrier](../examples/ap1-library/protocol/01-part-carrier.html) | the 72 parts | one carrier plasmid a part, one part a well |
 | [Primer plates](../examples/ap1-library/protocol/02-primer-plates.html) | nothing yet | a primer stock plate, and a working copy |
 | [Cargo ordering and pool preparation](../examples/ap1-library/protocol/03-cargo-ordering-and-pool-preparation.html) | nothing yet | the oligo pool |
-| [Fragment assembly](../examples/ap1-library/protocol/04-fragment-assembly.html) | the pool, the working primer plate, and the DMX entry vector | candidate colonies tracked by design |
-| [DMX validation: barcode ligation](../examples/ap1-library/protocol/05-dmx-validation-barcode-ligation.html) | the archive plate, and the DMX barcode kit | clonal wells, and a call for each |
-| [DMX validation: index PCR](../examples/ap1-library/protocol/05-dmx-validation-index-pcr.html) | the archive plate, and the index primer plate | clonal wells, and a call for each |
+| [Fragment assembly](../examples/ap1-library/protocol/04-fragment-assembly.html) | the pool, the working primer plate, and the DMX entry vector | candidate colonies on the original plates, plus a frozen stock per design |
+| [DMX validation: barcode ligation](../examples/ap1-library/protocol/05-dmx-validation-barcode-ligation.html) | the original selective plates and the DMX barcode kit | clonal wells, and a call for each |
+| [DMX validation: index PCR](../examples/ap1-library/protocol/05-dmx-validation-index-pcr.html) | the original selective plates and the index primer plate | clonal wells, and a call for each |
 | [iGGA](../examples/ap1-library/protocol/06-igga.html) | the carrier plate, the original picked cultures, and their DMX calls | the library after round 3 |
 | [Final cargo ligation](../examples/ap1-library/protocol/07-final-cargo-ligation.html) | the library after round 3 | the library in a working vector |
 

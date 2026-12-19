@@ -199,7 +199,10 @@ def test_a_well_weighs_its_own_block_and_never_the_mean_of_them_all(plan):
     page = next(one for one in plan.chain().protocols if one.title == CREATION)
     step = next(one for one in page.steps if one.key == "assemble-cargo")
     lengths = sorted({part.length for part in plan.parts})
-    blocks = [[row for row in one.components if not row.master_mix][-1] for one in step.tables]
+    blocks = [
+        next(row for row in table.components if row.name.startswith("the block, "))
+        for table in step.tables
+    ]
 
     assert len(lengths) > 1
     assert [one.name for one in blocks] == [f"the block, {one:,} bp" for one in lengths]

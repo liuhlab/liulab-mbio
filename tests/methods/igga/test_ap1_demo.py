@@ -476,6 +476,33 @@ def test_pcr1_cites_its_cycles_from_the_pool_length_and_pcr2_leaves_them_blank(p
     assert [hole.id for hole in second.holes] == ["H30"]
 
 
+def test_pcr2_allocates_primers_per_design_well(plan):
+    primer_plates = plan.build.primer_plates
+    assert primer_plates is not None
+    configured = replace(
+        plan, build=replace(plan.build, primer_plates=replace(primer_plates, working_um=20))
+    )
+    creation = next(one for one in configured.chain().protocols if one.title == CREATION)
+    pcr2 = next(step for step in creation.steps if step.key == "pcr2")
+    rows = {one.name: one for one in pcr2.tables[0].components}
+    assert not rows["Reverse primer"].master_mix
+    assert not rows["Forward primer"].master_mix
+    assert rows["Reverse primer"].stock == "20 µM"
+    assert rows["Reverse primer"].volume_ul == 1.25
+    assert sum(row.volume_ul for row in rows.values()) == 50
+    assert rows["Q5 dNTP mix"].volume_ul == 1.0
+    dntp = next(one for one in creation.materials if one.name == "Q5 dNTP mix")
+    assert dntp.amount == "1 µL a reaction, 10 mM each"
+    pcr2_plate = next(one for one in creation.plates if one.name == "PCR2 plate")
+    assert len(pcr2_plate.labels) == 72
+    for position, label in pcr2_plate.labels.items():
+        design, _, reverse, _ = label.split(" | ")
+        primers = next(oligo.primers for oligo in plan.pool.pool.oligos if oligo.source == design)
+        assert reverse == f"reverse {primers[1]}"
+        archive = next(one for one in creation.plates if one.name == "cargo archive plate")
+        assert archive.labels[position] == design
+
+
 def test_the_pulse_prints_on_the_row_that_names_the_cells_manual(protocol):
     """The program belongs to the cells, so the settings and their source sit on one row."""
     cells = next(one for one in protocol.materials if one.catalog == "60242-2")
@@ -497,9 +524,18 @@ def test_the_assembly_step_names_the_entry_vector_and_sizes_itself_from_nebs_tab
     weighed = dna_amount("backbone", opened, pmol=0.05).nanograms
     assert rows["DMX-entry, opened"].final == f"0.05 pmol ({weighed:g} ng)"
     assert rows["T4 DNA Ligase Buffer"].stock == "10X"
-    assert [one.name for one in table.components if one.name.startswith("PCR2 piece")] == [
-        f"PCR2 piece {number}" for number in range(1, 6)
-    ]
+    expected_inputs = ["0.05", "0.1", "0.15", "0.2", "0.25"]
+    assert len(step.tables) == len(expected_inputs)
+    for reaction, expected_input in zip(step.tables, expected_inputs, strict=True):
+        inputs = [row for row in reaction.components if row.name.startswith("PCR2")]
+        assert len(inputs) == 1
+        assert inputs[0].final.startswith(f"{expected_input} pmol")
+        assert inputs[0].calculator is not None
+        assert sum(row.volume_ul for row in reaction.components) == 20
+        assert [row.volume_ul for row in reaction.components if row.final == "1X"] == [2]
+        assert not next(
+            row for row in reaction.components if row.name == "Nuclease-free water"
+        ).master_mix
     assert step.programs[0].stages[-1].incubations[0].temperature_c == 60.0
     assert not step.holes
     assert step.instructions[0].startswith("Open DMX-entry (entry-vector.dna) with BsmBI")
@@ -518,6 +554,11 @@ def test_fragment_assembly_names_its_recipient_and_the_ccdb_condition(plan):
         creation.sources[cells.citation.source].url == "https://doi.org/10.1038/s41467-026-76740-9"
     )
     assert any(f"Electroporate into {recipient}" in line for line in step.instructions)
+    assert any("4 separate colonies" in line for line in step.instructions)
+    assert "independent transformants" in creation.produces[0].what
+    for validation in (one for one in plan.chain().protocols if one.title.startswith(VALIDATION)):
+        assert creation.produces[1] in validation.consumes
+        assert validation.steps[0].title == "Set out the original selective plates"
     assert any(
         "express ccdB" in note.text and "susceptible to CcdB" in note.text
         for note in step.notes
@@ -828,7 +869,8 @@ def test_a_page_lists_only_the_reagents_its_own_steps_reach(plan):
 
     # Protocol 04 opens the entry vector, cleans up and transforms; it preps nothing, never
     # opens the destination and never reaches the vector the library ends in.
-    assert {"DMX-entry vector", CUTSMART, SPRI_BEADS} <= creation
+    assert {"DMX-entry vector", CUTSMART, "Zymoclean Gel DNA Recovery Kit"} <= creation
+    assert "DNA Clean & Concentrator-5" in creation
     assert STRAIN not in creation
     assert STRAIN in rounds & final
     assert destination not in creation
