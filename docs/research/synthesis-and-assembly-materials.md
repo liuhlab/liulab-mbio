@@ -24,7 +24,7 @@ and marked with it; anything still unknown is marked **pending** rather than gue
 | ccdB cassette, four versions | N and C, no N, no C, neither |
 | Orthogonal primer set | 185 primers of 20 nt, 165 of them in the orthogonal set; Subramanian et al. 2018, Supplementary Table 1 |
 | DMX barcode kit | 96 plasmids, four groups of 24; `docs/research/synthesis-and-assembly-barcode-kit.md` |
-| DB3.1 or ccdB Survival 2 T1R | Propagating a stock whose ccdB is expressed. NEB Stable is ccdB-sensitive and will not grow one — #300 |
+| NEB Stable | Reported propagation strain for [DMX0001](https://www.addgene.org/247434/) |
 
 The DMX vector is rebuilt from its parent before first use: AmpR replaced with KanR, the four
 BbsI sites removed (two in `lacI`, two in the backbone), one PmeI site added outboard of each
@@ -41,7 +41,7 @@ plates holding each slot's pair. A slot always means the same pair.
 | Parts | from the part collection |
 | BsmBI, ligase | one reaction cuts every part |
 | Retailoring primers | only for a part whose default pair is wrong: `5'-[spacer]-CGTCTC-N-[new overhang]-[annealing]-3'` |
-| DB3.1 or ccdB Survival 2 T1R | while an expressed ccdB is present |
+| DB3.1 or ccdB Survival 2 T1R | Propagating the working vector with constitutive `ccdB`. [Addgene strain guidance](https://blog.addgene.org/plasmids-101-ccdb-the-toxic-key-to-efficient-cloning) |
 
 ## Cargo synthesis
 
@@ -50,8 +50,7 @@ plates holding each slot's pair. A slot always means the same pair.
 | Twist oligo pool | product and length chosen at design time, from Twist's own product and pricing material |
 | Primer source and combination plates | the P1 / P2 / P3 roles |
 | BsmBI, ligase | assembly into the DMX vector |
-| ccdB-sensitive strain carrying T7 polymerase | receiving cargo; without the polymerase the cassette is never transcribed and nothing counter-selects |
-| Electrocompetent BL21(DE3) | for a library |
+| E. cloni EXPRESS BL21(DE3) electrocompetent cells | Recipient of the BsmBI DMX assembly in [Qian et al., Methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC13586242/) |
 | Glycerol | archive plates |
 
 The DMX paper's own library primers, which carry the BsmBI sites that give `AGGA`/`TTCC`
