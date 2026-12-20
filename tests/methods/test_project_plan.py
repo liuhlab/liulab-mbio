@@ -8,6 +8,7 @@ restating what they say.
 """
 
 import json
+from dataclasses import fields
 from pathlib import Path
 
 import pytest
@@ -20,7 +21,9 @@ from synbio.cli import app
 from synbio.igga.collection import COLLECTION_FILE, read_collection
 from synbio.igga.method import IGGA
 from synbio.igga.plan import PARTS_FILE, plan_igga, read_part_lists
+from synbio.igga.project import Build
 from synbio.igga.vector import entry_cassette
+from synbio.project import settings as project_settings
 from synbio.project.overview import OVERVIEW_DATA, OVERVIEW_PAGE
 from synbio.project.plan import LIBRARY_DIR, SYNTHESIS_DIR, plan_project
 from synbio.project.settings import (
@@ -86,6 +89,36 @@ def test_the_ap1_proteins_alone_resolve_every_setting_the_stages_run_under(setti
     assert [
         key for key in SYNTHESIS_ONLY if getattr(settings.library, key) not in (None, (), {}, "")
     ] == []
+
+
+def test_each_stage_build_reads_the_whole_and_differs_in_its_own_keys_alone(settings) -> None:
+    whole = settings.build
+
+    # Which keys the published project's stage copies read otherwise, read off the AP-1
+    # project itself: the rest of its stage-only keys are at the value nothing names already.
+    assert _differing(whole, settings.synthesis) == {"completeness"}
+    assert _differing(whole, settings.library) == {
+        "parts",
+        "primers",
+        "carrier",
+        "validate_from",
+        "routes",
+    }
+
+
+@pytest.mark.parametrize("key", ["vector", "nonesuch"])
+def test_a_stage_cannot_drop_a_key_no_build_may_leave_unnamed(settings, key, monkeypatch) -> None:
+    monkeypatch.setattr(project_settings, "LIBRARY_ONLY", (*LIBRARY_ONLY, key))
+
+    with pytest.raises(KeyError, match=key):
+        _ = settings.synthesis
+
+
+def _differing(whole: Build, stage: Build) -> set[str]:
+    """Which of a build's keys one stage's own copy reads otherwise."""
+    return {
+        one.name for one in fields(Build) if getattr(whole, one.name) != getattr(stage, one.name)
+    }
 
 
 def test_the_project_plans_both_stages_and_the_overview_says_what_they_say(planned) -> None:

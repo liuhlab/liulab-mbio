@@ -19,7 +19,7 @@ taken out, so neither entry point asks a user for a key it never reads.
 import json
 import os
 from collections.abc import Mapping, Sequence
-from dataclasses import KW_ONLY, dataclass, replace
+from dataclasses import KW_ONLY, MISSING, dataclass, fields, replace
 from pathlib import Path
 from typing import Any
 
@@ -98,18 +98,12 @@ SYNTHESIS_ONLY = (
 #: the chance a round is sized for that none of its products is missing.
 LIBRARY_ONLY = ("completeness",)
 
-#: What a key reads as where its stage does not take it, which is how a copy drops one.
+#: What a key reads as where its stage does not take it, which is how a copy drops one: its own
+#: default on the build, read off `synbio.igga.project.Build` so that is the one place a default
+#: is written.
 _ABSENT: Mapping[str, Any] = {
-    "parts": None,
-    "primers": None,
-    "carrier": None,
-    "validate_from": None,
-    "routes": (),
-    "index_plate": "",
-    "primer_plates": None,
-    "bands": {},
-    "completeness": None,
-}
+    one.name: one.default for one in fields(Build) if one.default is not MISSING
+} | {one.name: one.default_factory() for one in fields(Build) if one.default_factory is not MISSING}
 
 
 @dataclass(frozen=True, slots=True)
@@ -334,7 +328,10 @@ def write_settings(settings: ProjectSettings, path: str | os.PathLike[str]) -> P
 
 
 def _without(build: Build, keys: Sequence[str]) -> Build:
-    """Return `build` with each of `keys` back to what it reads as when nothing names it."""
+    """Return `build` with each of `keys` back to what it reads as when nothing names it.
+
+    A key every build states names no such value, so dropping one raises `KeyError` on it.
+    """
     return replace(build, **{key: _ABSENT[key] for key in keys})
 
 
