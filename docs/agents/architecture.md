@@ -36,7 +36,9 @@ entry clone where it planned a BP reaction.
 `synbio.igga.plan_igga` reports checks first. A failure stops export there. Otherwise
 it writes the synthesis order sheet, the barcode and amino-acid change
 tables, a record per round, destination and DMX entry vectors, the product, maps and a
-`protocol` folder: the run as a chain of protocols, one page each. `synbio.dmx.plan_dmx` writes
+`protocol` folder: the run as a chain of protocols, one page each. Given a part collection it
+writes the rounds alone, and neither order sheet nor change table; that is the only shape the
+`igga plan` verb takes, and `synbio.synthesis.plan_synthesis` writes the order. `synbio.dmx.plan_dmx` writes
 one page with reference details. `synbio.project.plan_project` writes the resolved settings, a directory a stage and one overview linking them; each stage is what that stage's own verb writes. Barcode ligation adds two sheets. The method
 is code and one build's choices are a file: `docs/adr/0010-method-in-code.md` draws that
 line. A pipeline's protocol is data an agent may edit and render again, never a place to
@@ -91,7 +93,8 @@ temporary files. `reference_docs/README.md` says how.
 | a plan, any of the four cloning methods | `pixi run mbio cloning METHOD plan VECTOR INSERT --out DIR` |
 | a clone's sequencing checked | `pixi run mbio sequence-verify PRODUCT RESULT...` |
 | a read-back plan | `pixi run synbio dmx plan BUILD --out DIR` |
-| a library plan | `pixi run synbio igga plan BUILD --out DIR` |
+| a library from parts in hand | `pixi run synbio igga plan BUILD --out DIR --collection PARTS` |
+| a fragment-synthesis order | `pixi run synbio synthesis plan BUILD --out DIR` |
 | a whole project | `pixi run synbio project plan PROTEINS --out DIR` |
 | the skills | `python skills/install.py --target all`, and `--check` |
 

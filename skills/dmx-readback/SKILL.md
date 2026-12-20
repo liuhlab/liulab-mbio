@@ -22,7 +22,9 @@ the package works each one out, and nothing checks one you invented
 **Fragment assembly** puts each complete design into the DMX entry vector. **DMX
 validation** starts by picking colonies from the resulting stock and tests a sample of each
 culture. **iGGA** combines parts from the original cultures that passed. Use `protein-assembly`
-to plan the library. `docs/reference/dmx-vectors.md` describes the plasmid each stage handles.
+to plan the library, and `synbio synthesis plan BUILD --out DIR --validate` to read back designs
+that stage has just ordered; the verb below reads back stock the lab already holds.
+`docs/reference/dmx-vectors.md` describes the plasmid each stage handles.
 
 ## Run it
 

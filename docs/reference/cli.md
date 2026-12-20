@@ -35,7 +35,7 @@ and the commands in step. Each command also wraps a function you can call yourse
 | `mbio sequence-verify` | Check one clone's sequencing results against the plasmid it should be |
 | `synbio version` | Print the installed version |
 | `synbio dmx plan` | Plan a read-back of designs the lab already holds |
-| `synbio igga plan` | Plan a barcoded combinatorial library |
+| `synbio igga plan` | Join parts you hold into a barcoded combinatorial library |
 | `synbio synthesis plan` | Plan the fragments to synthesise, and the clones they make |
 | `synbio synthesis igga-plan` | Plan those fragments as the parts of an iGGA library |
 | `synbio project plan` | Plan a whole project from the proteins it starts with |
@@ -416,8 +416,9 @@ moves nothing into a working vector, so the folder it writes is a plan someone r
 pixi run synbio synthesis plan BUILD --out DIR --validate
 ```
 
-`BUILD` is the same JSON file `igga plan` reads. Both verbs reserve the same enzymes and draw
-each barcode from the same seed, so one build orders the same DNA whichever you type.
+`BUILD` names the positions, the parts FASTA, the vector files and this run's own numbers. It
+is the whole of what a build chooses, and the rounds afterwards read a narrower one: see
+[plan a library from parts you hold](#plan-a-library-from-parts-you-hold).
 
 | Option | Default | What it is |
 | --- | --- | --- |
@@ -435,7 +436,8 @@ it is the same code: a design hands over a name and a count of the pieces it was
 never any bases.
 
 `checks.html` and `checks.json` report the same results, on the same rules as `igga plan`
-below: `FAIL` exits with code 1, leaves both reports in place and writes no order sheets.
+below: `FAIL` exits with code 1, leaves both reports in place and writes no order sheets. Both
+are written on a clean run too.
 
 When export proceeds, the folder also contains the following files.
 
@@ -471,38 +473,42 @@ Every option is `synthesis plan`'s, and so is every file, plus one.
 `parts.json` names no other file, so put it wherever the parts themselves are recorded and plan
 the library from it there.
 
-## Plan a library
+## Plan a library from parts you hold
 
-`synbio igga plan` plans a barcoded combinatorial library: lists of parts joined round by round,
-every part carrying a barcode that names it.
+`synbio igga plan` joins parts that are already made into a barcoded combinatorial library: the
+rounds and the final transfer, and nothing upstream of them. It designs no DNA, orders none and
+reads nothing back.
 
 ```bash
-pixi run synbio igga plan BUILD --out DIR
 pixi run synbio igga plan BUILD --out DIR --collection PARTS
 ```
 
-`BUILD` is a JSON file naming the positions, the part file, the two vector files — `vector`,
-which a round opens, and `entry_vector`, which a part is released from — and what one run
-chooses. The entry vector is a shape rather than one molecule: name whichever conforming plasmid
-the lab holds, on any marker.
+`PARTS` is a **part collection**, the `parts.json` that
+[`synthesis igga-plan`](#plan-the-fragments-an-igga-library-takes) writes. It names no other
+file, so plan the library wherever the parts themselves are recorded.
+
+`BUILD` is a JSON file naming the positions, the two vector files — `vector`, which a round
+opens, and `entry_vector`, which a part is released from — and the dials the rounds read. The
+entry vector is a shape rather than one molecule: name whichever conforming plasmid the lab
+holds, on any marker. The build names no input only fragment synthesis makes something of — no
+primer set, carrier, fragment-count floor or read-back route — because this plan makes no
+fragment. Naming one is refused, and a parts FASTA it still names is never read.
 
 | Option | Default | What it is |
 | --- | --- | --- |
 | `--out`, `-o` | required | Folder to write into |
-| `--collection` | none | A part collection you hold, as `.json`, whose blocks the rounds are planned from |
-| `--kind` | `protein` | What the parts FASTA holds: `protein` or `dna` |
+| `--collection` | required | The part collection you hold, as `.json`, whose blocks the rounds join |
 | `--site` | none | Feature name, or `START-END`, to put an internal stuffer at, where the vector carries none |
 | `--working-site` | none | Feature name, or `START-END`, to put the ccdB cassette at, where the working vector carries none |
-| `--pattern` | matches the position's name on a word boundary | Regular expression matching a record name, with `{position}` for a position |
 | `--prices` | none | A banded price record you hold, as `.csv`, to cost the bill |
 | `--ligase-matrix` | none | A ligase fidelity file you hold, to report how often the ligase joins each round's overhangs |
 | `--ligase-sheet` | the only sheet | Which sheet of that file to read, for a workbook holding several |
 
-With `--collection` the parts are the blocks that file names and nothing is designed from the
-proteins: the run writes no `parts.tsv` and no `changes.tsv`, because the DNA exists and the
-order was placed elsewhere. The build then names the stock and the dials the rounds need, and
-may name no input only fragment synthesis makes something of — a primer set, a carrier, a
-fragment-count floor or a read-back route — because this plan makes no fragment.
+Starting from proteins instead is two other verbs:
+[`project plan`](#plan-a-whole-project) for the whole run, or
+[`synthesis igga-plan`](#plan-the-fragments-an-igga-library-takes) for the fragments alone. Typed
+with no `--collection`, this verb names both of them and plans nothing;
+[where to start](../projects/starting-points.md) maps each starting point to its verb.
 
 Without `--prices` the quantities still compute, and every money cell is left as a hole naming
 what went unpriced, because nothing here is ever estimated. Nothing is designed on the ligase
@@ -519,29 +525,29 @@ When export proceeds, the folder also contains the following files.
 
 | File | What it holds |
 | --- | --- |
-| `parts.tsv` | the synthesis order sheet, every block with its barcode on the same row |
 | `barcodes.tsv` | which barcode names which part, and where it sits in the block |
-| `changes.tsv` | every amino acid the overhang standard moved, wild type beside synthesised |
 | `round-N.dna` | one record per round, up to the last |
 | `product.dna` | the last round's product, the construct that stands for the library |
 | `destination.dna` | the vector a round opens, retrofit and all |
 | `entry-vector.dna` | the DMX entry vector every part is released from |
 | `working-vector-ccdb.dna` | the working vector the final assembly opens, cassette and all |
-| `pool.tsv`, `pool-primers.tsv`, `oligo.dna` | the oligo pool to order, the primers that amplify it, and one oligo drawn as a record |
 | `library-read-primers.tsv` | the pairs that read the finished library back |
 | `protocol/` | the run as a folder of linked pages, one per protocol |
 
-The pool and the oligo record are written only where the build names a primer set. Without one,
-each block is ordered whole; it still closes into the entry vector, which is where its external
-stuffers come from either way. The working vector is written only where the build names one.
+There is no `parts.tsv` and no `changes.tsv`: the blocks exist and the order was placed
+elsewhere, so this run buys no DNA and moved no amino acid. The barcode table stays, because
+what names which part is what decodes the sequencing afterwards. The working vector is written
+only where the build names one.
 
 ## Environment variables
 
 | Variable | What it stands in for |
 | --- | --- |
 | `LIULAB_MBIO_LIGASE_MATRIX` | `--ligase-matrix`, on `cloning goldengate plan` and on `igga plan` |
-| `LIULAB_MBIO_PRICES` | `--prices`, on `igga plan` and on `synthesis plan` |
+| `LIULAB_MBIO_PRICES` | `--prices`, on `igga plan`, `synthesis plan` and `project plan` |
+| `LIULAB_SYNBIO_DMX_BARCODES` | the DMX barcode kit, on every verb that plans a read-back. No option stands in for it |
 
-A path typed on the command line wins over the variable. Neither file is shipped, and both are
-read from a copy you hold. [Ligation fidelity](ligation-fidelity.md) says what a ligase matrix
-is and where one comes from.
+A path typed on the command line wins over the variable. None of the three files is shipped, and
+each is read from a copy you hold. [Ligation fidelity](ligation-fidelity.md) says what a ligase
+matrix is and where one comes from, and
+[the DMX barcode kit](dmx-barcode-kit.md) says the same for the kit.

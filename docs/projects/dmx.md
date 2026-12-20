@@ -16,8 +16,10 @@ may run beside it.
 - You are not running a pooled screen, which takes its identity from the screen itself.
 
 In the [AP-1 library run](igga.md), DMX validation follows fragment assembly and checks
-a sample of each picked culture. iGGA uses the original cultures that pass. You can also run
-DMX validation on its own with any lab stock of known designs.
+a sample of each picked culture. iGGA uses the original cultures that pass. There,
+`synbio synthesis plan BUILD --out DIR --validate` plans both at once, from the designs it has
+just ordered. Use the command below instead for any lab stock of known designs:
+[where to start](starting-points.md) sets the two side by side.
 
 ## What you need
 

@@ -49,7 +49,7 @@ record = read_record("vector.dna")
 
 One wheel, two import packages. `mbio` is the general toolkit above; `synbio`
 holds the lab's own named methods and has its own command, so a barcoded combinatorial library
-is planned with `pixi run synbio igga plan`.
+is planned with `pixi run synbio project plan`.
 
 A primer pair can also be checked against a whole genome, so you learn where else it would
 amplify before you order it:

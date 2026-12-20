@@ -249,3 +249,35 @@ def test_the_stage_counts_its_outgrowths_by_design_and_plates_on_the_entry_vecto
     assert listed[RECOVERY].amount == "one outgrowth per design"
     assert "entry vector" in listed[SELECTIVE].note
     assert "destination" not in listed[SELECTIVE].note
+
+
+# The three refusals below fail before anything is designed, so each is its own run. They moved
+# here from `igga plan` when that verb stopped reading a parts FASTA: what a name says, what the
+# FASTA holds and what a barcode rule allows are all this stage's to refuse now.
+
+
+def test_a_kind_that_is_neither_protein_nor_dna_is_refused(build, tmp_path):
+    result = run(build, tmp_path / "order", "--kind", "rna")
+
+    assert result.exit_code == 1
+    assert "--kind is 'protein' or 'dna'" in plain(result.output)
+
+
+def test_a_name_that_says_no_position_is_refused_naming_it(tmp_path):
+    strange = write_inputs(tmp_path)
+    (tmp_path / "parts.fasta").write_text(">Q_zero\nMKTAEK\n", encoding="utf-8")
+
+    result = run(strange, tmp_path / "order")
+
+    assert result.exit_code == 1
+    assert "'Q_zero' says no position" in plain(result.output)
+
+
+def test_a_build_the_barcode_frame_rule_refuses_fails_where_it_is_read(tmp_path):
+    build = write_inputs(tmp_path)
+    build.write_text(json.dumps({**BUILD, "barcode": {"length": 12}}), encoding="utf-8")
+
+    result = run(build, tmp_path / "order")
+
+    assert result.exit_code == 1
+    assert "barcode-frame" in plain(result.output)

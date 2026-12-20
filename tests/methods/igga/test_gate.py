@@ -46,6 +46,12 @@ from synbio.igga.vector import Cassette, destination_vector, entry_cassette, loa
 
 DEMO = Path(__file__).parents[3] / "docs" / "examples" / "ap1-library"
 
+#: The two stage directories the published project writes, which is where its sheets and records
+#: are: the order sheet under the first, every round's record and the barcode table under the
+#: second.
+SYNTHESIS = DEMO / "synthesis"
+LIBRARY = DEMO / "igga"
+
 #: Where a break is cut into a donor's cargo, counted from the cargo's own first base: inside the
 #: coding bases of every part the demo designs, past the entry overhang each begins on and short
 #: of the internal stuffer each ends with.
@@ -77,7 +83,7 @@ def blocks():
         read_record(DEMO / "entry-vector.gb"), IGGA, cassette=entry_cassette(IGGA)
     )
     found = defaultdict(list)
-    with (DEMO / "parts.tsv").open(encoding="utf-8") as sheet:
+    with (SYNTHESIS / "parts.tsv").open(encoding="utf-8") as sheet:
         for row in csv.DictReader(sheet, delimiter="\t"):
             found[row["position"]].append(loaded_donor(entry, row["sequence"], name=row["name"]))
     return dict(found)
@@ -86,7 +92,7 @@ def blocks():
 @pytest.fixture(scope="module")
 def barcodes():
     found = defaultdict(list)
-    with (DEMO / "barcodes.tsv").open(encoding="utf-8") as table:
+    with (LIBRARY / "barcodes.tsv").open(encoding="utf-8") as table:
         for row in csv.DictReader(table, delimiter="\t"):
             found[row["position"]].append(row["barcode"])
     return dict(found)
@@ -99,7 +105,7 @@ def destination():
 
 @pytest.fixture(scope="module")
 def products():
-    return [read_record(DEMO / name) for name in ("round-1.dna", "round-2.dna", "product.dna")]
+    return [read_record(LIBRARY / name) for name in ("round-1.dna", "round-2.dna", "product.dna")]
 
 
 @pytest.fixture(scope="module")
