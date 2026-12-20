@@ -16,7 +16,6 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from mbio.io import read_record
 from mbio.protocol import read_project
 from mbio.sequence import SequenceRecord
 from mbio.snapgene import write_dna
@@ -24,6 +23,8 @@ from synbio.cli import app
 from synbio.dmx.method import VALIDATION_TITLE
 from synbio.igga.collection import COLLECTION_FILE, read_collection
 from synbio.igga.method import IGGA
+from synbio.igga.parts import barcode_table
+from synbio.igga.plan import plan_igga
 from synbio.igga.vector import entry_cassette
 
 LISTS = (
@@ -121,10 +122,14 @@ def titles(out: Path) -> list[str]:
     return [one.title for one in read_project(out / "protocol" / "project.json").protocols]
 
 
-def rows(sheet: Path) -> list[list[str]]:
+def sheet(text: str) -> list[list[str]]:
     """Every row of a tab-separated sheet but its header, each as its own cells."""
-    read = sheet.read_text(encoding="utf-8").splitlines()
-    return [line.split("\t") for line in read[1:]]
+    return [line.split("\t") for line in text.splitlines()[1:]]
+
+
+def rows(path: Path) -> list[list[str]]:
+    """The same, for a sheet already written out."""
+    return sheet(path.read_text(encoding="utf-8"))
 
 
 def test_one_command_plans_the_synthesis_and_adds_validation_only_when_asked(build, tmp_path):
@@ -211,7 +216,11 @@ def test_the_exported_collection_plans_the_rounds_from_anywhere_on_disk(exported
     """The collection alone, copied away from the order, plans the library the parts build.
 
     It is read from a directory holding nothing else, so nothing the synthesis order wrote is
-    within reach: every name, every block and every group comes out of the one file.
+    within reach: every name, every block and every group comes out of the one file. The plan
+    is read where it is decided and the barcode table off the function the export writes it
+    from, rather than through `igga plan`, which renders every page of the library beside the
+    one sheet this asserts on; that verb's own wiring is run in
+    `tests/methods/igga/test_cli.py`.
     """
     build, out, _ = exported
     elsewhere = tmp_path / "parts-in-hand"
@@ -220,32 +229,18 @@ def test_the_exported_collection_plans_the_rounds_from_anywhere_on_disk(exported
     file.write_bytes((out / COLLECTION_FILE).read_bytes())
     held = read_collection(file)
 
-    library = tmp_path / "library"
-    result = CliRunner().invoke(
-        app,
-        [
-            "igga",
-            "plan",
-            str(build),
-            "--out",
-            str(library),
-            "--collection",
-            str(file),
-            "--site",
-            "100-140",
-        ],
-    )
+    library = plan_igga(build, collection=file, site=(100, 140))
 
-    assert result.exit_code == 0, plain(result.output)
-    names = [Path(line).name for line in plain(result.output).splitlines()[1:] if line.strip()]
-    assert {"round-1.dna", "round-2.dna", "product.dna"} <= set(names)
+    # Every round before the last is written as its own record, and the last as the product.
+    assert [one.number for one in library.rounds] == [1, 2, 3]
     # The blocks exist, so this plan orders none and charges no amino acid for them.
-    assert not {"parts.tsv", "changes.tsv"} & set(names)
-    assert [(row[0], row[1], row[4]) for row in rows(library / "barcodes.tsv")] == [
-        (one.name, one.position, one.barcode) for one in held.parts
-    ]
+    assert library.supplied
+    assert [
+        (row[0], row[1], row[4])
+        for row in sheet(barcode_table(library.parts, library.build.position_count))
+    ] == [(one.name, one.position, one.barcode) for one in held.parts]
     # One member a position is simulated, and the bases it carries are the file's own.
-    product = read_record(library / "product.dna").sequence
+    product = library.product.sequence
     for position in held.positions:
         carried = [one for one in held.grouped(position) if one.barcode in product]
         assert len(carried) == 1, position
