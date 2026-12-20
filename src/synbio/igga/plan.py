@@ -50,6 +50,7 @@ from mbio.snapgene import write_dna
 from mbio.translate import translate
 from synbio import dmx
 from synbio.dmx.carrier import SeatedParts, seat_parts
+from synbio.dmx.kit import Kit, read_kit
 from synbio.dmx.plan import prepare_barcode_sheets, write_barcode_sheets
 from synbio.igga.bench import (
     RoundBench,
@@ -272,6 +273,9 @@ class LibraryPlan:
         and the parts are already in hand.
     has_profile
         Whether the gate had a supplied ligase matrix.
+    barcode_kit
+        The DMX barcode kit this run reads its validation marks from, where one was supplied.
+        `None` leaves the method's own default, which ships no sequence.
     """
 
     build: Build
@@ -294,6 +298,7 @@ class LibraryPlan:
     working: Working | None = None
     seated: SeatedParts | None = None
     has_profile: bool = False
+    barcode_kit: Kit | None = None
     # Where `reads` keeps its one design: `slots=True` leaves no room for a `cached_property`.
     _designed: list[ReadPairs] = field(default_factory=list, init=False, repr=False, compare=False)
 
@@ -434,7 +439,7 @@ class LibraryPlan:
             skipped = Badge("ligation on-target rate", None, "No ligase matrix was supplied.")
             checks = (*checks, skipped)
         try:
-            pending, references = prepare_barcode_sheets(self.validations)
+            pending, references = prepare_barcode_sheets(self.validations, self.barcode_kit)
         except ValueError as error:
             checks = (*checks, Badge("DMX barcode sheets", "fail", str(error)))
             pending, references = {}, {}
@@ -554,6 +559,7 @@ def plan_igga(
     prices: PriceRecord | str | os.PathLike[str] | None = None,
     profile: LigaseProfile | str | os.PathLike[str] | None = None,
     profile_sheet: str | int | None = None,
+    barcode_kit: Kit | str | os.PathLike[str] | None = None,
 ) -> LibraryPlan:
     """Plan the whole library `build` asks for, by the method `build` is built under.
 
@@ -599,6 +605,11 @@ def plan_igga(
         `mbio.ligase.read_profile` reads one. Every round then carries how often that
         ligase joins its overhangs. Nothing is designed or ranked on it, so a build plans the
         same design with it and without it.
+    barcode_kit
+        The 96 DMX barcodes a user holds, or a path to the file holding them;
+        `synbio.dmx.kit.read_kit` reads one. Overrides `synbio.dmx.kit.KIT_ENV`, and the run
+        records which copy it read. Nothing is designed on it: it names the marks a well the
+        build reads back is sequenced under.
 
     Returns
     -------
@@ -709,6 +720,11 @@ def plan_igga(
         cargo=None if working is None else working.enzyme,
         profile=ligase,
     )
+    kit = (
+        barcode_kit
+        if barcode_kit is None or isinstance(barcode_kit, Kit)
+        else read_kit(barcode_kit)
+    )
     return LibraryPlan(
         chosen,
         design,
@@ -730,6 +746,7 @@ def plan_igga(
         working,
         seated,
         has_profile=ligase is not None,
+        barcode_kit=kit,
     )
 
 
