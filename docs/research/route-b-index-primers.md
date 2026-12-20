@@ -460,9 +460,10 @@ is not closed by this note.
 
 ## 8. Open gaps
 
-- **Whether an E6440 set really holds 96 distinct i7 and 96 distinct i5.** §5 derives it from what
-  "unique dual index" means; it was not checked well by well against the printed tables. One pass
-  over a published table settles it, and nothing should be ordered before it is.
+- ~~**Whether an E6440 set really holds 96 distinct i7 and 96 distinct i5.**~~ **Closed, and the
+  inference was wrong**: `docs/research/route-b-index-set.md` (#702) reads all 480 rows and finds
+  one pool of 96 sequences used in both positions, not 96 on each side. That note also names the
+  document §5 wanted, which is Illumina's.
 - **The price of 192 plate oligos.** No vendor page was reachable: `idtdna.com` returned a 302
   redirect loop on every path, `www2.idtdna.com` would not connect, and Twist's page served
   navigation only. The plate format, minimum and scale figures in §3.3 reached this note only
