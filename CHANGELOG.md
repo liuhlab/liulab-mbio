@@ -486,6 +486,20 @@ sets one.
 
 ### Fixed
 
+- The oligo pool's specificity check runs again, where the pool now is. Fragment synthesis took
+  the pool and its order sheet over, and the check stayed with the library planner, which designs
+  no pool from a part collection. So nothing ran it: the published synthesis report carried no
+  amplicon row, and the order sheet was written on a check that never happened. The
+  fragment-synthesis plan now judges every amplification its pool is pulled apart by, and its own
+  report carries both amplicon rows beside the sheet they block. The AP-1 example's primers,
+  oligos and order sheet are unchanged, and all 73 of its tubes pass.
+- A project overview no longer reads as though every check was judged. Each stage's verdict came
+  from the gate's checks alone, where a check with no verdict counts as a pass, while the stage's
+  report also carries each protocol's own audit. A stage whose report showed three checks that
+  nothing could judge was summarised as `PASS`. Every verdict on the overview is now read off the
+  rows that report is written from, and it says how many of them carry no verdict at all:
+  `PASS, 3 NOT EVALUATED`. `overview.json` gains an `unevaluated` count for each stage and for the
+  project, so its format marker now reads `project-overview/2`.
 - A read-back planned on its own writes its check report, a clean run included. The standalone
   `synbio dmx plan` used to write `checks.html` and `checks.json` only where a check had failed,
   so on a run where nothing failed a check the plan could not judge was stated nowhere: the

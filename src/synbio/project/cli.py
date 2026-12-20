@@ -11,8 +11,7 @@ import typer
 
 from mbio.bench.prices import PRICES_ENV
 from mbio.checks import counted
-from mbio.cloning.cli import plan_command
-from synbio.igga.cli import read_site
+from mbio.cloning.cli import plan_command, read_site
 from synbio.project.plan import ProjectPlan, plan_project
 
 app = typer.Typer(

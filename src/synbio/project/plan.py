@@ -13,8 +13,8 @@ it, and `synbio.igga.plan_igga` run on that collection by hand plans the same ro
 (`docs/adr/0029-a-part-collection-is-the-handoff-into-the-rounds.md`).
 
 **The overview points down and never sideways.** It names each stage, what it planned and how it
-was judged, and links the stage's own report. Every verdict on it is read off the stage plan
-rather than restated, so the overview cannot disagree with the stage it summarises.
+was judged, and links the stage's own report. Every verdict on it is read off the same rows that
+report is written from, so the overview cannot disagree with the stage it summarises.
 """
 
 import os
@@ -24,7 +24,9 @@ from pathlib import Path
 
 from mbio.bench.prices import PriceRecord
 from mbio.checks import Status, counted, worst
+from mbio.protocol.model import Project
 from mbio.protocol.render import INDEX_FILE, PROTOCOL_DIR
+from mbio.protocol.report import reported_checks
 from synbio.dmx.kit import Kit
 from synbio.igga.collection import COLLECTION_FILE
 from synbio.igga.plan import LibraryPlan, Site, plan_igga
@@ -118,11 +120,19 @@ class ProjectPlan:
 
     @property
     def status(self) -> Status:
-        """The worst verdict of any check either stage made."""
-        return worst((self.synthesis.status, self.library.status))
+        """The worst verdict of any check either stage reports."""
+        return worst(one.status for one in self.stages())
 
     def stages(self) -> tuple[Stage, ...]:
-        """Return both stages as the overview links them, in the order the bench runs them."""
+        """Return both stages as the overview links them, in the order the bench runs them.
+
+        Each verdict is read off the rows that stage's own check report is written from, the
+        protocols' own audits among them, so the overview and the report cannot differ.
+        """
+        judged = {
+            SYNTHESIS_DIR: _judged(self.synthesis.report()),
+            LIBRARY_DIR: _judged(self.library.report()),
+        }
         read_back = (
             ", ".join(one.route.name for one in self.synthesis.validations)
             if self.synthesis.validations
@@ -136,7 +146,8 @@ class ProjectPlan:
                     f"{counted(len(self.synthesis.parts), 'block')} to order in "
                     f"{counted(len(self.synthesis.part_lists), 'list')}, {read_back} read-back"
                 ),
-                status=self.synthesis.status,
+                status=judged[SYNTHESIS_DIR][0],
+                unevaluated=judged[SYNTHESIS_DIR][1],
                 links=_links(SYNTHESIS_DIR, handoff=COLLECTION_FILE),
             ),
             Stage(
@@ -147,7 +158,8 @@ class ProjectPlan:
                     f"{counted(len(self.library.rounds), 'round')}, "
                     f"{len(self.library.product)} bp each"
                 ),
-                status=self.library.status,
+                status=judged[LIBRARY_DIR][0],
+                unevaluated=judged[LIBRARY_DIR][1],
                 links=_links(LIBRARY_DIR),
             ),
         )
@@ -268,6 +280,18 @@ def _overrides(
     if given is None or isinstance(given, Mapping):
         return given
     return read_settings(given)
+
+
+def _judged(stage: Project) -> tuple[Status | None, int]:
+    """Return one stage's verdict and how many of its checks carry none at all.
+
+    Both come off `mbio.protocol.report.reported_checks`, which is the row list the stage's own
+    report is written from. A stage reporting nothing carries no verdict rather than a pass.
+    """
+    rows = [check for _, check in reported_checks(stage)]
+    if not rows:
+        return None, 0
+    return worst(one.status for one in rows), sum(1 for one in rows if one.status is None)
 
 
 def _links(directory: str, *, handoff: str = "") -> dict[str, str]:

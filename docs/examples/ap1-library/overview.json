@@ -1,7 +1,8 @@
 {
-  "format": "liulab-mbio/project-overview/1",
+  "format": "liulab-mbio/project-overview/2",
   "name": "AP-1 DESynR",
   "status": "pass",
+  "unevaluated": 5,
   "positions": [
     "N",
     "DBD",
@@ -18,6 +19,7 @@
       "directory": "synthesis",
       "summary": "72 blocks to order in 3 lists, barcode ligation, index PCR read-back",
       "status": "pass",
+      "unevaluated": 2,
       "links": {
         "protocol": "synthesis/protocol/index.html",
         "checks": "synthesis/checks.html",
@@ -29,6 +31,7 @@
       "directory": "igga",
       "summary": "13,824 constructs from 3 rounds, 6435 bp each",
       "status": "pass",
+      "unevaluated": 3,
       "links": {
         "protocol": "igga/protocol/index.html",
         "checks": "igga/checks.html"

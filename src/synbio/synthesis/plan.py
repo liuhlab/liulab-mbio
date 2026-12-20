@@ -56,6 +56,7 @@ from synbio.igga.gate import (
     check_barcode_set,
     check_cargo,
     check_entry_vector,
+    check_pool,
 )
 from synbio.igga.method import Scheme
 from synbio.igga.parts import (
@@ -194,8 +195,8 @@ class SynthesisPlan:
     parts
         Every part's synthesis sequence, in position order and then list order.
     verdict
-        What `synbio.igga.gate` made of the blocks: the entry vector, every cargo and
-        every barcode set.
+        What `synbio.igga.gate` made of the blocks: the entry vector, every cargo, every
+        barcode set, and every amplification the pool is pulled apart by.
     host
         The codon usage table the coding bases were written for.
     name
@@ -333,6 +334,28 @@ class SynthesisPlan:
             name=self.name,
         )
 
+    def report(self) -> Project:
+        """Return this plan's chain carrying exactly the checks its check report writes.
+
+        `write` writes these rows, and a project overview reads them off here rather than
+        restating them, so the two cannot disagree about what this stage was judged on.
+        """
+        return self._reported(self.chain())
+
+    def _reported(self, project: Project) -> Project:
+        """Return `project` carrying the one check this plan adds to the gate's own.
+
+        A barcode sheet the kit refused is the plan's refusal and not the gate's, and the
+        pages render without it: a protocol says what the bench does, and this says what the
+        export was stopped on.
+        """
+        try:
+            prepare_barcode_sheets(self.validations, self.barcode_kit)
+        except ValueError as error:
+            failed = Badge("DMX barcode sheets", "fail", str(error))
+            return replace(project, checks=(*project.checks, failed))
+        return project
+
     def write(self, directory: str | os.PathLike[str]) -> Files:
         """Write the sheets, the entry vector, the protocol data and its pages into `directory`.
 
@@ -349,13 +372,12 @@ class SynthesisPlan:
         """
         out = Path(directory)
         project = self.chain()
-        checks = project.checks
         try:
             pending, references = prepare_barcode_sheets(self.validations, self.barcode_kit)
-        except ValueError as error:
-            checks = (*checks, Badge("DMX barcode sheets", "fail", str(error)))
+        except ValueError:
+            # `_reported` judges the same refusal; this is the copy the sheets come from.
             pending, references = {}, {}
-        reports = write_checks(replace(project, checks=checks), out, references=references)
+        reports = write_checks(self._reported(project), out, references=references)
         sheet = out / PARTS_FILE
         sheet.write_text(synthesis_sheet(self.parts), encoding="utf-8")
         barcodes = out / BARCODE_FILE
@@ -525,6 +547,7 @@ def plan_synthesis(
         reserved=reserved,
     )
     entry = entry_destination(as_record(chosen.entry_vector), design)
+    pool = designed_pool(chosen, built)
     return SynthesisPlan(
         chosen,
         design,
@@ -534,11 +557,11 @@ def plan_synthesis(
         tuple(coded) if coded is not None else tuple({} for _ in lists),
         standard,
         built,
-        _judged(chosen, built, entry),
+        _judged(chosen, built, entry, pool),
         chosen.host,
         chosen.name or one.name,
         prices if prices is None or isinstance(prices, PriceRecord) else read_prices(prices),
-        designed_pool(chosen, built),
+        pool,
         seated_in_carrier(chosen, design, built, standard),
         barcode_kit
         if barcode_kit is None or isinstance(barcode_kit, Kit)
@@ -548,13 +571,20 @@ def plan_synthesis(
     )
 
 
-def _judged(build: Build, parts: Sequence[Part], entry: Destination) -> Verdict:
-    """Judge what this stage designed: the entry vector, every cargo, and every barcode set.
+def _judged(
+    build: Build, parts: Sequence[Part], entry: Destination, pool: PoolPlan | None
+) -> Verdict:
+    """Judge what this stage designed: the entry vector, every cargo, barcode set and amplicon.
 
     Nothing here judges a round or a product: no round has run, and the gate's own reaction
     checks belong to the planner that composes them. What is judged is judged by exactly the
     checks `synbio.igga.gate.check_library` makes of the same molecules, so a block this
     plan orders carries the same verdict at either entry point.
+
+    The pool is this stage's: it designs the oligos and exports the order sheet, so every
+    amplification the pool is pulled apart by is judged here, before that sheet can be written
+    (`docs/adr/0031-pool-specificity-by-amplicon.md`). A build naming no primer set pools
+    nothing and is judged without them.
     """
     made = list(check_entry_vector(entry.record, scheme=build.scheme))
     last = build.positions[-1]
@@ -570,4 +600,6 @@ def _judged(build: Build, parts: Sequence[Part], entry: Destination) -> Verdict:
                     ends_chain=position == last,
                 )
             )
+    if pool is not None:
+        made.extend(check_pool(pool.pool, pool.batches))
     return Verdict(made)

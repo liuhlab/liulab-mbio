@@ -6,8 +6,10 @@ overview is what points down. It names every stage in the order the bench works 
 says what each one planned and how it was judged, and links the stage's own report rather than
 restating it, so the overview and the stage can never disagree about a verdict.
 
-Nothing is computed here. Every figure and every verdict comes off the stage plans themselves,
-which is what makes the agreement structural rather than copied.
+Nothing is computed here. Every figure comes off the stage plans themselves, and every verdict
+off the very rows the stage's own check report is written from, which is what makes the
+agreement structural rather than copied. A verdict carries the count of checks nothing could
+judge beside it, because a worst-of-the-rest alone reads as though everything was judged.
 """
 
 import json
@@ -21,7 +23,7 @@ from typing import Any
 from mbio.checks import Status, worst
 
 #: What one overview file is written as, so a reader knows what it is holding.
-OVERVIEW_FORMAT = "liulab-mbio/project-overview/1"
+OVERVIEW_FORMAT = "liulab-mbio/project-overview/2"
 
 #: What the overview is called in a project directory, as data and as the page beside it.
 OVERVIEW_DATA = "overview.json"
@@ -45,7 +47,11 @@ class Stage:
     summary
         What the stage planned, in one line.
     status
-        The worst verdict of any check the stage made, or ``None`` where it made none.
+        The worst verdict of any check the stage's own report carries, or ``None`` where it
+        carries none at all.
+    unevaluated
+        How many of those checks carry no verdict, so a page saying a stage passed also says
+        how much of it nothing could judge.
     links
         What a reader opens, each a path relative to the project directory: the stage's own
         report, its protocol, and the handoff where it wrote one.
@@ -56,6 +62,7 @@ class Stage:
     directory: str
     summary: str
     status: Status | None
+    unevaluated: int = 0
     links: Mapping[str, str]
 
 
@@ -79,6 +86,7 @@ def overview_of(
         "format": OVERVIEW_FORMAT,
         "name": name,
         "status": worst(one.status for one in stages),
+        "unevaluated": sum(one.unevaluated for one in stages),
         "positions": list(positions),
         "parts": dict(parts),
         "stages": [
@@ -87,6 +95,7 @@ def overview_of(
                 "directory": one.directory,
                 "summary": one.summary,
                 "status": one.status,
+                "unevaluated": one.unevaluated,
                 "links": dict(one.links),
             }
             for one in stages
@@ -111,7 +120,7 @@ def overview_html(data: Mapping[str, Any]) -> str:
     rows = "".join(
         "<tr>"
         f"<td>{escape(str(one['name']))}</td>"
-        f"<td>{_verdict(one['status'])}</td>"
+        f"<td>{_verdict(one['status'], one.get('unevaluated'))}</td>"
         f"<td>{escape(str(one['summary']))}</td>"
         f"<td>{_links(one)}</td>"
         "</tr>\n"
@@ -125,9 +134,10 @@ def overview_html(data: Mapping[str, Any]) -> str:
         "td:nth-child(2){white-space:nowrap;font-weight:bold}</style>\n"
         f"<h1>{escape(str(data.get('name') or 'Project'))}</h1>\n"
         f"<p>Parts by position: {groups or 'none'}. "
-        f"Checks {_verdict(data.get('status'))}.</p>\n"
+        f"Checks {_verdict(data.get('status'), data.get('unevaluated'))}.</p>\n"
         "<p>Each stage below was written into a directory of its own and is read on its own. "
-        "Every verdict here is the stage's own, and its report says what was checked.</p>\n"
+        "Every verdict here is read off the stage's own report, which says what each check "
+        "was and which of them nothing could judge.</p>\n"
         "<table><thead><tr><th>Stage</th><th>Checks</th><th>What it planned</th><th>Read</th>"
         f"</tr></thead><tbody>\n{rows}</tbody></table></html>\n"
     )
@@ -144,9 +154,17 @@ def write_overview(data: Mapping[str, Any], directory: str | os.PathLike[str]) -
     return stored, page
 
 
-def _verdict(status: object) -> str:
-    """One verdict as the page prints it, an absent one never reading as a pass."""
-    return escape(str(status).upper()) if status else NOT_EVALUATED
+def _verdict(status: object, unevaluated: object = 0) -> str:
+    """One verdict as the page prints it, an absent one never reading as a pass.
+
+    A verdict stands beside the count of checks nothing judged, where there are any, so a
+    reader of a passing row sees what the row rests on.
+    """
+    if not status:
+        return NOT_EVALUATED
+    judged = escape(str(status).upper())
+    held = unevaluated if isinstance(unevaluated, int) else 0
+    return f"{judged}, {held} {NOT_EVALUATED}" if held else judged
 
 
 def _links(stage: Mapping[str, Any]) -> str:

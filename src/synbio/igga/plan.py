@@ -427,6 +427,32 @@ class LibraryPlan:
             )
         )
 
+    def report(self) -> Project:
+        """Return this plan's chain carrying exactly the checks its check report writes.
+
+        Two of them are the plan's rather than the gate's: a ligation nothing measured on-target
+        and a barcode sheet the kit refused. `write` writes these rows, and a project overview
+        reads them off here rather than restating them, so the two cannot disagree about what
+        this stage was judged on.
+        """
+        return self._reported(self.chain())
+
+    def _reported(self, project: Project) -> Project:
+        """Return `project` carrying the two checks this plan adds to the gate's own.
+
+        The pages render without them: a protocol says what the bench does, and these say what
+        nothing could judge and what the export was stopped on.
+        """
+        checks = project.checks
+        if not self.has_profile:
+            skipped = Badge("ligation on-target rate", None, "No ligase matrix was supplied.")
+            checks = (*checks, skipped)
+        try:
+            prepare_barcode_sheets(self.validations, self.barcode_kit)
+        except ValueError as error:
+            checks = (*checks, Badge("DMX barcode sheets", "fail", str(error)))
+        return replace(project, checks=checks)
+
     def write(self, directory: str | os.PathLike[str]) -> Files:
         """Write the sheets, the records, the protocol data and its page into `directory`.
 
@@ -447,16 +473,12 @@ class LibraryPlan:
         """
         out = Path(directory)
         project = self.chain()
-        checks = project.checks
-        if not self.has_profile:
-            skipped = Badge("ligation on-target rate", None, "No ligase matrix was supplied.")
-            checks = (*checks, skipped)
         try:
             pending, references = prepare_barcode_sheets(self.validations, self.barcode_kit)
-        except ValueError as error:
-            checks = (*checks, Badge("DMX barcode sheets", "fail", str(error)))
+        except ValueError:
+            # `_reported` judges the same refusal; this is the copy the sheets come from.
             pending, references = {}, {}
-        reports = write_checks(replace(project, checks=checks), out, references=references)
+        reports = write_checks(self._reported(project), out, references=references)
         # Parts a lab already holds are ordered from nobody, and this plan moved no amino acid.
         sheet = changes = None
         if not self.supplied:
@@ -599,7 +621,10 @@ def plan_igga(
         `synbio.igga.collection.read_collection` reads one from anywhere on disk. Given,
         nothing is designed: these are the blocks, and the plan is the rounds and the final
         transfer alone. The build then supplies the stock and the dials the rounds need, and
-        may name no fragment-synthesis input, because this plan makes no fragment.
+        may name no fragment-synthesis input, because this plan makes no fragment. Left out,
+        this designs and orders the parts as well -- the verb's whole former scope, which no
+        command now reaches
+        (`docs/adr/0033-the-old-scope-stays-in-the-function-and-nowhere-else.md`).
     parts
         One already-sorted mapping per position, in the build's order. The build's own parts
         FASTA is read where this is not given.

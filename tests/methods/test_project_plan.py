@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from mbio.checks import worst
 from mbio.sequence import SequenceRecord
 from mbio.snapgene import write_dna
 from synbio.cli import app
@@ -98,12 +99,33 @@ def test_the_project_plans_both_stages_and_the_overview_says_what_they_say(plann
     collection = planned.synthesis.collection
     assert collection.positions == tuple(GROUPS)
     assert {name: len(collection.grouped(name)) for name in GROUPS} == GROUPS
-    # No verdict on the overview is its own: each is the stage's, and the project's is the worst.
+    # No verdict on the overview is its own: each is read off the stage's own report, and the
+    # project's is the worst of them.
     assert shown["name"] == NAME
-    assert stages["Fragment synthesis"]["status"] == planned.synthesis.status
-    assert stages["iGGA"]["status"] == planned.library.status
     assert shown["status"] == planned.status
+    assert set(stages) == {"Fragment synthesis", "iGGA"}
     assert [one["directory"] for one in shown["stages"]] == [SYNTHESIS_DIR, LIBRARY_DIR]
+
+
+def test_the_overview_reads_every_verdict_off_the_report_that_stage_wrote(written) -> None:
+    """A stage's row is the worst of its own report's rows, and counts those nothing judged.
+
+    The report carries each protocol's own audit beside the gate's checks, and a verdict taken
+    from the gate alone called a stage a pass while its report showed three checks nothing
+    could judge.
+    """
+    out, _ = written
+    shown = json.loads((out / OVERVIEW_DATA).read_text(encoding="utf-8"))
+
+    for stage in shown["stages"]:
+        report = json.loads((out / stage["directory"] / "checks.json").read_text(encoding="utf-8"))
+        held = [row["status"] for row in report["checks"]]
+        assert stage["status"] == worst(held), stage["name"]
+        assert stage["unevaluated"] == held.count(None), stage["name"]
+    # Both stages do carry a check nothing could judge, so the agreement above is about something.
+    assert all(one["unevaluated"] for one in shown["stages"])
+    assert shown["unevaluated"] == sum(one["unevaluated"] for one in shown["stages"])
+    assert shown["status"] == worst(one["status"] for one in shown["stages"])
 
 
 def test_each_stage_is_written_where_it_is_read_on_its_own(planned, written) -> None:
