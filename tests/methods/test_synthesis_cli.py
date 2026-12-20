@@ -1,8 +1,12 @@
-"""The `synthesis plan` verb: fragment assembly on its own, with validation only when asked.
+"""The `synthesis` verbs: fragment assembly on its own, with validation only when asked.
 
 Fragment synthesis owns the blocks and the cargo clones they make. The library the rounds
 build is `igga plan`'s, so nothing here writes a round, a destination vector or a final
 transfer, and a reader of the directory this writes needs no library plan to follow it.
+
+`igga-plan` is the same order planned for an iGGA library: it exports the part collection
+the rounds start from, and still runs none of them. What that collection travels as is
+`igga plan`'s to read, from wherever it has been put.
 """
 
 import json
@@ -12,11 +16,13 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from mbio.io import read_record
 from mbio.protocol import read_project
 from mbio.sequence import SequenceRecord
 from mbio.snapgene import write_dna
 from synbio.cli import app
 from synbio.dmx.method import VALIDATION_TITLE
+from synbio.igga.collection import COLLECTION_FILE, read_collection
 from synbio.igga.method import IGGA
 from synbio.igga.vector import entry_cassette
 
@@ -53,8 +59,18 @@ def plain(text: str) -> str:
     return re.sub(r"\x1b\[[0-9;]*m", "", text)
 
 
-def write_inputs(directory: Path) -> Path:
-    """Write the parts FASTA, the vectors, the primer set and the build naming them."""
+#: What a build names that only fragment synthesis makes something of, so a plan given parts
+#: already made is refused for naming any of them.
+SYNTHESIS_ONLY = ("primers", "validate_from", "routes")
+
+
+def write_inputs(directory: Path, *, fragments: bool = True) -> Path:
+    """Write the parts FASTA, the vectors, the primer set and the build naming them.
+
+    Without `fragments` the build names nothing only fragment synthesis makes something of --
+    no primer set, no read-back floor and no route -- which is the build a plan made from a
+    part collection is given.
+    """
     (directory / "parts.fasta").write_text(
         "".join(f">{name}\n{protein}\n" for one in LISTS for name, protein in one.items())
     )
@@ -68,8 +84,11 @@ def write_inputs(directory: Path) -> Path:
         directory / "entry-vector.dna",
     )
     (directory / "primers.tsv").write_text(PRIMERS.read_text(encoding="utf-8"), encoding="utf-8")
+    chooses = (
+        BUILD if fragments else {key: BUILD[key] for key in BUILD if key not in SYNTHESIS_ONLY}
+    )
     build = directory / "project.json"
-    build.write_text(json.dumps(BUILD), encoding="utf-8")
+    build.write_text(json.dumps(chooses), encoding="utf-8")
     return build
 
 
@@ -77,6 +96,19 @@ def write_inputs(directory: Path) -> Path:
 def build(tmp_path_factory):
     """The build file, written once for every test here."""
     return write_inputs(tmp_path_factory.mktemp("synthesis"))
+
+
+@pytest.fixture(scope="module")
+def exported(tmp_path_factory):
+    """One `synthesis igga-plan` run: the build it read, and the directory it wrote."""
+    directory = tmp_path_factory.mktemp("igga-synthesis")
+    build = write_inputs(directory, fragments=False)
+    out = directory / "order"
+    result = CliRunner().invoke(
+        app, ["synthesis", "igga-plan", str(build), "--out", str(out), "--pattern", r"^{position}_"]
+    )
+    assert result.exit_code == 0, plain(result.output)
+    return build, out, result
 
 
 def run(build: Path, out: Path, *extra: str):
@@ -87,6 +119,12 @@ def run(build: Path, out: Path, *extra: str):
 def titles(out: Path) -> list[str]:
     """What each protocol the command wrote into `out` is called, in the order it runs."""
     return [one.title for one in read_project(out / "protocol" / "project.json").protocols]
+
+
+def rows(sheet: Path) -> list[list[str]]:
+    """Every row of a tab-separated sheet but its header, each as its own cells."""
+    read = sheet.read_text(encoding="utf-8").splitlines()
+    return [line.split("\t") for line in read[1:]]
 
 
 def test_one_command_plans_the_synthesis_and_adds_validation_only_when_asked(build, tmp_path):
@@ -126,3 +164,70 @@ def test_one_command_plans_the_synthesis_and_adds_validation_only_when_asked(bui
         "Fragment assembly",
         f"{VALIDATION_TITLE}: index PCR",
     ]
+
+
+def test_the_igga_synthesis_command_exports_the_parts_and_plans_no_library(exported):
+    """`synthesis igga-plan` writes the handoff into the rounds and runs none of them.
+
+    What it exports is the order itself: the collection carries every block the sheet orders,
+    under the name it is ordered as, grouped by the position it fills.
+    """
+    _, out, result = exported
+
+    names = [Path(line).name for line in plain(result.output).splitlines()[1:] if line.strip()]
+    assert COLLECTION_FILE in names
+    held = read_collection(out / COLLECTION_FILE)
+
+    assert held.positions == tuple(BUILD["positions"])
+    assert [(one.name, one.sequence) for one in held.parts] == [
+        (row[0], row[1]) for row in rows(out / "parts.tsv")
+    ]
+    assert [one.position for one in held.parts] == [row[3] for row in rows(out / "parts.tsv")]
+    # No round is opened, no destination retrofitted and nothing moved: that is the library's.
+    assert not {"round-1.dna", "product.dna", "destination.dna"} & set(names)
+    assert titles(out) == ["Cargo ordering and pool preparation", "Fragment assembly"]
+
+
+def test_the_exported_collection_plans_the_rounds_from_anywhere_on_disk(exported, tmp_path):
+    """The collection alone, copied away from the order, plans the library the parts build.
+
+    It is read from a directory holding nothing else, so nothing the synthesis order wrote is
+    within reach: every name, every block and every group comes out of the one file.
+    """
+    build, out, _ = exported
+    elsewhere = tmp_path / "parts-in-hand"
+    elsewhere.mkdir()
+    file = elsewhere / COLLECTION_FILE
+    file.write_bytes((out / COLLECTION_FILE).read_bytes())
+    held = read_collection(file)
+
+    library = tmp_path / "library"
+    result = CliRunner().invoke(
+        app,
+        [
+            "igga",
+            "plan",
+            str(build),
+            "--out",
+            str(library),
+            "--collection",
+            str(file),
+            "--site",
+            "100-140",
+        ],
+    )
+
+    assert result.exit_code == 0, plain(result.output)
+    names = [Path(line).name for line in plain(result.output).splitlines()[1:] if line.strip()]
+    assert {"round-1.dna", "round-2.dna", "product.dna"} <= set(names)
+    # The blocks exist, so this plan orders none and charges no amino acid for them.
+    assert not {"parts.tsv", "changes.tsv"} & set(names)
+    assert [(row[0], row[1], row[4]) for row in rows(library / "barcodes.tsv")] == [
+        (one.name, one.position, one.barcode) for one in held.parts
+    ]
+    # One member a position is simulated, and the bases it carries are the file's own.
+    product = read_record(library / "product.dna").sequence
+    for position in held.positions:
+        carried = [one for one in held.grouped(position) if one.barcode in product]
+        assert len(carried) == 1, position
+        assert carried[0].sequence[carried[0].coding.start : carried[0].coding.end] in product

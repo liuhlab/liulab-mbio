@@ -8,8 +8,9 @@ so a synthesis plan is readable on its own and needs no library plan beside it.
 
 `plan_synthesis` is the way in. It reads the same `synbio.igga.project.Build` the library
 planner reads, reserves the same enzymes and draws each barcode from the same seed, so the
-same build orders the same DNA whichever verb was typed. `chain` holds which protocols the
-stage runs and the bill for them; `cli` is the verb.
+same build orders the same DNA whichever verb was typed. Asked for the handoff, it writes the
+part collection a library's rounds start from and still plans none of them. `chain` holds
+which protocols the stage runs and the bill for them; `cli` is the two verbs.
 
 DMX validation stays DMX's. This module asks for a route, a floor and a plate of designs --
 each a name and a count of the pieces it was built from -- and `synbio.dmx` decides

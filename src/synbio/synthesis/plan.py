@@ -14,6 +14,11 @@ build's own floor and routes then say which designs are read and how. Nothing he
 destination vector, simulates a round or moves a finished library: that is `synbio.igga`'s,
 and a reader of this plan needs none of it.
 
+**An order whose blocks are a library's parts hands them on, and still plans no round.**
+`handoff` writes the part collection `synbio.igga.plan.plan_igga` takes, which carries the
+parts and nothing beside them and names no file at all, so the library is planned from it
+wherever it is afterwards kept.
+
 **The blocks are designed exactly as `synbio.igga.plan.plan_igga` designs them.** Both
 entry points read the same `synbio.igga.project.Build`, reserve the same enzymes -- the
 working vector's cargo enzyme among them, read before any block is designed -- and draw each
@@ -42,6 +47,7 @@ from synbio.dmx.carrier import SeatedParts
 from synbio.dmx.kit import Kit, read_kit
 from synbio.dmx.plan import prepare_barcode_sheets, write_barcode_sheets
 from synbio.igga.cargo import PoolPlan
+from synbio.igga.collection import COLLECTION_FILE, PartCollection, write_collection
 from synbio.igga.figures import OLIGO_FILE
 from synbio.igga.gate import (
     Verdict,
@@ -117,6 +123,9 @@ class Files:
         for and takes the barcode-ligation route.
     reports
         The checks in JSON and HTML.
+    collection
+        The part collection the blocks hand on to the rounds. ``None`` where the order was
+        planned for no library.
     """
 
     parts: Path
@@ -131,6 +140,7 @@ class Files:
     maps: tuple[Path, ...] = ()
     dmx_sheets: tuple[Path, ...] = ()
     reports: tuple[Path, ...] = ()
+    collection: Path | None = None
 
     @property
     def paths(self) -> tuple[Path, ...]:
@@ -151,6 +161,7 @@ class Files:
             self.oligo,
             *self.dmx_sheets,
             *self.reports,
+            self.collection,
         )
         return tuple(path for path in written if path is not None)
 
@@ -201,6 +212,10 @@ class SynthesisPlan:
         The DMX barcode kit this run marks its wells with, where the caller holds a copy. The
         barcode-ligation route's sheets are written from it, and the check report names which
         copy was read.
+    handoff
+        Whether these blocks are the parts of a library, and so hand on to its rounds.
+        `collection` is written where they are. The order itself is the same either way: a
+        library is planned from the collection and never from this plan.
     """
 
     build: Build
@@ -219,6 +234,18 @@ class SynthesisPlan:
     seated: SeatedParts | None = None
     barcode_kit: Kit | None = None
     validate: bool = False
+    handoff: bool = False
+
+    @property
+    def collection(self) -> PartCollection:
+        """These blocks as the handoff into the rounds, whatever this plan was asked to write.
+
+        What it carries is the parts and nothing beside them: the vectors are stock a build
+        names, and the amino acids the standard moved are what this order paid, so a lab
+        planning a library from the collection reads neither off it
+        (`docs/adr/0029-a-part-collection-is-the-handoff-into-the-rounds.md`).
+        """
+        return PartCollection(self.build.positions, self.parts, name=self.name, host=self.host)
 
     @property
     def named_entry_vector(self) -> tuple[str, str]:
@@ -309,7 +336,9 @@ class SynthesisPlan:
 
         The directory is made when it is not there. The files are named by `PARTS_FILE`,
         `BARCODE_FILE`, `CHANGE_FILE` and `ENTRY_VECTOR_FILE`, and the stage's own pages by
-        `mbio.protocol.render`; a second run over the same inputs writes the same bytes.
+        `mbio.protocol.render`; a second run over the same inputs writes the same bytes. An
+        order that hands on to a library adds the collection, as `COLLECTION_FILE`, which
+        names no file beside it and is read from wherever it is afterwards put.
 
         Raises
         ------
@@ -365,6 +394,7 @@ class SynthesisPlan:
             written.maps,
             write_barcode_sheets(pending, out),
             reports,
+            write_collection(self.collection, out / COLLECTION_FILE) if self.handoff else None,
         )
 
 
@@ -372,6 +402,7 @@ def plan_synthesis(
     build: Build | str | os.PathLike[str],
     *,
     validate: bool = False,
+    handoff: bool = False,
     parts: Sequence[Mapping[str, str]] | None = None,
     kind: Kind = "protein",
     pattern: str = NAME_PATTERN,
@@ -396,6 +427,9 @@ def plan_synthesis(
     validate
         Whether to read the designs back. With it, the build's own floor chooses the designs and
         its routes read them; without it, no read-back protocol is written at all.
+    handoff
+        Whether these blocks are the parts of a library. With it the plan writes the part
+        collection its rounds start from; the order is the same either way.
     parts
         One already-sorted mapping per position, in the build's order. The build's own parts
         FASTA is read where this is not given.
@@ -505,6 +539,7 @@ def plan_synthesis(
         if barcode_kit is None or isinstance(barcode_kit, Kit)
         else read_kit(barcode_kit),
         validate=validate,
+        handoff=handoff,
     )
 
 
