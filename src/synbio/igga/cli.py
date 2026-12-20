@@ -29,6 +29,18 @@ def plan(
         Path,
         typer.Option("--out", "-o", file_okay=False, help="Directory to write the outputs into."),
     ],
+    collection: Annotated[
+        Path | None,
+        typer.Option(
+            "--collection",
+            exists=True,
+            dir_okay=False,
+            readable=True,
+            help="A part collection you hold (.json), whose blocks the rounds are planned "
+            "from. Nothing is then designed, and the build may name no fragment-synthesis "
+            "input.",
+        ),
+    ] = None,
     kind: Annotated[
         str, typer.Option("--kind", help="What the parts FASTA holds: protein or dna.")
     ] = "protein",
@@ -88,6 +100,7 @@ def plan(
     plan_command(
         lambda: plan_igga(
             build,
+            collection=collection,
             kind=read_kind(kind),
             site=_site(site),
             working_site=_site(working_site),
