@@ -344,6 +344,23 @@ sets one.
   the shape of the DMX barcode kit, whose 96 sequences you hold your own copy of, and what
   ships with the package against what it reads from your disk.
 
+- Every DMX read-back PCR is checked for the product it has to make, where the molecules are
+  available. The planner published the three barcode-ligation primer pairs and screened each
+  cargo for a well primer's binding site, and neither says whether a pair makes the product the
+  read needs. `check_readback` now predicts each of the four reactions a design is read by: the
+  index PCR on the whole loaded plasmid, backbone included, and the three barcode-ligation reads
+  on the closed barcoded molecule, which `barcoded_template` chains from your own kit file and
+  the design. The intended product is the one that reads across the design, so a second product
+  is caught even when it is exactly as long. A proven second product, or no product at all,
+  fails and stops the order export; one needing a mismatch warns. A binding site facing nothing
+  on the same molecule is no product. A reaction whose template this run has no input for reads
+  `NOT EVALUATED` and names what was missing, so a read-back planned from design names and
+  fragment counts alone still plans and still reports — `readback_coverage` writes that
+  statement on a clean run. The AP-1 example's verdicts, primers, oligos and order are
+  unchanged, and all 288 of its read-back judgements pass.
+  `docs/adr/0035-a-read-back-product-is-predicted-on-the-molecule-the-well-holds.md` holds the
+  decision, the measurement behind the closed template, and what it does not catch.
+
 ### Changed
 
 - **`synbio igga plan` now joins parts that are already made, and nothing upstream of them.**

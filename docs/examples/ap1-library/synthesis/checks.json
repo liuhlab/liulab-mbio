@@ -74,6 +74,13 @@
     },
     {
       "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "read-back products",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "72 of 288 judged, worst: the forward well primer with the reverse well primer makes one product on N_JUN, 1051 bp on N_JUN at 246 .. 1296, which reads across the design"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
       "name": "unintended amplicons",
       "status": "pass",
       "state": "PASS",

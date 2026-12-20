@@ -213,6 +213,24 @@ def test_a_clean_run_still_reports_the_number_no_source_fills(tmp_path, build):
     assert open_check["detail"] in page
 
 
+def test_a_clean_run_states_which_read_back_pcrs_it_could_not_predict(tmp_path, build):
+    """The sequence-free half of the product check, written on a run where nothing fails.
+
+    A standalone read-back holds no template, so every one of the route's read-back PCRs is
+    NOT EVALUATED with the reason. This is the path the whole method rests on, and the
+    statement has to survive a clean run or it is invisible on exactly that path.
+    """
+    out = tmp_path / "coverage"
+    plan_dmx(build).write(out)
+    report = json.loads((out / "checks.json").read_text(encoding="utf-8"))
+    assert not report["orders_blocked"]
+    row = next(row for row in report["checks"] if row["name"] == "read-back products")
+    assert row["status"] is None
+    assert row["state"] == "NOT EVALUATED"
+    assert "0 of 1 read-back PCR " in row["detail"]
+    assert row["detail"] in (out / "checks.html").read_text(encoding="utf-8")
+
+
 def test_the_same_build_writes_the_same_bytes(tmp_path, build):
     """A plan is a function of its inputs, so a second run over them writes the file again."""
     first = plan_dmx(build).write(tmp_path / "one")

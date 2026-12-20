@@ -9,32 +9,12 @@ import pytest
 
 from mbio.bench.readback import WellVerdict, reformat
 from mbio.checks import Check
+from mbio.primers.specificity import pair_amplicons
 from mbio.protocol.model import Citation, Step, Timer, Well
+from mbio.sequence import Segment, SequenceRecord, reverse_complement
 from synbio.dmx import kit, method, plan_dmx, read_build, references, steps
 
-KIT = """name\tgroup\tindex\toverhang5\tumi\toverhang3\tfinal_seq
-"""
-
-
-def kit_text(groups: int = kit.GROUPS, size: int = kit.GROUP_SIZE) -> str:
-    """Return a kit file of `groups` groups of `size`, chaining the way the real one does."""
-    chain = ["AGGA", "GTTC", "CCTT", "TCAG", "TTCC"]
-    lines = [KIT.strip()]
-    for group in range(1, groups + 1):
-        for index in range(1, size + 1):
-            umi = f"{group:02d}{index:02d}" + "A" * 21
-            lines.append(
-                f"DMX_{group}_{index}\t{group}\t{index}\t{chain[group - 1]}\t{umi}\t"
-                f"{chain[group]}\tGGTCTCA{umi}CGAGACC"
-            )
-    return "\n".join(lines) + "\n"
-
-
-def write_kit(tmp_path, text: str):
-    """Write `text` as a kit file and return the path."""
-    path = tmp_path / "dmx-barcodes.tsv"
-    path.write_text(text, encoding="utf-8")
-    return path
+from ..kits import kit_text, write_kit
 
 
 def test_address_factorises_across_the_axes():
@@ -173,6 +153,75 @@ def test_a_kit_the_user_holds_is_read_and_its_chain_checked(tmp_path):
         for one in method.barcodes_for(held, method.address(method.ROUTE_LIGATION, plate=0, well=0))
     ]
     assert names == ["DMX_1_1", "DMX_2_1", "DMX_3_1", "DMX_4_1"]
+
+
+def test_a_barcoded_template_is_closed_and_every_read_back_pair_reads_the_long_way_round(tmp_path):
+    """Measured: the five pieces in a line predict no product, and the circle predicts three.
+
+    Every one of the six primers binds a barcode facing outward across the design, so a pair
+    amplifies only round a closed circle, and every product runs past the record's length as
+    `docs/adr/0001-coordinates.md` has a span across the origin do.
+    """
+    held = kit.read_kit(write_kit(tmp_path, kit_text()))
+    design = kit.CHAIN[0] + "ATG" + "GCT" * 20 + "AA"
+    closed = method.barcoded_template(held, design, name="one design")
+    assert closed.topology == "circular"
+    assert closed.sequence.startswith(design)
+    flat = SequenceRecord(closed.sequence, name="one design")
+    for (_, forward), (_, reverse) in method.READBACK_PAIRS:
+        assert pair_amplicons(forward, reverse, [flat]) == ()
+        (made,) = pair_amplicons(forward, reverse, [closed])
+        assert made.end > len(closed.sequence)
+        assert closed.covers(made.span, Segment(0, len(design)))
+
+
+def test_nothing_that_cannot_close_a_circle_builds_a_template(tmp_path):
+    """A design off the chain, a row the enzyme does not free, and a kit spelt the other way.
+
+    None of the three can close a circle round a design, so each is refused by what does not
+    meet rather than spliced together by a substring search that cannot see the cut.
+    """
+    held = kit.read_kit(write_kit(tmp_path, kit_text()))
+    with pytest.raises(ValueError, match="barcode ligation can mark no design"):
+        method.barcoded_template(held, "TTTT" + "ATGGCT")
+    misstated = replace(
+        held,
+        barcodes=tuple(
+            replace(one, overhang5=reverse_complement(one.overhang5)) for one in held.barcodes
+        ),
+    )
+    with pytest.raises(ValueError, match="the pair its row states"):
+        method.barcoded_template(misstated, kit.CHAIN[0] + "ATGGCT")
+    flipped = replace(
+        held,
+        barcodes=tuple(
+            replace(
+                one,
+                overhang5=reverse_complement(one.overhang3),
+                overhang3=reverse_complement(one.overhang5),
+                sequence=reverse_complement(one.sequence),
+            )
+            for one in held.barcodes
+        ),
+    )
+    with pytest.raises(ValueError, match="closes no circle"):
+        method.barcoded_template(flipped, kit.CHAIN[0] + "ATGGCT")
+
+
+def test_a_read_back_planned_from_names_alone_predicts_no_product_and_says_what_it_lacks():
+    """The coverage statement is the half of the product check that needs no sequence."""
+    designs = [method.Design("one", 3)]
+    ligation = method.validation(method.ROUTE_LIGATION, designs, 1)
+    assert ligation is not None
+    bare = method.readback_coverage(ligation)
+    assert bare.status is None
+    assert bare.name == method.READBACK
+    assert "0 of 3 read-back PCRs" in bare.detail
+    assert "barcode kit" in bare.detail
+    indexed = method.validation(method.ROUTE_INDEX_PCR, designs, 1)
+    assert indexed is not None
+    assert "0 of 1 read-back PCR " in method.readback_coverage(indexed).detail
+    assert "barcode kit" not in method.readback_coverage(indexed).detail
 
 
 def test_a_file_that_is_not_the_kit_says_what_one_is(tmp_path):

@@ -37,12 +37,15 @@ from synbio.igga.gate import (
     check_entry_vector,
     check_library,
     check_reaction,
+    check_readback,
     final_assembly_reactions,
     library_reactions,
 )
 from synbio.igga.method import IGGA
 from synbio.igga.project import read_build
 from synbio.igga.vector import Cassette, destination_vector, entry_cassette, loaded_donor
+
+from ...kits import read_kit as read_test_kit
 
 DEMO = Path(__file__).parents[3] / "docs" / "examples" / "ap1-library"
 
@@ -293,6 +296,7 @@ def test_the_gate_judges_every_molecule_of_the_design(good, build):
         "barcode reading",
         "barcode block",
         "product opens",
+        "read-back products",
         "terminal block",
         "terminal stop",
     }
@@ -675,7 +679,12 @@ def test_an_entry_vector_with_no_blunt_site_beside_a_releasing_cut_is_refused():
 
 
 def test_a_cargo_carrying_an_annealing_region_is_caught(judge, blocks):
-    """A second priming site in a well leaves that well's read uncallable."""
+    """A second priming site in a well leaves that well's read uncallable.
+
+    Two findings, not one: the cargo rule reads a binding site, and the index PCR reads what the
+    tube makes of it. Here they agree, because a site inside the cargo faces the backbone's own
+    site on the far side of it and a second product does form.
+    """
     broken = _broken(blocks["N"][0], INSIDE_CODING, WELL_PRIMERS[0])
     verdict = judge(blocks=_swap(blocks, "N", 0, broken))
     assert verdict.status == "fail"
@@ -684,6 +693,63 @@ def test_a_cargo_carrying_an_annealing_region_is_caught(judge, blocks):
     assert "a second priming site" in failed.check.detail
     (finding,) = failed.findings
     assert isinstance(finding, Segment)
+    (product,) = [one for one in verdict.judgements if one.where == "the index PCR of broken N"]
+    assert product.status == "fail"
+    assert "also makes" in product.check.detail
+
+
+def test_the_index_pcr_is_predicted_on_the_whole_loaded_plasmid(good, blocks):
+    """The backbone carries both binding sites, so the template is the plasmid and not the cargo.
+
+    The product is named by where it lies and how long it is, and it reads across the cargo: a
+    well read that stops short of the design says nothing about the design.
+    """
+    judged = [one for one in good.judgements if one.where.startswith("the index PCR of")]
+    assert len(judged) == sum(len(one) for one in blocks.values())
+    assert {one.status for one in judged} == {"pass"}
+    one = good["read-back products"]
+    assert "the forward well primer with the reverse well primer" in one.check.detail
+    assert "which reads across the design" in one.check.detail
+
+
+def test_without_a_barcode_kit_the_barcode_ligation_reads_carry_no_verdict(good):
+    """A reaction with no template is not evaluated and names the input it lacked.
+
+    Three a design, because the barcode ligation route reads each well with three pairs, and
+    the template every one of them needs is chained from a file the package never ships.
+    """
+    judged = [one for one in good.judgements if "barcode-ligation read-back pair" in one.where]
+    assert len(judged) == 72 * len(dmx.READBACK_PAIRS)
+    assert {one.status for one in judged} == {None}
+    assert dmx.KIT_ENV in judged[0].check.detail
+    assert good.status == "pass"
+
+
+def test_a_design_spelling_a_read_back_primer_makes_a_second_barcoded_product(
+    build, blocks, tmp_path
+):
+    """One region, two tubes, two answers: an amplicon where it faces a partner, and nothing else.
+
+    The region is a barcode-ligation read-back primer's. On the barcoded molecule it faces that
+    pair's own site across the design and a second product forms. In the index PCR of the same
+    well neither primer reads it, so it is a site with nothing facing it and establishes
+    nothing -- which is what tells a design merely carrying a region from one that amplifies.
+    """
+    held = read_test_kit(tmp_path)
+    name = blocks["N"][0].name
+    good = check_readback({name: blocks["N"][0]}, build=build, kit=held)
+    assert {one.status for one in good} == {"pass"}
+    broken = SequenceRecord(
+        _broken(blocks["N"][0], INSIDE_CODING, dmx.READBACK_PAIRS[0][0][1]),
+        topology="circular",
+        name=name,
+    )
+    judged = check_readback({name: broken}, build=build, kit=held)
+    first, rest = judged[0], judged[1:]
+    assert first.where == f"the index PCR of {name}"
+    assert first.status == "pass"
+    assert [one.status for one in rest] == ["fail", "pass", "pass"]
+    assert "also makes" in rest[0].check.detail
 
 
 def test_a_destination_no_well_primer_reads_owes_the_rounds_geometry_too(judge):
