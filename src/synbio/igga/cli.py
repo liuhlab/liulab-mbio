@@ -7,11 +7,21 @@ import typer
 
 from mbio.bench.prices import PRICES_ENV
 from mbio.checks import counted
-from mbio.cloning.cli import plan_command
+from mbio.cloning.cli import plan_command, read_site
 from mbio.ligase import LIGASE_MATRIX_ENV
-from synbio.igga.plan import NAME_PATTERN, Kind, LibraryPlan, Site, plan_igga
+from synbio.igga.plan import Kind, LibraryPlan, plan_igga
 
 app = typer.Typer(help="Plan combinatorial protein libraries.", no_args_is_help=True)
+
+#: What `plan` says when no part collection is named. The rounds join parts that are already
+#: made, so a run starting from proteins belongs at one of the two entry points named here. It
+#: is one sentence a reader can act on rather than a usage line, because the fix is another verb.
+NO_COLLECTION = (
+    "this verb joins parts that are already made, and no part collection was named: pass "
+    "--collection PARTS.json. To start from proteins, plan the whole project with 'synbio "
+    "project plan PROTEINS.fasta --out DIR'; to plan the fragments alone, 'synbio synthesis "
+    "igga-plan BUILD --out DIR' writes the parts.json this verb reads."
+)
 
 
 @app.command()
@@ -22,16 +32,26 @@ def plan(
             exists=True,
             dir_okay=False,
             readable=True,
-            help="The build, as JSON: the positions, the parts and vector files, and the dials.",
+            help="The build, as JSON: the positions, the vector files and the dials the rounds "
+            "read. It names no fragment-synthesis input.",
         ),
     ],
     out: Annotated[
         Path,
         typer.Option("--out", "-o", file_okay=False, help="Directory to write the outputs into."),
     ],
-    kind: Annotated[
-        str, typer.Option("--kind", help="What the parts FASTA holds: protein or dna.")
-    ] = "protein",
+    collection: Annotated[
+        Path | None,
+        typer.Option(
+            "--collection",
+            exists=True,
+            dir_okay=False,
+            readable=True,
+            help="Required. A part collection you hold (.json), whose blocks the rounds join. "
+            "Nothing is designed here: 'synbio synthesis igga-plan' or 'synbio project plan' "
+            "writes one from the proteins.",
+        ),
+    ] = None,
     site: Annotated[
         str,
         typer.Option(
@@ -48,10 +68,6 @@ def plan(
             "vector carries none.",
         ),
     ] = "",
-    pattern: Annotated[
-        str,
-        typer.Option("--pattern", help="Regex matching a record name, {position} for a position."),
-    ] = NAME_PATTERN,
     prices: Annotated[
         Path | None,
         typer.Option(
@@ -84,14 +100,17 @@ def plan(
         ),
     ] = "",
 ) -> None:
-    """Plan the library BUILD asks for, and write its sheets, records and protocol into OUT."""
+    """Join the parts --collection names into the library BUILD asks for, and write it into OUT.
+
+    The rounds and the final transfer, and nothing upstream of them: the parts are already made,
+    so this orders no DNA and reads nothing back.
+    """
     plan_command(
         lambda: plan_igga(
             build,
-            kind=_kind(kind),
-            site=_site(site),
-            working_site=_site(working_site),
-            pattern=pattern,
+            collection=required_collection(collection),
+            site=read_site(site),
+            working_site=read_site(working_site),
             prices=prices,
             profile=ligase_matrix,
             profile_sheet=ligase_sheet or None,
@@ -112,7 +131,20 @@ def _summary(made: LibraryPlan) -> str:
     )
 
 
-def _kind(text: str) -> Kind:
+def required_collection(given: Path | None) -> Path:
+    """Return the part collection the rounds start from, refusing a run that names none.
+
+    Raises
+    ------
+    ValueError
+        If none was named, with `NO_COLLECTION`: the verb a run starting from proteins wants.
+    """
+    if given is None:
+        raise ValueError(NO_COLLECTION)
+    return given
+
+
+def read_kind(text: str) -> Kind:
     """Read what the FASTA holds, refusing anything else.
 
     Raises
@@ -125,13 +157,3 @@ def _kind(text: str) -> Kind:
     if text == "dna":
         return "dna"
     raise ValueError(f"--kind is 'protein' or 'dna', got {text!r}")
-
-
-def _site(text: str) -> Site | None:
-    """Read where a cassette goes: nothing, a feature name, or a START-END span."""
-    if not text:
-        return None
-    start, sep, end = text.partition("-")
-    if sep and start.strip().isdigit() and end.strip().isdigit():
-        return int(start), int(end)
-    return text

@@ -1,6 +1,8 @@
 """DMX: how a well is addressed, how deep its read must be, and what the kit has to be."""
 
 import csv
+import hashlib
+import json
 from dataclasses import replace
 
 import pytest
@@ -8,7 +10,7 @@ import pytest
 from mbio.bench.readback import WellVerdict, reformat
 from mbio.checks import Check
 from mbio.protocol.model import Citation, Step, Timer, Well
-from synbio.dmx import kit, method, plan_dmx, read_build, steps
+from synbio.dmx import kit, method, plan_dmx, read_build, references, steps
 
 KIT = """name\tgroup\tindex\toverhang5\tumi\toverhang3\tfinal_seq
 """
@@ -175,6 +177,8 @@ def test_a_kit_the_user_holds_is_read_and_its_chain_checked(tmp_path):
 
 def test_a_file_that_is_not_the_kit_says_what_one_is(tmp_path):
     """A short file, a missing column and a broken chain are each refused with the shape."""
+    with pytest.raises(ValueError, match=r"missing\.tsv"):
+        kit.read_kit(tmp_path / "missing.tsv")
     with pytest.raises(ValueError, match="rows, not 96"):
         kit.read_kit(write_kit(tmp_path, kit_text(size=2)))
     with pytest.raises(ValueError, match="missing column"):
@@ -433,6 +437,10 @@ def test_standalone_ligation_exports_traceable_assignments_and_primer_order(tmp_
     build = read_build("docs/examples/ap1-readback/build.json")
     plan = plan_dmx(replace(build, route="barcode ligation", index_plate=""))
     files = plan.write(tmp_path)
+    overview = json.loads(files.protocol_data.read_text())["overview"]
+    assert overview["Barcode kit"] == "Stock names only"
+    assert overview["Barcode kit origin"] == references.METHOD_DEFAULT
+    assert "Stock names only" in files.protocol.read_text()
     assignments, primers = files.barcode_sheets
     rows = list(csv.DictReader(assignments.read_text().splitlines(), delimiter="\t"))
     assert len(rows) == 128
@@ -448,6 +456,78 @@ def test_standalone_ligation_exports_traceable_assignments_and_primer_order(tmp_
     assert all(field in pick.instructions[0] for field in ("design", "live_plate", "live_well"))
     assert rows[0]["live_well"] == "A1"
     assert len(list(csv.DictReader(primers.read_text().splitlines(), delimiter="\t"))) == 6
+
+
+def test_the_kit_report_identifies_the_file_used_for_this_run(tmp_path, monkeypatch):
+    path = write_kit(tmp_path, kit_text())
+    monkeypatch.setenv(kit.KIT_ENV, str(path))
+    build = read_build("docs/examples/ap1-readback/build.json")
+    plan = plan_dmx(replace(build, route="barcode ligation", index_plate=""))
+    monkeypatch.delenv(kit.KIT_ENV)
+    files = plan.write(tmp_path / "run")
+    assert "umi_1_5to3" in files.barcode_sheets[0].read_text().splitlines()[0]
+    overview = json.loads(files.protocol_data.read_text())["overview"]
+    assert overview["Barcode kit"] == "96 records, complete"
+    assert overview["Barcode kit origin"] == references.USER_FILE
+    assert overview["Barcode kit version"] == method.SOURCES["Qian SI"].edition
+    with path.open("rb") as source:
+        digest = hashlib.file_digest(source, "sha256").hexdigest()
+    assert overview["Barcode kit SHA-256"] == digest
+    assert "kanamycin" in overview["Selection"]
+    page = files.protocol.read_text()
+    assert path.name not in page
+    assert digest in page
+
+
+def test_the_reference_defaults_resolve_with_their_source_version_and_scope(monkeypatch):
+    """A clean installation resolves each set's provenance, and invents neither set's records."""
+    monkeypatch.delenv(kit.KIT_ENV, raising=False)
+    build = read_build("docs/examples/ap1-readback/build.json")
+    ligation = plan_dmx(replace(build, route="barcode ligation", index_plate="")).references
+    qian = method.SOURCES["Qian SI"]
+    assert ligation["Barcode kit source"] == qian.document
+    assert ligation["Barcode kit version"] == qian.edition
+    assert ligation["Barcode kit scope"] == "96 barcodes in 4 groups of 24"
+    assert ligation["Barcode kit"] == "Stock names only"
+    assert ligation["Barcode kit origin"] == references.METHOD_DEFAULT
+    indexed = plan_dmx(build).references
+    assert indexed["Index primers source"] == references.UNKNOWN
+    assert indexed["Index primers version"] == references.UNKNOWN
+    assert indexed["Index primers scope"] == "96 forward and 96 reverse marks, 192 primers"
+    assert indexed["Index primers"] == "Plate name only"
+    assert "Barcode kit" not in indexed
+
+
+def test_overriding_the_kit_records_its_copy_and_leaves_the_other_set_alone(tmp_path, monkeypatch):
+    """An override is named on the call, so one plan's copy cannot leak into another's report."""
+    monkeypatch.delenv(kit.KIT_ENV, raising=False)
+    path = write_kit(tmp_path, kit_text())
+    build = read_build("docs/examples/ap1-readback/build.json")
+    ligation = replace(build, route="barcode ligation", index_plate="")
+    overridden = plan_dmx(ligation, barcode_kit=path).references
+    assert overridden["Barcode kit"] == "96 records, complete"
+    assert overridden["Barcode kit origin"] == references.USER_FILE
+    assert overridden["Barcode kit SHA-256"] == kit.read_kit(path).sha256
+    assert overridden["Barcode kit source"] == plan_dmx(ligation).references["Barcode kit source"]
+    assert plan_dmx(ligation).references["Barcode kit origin"] == references.METHOD_DEFAULT
+    assert plan_dmx(build, barcode_kit=path).references == plan_dmx(build).references
+
+
+def test_a_partial_kit_is_never_reported_as_the_complete_set(tmp_path, monkeypatch):
+    """What a run holds is counted against a complete copy, so short of one says how short."""
+    monkeypatch.delenv(kit.KIT_ENV, raising=False)
+    whole = kit.read_kit(write_kit(tmp_path, kit_text()))
+    build = read_build("docs/examples/ap1-readback/build.json")
+    ligation = replace(build, route="barcode ligation", index_plate="")
+    half = kit.Kit(whole.path, whole.barcodes[: kit.GROUPS * kit.GROUP_SIZE // 2])
+    partial = plan_dmx(ligation, barcode_kit=half).references
+    assert partial["Barcode kit"] == "48 records of 96, incomplete"
+    assert partial["Barcode kit scope"] == "96 barcodes in 4 groups of 24"
+    assert partial["Barcode kit origin"] == references.USER_FILE
+    assert "Barcode kit SHA-256" not in partial
+    with pytest.raises(ValueError, match="no barcode"):
+        plan_dmx(ligation, barcode_kit=half).write(tmp_path / "run")
+    assert not (tmp_path / "run").exists()
 
 
 def test_standalone_ligation_refuses_too_many_plates_before_writing(tmp_path, monkeypatch):

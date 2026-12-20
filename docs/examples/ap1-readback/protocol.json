@@ -1,12 +1,17 @@
 {
   "title": "AP-1 DMX validation",
-  "key": "a4f7ec82e9aceb45",
+  "key": "217f14d322424920",
   "summary": "Take 32 archived designs to 128 clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
   "overview": {
     "Designs": "32 of 72 on the sheet",
     "Route": "index PCR",
     "Wells": "128 over 1 picked plate",
-    "Selection": "kanamycin"
+    "Selection": "kanamycin",
+    "Index primers": "Plate name only",
+    "Index primers source": "Unknown",
+    "Index primers version": "Unknown",
+    "Index primers scope": "96 forward and 96 reverse marks, 192 primers",
+    "Index primers origin": "Method default"
   },
   "highlights": [
     "A design is read back as a name and a count of the pieces it was built from, never as bases, so any clonal stock this lab holds can be read back here.",

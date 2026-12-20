@@ -21,7 +21,7 @@ path is what tells them apart.
 | `Plan` | Four of them, one per cloning method, each with its own fields. All four are on this page |
 | `Build`, `read_build` | `synbio.igga` and `synbio.dmx` each define both, with different fields. Both pairs are on this page |
 | `Protocol` | `mbio.protocol.Protocol` is the bench protocol. `synbio.igga.protocols.protocol.Protocol` is one page of a library run |
-| `Files` | Six of them, one per pipeline. None is on this page. Read what `write` returns |
+| `Files` | One per pipeline, and one per project stage. None is on this page. Read what `write` returns |
 
 ## Open and save a record
 
@@ -229,12 +229,51 @@ reword a step or drop one, write it back, and render the page again.
 
 ::: mbio.protocol.write_html
 
+## Plan a whole project
+
+`plan_project` starts where a project owner starts: a FASTA of the proteins, each record named
+for the position group it fills. It resolves every other setting — the method's dials, the
+groups the record names carry, the lab's standing stock — plans each stage under what it
+resolved, and writes one folder a stage with an overview linking them. `resolve` does the
+resolving alone, so a script can read the settings without planning anything.
+
+::: synbio.project.plan_project
+
+::: synbio.project.ProjectPlan
+    options:
+      members: [settings, synthesis, library, status, overview, write]
+
+::: synbio.project.resolve
+
+::: synbio.project.ProjectSettings
+    options:
+      members: [positions, chosen, origins, synthesis, library, exported]
+
+## Order the fragments
+
+`plan_synthesis` plans fragment synthesis on its own: the blocks to order, the clonal stock each
+one makes, and the read-back where `validate` asks for one. It runs no round. With `handoff` it
+also writes the **part collection** the rounds start from, which carries the parts and names no
+other file.
+
+::: synbio.synthesis.plan_synthesis
+
+::: synbio.synthesis.SynthesisPlan
+    options:
+      members: [parts, collection, checks, status, write]
+
 ## Build a library
 
 iGGA is the lab's iterative Golden Gate method. It builds a barcoded library of every
 combination of the part lists it is given, one round at a time. `plan_igga` is the way in, and
-it reads what one build chooses from a `Build`. `check_library` judges a design that nothing
-here planned, by the same rules.
+it reads what one build chooses from a `Build`. Give it a `collection` and it joins parts that
+are already made, which is what the command line does. `check_library` judges a design that
+nothing here planned, by the same rules.
+
+`LibraryPlan.status` covers design checks. `LibraryPlan.write` also checks the project
+and its protocols. It always saves `checks.json` and `checks.html`; if a check failed it then
+raises `ValueError` before it writes an order. In the JSON report, a check with
+no verdict has a null `status` and the `state` label `NOT EVALUATED`.
 
 ::: synbio.igga.plan_igga
 
@@ -253,6 +292,10 @@ here planned, by the same rules.
 DMX reads back designs the lab already holds. One design sits in one well, and that well is
 marked, sequenced and called on its own. The 96 barcode sequences do not ship, so `read_kit`
 reads a copy you hold; see [the DMX barcode kit](dmx-barcode-kit.md) for the file it reads.
+
+For barcode ligation, `plan_dmx` reads the kit when it creates the plan. If a file was
+supplied, `plan.kit.sha256` identifies the bytes read. The report and the assignments
+use that same copy even if the file later changes.
 
 ::: synbio.dmx.plan_dmx
 

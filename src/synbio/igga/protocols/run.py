@@ -157,6 +157,10 @@ class Run:
     none. With one, the blocks are not ordered: they are amplified out of the pool and
     assembled, so ordering and making the cargo are two protocols instead of one step.
 
+    `destination` is the vector round 1 opens, and `None` for a run that opens none: the
+    fragment-synthesis stage orders the blocks and loads them into the entry vector, and no
+    round of its own runs, so it has no destination to retrofit.
+
     `entry` is the DMX entry vector a cargo closes into and a round releases it from, and
     `entry_named` is what it is called and the file the plan wrote it to. `destination_file` is
     where the plan wrote the vector round 1 opens. `records_at` says where those records sit
@@ -168,6 +172,9 @@ class Run:
     `seated` is every part in its own well of the carrier, and `None` for a build naming no
     carrier, whose parts are already in hand.
 
+    `supplied` says the parts came in as a collection a lab already holds. The run then orders
+    nothing and makes no cargo, so neither protocol is in the chain and neither sheet is linked.
+
     `final_assembly`, `pcr1_cycles` and `pcr2_cycles` are what this build measured where the
     method leaves the number open, and `None` where it measured none. Stated, the step prints
     the number and says it is this run's own; left out, the hole stands as it does today.
@@ -178,7 +185,7 @@ class Run:
     positions: Sequence[str]
     barcode_length: int
     vector: SequenceRecord
-    destination: Destination
+    destination: Destination | None = None
     part_lists: Sequence[PartList]
     standard: Standard
     parts: Sequence[Part]
@@ -209,6 +216,7 @@ class Run:
     destination_file: str = ""
     primer_plates: PrimerPlates | None = None
     seated: SeatedParts | None = None
+    supplied: bool = False
     records_at: str = RECORDS_AT
 
     @property
@@ -452,6 +460,10 @@ class Run:
 
         Where there is a pool the blocks are not bought, so the part lists say what they are
         built from; what the pool itself buys is the ordering protocol's.
+
+        A run with no round of its own still closes each cargo into the entry vector, so it
+        counts its outgrowths by design and selects on that vector rather than on the
+        destination a round would have opened.
         """
         came_from = (
             f"assembled from the oligo pool; {self.pool_sheet} says which oligos"
@@ -533,8 +545,15 @@ class Run:
                 citation=shot.citation,
             )
         )
-        made.append(Material(RECOVERY, amount="one outgrowth per round"))
-        made.append(Material(SELECTIVE, note=_selection_note(self.vector, "destination")))
+        if self.rounds:
+            outgrowths = "one outgrowth per round"
+            selected = _selection_note(self.vector, "destination")
+        else:
+            found = self.entry_vector
+            outgrowths = "one outgrowth per design"
+            selected = _selection_note(found[0].record if found else None, "entry")
+        made.append(Material(RECOVERY, amount=outgrowths))
+        made.append(Material(SELECTIVE, note=selected))
         if self.working is not None:
             made.append(
                 Material(
@@ -614,14 +633,15 @@ def marks_sentence(constructs: int, marks: RepresentationMarks, what: str) -> Ex
     )
 
 
-def _selection_note(record: SequenceRecord, which: str) -> str:
+def _selection_note(record: SequenceRecord | None, which: str) -> str:
     """Return what this vector's transformants are selected on, read off its own marker.
 
-    A record annotating no marker this method can name a drug for leaves the plate to the reader
-    rather than naming one, and `stages.ROUND_SELECTION` then stands as the protocol's hole.
+    A record annotating no marker this method can name a drug for, and a vector this run never
+    read, leave the plate to the reader rather than naming one, and `stages.ROUND_SELECTION`
+    then stands as the protocol's hole.
     """
-    plate = stages.selection_for(record)
-    marker = selection_marker(record)
+    plate = stages.selection_for(record) if record is not None else ""
+    marker = selection_marker(record) if record is not None else None
     if not plate or marker is None:
         return f"the {which} vector's own antibiotic, which this plan does not name"
     return f"LB with {plate}, the {which} vector's own marker ({marker.name})"

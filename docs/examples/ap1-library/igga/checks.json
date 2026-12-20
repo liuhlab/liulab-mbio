@@ -1,0 +1,209 @@
+{
+  "title": "DMX-iGGA: 3 part lists in 3 rounds",
+  "orders_blocked": false,
+  "checks": [
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "blunt sites",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "2 judged, worst: 1 blunt site inside 371 .. 400, the piece the DMX vector gives up, where SrfI re-cuts a stuffer core that re-forms"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "entry cassette",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "BsmBI gives up 371 .. 800 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "donor release",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "BsaI frees 371 .. 800 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "barcode chain",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "BsaI frees the design of the DMX entry vector on AGGA and TTCC, the pair the kit's barcode chain closes on"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "BbsI sites",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "the DMX entry vector carries no BbsI recognition sites"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "destination opens",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "4 judged, worst: BbsI cuts 1 destination of round 1 opening, each in 2 places"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "donor releases",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "4 judged, worst: BsaI and PmeI free the cargo whole from 24 donors of round 1 release, on AGGA and TTCC"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "ends distinguishable",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "4 judged, worst: the ends meeting in round 1 ligation read as AGGA, TTCC, which a ligation pairs one way"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "ligation fidelity",
+      "status": null,
+      "state": "NOT EVALUATED",
+      "detail": "4 measured, including: round 1 ligation scores 1.000 on Pryor 2020 S4 Table, measured with BbsI-HF, a T4 ligase measurement cycled with the enzyme present; this round ligates with T7 DNA Ligase in StickTogether DNA Ligase Buffer"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "barcode spacing",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "3 judged, worst: the closest two barcodes of N stand 3 apart, at the 3 two parts of one list need to be told apart"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "barcode reading",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "3 judged, worst: every barcode of N reads as the method needs it to"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "cargo sites",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "72 judged, worst: the N cargo 1 carries no site of BsmBI"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "cargo frame",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "72 judged, worst: the N cargo 1 is 798 bases from its entry overhang, 0 past a whole number of codons, which is what a cargo another part follows is"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "well primers",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "72 judged, worst: no primer that reads a well binds the N cargo 1"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "product opens",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "BbsI cuts the library product in the 2 places a further round opens it on"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "barcode block",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "the library product keeps one barcode a round, ACTATTCACAT then CACATAGTCGA then TACCATTGTCT, in the reverse of the order the rounds ran"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "terminal block",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "the 75 bases the library product keeps past its last part are whole codons"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "terminal stop",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "the library product reads through what it keeps without a stop"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "ligation on-target rate",
+      "status": null,
+      "state": "NOT EVALUATED",
+      "detail": "No ligase matrix was supplied."
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "handoffs",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "4 consumed items resolve"
+    },
+    {
+      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "1 of 1 citations resolve"
+    },
+    {
+      "scope": "iGGA",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "14 of 14 citations resolve"
+    },
+    {
+      "scope": "iGGA",
+      "name": "wells",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 seated wells resolve"
+    },
+    {
+      "scope": "iGGA",
+      "name": "rules",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "3 rules hold where their carrier is used"
+    },
+    {
+      "scope": "iGGA",
+      "name": "holes",
+      "status": null,
+      "state": "NOT EVALUATED",
+      "detail": "1 number has no source: H23"
+    },
+    {
+      "scope": "Final cargo ligation",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "8 of 8 citations resolve"
+    },
+    {
+      "scope": "Final cargo ligation",
+      "name": "wells",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 seated wells resolve"
+    },
+    {
+      "scope": "Final cargo ligation",
+      "name": "rules",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "1 rules hold where their carrier is used"
+    },
+    {
+      "scope": "Final cargo ligation",
+      "name": "holes",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "no number is missing"
+    }
+  ]
+}

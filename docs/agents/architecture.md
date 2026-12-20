@@ -19,23 +19,27 @@ One direction, bottom to top — nothing lower imports anything higher.
 | files | `io`, `snapgene`, `edits`, `jsonfile` | reading and writing records; editing spans, and carrying what a record annotates into another one; reading a hand-written JSON file, and refusing what is wrong with it |
 | biology | `enzymes`, `sites`, `codons`, `translate`, `barcodes`, `overhangs`, `ligase`, `reaction`, `split` | shipped enzyme data, cut sites, domestication; reverse translation, whole-sequence codon choice, and whether a span reads in frame without a stop; distance-separated barcode sets and how far apart one stands; whether two cut ends anneal, the rules an overhang set is held to, its ligation fidelity, and a ligase profile the user holds; one tube, each molecule's role in it and the enzymes acting; where to cut a cargo too long to synthesise |
 | plot | `plot/` | every drawing's one way into liulab-molviz: `converter`, a record and a drawing's options in molviz's format; `drawing`, every call into molviz: a record drawn as a map, and a still drawing a page inlines with the faces it draws in; `cli`, the `plot` verbs |
-| primers | `primers/` | `polymerase`: Tm, Ta and its PCR profile; `thresholds` and their wording; `placement`, `evaluation`, `design`; `genome`, which runs `ipcr` |
+| primers | `primers/` | `polymerase`: Tm, Ta and its PCR profile; `thresholds` and their wording; `placement`, `evaluation`, `design`; `specificity`, every amplicon a pair makes across one tube of templates; `genome`, which runs `ipcr` |
 | verification | `verification/` | holding a clone's sequencing results against its record: `result`, the one type every route hands over; `trace`, a Sanger trace read into one, and its four channels; `align`, one result laid on the record; `judge`, `verify`, a verdict per region and per result, and every disagreement placed, and `regions`, the junctions a plan tagged and the inserts between them; `converter`, a verification in molviz's format, and what it names each result and disagreement; `page`, one clone's verification as a page; `cli`, `sequence-verify` |
-| protocol | `protocol/` | `model`, read from and written to JSON, `figures`, a named figure a step shows, `converter`, a figure, gel and plate in molviz's formats, and `render`, its self-contained HTML page |
+| protocol | `protocol/` | `model`, read from and written to JSON, `figures`, a named figure a step shows, `converter`, a figure, gel and plate in molviz's formats, `render`, the HTML page, and `report`, the checks in JSON and HTML |
 | bench | `bench/` | what any pipeline shares: `amounts`, `reactions`, `pcr`, `gels`, `validation`, `inactivation`, `phenotype`, `oligos`, `readback`, `steps`; `plates`, the format parameter and the moves between wells; `materials`, a material's own parameters, rules and cautions keyed by catalogue number; `prices`, a price record the user holds and the bill it makes. Three are imported by module, not re-exported: `goldengate`, NEB's enzymes, reaction and cycling; `coverage`, the colonies a library round takes; `pools`, an oligo pool as a vendor takes it |
 | pipeline | `cloning/` | `plan`, what every cloning plan writes and how it is judged; `goldengate/`: `design`, `assembly`, `oligos`, `steps`, joined by its own `plan`, its reaction and cycling being `bench/goldengate`'s; `gibson/`: those modules plus `bench`, where `design` chooses each junction's overlap and lays out a stitched part's and a bridging oligo, and `bench` holds each assembly product's own numbers; `restriction/`: the same again, plus `digest`, `amplify`, `ligation` and `verdicts`, where `design` chooses the enzyme pair; `gateway/`: `att`, the site sequences and the arithmetic a junction follows, then `design` for the attB tail and its PCR, `recombination` for one reaction on two records, `checks`, `oligos`, `bench` and `steps` |
 | pipeline | `synbio.dmx/` | DMX, standing beside `igga/` and taking any cargo: `method`, the two marking routes, a well's derived address, each route's depth floor and the pass rule; `kit`, the barcode kit a user holds; `carrier`, one part a well in its own plasmid, which ends in no library; `build`, what one run chooses; `steps`; and `plan`, its way in |
 | pipeline | `synbio.igga/` | `method`, the one method as code; `project`, what one build chooses; `gate`, which judges a finished design reaction by reaction in the method's own words; then `standard`, `parts`, `cargo`, `vector`, `stages`, `rounds`, `reads`, `bench`, `figures`, and `protocols/`, one module a protocol of the run, ordered by `chain` and joined by `plan` |
+| pipeline | `synbio.project/` | the project entry point: `settings`, which resolves the method's dials, the groups the record names carry and the lab's standing stock, and hands each stage a build naming only its own keys; `overview`, the page linking the stage directories; `plan`, its way in |
 | command line | `cli`, and each feature's own `cli` | the verbs: each package's root app mounts one sub-app per feature it holds, or the one verb a feature's line is, as `sequence-verify`; `cloning/cli` one per method and the spine they share |
 
 Each pipeline has one way in. `plan_assembly`, `plan_gibson` and `plan_restriction` each write
 four files and their maps: the product, the primer sheet, `protocol.json` and the
 `protocol.html` rendered from it; `plan_assembly` adds each amplicon, and `plan_gateway` the
 entry clone where it planned a BP reaction.
-`synbio.igga.plan_igga` writes the synthesis order sheet, the barcode and amino-acid change
+`synbio.igga.plan_igga` reports checks first. A failure stops export there. Otherwise
+it writes the synthesis order sheet, the barcode and amino-acid change
 tables, a record per round, destination and DMX entry vectors, the product, maps and a
-`protocol` folder: the run as a chain of protocols, one page each. `synbio.dmx.plan_dmx` turns
-its output directory into the protocol folder, and writes no record and no sheet. The method
+`protocol` folder: the run as a chain of protocols, one page each. Given a part collection it
+writes the rounds alone, and neither order sheet nor change table; that is the only shape the
+`igga plan` verb takes, and `synbio.synthesis.plan_synthesis` writes the order. `synbio.dmx.plan_dmx` writes
+one page with reference details. `synbio.project.plan_project` writes the resolved settings, a directory a stage and one overview linking them; each stage is what that stage's own verb writes. Barcode ligation adds two sheets. The method
 is code and one build's choices are a file: `docs/adr/0010-method-in-code.md` draws that
 line. A pipeline's protocol is data an agent may edit and render again, never a place to
 invent a number the package computes: `build-protocol` says how, `docs/adr/0002-editable-protocols.md` why.
@@ -89,7 +93,9 @@ temporary files. `reference_docs/README.md` says how.
 | a plan, any of the four cloning methods | `pixi run mbio cloning METHOD plan VECTOR INSERT --out DIR` |
 | a clone's sequencing checked | `pixi run mbio sequence-verify PRODUCT RESULT...` |
 | a read-back plan | `pixi run synbio dmx plan BUILD --out DIR` |
-| a library plan | `pixi run synbio igga plan BUILD --out DIR` |
+| a library from parts in hand | `pixi run synbio igga plan BUILD --out DIR --collection PARTS` |
+| a fragment-synthesis order | `pixi run synbio synthesis plan BUILD --out DIR` |
+| a whole project | `pixi run synbio project plan PROTEINS --out DIR` |
 | the skills | `python skills/install.py --target all`, and `--check` |
 
 ## Test-time traps

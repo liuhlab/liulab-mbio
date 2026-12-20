@@ -44,7 +44,7 @@ def test_a_chained_generator_waits_for_its_input() -> None:
 def test_an_input_nothing_generates_is_never_waited_for() -> None:
     """A committed input is as fresh as it will ever be, so reading one holds nothing up."""
     script = _script()
-    plan = next(one for one in script.GENERATORS if one.what == "the AP-1 library plan")
+    plan = next(one for one in script.GENERATORS if one.what == "the AP-1 project plan")
     written = set(script.MADE_HERE)
 
     assert "docs/examples/ap1-library/parts.fasta" in plan.reads

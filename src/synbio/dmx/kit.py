@@ -5,6 +5,7 @@ The sequences are not shipped. They are read from a copy the user holds, the way
 """
 
 import csv
+import hashlib
 import os
 from collections.abc import Sequence
 from dataclasses import KW_ONLY, dataclass
@@ -76,10 +77,13 @@ class Kit:
         The file they were read from, so a report can say which copy was used.
     barcodes
         Every barcode, in group and then index order.
+    sha256
+        The digest of the file as read, empty for a kit built without a file.
     """
 
     path: Path
     barcodes: tuple[KitBarcode, ...]
+    sha256: str = ""
 
     def group(self, group: int) -> tuple[KitBarcode, ...]:
         """Return one group's barcodes, in index order.
@@ -130,12 +134,15 @@ def read_kit(path: str | os.PathLike[str] | None = None) -> Kit:
         )
     one = Path(named)
     try:
-        barcodes = _kit_rows(one.read_text(encoding="utf-8-sig").splitlines())
+        data = one.read_bytes()
+        barcodes = _kit_rows(data.decode("utf-8-sig").splitlines())
+    except OSError as error:
+        raise ValueError(f"Cannot read DMX barcode kit {one.name}: {error.strerror}") from error
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(
             f"{one.name} is not the DMX barcode kit ({error}); expected {KIT_EXPECTED}"
         ) from error
-    return Kit(one, barcodes)
+    return Kit(one, barcodes, hashlib.sha256(data).hexdigest())
 
 
 def _kit_rows(lines: Sequence[str]) -> tuple[KitBarcode, ...]:

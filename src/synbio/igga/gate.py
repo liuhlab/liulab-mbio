@@ -15,12 +15,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from mbio.barcodes import check_barcodes, separation
+from mbio.bench.pools import Oligo
+from mbio.bench.pools import Pool as OligoPool
 from mbio.bench.steps import listed
 from mbio.checks import STATUSES, Check, Status, counted, worst_of
 from mbio.enzymes import Enzyme
 from mbio.ligase import LigaseProfile
 from mbio.overhangs import fidelity, on_target
 from mbio.primers.placement import find_binding_sites
+from mbio.primers.specificity import Amplicon, Specificity, check_specificity
 from mbio.reaction import Pool, Reaction, Role
 from mbio.sequence import (
     Segment,
@@ -34,6 +37,7 @@ from mbio.sites import CutSite, Fragment, find_sites, released
 from mbio.translate import stop_codons
 from synbio import dmx
 from synbio.igga.bench import choppers
+from synbio.igga.cargo import Batch
 from synbio.igga.method import IGGA, Scheme
 from synbio.igga.parts import barcode_rules
 from synbio.igga.project import Build
@@ -653,7 +657,7 @@ def _barcode_chain(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgem
     cannot say so, taking a design as a name and a fragment count, so it is said here.
 
     A read-back well holds a loaded entry vector, so this is asked of that molecule. The design is
-    the released piece ending where the chain closes, as `_cargo` takes one from a donor: the
+    the released piece ending where the chain closes, as `cargo_of` takes one from a donor: the
     backbone cut from around it carries the same two overhangs the other way round, and that end
     is what tells the two apart.
 
@@ -790,6 +794,174 @@ def final_assembly_reactions(
     )
 
 
+def check_pool(
+    pool: OligoPool, batches: Sequence[Batch], *, mismatches: int = 0
+) -> tuple[Judgement, ...]:
+    """Judge every amplification the pool is pulled apart by: one PCR1 a batch, one PCR2 a block.
+
+    Two stages, two sets of templates. PCR1 runs on the whole ordered pool, because every oligo
+    of every batch is in the tube, and it is there to pull its own batch out whole. PCR2 runs on
+    what PCR1 left -- its own batch and nothing else -- and is there to pull one block out of it.
+    So an inner primer serving a block in each batch is no fault: the batches never share a tube.
+
+    An amplicon is its template and both its endpoints. A pair that amplifies a block it was not
+    allotted fails, however long that amplicon is, and a pair that amplifies nothing on a block
+    it is there for fails as well. A binding site with nothing facing it is neither.
+
+    Parameters
+    ----------
+    pool
+        Every oligo as it is ordered, and the primers the pool is amplified by.
+    batches
+        Which blocks share one PCR1 and the pair that pulls them out, as
+        `synbio.igga.cargo.PoolPlan.batches` reads them back off the oligos.
+    mismatches
+        How many bases a binding site may leave unpaired. Zero, the default, proves what it
+        finds from the bases alone; above zero a plausible amplicon is predicted and warns.
+
+    Raises
+    ------
+    KeyError
+        If an oligo names a primer the pool does not carry.
+    ValueError
+        If an oligo of a batch carries no inner primer, or more than one, beside that batch's
+        own pair: one block is pulled out by exactly one.
+    """
+    bases = {one.name: one.sequence for one in pool.primers}
+    lengths = {one.name: len(one.sequence) for one in pool.oligos}
+    # Every oligo of every batch is in the PCR1 tube, so the templates are the pool itself.
+    carried = tuple(_template(one) for one in pool.oligos)
+    made: list[Judgement] = []
+    for batch in batches:
+        mine = tuple(one for one in pool.oligos if one.source in batch.blocks)
+        made.extend(
+            _specific(
+                check_specificity(
+                    bases[batch.forward],
+                    bases[batch.outer],
+                    carried,
+                    [_reaches(one, bases, batch.outer) for one in mine],
+                    mismatches=mismatches,
+                ),
+                where=f"PCR1 of batch {batch.number}",
+                pair=(batch.forward, batch.outer),
+                templates=len(carried),
+                lengths=lengths,
+                mismatches=mismatches,
+            )
+        )
+        staged = tuple(_template(one) for one in mine)
+        for source in batch.blocks:
+            held = tuple(one for one in mine if one.source == source)
+            inner = _inner(held[0], batch)
+            made.extend(
+                _specific(
+                    check_specificity(
+                        bases[batch.forward],
+                        bases[inner],
+                        staged,
+                        [_reaches(one, bases, inner) for one in held],
+                        mismatches=mismatches,
+                    ),
+                    where=f"PCR2 of block {source} in batch {batch.number}",
+                    pair=(batch.forward, inner),
+                    templates=len(staged),
+                    lengths=lengths,
+                    mismatches=mismatches,
+                )
+            )
+    return tuple(made)
+
+
+def _template(oligo: Oligo) -> SequenceRecord:
+    """One oligo as the molecule a PCR reads, named as the order sheet names it."""
+    return SequenceRecord(oligo.sequence, name=oligo.name)
+
+
+def _reaches(oligo: Oligo, bases: Mapping[str, str], upto: str) -> Amplicon:
+    """Return the amplicon a pair reading from the oligo's first primer to `upto` makes on it.
+
+    Read off the oligo's own primer list rather than from the layout: a stage stops at the
+    primer it ends on, so every primer the oligo spells after that one lies outboard of the
+    amplicon and every base before it lies in it.
+    """
+    after = oligo.primers[oligo.primers.index(upto) + 1 :]
+    return Amplicon(oligo.name, 0, len(oligo.sequence) - sum(len(bases[one]) for one in after))
+
+
+def _inner(oligo: Oligo, batch: Batch) -> str:
+    """Which primer of an oligo is the one PCR2 pulls its block out by.
+
+    The one that is neither of the batch's own pair, which is what makes it the block's.
+    """
+    named = [one for one in oligo.primers if one not in (batch.forward, batch.outer)]
+    if len(named) != 1:
+        raise ValueError(
+            f"oligo {oligo.name!r} carries {counted(len(named), 'primer')} beside the pair of "
+            f"batch {batch.number}, and one block takes exactly one"
+        )
+    return named[0]
+
+
+def _specific(
+    found: Specificity,
+    *,
+    where: str,
+    pair: tuple[str, str],
+    templates: int,
+    lengths: Mapping[str, int],
+    mismatches: int,
+) -> tuple[Judgement, ...]:
+    """Judge one amplification: what it made that it must not, and what it must make and did not."""
+    by = f"{pair[0]} with {pair[1]}"
+    unwanted = (*found.proven, *found.predicted)
+    listing = "; ".join(_placed(one, lengths) for one in unwanted)
+    note = (
+        "every site matched exactly, so a near match was not looked for"
+        if not mismatches
+        else f"a site may leave up to {counted(mismatches, 'base')} unpaired"
+    )
+    unasked = Judgement(
+        Check(
+            "unintended amplicons",
+            "fail" if found.proven else "warn" if found.predicted else "pass",
+            len(unwanted),
+            f"{by} amplifies nothing on the {counted(templates, 'template')} of {where} but the "
+            f"{counted(len(found.expected), 'amplicon')} it is there for, where {note}"
+            if not unwanted
+            else f"{by} also makes {listing} in {where}",
+        ),
+        where,
+        tuple(one.span for one in unwanted),
+    )
+    absent = found.missing
+    return (
+        unasked,
+        Judgement(
+            Check(
+                "intended amplicons",
+                "pass" if not absent else "fail",
+                len(found.expected) - len(absent),
+                f"{by} makes every one of the {counted(len(found.expected), 'amplicon')} "
+                f"{where} is there for"
+                if not absent
+                else f"{by} amplifies nothing on {listed([one.template for one in absent])}, "
+                f"which {where} is there to amplify",
+            ),
+            where,
+            tuple(one.span for one in absent),
+        ),
+    )
+
+
+def _placed(amplicon: Amplicon, lengths: Mapping[str, int]) -> str:
+    """Return one amplicon as a reader places it: how long, on which oligo, and where on it."""
+    length = lengths.get(amplicon.template, amplicon.end)
+    where = span_text(amplicon.start, amplicon.end, length)
+    kind = "" if amplicon.proven else ", on a near match"
+    return f"{amplicon.length} bp on {amplicon.template} at {where}{kind}"
+
+
 def check_library(
     build: Build,
     *,
@@ -801,6 +973,8 @@ def check_library(
     working: SequenceRecord | None = None,
     cargo: Enzyme | None = None,
     profile: LigaseProfile | None = None,
+    pool: OligoPool | None = None,
+    batches: Sequence[Batch] = (),
 ) -> Verdict:
     """Judge a whole build: both vectors, every tube, every cargo, every barcode set, the product.
 
@@ -836,17 +1010,27 @@ def check_library(
         A ligase's own matrix the user holds, read by `mbio.ligase.read_profile`. Every
         ligation then carries how often that ligase joins its overhangs, beside the fidelity
         score, which this does not move. Nothing is judged on it without one.
+    pool, batches
+        The oligos a design is synthesised from and the batches they are pulled out in, where
+        the blocks are ordered as a pool. Both or neither: `check_pool` judges an amplification
+        only where there are templates and a tube to judge it in. Blocks a lab already holds are
+        amplified from nothing and are judged without them.
 
     Raises
     ------
     ValueError
         If there is not one product, one part list and one barcode list a position, or if one of
-        `working` and `cargo` is given without the other.
+        `working` and `cargo`, or one of `pool` and `batches`, is given without the other.
     """
     if (working is None) != (cargo is None):
         raise ValueError(
             "a final assembly is judged on a working vector and the enzyme that admits cargo to "
             "it: name both, or neither"
+        )
+    if (pool is None) != (not batches):
+        raise ValueError(
+            "an amplification is judged on the oligos in the tube and the batches they are "
+            "pulled out in: name both, or neither"
         )
     made: list[Judgement] = list(check_dmx_vector(destination, build=build))
     if entry is not None:
@@ -866,13 +1050,15 @@ def check_library(
         for index, block in enumerate(blocks[position]):
             made.extend(
                 check_cargo(
-                    _cargo(block, build),
+                    cargo_of(block, build),
                     build=build,
                     where=f"the {position} cargo {index + 1}",
                     ends_chain=position == last,
                 )
             )
     made.extend(check_product(products[-1], build=build, barcodes=barcodes))
+    if pool is not None:
+        made.extend(check_pool(pool, batches))
     return Verdict(made)
 
 
@@ -927,7 +1113,7 @@ def _worst(name: str, group: Sequence[Check]) -> Check:
     return Check(name, kept.status, kept.value, detail)
 
 
-def _cargo(block: SequenceRecord, build: Build) -> SequenceRecord:
+def cargo_of(block: SequenceRecord, build: Build) -> SequenceRecord:
     """Return what the external enzyme releases from one block, its entry overhang first.
 
     The piece is taken by the end it leaves on and not by being the only one: a block held in a

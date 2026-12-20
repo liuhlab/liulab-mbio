@@ -12,8 +12,11 @@ from pathlib import Path
 import pytest
 
 from mbio.bench.pools import PrimerSite
+from mbio.enzymes import get_enzyme
 from mbio.overhangs import MIN_DISTANCE
-from mbio.sequence import Segment, reverse_complement
+from mbio.primers.placement import find_binding_sites
+from mbio.primers.specificity import pair_amplicons
+from mbio.sequence import Segment, SequenceRecord, reverse_complement
 from synbio.igga.cargo import (
     PRIMER_LENGTH,
     cargo_record,
@@ -21,7 +24,8 @@ from synbio.igga.cargo import (
     read_bands,
     read_primers,
 )
-from synbio.igga.method import IGGA, ORTHOGONAL_SPLIT
+from synbio.igga.gate import check_pool
+from synbio.igga.method import IGGA, ORTHOGONAL_SPLIT, SYNTHESIS_ENZYME
 from synbio.igga.parts import Part
 from synbio.igga.project import Build
 
@@ -299,3 +303,156 @@ def test_a_quantity_the_pool_is_not_banded_by_is_refused():
 def test_a_band_not_written_low_dash_high_is_refused(written):
     with pytest.raises(ValueError, match="not written 'low-high'"):
         read_bands({"length": [written]})
+
+
+#: What the doctored blocks below are drawn from. Not the seed the primer set is drawn from:
+#: that one hands the first block the first primer of the set, which is a second site nobody laid.
+CLEAN_SEED = 3
+
+
+def doctored(build, primers, inserts, length=200, count=2):
+    """Return a pool of `count` blocks whose first block's core carries `inserts`.
+
+    Each insert is a sequence and the offset into the core it is written at, which is how a
+    primer site is laid inside a block that has no business carrying one. The rest of the core
+    is drawn clean, so the only site a block carries is the one a test put there.
+    """
+    rng = random.Random(CLEAN_SEED)
+    core = list(bases(rng, length))
+    for sequence, offset in inserts:
+        core[offset : offset + len(sequence)] = list(sequence)
+    parts = [block("a", "".join(core), 0)]
+    parts += [block(name, bases(rng, length), index) for index, name in enumerate("bc"[:count], 1)]
+    return design_pool(parts, build, primers=primers)
+
+
+#: Where a primer site laid at the first base of a block's core lands in that block's oligo: the
+#: forward primer, the synthesis site and its spacer, then the entry overhang the cargo opens on.
+CORE_AT = PRIMER_LENGTH + len(get_enzyme(SYNTHESIS_ENZYME).site) + 1 + len(IGGA.entry_overhang)
+
+
+@pytest.fixture(scope="module")
+def inner_on_another_block(build, primers):
+    """Block a carrying the reverse complement of block b's inner primer, 67 bases in.
+
+    The two blocks share one batch, so b's PCR2 pair -- the batch forward primer and b's own
+    inner primer -- reads a's oligo as well as its own, and the product it makes there is the
+    one #689 reports.
+    """
+    inner = reverse_complement(primers[1].sequence)
+    return doctored(build, primers, [(inner, 67 - CORE_AT - len(inner))])
+
+
+def test_a_pcr2_pair_amplifying_another_block_of_its_batch_fails_with_the_product_it_makes(
+    inner_on_another_block,
+):
+    """The known reproduction: one block carries another's inner primer, so PCR2 is not specific.
+
+    `design_pool` writes the pool, because nothing about one oligo is wrong; what is wrong is
+    which templates one pair reads, which only the tube shows.
+    """
+    pooled = inner_on_another_block
+    judged = check_pool(pooled.pool, pooled.batches)
+    failed = [one for one in judged if one.status == "fail"]
+    assert [(one.where, one.name, one.check.value) for one in failed] == [
+        ("PCR2 of block b in batch 1", "unintended amplicons", 1)
+    ]
+    assert "a_f1" in failed[0].check.detail
+    assert "1 .. 67" in failed[0].check.detail
+    assert failed[0].findings == (Segment(0, 67),)
+
+
+def test_a_pcr1_pair_reading_a_block_of_another_batch_fails_and_names_that_batch(build, primers):
+    """Block a, of the first batch, carrying the second batch's own pair facing each other.
+
+    PCR1 runs on the whole ordered pool, so a batch's pair meets every other batch's oligos and
+    a block that spells both of them is amplified in the wrong tube.
+    """
+    forward = primers[INNER + 1].sequence
+    outer = reverse_complement(primers[INNER + FORWARD + 1].sequence)
+    pooled = doctored(build, primers, [(forward, 30), (outer, 80)], count=3)
+    judged = check_pool(pooled.pool, pooled.batches)
+    failed = [one for one in judged if one.status == "fail"]
+    assert [(one.where, one.name, one.check.value) for one in failed] == [
+        ("PCR1 of batch 2", "unintended amplicons", 1)
+    ]
+    assert "70 bp on a_f1 at 62 .. 131" in failed[0].check.detail
+
+
+@pytest.fixture(scope="module")
+def forward_on_another_batch(build, primers):
+    """Block a carrying the second batch's forward primer and nothing facing it.
+
+    Block c sits in that second batch and takes the same inner primer as block a, which is what
+    the method does with 96 inner primers and more blocks than that: it reuses them, one plate of
+    PCR2 at a time.
+    """
+    return doctored(build, primers, [(primers[INNER + 1].sequence, 30)], count=3)
+
+
+def test_an_inner_primer_reused_in_another_batch_reads_only_the_batch_it_is_poured_into(
+    forward_on_another_batch, primers
+):
+    """The pair of block c's PCR2 would amplify block a, and block a is in another tube.
+
+    An isolated binding site is no amplicon either: the second batch's forward primer binds
+    block a's oligo, and PCR1 of that batch finds nothing there, because no site of its pair
+    faces it.
+    """
+    pooled = forward_on_another_batch
+    first, second = (one.sequence for one in pooled.pool.oligos if one.source in "ac")
+    assert {one.source: one.primers[1] for one in pooled.pool.oligos}["c"] == primers[0].name
+    would = pair_amplicons(
+        primers[INNER + 1].sequence,
+        primers[0].sequence,
+        [SequenceRecord(first, name="a_f1")],
+    )
+    assert [(one.template, one.length) for one in would] == [("a_f1", 269)]
+    assert len(find_binding_sites(primers[INNER + 1].sequence, SequenceRecord(second))) == 1
+    assert {one.status for one in check_pool(pooled.pool, pooled.batches)} == {"pass"}
+
+
+def test_a_pcr2_pair_that_finishes_nothing_on_its_own_block_fails_by_name(build, primers):
+    """An oligo whose inner primer site is gone: the tube is there to amplify it and cannot.
+
+    Nothing `design_pool` writes looks like this, so the oligo is broken by hand, as every other
+    deliberate break in this suite is.
+    """
+    clean = doctored(build, primers, [])
+    oligo = clean.pool.oligos[0]
+    tail = sum(len(one) for one in clean.pool.primers if one.name in oligo.primers[2:])
+    broken = oligo.sequence[: -tail - PRIMER_LENGTH] + "A" * PRIMER_LENGTH + oligo.sequence[-tail:]
+    pool = replace(clean.pool, oligos=(replace(oligo, sequence=broken), *clean.pool.oligos[1:]))
+    failed = [one for one in check_pool(pool, clean.batches) if one.status == "fail"]
+    assert [(one.where, one.name, one.check.value) for one in failed] == [
+        ("PCR2 of block a in batch 1", "intended amplicons", 0)
+    ]
+    assert "a_f1" in failed[0].check.detail
+    assert failed[0].findings == (Segment(0, len(broken) - tail),)
+
+
+def test_a_near_match_on_another_block_warns_and_is_found_only_where_it_is_asked_for(
+    build, primers
+):
+    """The same plant as the known reproduction, one base out: a product the bases do not carry.
+
+    The exact search proves nothing there, so the pool passes. Asked for a near match, the same
+    tube reports the amplicon primer3 makes plausible, and it warns rather than fails: a
+    predicted product is not a proven one
+    (`docs/adr/0031-pool-specificity-by-amplicon.md`).
+    """
+    inner = reverse_complement(primers[1].sequence)
+    at = len(inner) // 2
+    off = inner[:at] + {"A": "C", "C": "A", "G": "T", "T": "G"}[inner[at]] + inner[at + 1 :]
+    pooled = doctored(build, primers, [(off, 67 - CORE_AT - len(off))])
+
+    assert {one.status for one in check_pool(pooled.pool, pooled.batches)} == {"pass"}
+
+    loose = check_pool(pooled.pool, pooled.batches, mismatches=1)
+
+    warned = [one for one in loose if one.status == "warn"]
+    assert not [one for one in loose if one.status == "fail"]
+    assert [(one.where, one.name) for one in warned] == [
+        ("PCR2 of block b in batch 1", "unintended amplicons")
+    ]
+    assert "a_f1" in warned[0].check.detail

@@ -1,0 +1,24 @@
+{
+  "name": "AP-1 DESynR",
+  "primer_plates": {
+    "nanomoles": 25,
+    "stock_um": 100,
+    "working_ul": 100
+  },
+  "bands": {
+    "count": [
+      "1-100",
+      "101-500",
+      "501-"
+    ],
+    "length": [
+      "1-250",
+      "251-300",
+      "301-350"
+    ]
+  },
+  "linkage_fidelity": 0.9,
+  "final_assembly": {
+    "vector_ng": 75
+  }
+}

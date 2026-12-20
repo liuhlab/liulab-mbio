@@ -677,7 +677,7 @@ def test_the_rebuilt_dmx_vector_is_still_refused_where_the_round_would_cut_its_b
 
 def test_the_cargo_a_library_built_in_that_backbone_gives_up_is_found(dmx):
     """`released_cargo` answered None on the old stand-in, which was H32."""
-    product = read_record(DEMO.parent / "product.dna")
+    product = read_record(DEMO.parent / "igga" / "product.dna")
 
     span = released_cargo(product, IGGA)
 

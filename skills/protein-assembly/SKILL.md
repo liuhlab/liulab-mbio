@@ -19,19 +19,28 @@ each one out and checks it, and nothing checks a number you made up.
 ## Run it
 
 ```bash
-pixi run synbio igga plan project.json --out library/
+pixi run synbio project plan parts.fasta --out ap1/ --settings overrides.json
 ```
 
-`project.json` is what the user writes. Required: `name`, `positions`, `host`, `oligo_length`,
-`batch_size`, `completeness`, and three paths — `parts`, `vector` for the vector a round opens, and
-`entry_vector` for the DMX entry vector every part is released from. Optional: `seed`,
-`reserved_extra`, `barcode`, `primers`, `bands` and `primer_plates` for the pool,
-`working_vector`, `carrier`, and `validate_from` with `routes` for the read back.
-Copy [the AP-1 build](../../docs/examples/ap1-library/project.json), a whole run with its
-inputs and outputs beside it. The linked pages run **Fragment assembly**, then optional
-**DMX validation**, then **iGGA**. Fragment assembly puts one design in each DMX entry vector.
-DMX validation tests a sample of each picked culture. iGGA uses the original passing cultures
-to build the library.
+That is the whole run from the proteins alone. Ask for no dial the method sets: the record names
+carry the positions, and `vector`, `entry-vector`, `working-vector`, `carrier` and `primers` are
+read under those names from the folder the proteins sit in. `--settings` states only what the lab
+measured and no method value covers — `primer_plates`, `bands`, `linkage_fidelity`,
+`final_assembly` — plus `name`. Copy
+[the AP-1 run](../../docs/examples/ap1-library/overrides.json); `settings.json` says where every
+value came from.
+
+It writes `synthesis/` and `igga/`, each readable on its own. The first runs
+**Fragment assembly**, putting one design in each DMX entry vector, then optional
+**DMX validation**, testing a sample of each picked culture; the second runs **iGGA**, which
+uses the original passing cultures to build the library. `synthesis/parts.json` is the **part
+collection** that passes between them.
+
+Either half runs alone, from a build file naming `positions`, `host`, `oligo_length`,
+`batch_size`, `completeness`, `parts`, `vector`, `entry_vector` and the optional keys above.
+`synbio synthesis plan BUILD --out DIR` orders the fragments, `--validate` reads them back;
+`synbio igga plan BUILD --out DIR --collection parts.json` joins parts already made, designs
+nothing, and refuses a run naming no collection.
 
 The entry vector is a shape and not one molecule: ask the user which one their lab holds, on any
 marker. The method owns the region around its cut sites and nothing else, not the marker and not
@@ -44,8 +53,7 @@ The method's own overhangs, enzymes and stuffers are code and not build keys
 (`docs/adr/0010-method-in-code.md`): never ask the user for them.
 
 `parts.fasta` holds every part list in one file, each record's name saying which position it
-fills — `N_ATF2`, `bZIP_JUN`, `C_VP64`. Pass `--kind dna` for sequences already coded: those
-codons are checked and kept, not written again.
+fills — `N_ATF2`, `bZIP_JUN`, `C_VP64`.
 
 `reserved_extra` names any further enzyme a step outside the rounds cuts the cargo with. The
 **carrier** is not one: its enzyme is the method's own and already reserved, so do not ask about
@@ -53,11 +61,10 @@ it. What is open is a last transfer into a working vector the user chose. `reser
 **adds** to the method's own list, and every block is held clear of the union — ask only about
 that transfer, and leave the key out where nothing cuts there.
 
-Files land in the directory you name — the sheets, a record a round up to `product.dna`, and
-`protocol/`, the run as linked pages — and `docs/reference/cli.md` lists each one.
-`protocol/project.json` is the draft behind those pages, yours to edit through `build-protocol`.
-`pool.tsv` and `pool-primers.tsv` appear only where the build names a primer set, and the blocks
-are then not ordered at all. The same inputs write the same bytes.
+Files land under a folder a stage, and `docs/reference/cli.md` lists each one. Each stage's
+`protocol/project.json` is the draft behind its pages, yours to edit through `build-protocol`.
+`pool.tsv` and `pool-primers.tsv` appear only where a primer set is named, and the blocks are
+then not ordered at all. The same inputs write the same bytes.
 
 ## Price, and the figures
 
@@ -99,20 +106,26 @@ pages.
 ## From Python
 
 ```python
-from synbio.igga.plan import plan_igga
+from synbio.project import plan_project
 
-plan = plan_igga("project.json")
-plan.status  # "pass", "warn" or "fail" over every round's checks
-plan.write("library/")
+plan = plan_project("parts.fasta", settings="overrides.json")
+plan.status  # "pass", "warn" or "fail" over both stages
+plan.write("ap1/")
 ```
 
-`plan.rounds` is each round's simulated product and its verdicts; `plan.standard.changes`,
-`plan.parts`, `plan.coverage` and `plan.bench` the amino acids moved, the blocks, the colonies
-and the tube.
+`plan.library` is the rounds, `plan.synthesis` the order, `plan.settings.origins` where each
+setting came from. On the library, `rounds` is each round's simulated product and its verdicts,
+and `standard.changes`, `parts`, `coverage` and `bench` the amino acids moved, the blocks, the
+colonies and the tube.
 
 ## Before you hand it over
 
-Open `protocol/index.html` and read the pages back, as `build-protocol` asks. Then tell the user
+Read each stage's `checks.html` or `checks.json` first, or `overview.html`, which carries the
+worse verdict. If a check fails, report the failure and the paths to both reports. Stop there.
+Never present an earlier order as this run's output. For each `NOT EVALUATED` result, give the
+reason the report lists.
+
+Open each stage's `protocol/index.html` and read the pages back, as `build-protocol` asks. Then tell the user
 what the design chose and what it cost: the amino acids changed, the construct count, the colonies
 each round needs, whether their vector was retrofitted, and what the gate said about their entry
 vector. Name every check that warned.
@@ -130,12 +143,13 @@ It raises rather than guessing, and the message names the cause:
   `barcode-design` owns that call.
 - **The vector reads an enzyme site outside its stuffer.** A round would cut the backbone.
 - **The entry vector releases nothing.** Without the releasing pair there is no span to load a part
-  into. Every other fault in an entry vector is a failed check on a finished plan, not a refusal.
+  into. Other entry vector faults can leave a finished plan with a failed check. A failed
+  check blocks order export.
 
 ## The neighbouring skills
 
 `barcode-design` owns barcode rules, `codon-optimize` one coding sequence for a host, and
 `primer-design` every primer question this plan does not already answer — it designs the two
 library read pairs itself. `build-protocol` owns the pages: a step this plan did not anticipate
-is an edit to `protocol/project.json`, rendered again. A change to what the plan computes — the
-build's vector, host or completeness — goes back through `igga plan`.
+is an edit to that stage's `protocol/project.json`, rendered again. A change to what the plan
+computes — the vector, the host or the completeness — goes back through `project plan`.

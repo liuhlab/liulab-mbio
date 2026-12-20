@@ -1,5 +1,6 @@
 """What a protocol declares, and what a project chains by name."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,7 @@ from mbio.protocol.model import (
     read_project,
     write_project,
 )
+from mbio.protocol.report import write_checks
 
 ENTRY = Item("entry clone", "pENTR carrying the insert", spec=("≥100 ng/µL",), storage="-20 °C")
 PLATE = Item("archive plate", "the picked colonies")
@@ -78,6 +80,29 @@ def test_an_item_that_names_nothing_or_says_nothing_is_refused(build) -> None:
 def test_a_project_chains_one_protocols_output_into_the_next() -> None:
     one = Project("Gateway cloning", protocols=(bp(), lr()))
     assert one.audit()[0] == Check("handoffs", "pass", "1 consumed item resolves")
+
+
+def test_order_reports_keep_an_unevaluated_check_distinct_from_a_pass(tmp_path: Path) -> None:
+    project = Project(
+        "Review",
+        protocols=(lr(),),
+        checks=(Check("estimate", "warn"), Check("comparison", None, "missing reference")),
+    )
+    with pytest.raises(ValueError, match="order"):
+        write_checks(project, tmp_path)
+
+    report = json.loads((tmp_path / "checks.json").read_text())
+    page = (tmp_path / "checks.html").read_text()
+    assert report["orders_blocked"]
+    assert "Orders blocked" in page
+    states = {row["state"] for row in report["checks"]}
+    assert states == {"PASS", "WARN", "FAIL", "NOT EVALUATED"}
+    assert all(f">{state}<" in page for state in states)
+    missing = next(row for row in report["checks"] if row["name"] == "comparison")
+    assert missing["status"] is None
+    assert missing["state"] == "NOT EVALUATED"
+    assert missing["detail"] == "missing reference"
+    assert missing["detail"] in page
 
 
 def test_what_the_project_was_handed_satisfies_a_consumer() -> None:

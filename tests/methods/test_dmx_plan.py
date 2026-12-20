@@ -8,7 +8,8 @@ import pytest
 from typer.testing import CliRunner
 
 from synbio.cli import app
-from synbio.dmx import ReadBackPlan, plan_dmx, read_build, read_designs
+from synbio.dmx import ReadBackPlan, plan_dmx, read_build, read_designs, references
+from synbio.dmx.kit import KIT_ENV
 from synbio.dmx.method import INDEX_MARKS
 
 SHEET = "name\tfragments\nshort\t2\nmiddle\t4\nlong\t8\n"
@@ -145,7 +146,8 @@ def test_every_plate_a_transfer_names_is_drawn_on_the_page(tmp_path, planned):
 def test_naming_the_index_plate_closes_its_hole_and_leaves_it_open_otherwise(tmp_path, planned):
     """The index PCR marks are a plate the lab holds, so naming it is what fills the hole."""
     assert INDEX_MARKS in planned.protocol().all_holes
-    named = plan_dmx(written(tmp_path, index_plate="index plate IDX-1")).protocol()
+    run = plan_dmx(written(tmp_path, index_plate="index plate IDX-1"))
+    named = run.protocol()
     assert named.all_holes == ()
     assert any(
         "index plate IDX-1" in instruction
@@ -153,6 +155,13 @@ def test_naming_the_index_plate_closes_its_hole_and_leaves_it_open_otherwise(tmp
         for instruction in step.instructions
     )
     assert any("index plate IDX-1" in item.what for item in named.consumes)
+    assert planned.protocol().overview["Index primers"] == "Unavailable"
+    files = run.write(tmp_path / "run")
+    overview = json.loads(files.protocol_data.read_text())["overview"]
+    assert overview["Index primers"] == "Plate name only"
+    assert overview["Index primers source"] == references.UNKNOWN
+    assert overview["Index primers version"] == references.UNKNOWN
+    assert "Plate name only" in files.protocol.read_text()
 
 
 def test_the_background_counts_the_plates_this_run_pools(planned):
@@ -184,6 +193,26 @@ def test_the_plan_passes_the_grouping_option_down_to_the_plates(tmp_path):
     ]
 
 
+def test_a_clean_run_still_reports_the_number_no_source_fills(tmp_path, build):
+    """Nothing fails here, and the open number is still NOT EVALUATED in both reports.
+
+    A run whose checks all hold writes the reports too: a reader learns which numbers the
+    package could not judge from the page, not from the absence of one.
+    """
+    out = tmp_path / "clean"
+    plan_dmx(build).write(out)
+    report = json.loads((out / "checks.json").read_text(encoding="utf-8"))
+    page = (out / "checks.html").read_text(encoding="utf-8")
+    assert not report["orders_blocked"]
+    assert "Orders blocked" not in page
+    open_check = next(row for row in report["checks"] if row["name"] == "holes")
+    assert open_check["status"] is None
+    assert open_check["state"] == "NOT EVALUATED"
+    assert INDEX_MARKS.id in open_check["detail"]
+    assert ">NOT EVALUATED<" in page
+    assert open_check["detail"] in page
+
+
 def test_the_same_build_writes_the_same_bytes(tmp_path, build):
     """A plan is a function of its inputs, so a second run over them writes the file again."""
     first = plan_dmx(build).write(tmp_path / "one")
@@ -202,7 +231,12 @@ def test_the_verb_writes_the_page_and_turns_a_refusal_into_an_error_line(tmp_pat
     call = ["dmx", "plan", str(build), "--out", str(out), "--group-by-fragments"]
     result = CliRunner().invoke(app, call)
     assert result.exit_code == 0, result.output
-    assert sorted(path.name for path in out.iterdir()) == ["protocol.html", "protocol.json"]
+    assert sorted(path.name for path in out.iterdir()) == [
+        "checks.html",
+        "checks.json",
+        "protocol.html",
+        "protocol.json",
+    ]
     page = (out / "protocol.html").read_text(encoding="utf-8")
     assert "<h1>Shelf read-back</h1>" in page
     assert "How a well is told from the rest" in page
@@ -221,3 +255,23 @@ def test_the_published_demo_plans_what_its_page_says():
     assert made.validation.wells == 128
     assert [plate.wells for plate in made.validation.plates] == [384, 96, 96]
     assert made.protocol().all_holes == ()
+
+
+def test_the_standalone_verb_plans_either_route_from_names_and_fragment_counts(
+    tmp_path, monkeypatch
+):
+    """Both routes plan from the two-column sheet alone, with no synthesis project anywhere.
+
+    A design is a name and a count of the pieces it was built from, never bases, so a lab
+    holding its own clonal stock reads it back without a record of how it was made.
+    """
+    monkeypatch.delenv(KIT_ENV, raising=False)
+    for route in ("index PCR", "barcode ligation"):
+        where = route.split()[0]
+        out = tmp_path / where
+        build = written(tmp_path / f"{where}-in", route=route, validate_from=0)
+        result = CliRunner().invoke(app, ["dmx", "plan", str(build), "--out", str(out)])
+        assert result.exit_code == 0, result.output
+        overview = json.loads((out / "protocol.json").read_text(encoding="utf-8"))["overview"]
+        assert overview["Route"] == route
+        assert overview["Designs"] == "3 of 3 on the sheet"

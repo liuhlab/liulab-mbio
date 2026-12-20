@@ -9,6 +9,63 @@ sets one.
 
 ### Added
 
+- A whole project is planned from the proteins it starts with.
+  `pixi run synbio project plan PROTEINS.fasta --out DIR` asks for one file — every part as a
+  protein record, named for the position group it fills and then for itself — and resolves
+  everything else: the groups off those names, every dial off the method, and the lab's
+  standing stock off the directory the proteins sit in. It writes the resolved settings beside
+  where each one came from, a stage directory each for fragment synthesis and the library, and
+  one overview linking them. `--settings` states whatever this run means to change, under the
+  build's own key names, and a setting written as `null` takes its key away. Each stage is
+  written where it is read on its own, and the parts reach the rounds as a part collection, so
+  `igga plan --collection` over that file plans the same library. `plan_project` is the same
+  plan in Python.
+
+- Fragment synthesis has a way in of its own.
+  `pixi run synbio synthesis plan BUILD --out DIR` plans the blocks to order and the clonal
+  stock each one makes when it closes into the DMX entry vector, and stops there: no round is
+  simulated, no destination vector is retrofitted and nothing moves into a working vector, so
+  the folder is a plan someone reads by itself. `--validate` adds the DMX read-back, on the
+  routes and from the floor the build names; without it no read-back protocol is written at
+  all. It reads the build file the old all-in-one `igga plan` read, and both stages reserve the
+  same enzymes and draw each barcode from the same seed, so one build orders the same DNA
+  whichever verb is typed. `plan_synthesis` is the same plan in Python.
+
+- The fragments an iGGA library takes are ordered from a verb of their own, which hands the
+  parts on. `pixi run synbio synthesis igga-plan BUILD --out DIR` plans the same order
+  `synthesis plan` does, under the requirements iGGA puts on a part, and writes `parts.json`
+  beside it: the **part collection** the library's rounds start from. It plans no round, no
+  destination vector and no final transfer. The collection names no other file, so it is moved
+  where the parts themselves are recorded and the library is planned from it there:
+  `pixi run synbio igga plan BUILD --out DIR --collection PARTS`, which the new `--collection`
+  option is for. `plan_synthesis(build, handoff=True)` is the same order in Python, and
+  `SynthesisPlan.collection` the handoff on its own.
+
+- A lab whose parts are already made can plan the rounds from them alone.
+  `plan_igga(build, collection=...)` takes a **part collection**: one JSON file naming every
+  part, the position group it fills, the block as synthesised, its barcode and where its own
+  coding bases lie. The file names no other file, so it is read from wherever it sits and not
+  from the directory a synthesis order was exported into, and `synbio.igga.collection` writes
+  one as well as reads it. Nothing is designed from it: the plan is the iterative assembly and
+  the final transfer, so it orders no block, writes no order sheet and no amino-acid change
+  table, bills no synthesised DNA and reads no design back. The plate of parts becomes one more
+  thing the bench holds before round 1. A build naming an input only fragment synthesis makes
+  something of — a primer set, a carrier, a fragment-count floor or a read-back route — is
+  refused beside a collection.
+  `docs/adr/0029-a-part-collection-is-the-handoff-into-the-rounds.md` records what the
+  collection carries, what it leaves to the build, and what that costs.
+- Every plan says which reference data it used. For each set the route it plans rests on, a
+  read-back page and its check report now name five things: the document the set comes from,
+  that document's edition, what a complete copy holds, how much of it this run resolved, and
+  whether the copy came from the method's own default or from the user. The DMX barcode kit's
+  document is published, so its default names it. No document has been confirmed for the index
+  primer collection, so its default reports the source and the version as unknown rather than
+  naming a likely one. Neither set's sequences ship. A plate name, or a copy short of a complete
+  one, is never reported as the whole set.
+  `docs/adr/0030-a-reference-default-is-its-provenance.md` holds the decision.
+- `plan_dmx` and `plan_igga` take `barcode_kit`: the 96 barcodes a run marks its wells with,
+  as a file or as one already read. It overrides `LIULAB_SYNBIO_DMX_BARCODES`. The plan records
+  which copy it read, and supplying one changes nothing about the other reference set.
 - The published site has a page for each method the package plans: Golden Gate, Gibson,
   restriction and ligation, Gateway, primer design with its genome check, barcode sets, codon
   optimisation, and maps and figures, under one page that chooses between them. Each one prints
@@ -289,6 +346,27 @@ sets one.
 
 ### Changed
 
+- **`synbio igga plan` now joins parts that are already made, and nothing upstream of them.**
+  It needs `--collection`, the `parts.json` that `synthesis igga-plan` or `project plan` writes,
+  and it plans the rounds and the final transfer alone: no block is designed, no DNA is ordered
+  and nothing is read back. Typed the old way, with a build alone, it plans nothing, exits 1 and
+  names the two verbs that start from proteins — `project plan` for the whole run,
+  `synthesis igga-plan` for the fragments — rather than quietly writing the downstream half of a
+  run that was meant whole. No flag brings the old behaviour back. `--kind` and `--pattern` are
+  gone from this verb with the parts FASTA they read; both are still on `synthesis plan`.
+  [Where to start](https://liuhlab.github.io/liulab-mbio/projects/starting-points/) maps each
+  starting point to its verb and each old use to what to run now.
+- **The published AP-1 example starts at the project entry point.** It is written by
+  `synbio project plan docs/examples/ap1-library/parts.fasta`, from the 72 grouped proteins and
+  an overrides file holding the four things this lab measured, and it lands as `settings.json`,
+  `overview.json`, `overview.html` and one directory a stage: `synthesis/` for the order and the
+  pool, `igga/` for the rounds and the transfer. Every sheet and record is byte for byte what
+  the old all-in-one command wrote, in its stage's directory rather than loose in one. A link
+  into the example moves with it.
+- A build names only what the stage reading it takes. `parts` and `completeness` are now
+  optional: a plan made from parts already in hand reads no proteins FASTA, and an order
+  planned for no library sizes no round. Either planner refuses a build that reaches the work
+  needing the key, naming it.
 - Planning a library is faster, and plans the same library. A plan designs its read-back primer
   pairs once rather than on every ask, a primer tail is built once an argument set, and the
   residue a junction shares with its host's codons is read once. Every library plan gains, and
@@ -408,6 +486,45 @@ sets one.
 
 ### Fixed
 
+- The oligo pool's specificity check runs again, where the pool now is. Fragment synthesis took
+  the pool and its order sheet over, and the check stayed with the library planner, which designs
+  no pool from a part collection. So nothing ran it: the published synthesis report carried no
+  amplicon row, and the order sheet was written on a check that never happened. The
+  fragment-synthesis plan now judges every amplification its pool is pulled apart by, and its own
+  report carries both amplicon rows beside the sheet they block. The AP-1 example's primers,
+  oligos and order sheet are unchanged, and all 73 of its tubes pass.
+- A project overview no longer reads as though every check was judged. Each stage's verdict came
+  from the gate's checks alone, where a check with no verdict counts as a pass, while the stage's
+  report also carries each protocol's own audit. A stage whose report showed three checks that
+  nothing could judge was summarised as `PASS`. Every verdict on the overview is now read off the
+  rows that report is written from, and it says how many of them carry no verdict at all:
+  `PASS, 3 NOT EVALUATED`. `overview.json` gains an `unevaluated` count for each stage and for the
+  project, so its format marker now reads `project-overview/2`.
+- A read-back planned on its own writes its check report, a clean run included. The standalone
+  `synbio dmx plan` used to write `checks.html` and `checks.json` only where a check had failed,
+  so on a run where nothing failed a check the plan could not judge was stated nowhere: the
+  published read-back example shipped neither report. Both are now written every run, before any
+  sheet, so a `NOT EVALUATED` row and its reason are read off the page rather than off a missing
+  page. A failed check still stops the command with no order written.
+- A fragment-synthesis plan no longer asks for work no round does. Planned on its own, its
+  Fragment assembly page wanted one outgrowth per round. It also named the destination vector's
+  antibiotic on the selective broth and plates, while the step beside it spread each design on
+  the entry vector's plate. One plate, two antibiotics. The page now asks for one outgrowth per
+  design and reads its plate off the entry vector. A library plan runs rounds and opens a
+  destination, so every word of its own pages is what it was.
+- An oligo pool is checked for PCR specificity before its order sheet is written. The planner
+  read each oligo's layout, its cut sites and its filler. It took no notice of which templates a
+  primer pair met in the tube, so a pool passed in which one block's PCR2 pair copied a block
+  belonging to another design. Every amplification is now judged where it runs: each PCR1
+  against the whole ordered pool, each PCR2 against its own batch alone. So a gene primer reused
+  in a second batch is no fault, because the two batches never share a tube. An amplicon is named
+  by its template and both its ends, so an unintended one is caught even when it is exactly as
+  long as an intended one. A binding site with nothing facing it is no amplicon at all. A pair
+  that copies a block it was not given, or that copies nothing on its own block, fails. The
+  report names the tube, the two primers, the oligo and where on it. The check searches for exact
+  matches, and a caller who asks for near matches gets them as warnings rather than failures. The
+  AP-1 example's primers, oligos and order sheet are unchanged, and every one of its 73 tubes
+  passes. `docs/adr/0031-pool-specificity-by-amplicon.md` holds the decision and what it costs.
 - A barcode is held clear of stop codons in every frame a construct reads it in, not one.
   `BarcodeRules.phase` now takes the frames a barcode is read in, and `--phase` repeats once per
   frame. An iGGA barcode is read twice: at phase 1 in the assembled library, and at phase 0 on

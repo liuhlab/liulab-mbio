@@ -28,6 +28,7 @@ from mbio.sites import CutSite, find_sites, released
 from mbio.translate import translate
 from synbio import dmx
 from synbio.igga.bench import choppers
+from synbio.igga.cargo import Batch
 from synbio.igga.gate import (
     WELL_PRIMERS,
     Verdict,
@@ -44,6 +45,12 @@ from synbio.igga.project import read_build
 from synbio.igga.vector import Cassette, destination_vector, entry_cassette, loaded_donor
 
 DEMO = Path(__file__).parents[3] / "docs" / "examples" / "ap1-library"
+
+#: The two stage directories the published project writes, which is where its sheets and records
+#: are: the order sheet under the first, every round's record and the barcode table under the
+#: second.
+SYNTHESIS = DEMO / "synthesis"
+LIBRARY = DEMO / "igga"
 
 #: Where a break is cut into a donor's cargo, counted from the cargo's own first base: inside the
 #: coding bases of every part the demo designs, past the entry overhang each begins on and short
@@ -76,7 +83,7 @@ def blocks():
         read_record(DEMO / "entry-vector.gb"), IGGA, cassette=entry_cassette(IGGA)
     )
     found = defaultdict(list)
-    with (DEMO / "parts.tsv").open(encoding="utf-8") as sheet:
+    with (SYNTHESIS / "parts.tsv").open(encoding="utf-8") as sheet:
         for row in csv.DictReader(sheet, delimiter="\t"):
             found[row["position"]].append(loaded_donor(entry, row["sequence"], name=row["name"]))
     return dict(found)
@@ -85,7 +92,7 @@ def blocks():
 @pytest.fixture(scope="module")
 def barcodes():
     found = defaultdict(list)
-    with (DEMO / "barcodes.tsv").open(encoding="utf-8") as table:
+    with (LIBRARY / "barcodes.tsv").open(encoding="utf-8") as table:
         for row in csv.DictReader(table, delimiter="\t"):
             found[row["position"]].append(row["barcode"])
     return dict(found)
@@ -98,7 +105,7 @@ def destination():
 
 @pytest.fixture(scope="module")
 def products():
-    return [read_record(DEMO / name) for name in ("round-1.dna", "round-2.dna", "product.dna")]
+    return [read_record(LIBRARY / name) for name in ("round-1.dna", "round-2.dna", "product.dna")]
 
 
 @pytest.fixture(scope="module")
@@ -780,6 +787,13 @@ def test_a_build_names_both_the_working_vector_and_its_enzyme_or_neither(judge, 
     _, working = final
     with pytest.raises(ValueError, match="name both, or neither"):
         judge(working=working)
+
+
+def test_a_pool_is_judged_with_the_batches_it_is_pulled_out_in_or_not_at_all(judge, build):
+    """Blocks a lab already holds are amplified from nothing, so neither is given for them."""
+    with pytest.raises(ValueError, match="name both, or neither"):
+        judge(batches=(Batch(1, forward="OP107", outer="OP146", blocks=("N_JUN",)),))
+    assert "unintended amplicons" not in {one.name for one in judge().checks}
 
 
 def test_a_donor_held_in_a_circular_backbone_is_judged_on_its_cargo(judge, blocks):

@@ -69,7 +69,13 @@ def read_orientations(given: Sequence[str] | None, count: int) -> tuple[Orientat
 
 
 def read_site(text: str) -> Site:
-    """Read the insertion site a verb was given: nothing, a feature name, or a START-END span."""
+    """Read the insertion site a verb was given: nothing, a feature name, or a START-END span.
+
+    Examples
+    --------
+    >>> read_site("120-180")
+    (120, 180)
+    """
     if not text:
         return None
     start, sep, end = text.partition("-")

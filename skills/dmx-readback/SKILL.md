@@ -22,7 +22,9 @@ the package works each one out, and nothing checks one you invented
 **Fragment assembly** puts each complete design into the DMX entry vector. **DMX
 validation** starts by picking colonies from the resulting stock and tests a sample of each
 culture. **iGGA** combines parts from the original cultures that passed. Use `protein-assembly`
-to plan the library. `docs/reference/dmx-vectors.md` describes the plasmid each stage handles.
+to plan the library, and `synbio synthesis plan BUILD --out DIR --validate` to read back designs
+that stage has just ordered; the verb below reads back stock the lab already holds.
+`docs/reference/dmx-vectors.md` describes the plasmid each stage handles.
 
 ## Run it
 
@@ -82,10 +84,10 @@ count. It changes nothing on the index PCR route, which amplifies a well at a ti
 
 ## What it writes
 
-A read-back is one sitting, so `DIR` gets one page and its data: `protocol.html` and
-`protocol.json`. There is no sequence file and no order sheet, because a design is read back as
-a name and a piece count rather than as bases. `protocol.json` is the draft behind the page,
-editable through `build-protocol`.
+Both routes write `protocol.html` and `protocol.json`. Barcode ligation also writes
+`dmx-barcode-assignments.tsv` and `dmx-readback-primers.tsv`.
+Check the overview for the reference source and version. Keep unknowns explicit.
+A plate name alone cannot identify the full index primer set.
 
 ## Before you hand it over
 

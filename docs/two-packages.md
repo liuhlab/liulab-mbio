@@ -13,7 +13,7 @@ a library, and DMX, which reads one back.
 
 ```bash
 pixi run mbio cloning goldengate plan vector.dna insert.dna --out plan/
-pixi run synbio igga plan project.json --out library/
+pixi run synbio project plan parts.fasta --out ap1/
 pixi run synbio dmx plan build.json --out readback/
 ```
 
@@ -22,7 +22,7 @@ From Python the names match:
 
 ```python
 from mbio.cloning.goldengate import plan_assembly
-from synbio.igga import plan_igga
+from synbio.project import plan_project
 from synbio.dmx import plan_dmx
 ```
 

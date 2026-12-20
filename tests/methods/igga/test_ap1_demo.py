@@ -30,7 +30,9 @@ from synbio.dmx.carrier import released
 from synbio.igga import plan_igga
 from synbio.igga.bench import CUTSMART, LIGASE, SPRI_BEADS, STRAIN
 from synbio.igga.cargo import cargo_record, carrier_part
+from synbio.igga.gate import check_pool
 from synbio.igga.method import IGGA
+from synbio.igga.plan import WORKING_VECTOR_FILE
 from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES, VALIDATION
 from synbio.igga.protocols.run import (
     CARRIER_ITEM,
@@ -46,6 +48,11 @@ from synbio.igga.vector import released_cargo
 from ...chains import whole
 
 DEMO = Path(__file__).parents[3] / "docs" / "examples" / "ap1-library"
+
+#: The two stage directories the published project writes. Both pages here read records beside
+#: them: the blocks and the pool under the first, every round's record under the second.
+SYNTHESIS = DEMO / "synthesis"
+LIBRARY = DEMO / "igga"
 
 #: The enzymes the method reserves: the three a round uses, and BsmBI, which seats a part in its
 #: carrier and so must not cut a designed block either.
@@ -131,6 +138,25 @@ def test_the_design_lands_on_the_arithmetic_floor_of_131(plan):
     assert plan.pool.floor == 131
     assert plan.pool.pool.count == 131
     assert plan.pool.over_floor == ()
+
+
+def test_every_amplification_of_the_demos_pool_reads_only_what_it_is_poured_for(plan):
+    """One PCR1 and 72 PCR2 reactions, each judged on the templates sharing its tube.
+
+    Every pair finishes the products it is there for and nothing else, so the order sheet
+    exports: the demo is the measurement that the check does not fire on correct work.
+    """
+    judged = check_pool(plan.pool.pool, plan.pool.batches)
+    tubes = ["PCR1 of batch 1", *(f"PCR2 of block {one.name} in batch 1" for one in plan.parts)]
+    assert [one.where for one in judged] == [one for where in tubes for one in (where, where)]
+    assert {one.status for one in judged} == {"pass"}
+    assert {one.check.value for one in judged if one.name == "unintended amplicons"} == {0}
+    made = {(one.where, one.check.value) for one in judged if one.name == "intended amplicons"}
+    pieces = {one.source: one.fragments for one in plan.pool.pool.oligos}
+    assert made == {
+        ("PCR1 of batch 1", plan.pool.pool.count),
+        *((f"PCR2 of block {name} in batch 1", count) for name, count in pieces.items()),
+    }
 
 
 def test_every_oligo_traces_to_its_protein_and_its_fragment(plan):
@@ -301,6 +327,11 @@ def test_a_build_with_no_floor_writes_a_protocol_with_no_validation(plan):
 def test_ap1_exports_distinct_fragment_and_validation_primer_orders(plan, tmp_path, monkeypatch):
     monkeypatch.delenv("LIULAB_SYNBIO_DMX_BARCODES", raising=False)
     files = plan.write(tmp_path)
+    assert plan.working is not None
+    assert files.working_vector is not None
+    assert files.working_vector.name == WORKING_VECTOR_FILE
+    assert read_record(files.working_vector).sequence == plan.working.record.sequence
+    assert files.working_vector in files.paths
     assert files.pool_primers is not None
     pool = list(csv.DictReader(files.pool_primers.read_text().splitlines(), delimiter="\t"))
     assignments, readback = files.dmx_sheets
@@ -833,7 +864,7 @@ def test_the_single_use_rule_reaches_both_pages_that_handle_the_working_plate(pl
             (item.name, rule) for item in (*page.consumes, *page.produces) for rule in item.rules
         ]
         assert carried == [("primer working plate 1", WORKING_PLATE_SINGLE_USE)]
-        assert WORKING_PLATE_SINGLE_USE.detail in render_html(page, base=DEMO / "protocol")
+        assert WORKING_PLATE_SINGLE_USE.detail in render_html(page, base=SYNTHESIS / "protocol")
 
 
 def test_no_rendered_field_prints_a_parenthesised_plural(plan, tmp_path):
@@ -869,7 +900,7 @@ def test_a_prep_step_counts_the_sites_its_own_round_s_product_carries(plan, prot
 
 def test_the_demo_maps_name_their_enzymes_because_a_default_map_draws_none():
     """Every enzyme a round turns on cuts twice but SrfI, and a map shows the unique cutters."""
-    product = read_record(DEMO / "product.dna")
+    product = read_record(LIBRARY / "product.dna")
     named = ["BbsI", "BsaI", "PmeI", "SrfI"]
 
     cuts = Counter(site.enzyme.name for site in find_sites(product, named) if site.cuts)

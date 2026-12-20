@@ -12,6 +12,7 @@ part lists round by round, and move the finished library into a working vector.
 """
 
 from collections.abc import Iterable, Sequence
+from dataclasses import replace
 
 from mbio.bench.prices import Item
 from mbio.bench.prices import bill as priced
@@ -53,6 +54,7 @@ from synbio.igga.protocols.run import (
 )
 from synbio.igga.protocols.seating import Seating
 from synbio.igga.protocols.validation import ReadBack
+from synbio.igga.vector import Destination
 
 #: What a price record prices the synthesis order and the bill's own source by. Neither has a
 #: catalogue number, so each is keyed by the name the protocol's own row already carries. The
@@ -71,14 +73,18 @@ def ordered(run: Run) -> tuple[Protocol, ...]:
     stuffers being the DMX entry vector's bases however a block was made. A run stating no
     fragment-count floor reads nothing back, and one naming more than one route writes one
     read-back protocol per route, next to each other, because they are the ways of one job.
+
+    A run whose parts were supplied as a collection orders none and makes none, so it opens at
+    the first round: the ordering and the cargo are the fragment synthesis someone else did.
     """
     made: list[Protocol] = []
     if run.seated is not None:
         made.append(Seating())
     if run.plated:
         made.append(PrimerPlating())
-    made.append(Ordering())
-    made.append(Creation(arrival(run)))
+    if not run.supplied:
+        made.append(Ordering())
+        made.append(Creation(arrival(run)))
     made += [ReadBack(one) for one in run.validations]
     made += [Assembly(), FinalLigation()]
     return tuple(made)
@@ -95,7 +101,43 @@ def project(run: Run) -> Project:
     only from `run.prices`, and every row it does not price carries a hole. The record those
     rows cite is the run's own source, since the bill sits on a page no protocol owns.
     """
-    made = ordered(run)
+    made = assembled(
+        run,
+        ordered(run),
+        title=f"{run.vector.name or 'Library'}: {len(run.part_lists)} part lists in "
+        f"{len(run.rounds)} rounds",
+        background=(Topic("How this library is designed", _highlights(run)), *_choosing(run)),
+        inputs=_inputs(run),
+    )
+    pages = made.protocols
+    return replace(
+        made,
+        summary=(
+            f"Join {len(run.parts)} synthesised parts into {run.constructs:,} distinct constructs "
+            f"in {len(run.rounds)} rounds, over {_places(pages)} protocols. Each round opens "
+            f"the library with {run.scheme.internal.name}, releases one part list with "
+            f"{run.scheme.external.name}, ligates the two, and transforms, grows and preps the "
+            "result for the round after it."
+        ),
+        bill=_consumed(run, [one.materials for one in pages]),
+    )
+
+
+def assembled(
+    run: Run,
+    made: Sequence[Protocol],
+    *,
+    title: str,
+    background: Sequence[Topic] = (),
+    inputs: Sequence[Handed] = (),
+) -> Project:
+    """Return these protocols as one project, each page listing only what its own steps name.
+
+    What a stage of a run says about itself -- what it is called, what the reader is told first
+    and what the bench already holds before it -- is the stage's own, so it is given here rather
+    than read off the run. The summary and the bill are not: both are counted over the pages
+    this returns, so a caller states them with `dataclasses.replace` once it holds them.
+    """
     staged = [one.steps(run) for one in made]
     spread = _spread(run, made, staged)
     sources = _sources(run, made)
@@ -104,22 +146,13 @@ def project(run: Run) -> Project:
         for one, steps, bought in zip(made, staged, spread, strict=True)
     )
     return Project(
-        f"{run.vector.name or 'Library'}: {len(run.part_lists)} part lists in "
-        f"{len(run.rounds)} rounds",
-        summary=(
-            f"Join {len(run.parts)} synthesised parts into {run.constructs:,} distinct constructs "
-            f"in {len(run.rounds)} rounds, over {_places(pages)} protocols. Each round opens "
-            f"the library with {run.scheme.internal.name}, releases one part list with "
-            f"{run.scheme.external.name}, ligates the two, and transforms, grows and preps the "
-            "result for the round after it."
-        ),
-        background=(Topic("How this library is designed", _highlights(run)), *_choosing(run)),
+        title,
+        background=tuple(background),
         files=run.files,
-        inputs=_inputs(run),
+        inputs=tuple(inputs),
         protocols=pages,
         checks=badges(run.checks),
         sources={PRICES_SOURCE: run.prices.source} if run.prices else {},
-        bill=_consumed(run, [one.materials for one in pages]),
     )
 
 
@@ -193,8 +226,14 @@ def _sources(run: Run, made: Sequence[Protocol]) -> dict[str, Source]:
 
 
 def _inputs(run: Run) -> tuple[Handed, ...]:
-    """Return what the bench holds before the first protocol: stock the run does not make."""
+    """Return what the bench holds before the first protocol: stock the run does not make.
+
+    A run whose parts were supplied makes no cargo, so the plate of them is one more thing it
+    holds rather than something a protocol of its own leaves.
+    """
     made = [run.to_seat] if run.seated is not None else []
+    if run.supplied:
+        made.append(run.archive)
     found = run.entry_vector
     made += [
         Handed(
@@ -232,20 +271,13 @@ def _highlights(run: Run) -> tuple[str, ...]:
         f"The product keeps {scheme.internal.name}'s sites, which is what lets the next round "
         f"open it, and loses {scheme.external.name}'s with the external stuffers.",
     ]
-    if destination.edit is None:
+    said += _entering(run, destination)
+    if run.supplied:
         said.append(
-            f"Your vector already carried an internal stuffer, so every part enters position "
-            f"{run.positions[0]} on {standard.entry_overhangs[0]}, which is the overhang "
-            "that stuffer spells: DNA that exists cannot be re-chosen."
+            "Your parts were supplied as a collection, so this plan writes no base and changes "
+            "no amino acid: every block goes into a round as you hold it."
         )
-    else:
-        said.append(
-            f"Your vector carried no internal stuffer, so one was put in at "
-            f"{position_text(destination.stuffer.start, len(destination.record))} carrying "
-            f"{standard.entry_overhangs[0]}, the overhang "
-            "this design chose. Read the edit before you order the vector."
-        )
-    if standard.cost:
+    elif standard.cost:
         said.append(
             f"The overhang standard changes {counted(standard.cost, 'amino acid')} across "
             f"{counted(len(standard.changes), 'part end')}; {run.changes} has wild type beside "
@@ -271,6 +303,29 @@ def _highlights(run: Run) -> tuple[str, ...]:
     return tuple(said)
 
 
+def _entering(run: Run, destination: Destination | None) -> tuple[str, ...]:
+    """Say which overhang a part enters the first position on, and where that overhang came from.
+
+    Nothing where the run opens no destination: a stage that runs no round retrofits no vector,
+    so there is no edit for its reader to read before ordering one.
+    """
+    if destination is None:
+        return ()
+    standard, first = run.standard, run.positions[0]
+    if destination.edit is None:
+        return (
+            f"Your vector already carried an internal stuffer, so every part enters position "
+            f"{first} on {standard.entry_overhangs[0]}, which is the overhang that stuffer "
+            "spells: DNA that exists cannot be re-chosen.",
+        )
+    return (
+        f"Your vector carried no internal stuffer, so one was put in at "
+        f"{position_text(destination.stuffer.start, len(destination.record))} carrying "
+        f"{standard.entry_overhangs[0]}, the overhang this design chose. Read the edit before "
+        "you order the vector.",
+    )
+
+
 def _consumed(run: Run, listed: Sequence[Sequence[Material]] = ()) -> Bill:
     """Return what this build buys: the quantities the design computes, then everything else.
 
@@ -281,32 +336,16 @@ def _consumed(run: Run, listed: Sequence[Sequence[Material]] = ()) -> Bill:
     computes a number for them. Leaving one off would be the bill's own promise broken: where
     nothing prices a row, the money is a hole.
 
-    **The blocks are bought once or not at all.** A build with a pool buys oligos and the
-    primers that amplify them, and assembles its blocks from those; one without buys the blocks
-    themselves. Billing both would charge the same DNA twice.
+    What the run orders is `ordered_items`', because the synthesis stage buys the same DNA on
+    its own page.
     """
-    scheme, pool, record = run.scheme, run.pool, run.prices
+    scheme, record = run.scheme, run.prices
     inside, outside = choppers(scheme)
     rounds = len(run.rounds)
     digests = [(scheme.internal, rounds), (scheme.external, rounds)]
     digests += [(one, rounds * ((one in inside) + (one in outside))) for one in scheme.blunt]
     items = [
-        *(
-            (
-                Item(
-                    "Synthesised blocks",
-                    len(run.parts),
-                    unit="blocks",
-                    key=BLOCKS_KEY,
-                    quantities={
-                        "count": len(run.parts),
-                        "length_nt": max(one.length for one in run.parts),
-                    },
-                ),
-            )
-            if pool is None
-            else (pool.item, _primer_item(pool))
-        ),
+        *ordered_items(run),
         *(
             Item(
                 one.commercial_name or one.name,
@@ -321,11 +360,46 @@ def _consumed(run: Run, listed: Sequence[Sequence[Material]] = ()) -> Bill:
         Item(CUVETTES, rounds, unit="cuvettes", key="cuvettes", quantities={"count": rounds}),
         Item(PREP_KIT, rounds, unit="preps", key="plasmid prep", quantities={"count": rounds}),
     ]
-    covered = {POOL_MATERIAL} if pool else {BLOCKS_ITEM}
-    return priced([*items, *_unsized(listed, items, covered)], record, source_key=PRICES_SOURCE)
+    return priced(
+        [*items, *unsized(listed, items, ordered_names(run))], record, source_key=PRICES_SOURCE
+    )
 
 
-def _unsized(
+def ordered_items(run: Run) -> tuple[Item, ...]:
+    """Return the DNA this run orders, as the bill's own rows.
+
+    **The blocks are bought once or not at all.** A build with a pool buys oligos and the
+    primers that amplify them, and assembles its blocks from those; one without buys the blocks
+    themselves. Billing both would charge the same DNA twice. A run whose parts were supplied
+    buys neither: they are DNA the lab holds, and a bill is what this run spends.
+    """
+    pool = run.pool
+    if run.supplied:
+        return ()
+    if pool is None:
+        return (
+            Item(
+                "Synthesised blocks",
+                len(run.parts),
+                unit="blocks",
+                key=BLOCKS_KEY,
+                quantities={
+                    "count": len(run.parts),
+                    "length_nt": max(one.length for one in run.parts),
+                },
+            ),
+        )
+    return (pool.item, _primer_item(pool))
+
+
+def ordered_names(run: Run) -> set[str]:
+    """Return what `ordered_items` already bought, under the names a reagent list calls it."""
+    if run.supplied:
+        return set()
+    return {POOL_MATERIAL} if run.pool else {BLOCKS_ITEM}
+
+
+def unsized(
     listed: Sequence[Sequence[Material]], sized: Sequence[Item], covered: set[str]
 ) -> list[Item]:
     """Return a row for every reagent the design does not size, once each, in the chain's order.
