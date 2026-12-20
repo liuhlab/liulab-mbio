@@ -350,7 +350,8 @@ sets one.
   read needs. `check_readback` now predicts each of the four reactions a design is read by: the
   index PCR on the whole loaded plasmid, backbone included, and the three barcode-ligation reads
   on the closed barcoded molecule, which `barcoded_template` chains from your own kit file and
-  the design. The intended product is the one that reads across the design, so a second product
+  the design. It runs in the stage that plans the read-back, which is the stage its order sheets
+  are written behind. The intended product is the one that reads across the design, so a second product
   is caught even when it is exactly as long. A proven second product, or no product at all,
   fails and stops the order export; one needing a mismatch warns. A binding site facing nothing
   on the same molecule is no product. A reaction whose template this run has no input for reads

@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "f8c8531a3494490a",
+  "key": "0779d114910f1cc2",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 2 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -3304,11 +3304,6 @@
       "name": "terminal stop",
       "status": "pass",
       "detail": "the library product reads through what it keeps without a stop"
-    },
-    {
-      "name": "read-back products",
-      "status": "pass",
-      "detail": "72 of 288 judged, worst: the forward well primer with the reverse well primer makes one product on N_JUN, 1051 bp on N_JUN at 246 .. 1296, which reads across the design"
     }
   ],
   "sources": {

@@ -725,6 +725,13 @@ def check_readback(
     lab holds. `_barcode_chain` sets that precedent, and `synbio.dmx.readback_coverage` keeps
     the half of this that needs no sequence.
 
+    **`check_library` does not call this, and the stage that plans a read-back does.** The
+    read-back's pages and both of its order sheets are fragment synthesis', so that is the gate
+    the sheets are written behind, which is the rule
+    `docs/adr/0031-pool-specificity-by-amplicon.md` already states for the oligo pool. Running
+    it in the library gate too searches the same molecules a second time for an answer one
+    stage has, and `_barcode_chain` is what the library gate asks of the same vector.
+
     One product, named by the pair that makes it and the template it was predicted on. The
     intended one is the product that reads **across the design**, which is what a read is for;
     a tube making none of those, more than one, or a second product the bases prove, fails and
@@ -1182,9 +1189,8 @@ def check_library(
     profile: LigaseProfile | None = None,
     pool: OligoPool | None = None,
     batches: Sequence[Batch] = (),
-    kit: dmx.Kit | None = None,
 ) -> Verdict:
-    """Judge a whole build: both vectors, every tube and cargo, the barcodes, the product, the reads.
+    """Judge a whole build: both vectors, every tube, every cargo, every barcode set, the product.
 
     Nothing here is read off a plan. The molecules are finished records, the barcodes are the
     table that decodes the sequencing, and the reactions are composed from the chain's own order,
@@ -1223,10 +1229,6 @@ def check_library(
         the blocks are ordered as a pool. Both or neither: `check_pool` judges an amplification
         only where there are templates and a tube to judge it in. Blocks a lab already holds are
         amplified from nothing and are judged without them.
-    kit
-        The 96 DMX barcodes a user holds, where this run read a copy. Every read-back reaction
-        is judged either way: without one, the barcode ligation route's reads report no verdict
-        and say which input they lacked.
 
     Raises
     ------
@@ -1269,13 +1271,6 @@ def check_library(
                 )
             )
     made.extend(check_product(products[-1], build=build, barcodes=barcodes))
-    made.extend(
-        check_readback(
-            {one.name or "": one for each in blocks.values() for one in each},
-            build=build,
-            kit=kit,
-        )
-    )
     if pool is not None:
         made.extend(check_pool(pool, batches))
     return Verdict(made)

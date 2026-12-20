@@ -296,7 +296,6 @@ def test_the_gate_judges_every_molecule_of_the_design(good, build):
         "barcode reading",
         "barcode block",
         "product opens",
-        "read-back products",
         "terminal block",
         "terminal stop",
     }
@@ -678,7 +677,7 @@ def test_an_entry_vector_with_no_blunt_site_beside_a_releasing_cut_is_refused():
     )
 
 
-def test_a_cargo_carrying_an_annealing_region_is_caught(judge, blocks):
+def test_a_cargo_carrying_an_annealing_region_is_caught(judge, blocks, build):
     """A second priming site in a well leaves that well's read uncallable.
 
     Two findings, not one: the cargo rule reads a binding site, and the index PCR reads what the
@@ -693,36 +692,43 @@ def test_a_cargo_carrying_an_annealing_region_is_caught(judge, blocks):
     assert "a second priming site" in failed.check.detail
     (finding,) = failed.findings
     assert isinstance(finding, Segment)
-    (product,) = [one for one in verdict.judgements if one.where == "the index PCR of broken N"]
+    assert "read-back products" not in {one.name for one in verdict.judgements}
+    (product,) = [
+        one
+        for one in check_readback(
+            {"broken N": SequenceRecord(broken, topology="circular", name="broken N")}, build=build
+        )
+        if one.where == "the index PCR of broken N"
+    ]
     assert product.status == "fail"
     assert "also makes" in product.check.detail
 
 
-def test_the_index_pcr_is_predicted_on_the_whole_loaded_plasmid(good, blocks):
-    """The backbone carries both binding sites, so the template is the plasmid and not the cargo.
+def test_every_ap1_read_back_predicts_its_product_and_nothing_else(build, blocks, tmp_path):
+    """The measurement behind the gate: it does not fire on the design it was given.
 
-    The product is named by where it lies and how long it is, and it reads across the cargo: a
-    well read that stops short of the design says nothing about the design.
+    Every one of the published example's blocks, as the molecule a read-back well holds, judged
+    on all four reactions a design is read by. A gate that fires on correct work is evidence
+    against the gate, and this one was shown not to before it was committed: ADR 0035.
+
+    With no kit the barcode ligation route's three reads a design are NOT EVALUATED and name
+    the input they lacked; the index PCR is judged either way, since the marks a lab buys are
+    5' tails that move no binding site.
     """
-    judged = [one for one in good.judgements if one.where.startswith("the index PCR of")]
-    assert len(judged) == sum(len(one) for one in blocks.values())
-    assert {one.status for one in judged} == {"pass"}
-    one = good["read-back products"]
-    assert "the forward well primer with the reverse well primer" in one.check.detail
-    assert "which reads across the design" in one.check.detail
+    donors = {one.name: one for each in blocks.values() for one in each}
+    assert len(donors) == 72
+    bare = check_readback(donors, build=build)
+    assert len(bare) == 72 * (1 + len(dmx.READBACK_PAIRS))
+    indexed = [one for one in bare if one.where.startswith("the index PCR of")]
+    unevaluated = [one for one in bare if "barcode-ligation read-back pair" in one.where]
+    assert [one.status for one in indexed] == ["pass"] * 72
+    assert {one.status for one in unevaluated} == {None}
+    assert dmx.KIT_ENV in unevaluated[0].check.detail
+    assert "the forward well primer with the reverse well primer" in indexed[0].check.detail
+    assert "which reads across the design" in indexed[0].check.detail
 
-
-def test_without_a_barcode_kit_the_barcode_ligation_reads_carry_no_verdict(good):
-    """A reaction with no template is not evaluated and names the input it lacked.
-
-    Three a design, because the barcode ligation route reads each well with three pairs, and
-    the template every one of them needs is chained from a file the package never ships.
-    """
-    judged = [one for one in good.judgements if "barcode-ligation read-back pair" in one.where]
-    assert len(judged) == 72 * len(dmx.READBACK_PAIRS)
-    assert {one.status for one in judged} == {None}
-    assert dmx.KIT_ENV in judged[0].check.detail
-    assert good.status == "pass"
+    whole = check_readback(donors, build=build, kit=read_test_kit(tmp_path))
+    assert [one.status for one in whole] == ["pass"] * 288
 
 
 def test_a_design_spelling_a_read_back_primer_makes_a_second_barcoded_product(
