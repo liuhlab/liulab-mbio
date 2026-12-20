@@ -38,6 +38,7 @@ from synbio.dmx.method import (
     validation_equipment,
     validation_materials,
 )
+from synbio.dmx.references import facts, resolve
 from synbio.dmx.steps import pooled_plates, validation_steps
 
 
@@ -84,6 +85,11 @@ class ReadBackPlan:
     designs: tuple[Design, ...]
     validation: Validation
     kit: Kit | None = None
+
+    @property
+    def references(self) -> dict[str, str]:
+        """What this run resolved of each set: its source, version, scope, coverage and origin."""
+        return reference_facts((self.validation,), self.kit)
 
     @property
     def archive(self) -> Item:
@@ -140,8 +146,7 @@ class ReadBackPlan:
         out = Path(directory)
         pending = _barcode_sheets(self.validation, self.kit)
         project = self.chain()
-        references = reference_facts((self.validation,), self.kit)
-        write_checks(project, out, only_on_failure=True, references=references)
+        write_checks(project, out, only_on_failure=True, references=self.references)
         written = write_run_files(project, out)
         sheets = write_barcode_sheets(pending, out)
         return Files(written.data, written.page, sheets)
@@ -154,7 +159,7 @@ class ReadBackPlan:
             "Route": one.route.name,
             "Wells": f"{one.wells} over {counted(len(one.picked), 'picked plate')}",
             "Selection": selected_on(one.selection),
-            **reference_facts((one,), self.kit),
+            **self.references,
         }
 
     def _highlights(self) -> tuple[str, ...]:
@@ -207,37 +212,32 @@ class ReadBackPlan:
         )
 
 
-def _kit_for(one: Validation) -> Kit | None:
-    """Read a supplied kit only on the route that uses it."""
-    path = os.environ.get(KIT_ENV)
-    return read_kit(path) if one.route is ROUTE_LIGATION and path else None
+def _kit_for(one: Validation, override: Kit | str | os.PathLike[str] | None = None) -> Kit | None:
+    """Resolve the barcode kit only on the route that uses it.
+
+    `override` wins over `KIT_ENV`, which wins over the method's own default, which ships no
+    sequence at all.
+    """
+    if one.route is not ROUTE_LIGATION:
+        return None
+    if isinstance(override, Kit):
+        return override
+    named = override if override is not None else os.environ.get(KIT_ENV)
+    return read_kit(named) if named else None
 
 
 def reference_facts(validations: tuple[Validation, ...], kit: Kit | None) -> dict[str, str]:
-    """Describe the reference records available on each requested route."""
-    if not validations:
-        return {}
-    facts = {}
-    for one in validations:
-        if one.route is ROUTE_LIGATION:
-            facts["Barcode kit"] = (
-                counted(len(kit.barcodes), "record") if kit else "Stock names only"
-            )
-        else:
-            facts["Index primers"] = "Plate name only" if one.index_plate else "Unavailable"
-    facts["Reference source"] = "User file" if kit else "Unavailable"
-    facts["Reference version"] = "Unknown"
-    if kit and kit.sha256:
-        facts["File SHA-256"] = kit.sha256
-    return facts
+    """Describe the reference sets each requested route rests on, as this run resolved them."""
+    return facts(resolve(validations, kit))
 
 
 def prepare_barcode_sheets(
     validations: tuple[Validation, ...],
+    barcode_kit: Kit | str | os.PathLike[str] | None = None,
 ) -> tuple[dict[str, str], dict[str, str]]:
     """Return the sheets and the source of their assignments from the same read."""
     ligation = next((one for one in validations if one.route is ROUTE_LIGATION), None)
-    kit = _kit_for(ligation) if ligation else None
+    kit = _kit_for(ligation, barcode_kit) if ligation else None
     sheets = _barcode_sheets(ligation, kit) if ligation else {}
     return sheets, reference_facts(validations, kit)
 
@@ -262,7 +262,12 @@ def write_barcode_sheets(contents: dict[str, str], directory: Path) -> tuple[Pat
     return tuple(sheets)
 
 
-def plan_dmx(build: Build | str | os.PathLike[str], *, by_fragments: bool = False) -> ReadBackPlan:
+def plan_dmx(
+    build: Build | str | os.PathLike[str],
+    *,
+    by_fragments: bool = False,
+    barcode_kit: Kit | str | os.PathLike[str] | None = None,
+) -> ReadBackPlan:
     """Plan the read-back `build` asks for: which designs, on which route, and what that takes.
 
     Parameters
@@ -275,6 +280,11 @@ def plan_dmx(build: Build | str | os.PathLike[str], *, by_fragments: bool = Fals
         pooled and amplified as one fragment count rather than as a mixture of them. A habit of
         the lab running the verb rather than a number this package sourced, which is why it is
         asked for on the command line: `docs/adr/0022-a-lab-habit-goes-in-the-skill.md`.
+    barcode_kit
+        The 96 barcodes a user holds, or a path to the file holding them;
+        `synbio.dmx.kit.read_kit` reads one. Overrides `synbio.dmx.kit.KIT_ENV`, and the
+        plan records which copy it read. Only the barcode ligation route marks with them, so
+        a run on the other route resolves the same references with one as without.
 
     Returns
     -------
@@ -308,4 +318,4 @@ def plan_dmx(build: Build | str | os.PathLike[str], *, by_fragments: bool = Fals
             f"built from that many fragments: {counted(len(designs), 'design')} read, "
             "none of them back"
         )
-    return ReadBackPlan(one, designs, sized, _kit_for(sized))
+    return ReadBackPlan(one, designs, sized, _kit_for(sized, barcode_kit))

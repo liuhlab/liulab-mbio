@@ -766,7 +766,9 @@ _Avoid_: validation, confirmation, QC
 
 The experiment that makes and checks cargo one design at a time. **Fragment assembly**
 produces candidate colonies by design. **DMX validation** checks picked colonies where the
-**build** calls for it. **iGGA** uses the resulting parts to build a library.
+**build** calls for it. **iGGA** uses the resulting parts to build a library. The
+`synthesis plan` command plans the first two stages on their own, the second only when asked
+for, and calls the pair fragment synthesis.
 _Avoid_: cargo pipeline, the validation pipeline
 _Package_: synbio
 
@@ -877,6 +879,17 @@ named so that it says which position it belongs to. One round joins one part lis
 so every member of a list carries the same entry overhangs and differs only in what it codes for
 and in its barcode.
 _Avoid_: pool, insert list, position list
+
+### Part collection
+
+The synthesised blocks a lab already holds, as one file: every part's name, the position group it
+fills, the block itself, its barcode, where its own coding bases lie in it, and what the product
+reads there. It names no other file, so a lab plans the rounds from it wherever it sits and
+whatever made the parts. It is not a **build** — it carries no vector, no dial and no reference
+to stock — and not a **part list**, whose members are the proteins a position may be filled with.
+`docs/adr/0029-a-part-collection-is-the-handoff-into-the-rounds.md` records what it leaves out.
+_Avoid_: part library, parts database, inventory, part set
+_Package_: synbio
 
 ### Scheme
 

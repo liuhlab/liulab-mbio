@@ -39,6 +39,7 @@ from mbio.sequence import SequenceRecord
 from mbio.snapgene import write_dna
 from synbio import dmx
 from synbio.dmx.carrier import SeatedParts
+from synbio.dmx.kit import Kit, read_kit
 from synbio.dmx.plan import prepare_barcode_sheets, write_barcode_sheets
 from synbio.igga.cargo import PoolPlan
 from synbio.igga.figures import OLIGO_FILE
@@ -196,6 +197,10 @@ class SynthesisPlan:
     validate
         Whether this plan reads its designs back. `False` leaves the stage out, whatever floor
         and routes the build names.
+    barcode_kit
+        The DMX barcode kit this run marks its wells with, where the caller holds a copy. The
+        barcode-ligation route's sheets are written from it, and the check report names which
+        copy was read.
     """
 
     build: Build
@@ -212,6 +217,7 @@ class SynthesisPlan:
     prices: PriceRecord | None = None
     pool: PoolPlan | None = None
     seated: SeatedParts | None = None
+    barcode_kit: Kit | None = None
     validate: bool = False
 
     @property
@@ -314,7 +320,7 @@ class SynthesisPlan:
         project = self.chain()
         checks = project.checks
         try:
-            pending, references = prepare_barcode_sheets(self.validations)
+            pending, references = prepare_barcode_sheets(self.validations, self.barcode_kit)
         except ValueError as error:
             checks = (*checks, Badge("DMX barcode sheets", "fail", str(error)))
             pending, references = {}, {}
@@ -372,6 +378,7 @@ def plan_synthesis(
     rules: BarcodeRules | None = None,
     allow_uniform: bool = False,
     prices: PriceRecord | str | os.PathLike[str] | None = None,
+    barcode_kit: Kit | str | os.PathLike[str] | None = None,
 ) -> SynthesisPlan:
     """Plan the fragment synthesis `build` asks for, and nothing downstream of it.
 
@@ -405,6 +412,10 @@ def plan_synthesis(
     prices
         A price record the user holds, or a path to one. The bill computes its quantities either
         way, and prices nothing without this.
+    barcode_kit
+        The DMX barcode kit, or a path to one; `synbio.dmx.kit.read_kit` reads one. It
+        overrides the environment variable, and is read only where a read-back takes the
+        barcode-ligation route.
 
     Returns
     -------
@@ -490,6 +501,9 @@ def plan_synthesis(
         prices if prices is None or isinstance(prices, PriceRecord) else read_prices(prices),
         designed_pool(chosen, built),
         seated_in_carrier(chosen, design, built, standard),
+        barcode_kit
+        if barcode_kit is None or isinstance(barcode_kit, Kit)
+        else read_kit(barcode_kit),
         validate=validate,
     )
 

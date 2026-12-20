@@ -50,6 +50,7 @@ from mbio.snapgene import write_dna
 from mbio.translate import translate
 from synbio import dmx
 from synbio.dmx.carrier import SeatedParts, seat_parts
+from synbio.dmx.kit import Kit, read_kit
 from synbio.dmx.plan import prepare_barcode_sheets, write_barcode_sheets
 from synbio.igga.bench import (
     RoundBench,
@@ -66,6 +67,7 @@ from synbio.igga.cargo import (
     read_primers,
 )
 from synbio.igga.chain import project as chain_of
+from synbio.igga.collection import PartCollection, read_collection
 from synbio.igga.figures import OLIGO_FILE
 from synbio.igga.gate import Verdict, check_library
 from synbio.igga.method import Scheme
@@ -137,10 +139,12 @@ class Files:
     ----------
     parts
         The synthesis order sheet: every block to order, with its barcode on the same row.
+        ``None`` for a plan made from parts a lab already holds, which orders nothing.
     barcodes
         Which barcode names which part, and where it sits in the finished block.
     changes
-        Every amino acid the overhang standard moved, wild type beside synthesised.
+        Every amino acid the overhang standard moved, wild type beside synthesised. ``None``
+        where the parts were supplied: this plan wrote no base, so it moved no amino acid.
     records
         One annotated record a round, the last of them the representative construct.
     protocol_data
@@ -172,9 +176,9 @@ class Files:
         The checks in JSON and HTML.
     """
 
-    parts: Path
+    parts: Path | None
     barcodes: Path
-    changes: Path
+    changes: Path | None
     destination: Path
     entry_vector: Path
     records: tuple[Path, ...]
@@ -272,6 +276,13 @@ class LibraryPlan:
         and the parts are already in hand.
     has_profile
         Whether the gate had a supplied ligase matrix.
+    supplied
+        Whether the parts came in as a collection a lab already holds rather than being designed
+        here. A supplied plan is the downstream half alone: no synthesis order, no block to
+        make, and nothing to read back.
+    barcode_kit
+        The DMX barcode kit this run reads its validation marks from, where one was supplied.
+        `None` leaves the method's own default, which ships no sequence.
     """
 
     build: Build
@@ -294,6 +305,8 @@ class LibraryPlan:
     working: Working | None = None
     seated: SeatedParts | None = None
     has_profile: bool = False
+    supplied: bool = False
+    barcode_kit: Kit | None = None
     # Where `reads` keeps its one design: `slots=True` leaves no room for a `cached_property`.
     _designed: list[ReadPairs] = field(default_factory=list, init=False, repr=False, compare=False)
 
@@ -388,9 +401,9 @@ class LibraryPlan:
                 constructs=self.constructs,
                 checks=self.verdict.summary,
                 host=self.host,
-                sheet=PARTS_FILE,
+                sheet="" if self.supplied else PARTS_FILE,
                 barcodes=BARCODE_FILE,
-                changes=CHANGE_FILE,
+                changes="" if self.supplied else CHANGE_FILE,
                 read_sheet=READ_PRIMER_FILE,
                 validations=self.validations,
                 prices=self.prices,
@@ -410,6 +423,7 @@ class LibraryPlan:
                 pcr2_cycles=self.build.pcr2_cycles,
                 primer_plates=self.build.primer_plates,
                 seated=self.seated,
+                supplied=self.supplied,
             )
         )
 
@@ -421,6 +435,10 @@ class LibraryPlan:
         `synbio.igga.rounds`
         for the records and by `mbio.protocol.render`, which puts a chain of protocols in
         its own `PROTOCOL_DIR`, and a second run over the same inputs writes the same bytes.
+
+        A plan made from a supplied part collection writes neither the order sheet nor the
+        change table: it orders nothing and it wrote no base. The barcode table stays, because
+        what names which part is what decodes the sequencing afterwards.
 
         Raises
         ------
@@ -434,17 +452,20 @@ class LibraryPlan:
             skipped = Badge("ligation on-target rate", None, "No ligase matrix was supplied.")
             checks = (*checks, skipped)
         try:
-            pending, references = prepare_barcode_sheets(self.validations)
+            pending, references = prepare_barcode_sheets(self.validations, self.barcode_kit)
         except ValueError as error:
             checks = (*checks, Badge("DMX barcode sheets", "fail", str(error)))
             pending, references = {}, {}
         reports = write_checks(replace(project, checks=checks), out, references=references)
-        sheet = out / PARTS_FILE
-        sheet.write_text(synthesis_sheet(self.parts), encoding="utf-8")
+        # Parts a lab already holds are ordered from nobody, and this plan moved no amino acid.
+        sheet = changes = None
+        if not self.supplied:
+            sheet = out / PARTS_FILE
+            sheet.write_text(synthesis_sheet(self.parts), encoding="utf-8")
+            changes = out / CHANGE_FILE
+            changes.write_text(change_table(self.standard), encoding="utf-8")
         barcodes = out / BARCODE_FILE
         barcodes.write_text(barcode_table(self.parts, self.build.position_count), encoding="utf-8")
-        changes = out / CHANGE_FILE
-        changes.write_text(change_table(self.standard), encoding="utf-8")
         records = write_records(self.rounds, out)
         destination = out / DESTINATION_FILE
         write_dna(self.destination.record, destination)
@@ -544,6 +565,7 @@ def designs(parts: Sequence[Part], pool: PoolPlan | None) -> tuple[dmx.Design, .
 def plan_igga(
     build: Build | str | os.PathLike[str],
     *,
+    collection: PartCollection | str | os.PathLike[str] | None = None,
     parts: Sequence[Mapping[str, str]] | None = None,
     kind: Kind = "protein",
     site: Site | None = None,
@@ -554,6 +576,7 @@ def plan_igga(
     prices: PriceRecord | str | os.PathLike[str] | None = None,
     profile: LigaseProfile | str | os.PathLike[str] | None = None,
     profile_sheet: str | int | None = None,
+    barcode_kit: Kit | str | os.PathLike[str] | None = None,
 ) -> LibraryPlan:
     """Plan the whole library `build` asks for, by the method `build` is built under.
 
@@ -571,6 +594,12 @@ def plan_igga(
         What this build chooses, or a path to the JSON holding it;
         `synbio.igga.project.read_build` reads one. It names the parts FASTA and the
         vector by path.
+    collection
+        The parts a lab already holds, or a path to the JSON holding them;
+        `synbio.igga.collection.read_collection` reads one from anywhere on disk. Given,
+        nothing is designed: these are the blocks, and the plan is the rounds and the final
+        transfer alone. The build then supplies the stock and the dials the rounds need, and
+        may name no fragment-synthesis input, because this plan makes no fragment.
     parts
         One already-sorted mapping per position, in the build's order. The build's own parts
         FASTA is read where this is not given.
@@ -599,6 +628,11 @@ def plan_igga(
         `mbio.ligase.read_profile` reads one. Every round then carries how often that
         ligase joins its overhangs. Nothing is designed or ranked on it, so a build plans the
         same design with it and without it.
+    barcode_kit
+        The 96 DMX barcodes a user holds, or a path to the file holding them;
+        `synbio.dmx.kit.read_kit` reads one. Overrides `synbio.dmx.kit.KIT_ENV`, and the run
+        records which copy it read. Nothing is designed on it: it names the marks a well the
+        build reads back is sequenced under.
 
     Returns
     -------
@@ -614,8 +648,9 @@ def plan_igga(
         share a name, if a part is not a protein or not a coding sequence, if no overhang
         standard fits the part lists, if a block spells a site the method does not expect or
         gives up no cargo, if the vector cannot be made a destination, if a round cannot ligate,
-        if `prices` names a file that is not a price record, or if `profile` names one that is
-        not a ligation count matrix.
+        if `prices` names a file that is not a price record, if `profile` names one that is
+        not a ligation count matrix, or if a supplied `collection` groups by other positions
+        than the build fills or stands beside a fragment-synthesis input the build names.
     KeyError
         If the build names a codon usage table or an enzyme this package does not ship.
     mbio.barcodes.SpaceExhaustedError
@@ -627,6 +662,7 @@ def plan_igga(
     >>> plan.write("library/")  # doctest: +SKIP
     """
     chosen = build if isinstance(build, Build) else read_build(build)
+    held = _collection(collection, chosen)
     # Read before anything is designed, so a file that is not a matrix is refused at once.
     ligase = _profile(profile, profile_sheet)
     design = chosen.scheme
@@ -640,45 +676,53 @@ def plan_igga(
         if admits is None
         else tuple(dict.fromkeys((*chosen.reserved_extra, admits.name)))
     )
-    given = (
-        parts if parts is not None else read_part_lists(chosen.parts, positions, pattern=pattern)
-    )
-    lists, coded = part_sequences(checked_lists(given, positions), kind)
-    standard = cost_standard(
-        design,
-        positions,
-        lists,
-        entry_overhang=design.entry_overhang,
-        usage=codon_usage(chosen.host),
-        allow_uniform=allow_uniform,
-    )
-    held = (
-        rules
-        if rules is not None
-        else barcode_rules(
+    if held is not None:
+        lists, coded = held.part_lists, None
+        standard = held.standard(design)
+        built, seated, host = held.parts, None, held.host or chosen.host
+    else:
+        given = (
+            parts
+            if parts is not None
+            else read_part_lists(chosen.parts, positions, pattern=pattern)
+        )
+        lists, coded = part_sequences(checked_lists(given, positions), kind)
+        standard = cost_standard(
             design,
-            chosen.barcode.length,
-            distance=chosen.barcode.min_distance,
+            positions,
+            lists,
+            entry_overhang=design.entry_overhang,
+            usage=codon_usage(chosen.host),
+            allow_uniform=allow_uniform,
+        )
+        drawn = (
+            rules
+            if rules is not None
+            else barcode_rules(
+                design,
+                chosen.barcode.length,
+                distance=chosen.barcode.min_distance,
+                reserved=reserved,
+            )
+        )
+        built = design_parts(
+            design,
+            positions,
+            lists,
+            standard,
+            host=chosen.host,
+            rules=drawn,
+            coding=coded,
+            seed=chosen.seed,
             reserved=reserved,
         )
-    )
-    built = design_parts(
-        design,
-        positions,
-        lists,
-        standard,
-        host=chosen.host,
-        rules=held,
-        coding=coded,
-        seed=chosen.seed,
-        reserved=reserved,
-    )
-    seated = seated_in_carrier(chosen, design, built, standard)
+        seated = seated_in_carrier(chosen, design, built, standard)
+        host = chosen.host
     destination = destination_vector(one, design, site=site)
     # The donor is its own molecule, cut by its own pair in its own tube: a part on the DMX
     # entry vector, never the record a round opens.
     entry = entry_destination(as_record(chosen.entry_vector), design)
-    pool = designed_pool(chosen, built)
+    pool = None if held is not None else designed_pool(chosen, built)
     named = chosen.name or one.name
     chain = representative(built, positions)
     donors = _donors(built, entry)
@@ -709,6 +753,11 @@ def plan_igga(
         cargo=None if working is None else working.enzyme,
         profile=ligase,
     )
+    kit = (
+        barcode_kit
+        if barcode_kit is None or isinstance(barcode_kit, Kit)
+        else read_kit(barcode_kit)
+    )
     return LibraryPlan(
         chosen,
         design,
@@ -723,14 +772,62 @@ def plan_igga(
         rows,
         _bench(rounds, built, rows, entry),
         judged,
-        chosen.host,
+        host,
         named,
         prices if prices is None or isinstance(prices, PriceRecord) else read_prices(prices),
         pool,
         working,
         seated,
         has_profile=ligase is not None,
+        supplied=held is not None,
+        barcode_kit=kit,
     )
+
+
+#: Which of a build's inputs belong to fragment synthesis, and what each one would make. A plan
+#: from parts a lab already holds makes none of them, so naming one is a contradiction.
+_SYNTHESIS_INPUTS = (
+    ("primers", "an oligo pool to order"),
+    ("carrier", "a plate of parts to seat"),
+    ("validate_from", "designs to read back"),
+    ("routes", "designs to read back"),
+)
+
+
+def _collection(
+    given: PartCollection | str | os.PathLike[str] | None, build: Build
+) -> PartCollection | None:
+    """Read the supplied part collection, or none where the caller supplies none.
+
+    The build and the collection each name the positions, and a plan needs them to be one list:
+    the rounds run in the build's order and a part says which of them takes it.
+
+    Raises
+    ------
+    ValueError
+        If the two name different positions, or the build names an input only fragment synthesis
+        makes something of.
+    """
+    if given is None:
+        return None
+    held = given if isinstance(given, PartCollection) else read_collection(given)
+    if held.positions != build.positions:
+        raise ValueError(
+            f"this build fills {', '.join(build.positions)} and the part collection groups by "
+            f"{', '.join(held.positions)}: a round takes the parts of the position it fills, so "
+            "the two name one list of positions"
+        )
+    named = [
+        f"{key} ({makes})"
+        for key, makes in _SYNTHESIS_INPUTS
+        if getattr(build, key) not in (None, ())
+    ]
+    if named:
+        raise ValueError(
+            f"this build names {', '.join(named)}, and parts supplied as a collection are "
+            "already made: plan the fragment synthesis from the proteins, or drop the key"
+        )
+    return held
 
 
 def seated_in_carrier(

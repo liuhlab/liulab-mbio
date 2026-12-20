@@ -19,6 +19,31 @@ sets one.
   draw each barcode from the same seed, so one build orders the same DNA whichever is typed.
   `plan_synthesis` is the same plan in Python.
 
+- A lab whose parts are already made can plan the rounds from them alone.
+  `plan_igga(build, collection=...)` takes a **part collection**: one JSON file naming every
+  part, the position group it fills, the block as synthesised, its barcode and where its own
+  coding bases lie. The file names no other file, so it is read from wherever it sits and not
+  from the directory a synthesis order was exported into, and `synbio.igga.collection` writes
+  one as well as reads it. Nothing is designed from it: the plan is the iterative assembly and
+  the final transfer, so it orders no block, writes no order sheet and no amino-acid change
+  table, bills no synthesised DNA and reads no design back. The plate of parts becomes one more
+  thing the bench holds before round 1. A build naming an input only fragment synthesis makes
+  something of — a primer set, a carrier, a fragment-count floor or a read-back route — is
+  refused beside a collection.
+  `docs/adr/0029-a-part-collection-is-the-handoff-into-the-rounds.md` records what the
+  collection carries, what it leaves to the build, and what that costs.
+- Every plan says which reference data it used. For each set the route it plans rests on, a
+  read-back page and its check report now name five things: the document the set comes from,
+  that document's edition, what a complete copy holds, how much of it this run resolved, and
+  whether the copy came from the method's own default or from the user. The DMX barcode kit's
+  document is published, so its default names it. No document has been confirmed for the index
+  primer collection, so its default reports the source and the version as unknown rather than
+  naming a likely one. Neither set's sequences ship. A plate name, or a copy short of a complete
+  one, is never reported as the whole set.
+  `docs/adr/0030-a-reference-default-is-its-provenance.md` holds the decision.
+- `plan_dmx` and `plan_igga` take `barcode_kit`: the 96 barcodes a run marks its wells with,
+  as a file or as one already read. It overrides `LIULAB_SYNBIO_DMX_BARCODES`. The plan records
+  which copy it read, and supplying one changes nothing about the other reference set.
 - The published site has a page for each method the package plans: Golden Gate, Gibson,
   restriction and ligation, Gateway, primer design with its genome check, barcode sets, codon
   optimisation, and maps and figures, under one page that chooses between them. Each one prints

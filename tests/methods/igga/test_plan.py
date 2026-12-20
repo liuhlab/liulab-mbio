@@ -28,6 +28,7 @@ from synbio.igga.bench import (
     ENZYME_UL,
     pool_floor_ng_ul,
 )
+from synbio.igga.collection import COLLECTION_FILE, PartCollection, write_collection
 from synbio.igga.gate import check_product
 from synbio.igga.method import IGGA
 from synbio.igga.plan import (
@@ -928,3 +929,46 @@ def test_the_two_stuffer_figures_are_one_stuffer_counted_two_ways(plan, protocol
     # The method's own provenance is where the two numbers meet, so it carries both.
     assert f"{whole_stuffer}-base internal stuffer" in scheme.source
     assert f"{core}-base core" in scheme.source
+
+
+def test_a_supplied_part_collection_keeps_every_name_sequence_group_and_annotation(plan, inputs):
+    """A collection read from anywhere on disk plans the parts it names, as it names them.
+
+    The file is written outside the directory the parts were designed in, and nothing beside it
+    says what they are: the handoff is the file.
+    """
+    held = PartCollection(plan.build.positions, plan.parts, name="held parts", host=plan.host)
+    file = write_collection(held, inputs.parent / "elsewhere" / COLLECTION_FILE)
+
+    made = plan_igga(build(inputs), collection=file)
+
+    assert [(one.name, one.position, one.sequence) for one in made.parts] == [
+        (one.name, one.position, one.sequence) for one in plan.parts
+    ]
+    assert [(one.barcode, one.coding) for one in made.parts] == [
+        (one.barcode, one.coding) for one in plan.parts
+    ]
+    assert [sorted(one) for one in made.part_lists] == [sorted(one) for one in plan.part_lists]
+    assert made.host == plan.host
+
+
+def test_parts_already_in_hand_plan_the_rounds_and_order_no_synthesis(plan, inputs, tmp_path):
+    """Assuming the parts are available writes no synthesis order and reads nothing back.
+
+    The pages left are the rounds and the final transfer: what a lab holding its parts has
+    still to do.
+    """
+    held = PartCollection(plan.build.positions, plan.parts, host=plan.host)
+    file = write_collection(held, tmp_path / COLLECTION_FILE)
+
+    made = plan_igga(build(inputs), collection=file)
+    files = made.write(tmp_path / "library")
+    run = made.chain()
+
+    assert made.pool is None
+    assert made.seated is None
+    assert made.validations == ()
+    assert [one.title for one in run.protocols] == [ASSEMBLY, FINAL]
+    assert {one.name for one in files.paths}.isdisjoint({PARTS_FILE, CHANGE_FILE})
+    assert run.bill is not None
+    assert all(one.item != "Synthesised blocks" for one in run.bill.rows)

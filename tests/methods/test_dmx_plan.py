@@ -8,7 +8,7 @@ import pytest
 from typer.testing import CliRunner
 
 from synbio.cli import app
-from synbio.dmx import ReadBackPlan, plan_dmx, read_build, read_designs
+from synbio.dmx import ReadBackPlan, plan_dmx, read_build, read_designs, references
 from synbio.dmx.kit import KIT_ENV
 from synbio.dmx.method import INDEX_MARKS
 
@@ -159,8 +159,8 @@ def test_naming_the_index_plate_closes_its_hole_and_leaves_it_open_otherwise(tmp
     files = run.write(tmp_path / "run")
     overview = json.loads(files.protocol_data.read_text())["overview"]
     assert overview["Index primers"] == "Plate name only"
-    assert overview["Reference source"] == "Unavailable"
-    assert overview["Reference version"] == "Unknown"
+    assert overview["Index primers source"] == references.UNKNOWN
+    assert overview["Index primers version"] == references.UNKNOWN
     assert "Plate name only" in files.protocol.read_text()
 
 
