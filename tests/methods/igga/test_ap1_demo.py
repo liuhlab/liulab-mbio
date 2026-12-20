@@ -27,12 +27,13 @@ from mbio.sequence import SequenceRecord, span_text
 from mbio.sites import digest, find_sites
 from mbio.translate import translate
 from synbio.dmx.carrier import released
+from synbio.dmx.plan import prepare_barcode_sheets, write_barcode_sheets
 from synbio.igga import plan_igga
 from synbio.igga.bench import CUTSMART, LIGASE, SPRI_BEADS, STRAIN
 from synbio.igga.cargo import cargo_record, carrier_part
 from synbio.igga.gate import check_pool
 from synbio.igga.method import IGGA
-from synbio.igga.plan import WORKING_VECTOR_FILE
+from synbio.igga.plan import WORKING_VECTOR_FILE, pool_primer_order
 from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES, VALIDATION
 from synbio.igga.protocols.run import (
     CARRIER_ITEM,
@@ -325,25 +326,36 @@ def test_a_build_with_no_floor_writes_a_protocol_with_no_validation(plan):
 
 
 def test_ap1_exports_distinct_fragment_and_validation_primer_orders(plan, tmp_path, monkeypatch):
+    """Amplifying the pool and reading a well back order two primer sheets, never one.
+
+    Read off the sheets the export writes, rather than off `write`, which renders every page of
+    the run beside them: nothing here is decided by a page.
+    """
     monkeypatch.delenv("LIULAB_SYNBIO_DMX_BARCODES", raising=False)
-    files = plan.write(tmp_path)
-    assert plan.working is not None
-    assert files.working_vector is not None
-    assert files.working_vector.name == WORKING_VECTOR_FILE
-    assert read_record(files.working_vector).sequence == plan.working.record.sequence
-    assert files.working_vector in files.paths
-    assert files.pool_primers is not None
-    pool = list(csv.DictReader(files.pool_primers.read_text().splitlines(), delimiter="\t"))
-    assignments, readback = files.dmx_sheets
+    assert plan.pool is not None
+    pool = list(
+        csv.DictReader(
+            pool_primer_order(plan.pool, plan.build.primer_plates).splitlines(), delimiter="\t"
+        )
+    )
+    pending, _ = prepare_barcode_sheets(plan.validations, plan.barcode_kit)
+    assignments, readback = write_barcode_sheets(pending, tmp_path)
     primers = list(csv.DictReader(readback.read_text().splitlines(), delimiter="\t"))
     assert len(pool) == 74
     assert len(primers) == 6
+    assert {row["name"] for row in pool}.isdisjoint(row["name"] for row in primers)
     assert {row["nmol_per_well"] for row in pool} == {"25"}
     stock = next(page for page in plan.chain().protocols if page.title == PRIMER_PLATES)
     assert {row["stock_well"]: row["name"] for row in pool} == dict(stock.plates[0].seating)
     op1 = next(row for row in pool if row["name"] == "OP1")
     assert "PCR2 with OP107 (N_JUN)" in op1["stage_pair_and_design"]
     assert len(assignments.read_text().splitlines()) == 289
+
+
+def test_the_demos_working_vector_is_the_record_shipped_under_its_export_name(plan):
+    """The ccdB stock the library moves into is the one the published run wrote out."""
+    assert plan.working is not None
+    assert read_record(LIBRARY / WORKING_VECTOR_FILE).sequence == plan.working.record.sequence
 
 
 def test_the_demo_carries_both_read_back_routes_as_the_two_ways_of_one_job(plan):
