@@ -36,6 +36,7 @@ def test_the_help_lists_the_verbs_it_mounts() -> None:
     assert "version" in listed
     assert "igga" in listed
     assert "dmx" in listed
+    assert "synthesis" in listed
 
 
 def test_the_igga_pipeline_is_mounted() -> None:

@@ -88,7 +88,7 @@ def plan(
     plan_command(
         lambda: plan_igga(
             build,
-            kind=_kind(kind),
+            kind=read_kind(kind),
             site=_site(site),
             working_site=_site(working_site),
             pattern=pattern,
@@ -112,7 +112,7 @@ def _summary(made: LibraryPlan) -> str:
     )
 
 
-def _kind(text: str) -> Kind:
+def read_kind(text: str) -> Kind:
     """Read what the FASTA holds, refusing anything else.
 
     Raises

@@ -686,7 +686,7 @@ def plan_igga(
             if parts is not None
             else read_part_lists(chosen.parts, positions, pattern=pattern)
         )
-        lists, coded = _sequences(_checked(given, positions), kind)
+        lists, coded = part_sequences(checked_lists(given, positions), kind)
         standard = cost_standard(
             design,
             positions,
@@ -716,13 +716,13 @@ def plan_igga(
             seed=chosen.seed,
             reserved=reserved,
         )
-        seated = _seat(chosen, design, built, standard)
+        seated = seated_in_carrier(chosen, design, built, standard)
         host = chosen.host
     destination = destination_vector(one, design, site=site)
     # The donor is its own molecule, cut by its own pair in its own tube: a part on the DMX
     # entry vector, never the record a round opens.
-    entry = _entry(as_record(chosen.entry_vector), design)
-    pool = None if held is not None else _pool(chosen, built)
+    entry = entry_destination(as_record(chosen.entry_vector), design)
+    pool = None if held is not None else designed_pool(chosen, built)
     named = chosen.name or one.name
     chain = representative(built, positions)
     donors = _donors(built, entry)
@@ -830,7 +830,7 @@ def _collection(
     return held
 
 
-def _seat(
+def seated_in_carrier(
     build: Build, scheme: Scheme, parts: Sequence[Part], standard: Standard
 ) -> SeatedParts | None:
     """Seat every part in the carrier the build names, or none where it names none.
@@ -865,7 +865,7 @@ def _profile(
     return read_profile(value, sheet=sheet)
 
 
-def _entry(record: SequenceRecord, scheme: Scheme) -> Destination:
+def entry_destination(record: SequenceRecord, scheme: Scheme) -> Destination:
     """Return the DMX entry vector a build names, opened where a round releases a part from it.
 
     The span is the external enzyme's own, because that is the piece a round frees and the piece
@@ -889,7 +889,7 @@ def _entry(record: SequenceRecord, scheme: Scheme) -> Destination:
     return destination_vector(record, scheme, cassette=donor_cassette(scheme))
 
 
-def _pool(build: Build, parts: Sequence[Part]) -> PoolPlan | None:
+def designed_pool(build: Build, parts: Sequence[Part]) -> PoolPlan | None:
     """Design the oligo pool, or none where the build names no primer set.
 
     The sites that cut a fragment out are templated on the oligo rather than carried by a
@@ -986,7 +986,7 @@ def _sorted(
     return tuple(lists)
 
 
-def _checked(
+def checked_lists(
     given: Sequence[Mapping[str, str]], positions: Sequence[str]
 ) -> tuple[Mapping[str, str], ...]:
     """Refuse part lists that are not one a position, or that name one part twice.
@@ -1015,7 +1015,7 @@ def _checked(
     return lists
 
 
-def _sequences(
+def part_sequences(
     given: Sequence[Mapping[str, str]], kind: Kind
 ) -> tuple[tuple[PartList, ...], tuple[Mapping[str, str], ...] | None]:
     """Return the protein each part codes for, and the bases it came coded in where it did.

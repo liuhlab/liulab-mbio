@@ -766,7 +766,9 @@ _Avoid_: validation, confirmation, QC
 
 The experiment that makes and checks cargo one design at a time. **Fragment assembly**
 produces candidate colonies by design. **DMX validation** checks picked colonies where the
-**build** calls for it. **iGGA** uses the resulting parts to build a library.
+**build** calls for it. **iGGA** uses the resulting parts to build a library. The
+`synthesis plan` command plans the first two stages on their own, the second only when asked
+for, and calls the pair fragment synthesis.
 _Avoid_: cargo pipeline, the validation pipeline
 _Package_: synbio
 

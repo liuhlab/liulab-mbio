@@ -9,6 +9,7 @@ from typer.testing import CliRunner
 
 from synbio.cli import app
 from synbio.dmx import ReadBackPlan, plan_dmx, read_build, read_designs, references
+from synbio.dmx.kit import KIT_ENV
 from synbio.dmx.method import INDEX_MARKS
 
 SHEET = "name\tfragments\nshort\t2\nmiddle\t4\nlong\t8\n"
@@ -229,3 +230,23 @@ def test_the_published_demo_plans_what_its_page_says():
     assert made.validation.wells == 128
     assert [plate.wells for plate in made.validation.plates] == [384, 96, 96]
     assert made.protocol().all_holes == ()
+
+
+def test_the_standalone_verb_plans_either_route_from_names_and_fragment_counts(
+    tmp_path, monkeypatch
+):
+    """Both routes plan from the two-column sheet alone, with no synthesis project anywhere.
+
+    A design is a name and a count of the pieces it was built from, never bases, so a lab
+    holding its own clonal stock reads it back without a record of how it was made.
+    """
+    monkeypatch.delenv(KIT_ENV, raising=False)
+    for route in ("index PCR", "barcode ligation"):
+        where = route.split()[0]
+        out = tmp_path / where
+        build = written(tmp_path / f"{where}-in", route=route, validate_from=0)
+        result = CliRunner().invoke(app, ["dmx", "plan", str(build), "--out", str(out)])
+        assert result.exit_code == 0, result.output
+        overview = json.loads((out / "protocol.json").read_text(encoding="utf-8"))["overview"]
+        assert overview["Route"] == route
+        assert overview["Designs"] == "3 of 3 on the sheet"

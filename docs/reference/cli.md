@@ -36,6 +36,7 @@ and the commands in step. Each command also wraps a function you can call yourse
 | `synbio version` | Print the installed version |
 | `synbio dmx plan` | Plan a read-back of designs the lab already holds |
 | `synbio igga plan` | Plan a barcoded combinatorial library |
+| `synbio synthesis plan` | Plan the fragments to synthesise, and the clones they make |
 
 ## How positions are written
 
@@ -350,6 +351,52 @@ data the plan used.
 Barcode ligation also writes `dmx-barcode-assignments.tsv` and `dmx-readback-primers.tsv`.
 The checksum identifies the file even when its release version is unknown.
 
+## Plan the fragments to synthesise
+
+`synbio synthesis plan` plans fragment synthesis on its own: the blocks to order, and the
+clonal stock each one makes when it closes into the DMX entry vector. It runs no round and
+moves nothing into a working vector, so the folder it writes is a plan someone reads by itself.
+
+```bash
+pixi run synbio synthesis plan BUILD --out DIR --validate
+```
+
+`BUILD` is the same JSON file `igga plan` reads. Both verbs reserve the same enzymes and draw
+each barcode from the same seed, so one build orders the same DNA whichever you type.
+
+| Option | Default | What it is |
+| --- | --- | --- |
+| `--out`, `-o` | required | Folder to write into |
+| `--validate` | off | Read the designs back as well, on the routes and from the floor the build names |
+| `--kind` | `protein` | What the parts FASTA holds: `protein` or `dna` |
+| `--pattern` | matches the position's name on a word boundary | Regular expression matching a record name, with `{position}` for a position |
+| `--prices` | none | A banded price record you hold, as `.csv`, to cost the bill |
+
+Without `--validate` the plan stops at the cargo clones, and no read-back protocol is written
+at all. With it, the build's own `validate_from` floor chooses which designs are read and its
+`routes` say how; a build naming neither reads nothing back either way. What the read-back
+itself takes is the same on both routes as it is under [`dmx plan`](#read-designs-back), because
+it is the same code: a design hands over a name and a count of the pieces it was built from,
+never any bases.
+
+`checks.html` and `checks.json` report the same results, on the same rules as `igga plan`
+below: `FAIL` exits with code 1, leaves both reports in place and writes no order sheets.
+
+When export proceeds, the folder also contains the following files.
+
+| File | What it holds |
+| --- | --- |
+| `parts.tsv` | the synthesis order sheet, every block with its barcode on the same row |
+| `barcodes.tsv` | which barcode names which part, and where it sits in the block |
+| `changes.tsv` | every amino acid the overhang standard moved, wild type beside synthesised |
+| `entry-vector.dna` | the DMX entry vector every block closes into |
+| `pool.tsv`, `pool-primers.tsv`, `oligo.dna` | the oligo pool to order, the primers that amplify it, and one oligo drawn as a record |
+| `protocol/` | the stage as a folder of linked pages, one per protocol |
+
+The pool and the oligo record are written only where the build names a primer set. Barcode
+ligation also writes `dmx-barcode-assignments.tsv` and `dmx-readback-primers.tsv`, as it does
+standalone.
+
 ## Plan a library
 
 `synbio igga plan` plans a barcoded combinatorial library: lists of parts joined round by round,
@@ -411,7 +458,7 @@ stuffers come from either way. The working vector is written only where the buil
 | Variable | What it stands in for |
 | --- | --- |
 | `LIULAB_MBIO_LIGASE_MATRIX` | `--ligase-matrix`, on `cloning goldengate plan` and on `igga plan` |
-| `LIULAB_MBIO_PRICES` | `--prices`, on `igga plan` |
+| `LIULAB_MBIO_PRICES` | `--prices`, on `igga plan` and on `synthesis plan` |
 
 A path typed on the command line wins over the variable. Neither file is shipped, and both are
 read from a copy you hold. [Ligation fidelity](ligation-fidelity.md) says what a ligase matrix

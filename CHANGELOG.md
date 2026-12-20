@@ -9,6 +9,16 @@ sets one.
 
 ### Added
 
+- Fragment synthesis has a way in of its own.
+  `pixi run synbio synthesis plan BUILD --out DIR` plans the blocks to order and the clonal
+  stock each one makes when it closes into the DMX entry vector, and stops there: no round is
+  simulated, no destination vector is retrofitted and nothing moves into a working vector, so
+  the folder is a plan someone reads by itself. `--validate` adds the DMX read-back, on the
+  routes and from the floor the build names; without it no read-back protocol is written at
+  all. The build file is the one `igga plan` reads, and both verbs reserve the same enzymes and
+  draw each barcode from the same seed, so one build orders the same DNA whichever is typed.
+  `plan_synthesis` is the same plan in Python.
+
 - A lab whose parts are already made can plan the rounds from them alone.
   `plan_igga(build, collection=...)` takes a **part collection**: one JSON file naming every
   part, the position group it fills, the block as synthesised, its barcode and where its own
