@@ -340,8 +340,11 @@ A barcoding plate is pooled and amplified whole, so every well on it competes wi
 from seven, at the cost of a plate per count. It changes nothing on the index PCR route, which
 amplifies a well at a time.
 
-Both routes write `protocol.html` and `protocol.json`. The overview says which reference
-data the plan used.
+Both routes write `protocol.html` and `protocol.json`, and the check report as
+`checks.html` and `checks.json`. The overview says which reference data the plan used.
+Every run writes the check report, a clean one included: a row reading `NOT EVALUATED` names
+what the plan could not judge and why. A failed check stops the command after both reports
+are written.
 
 | Route | What the report can confirm |
 | --- | --- |
