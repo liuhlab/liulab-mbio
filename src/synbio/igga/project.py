@@ -145,7 +145,10 @@ class Build:
         The positions, in the order the rounds fill them, so the last is the terminal one. A
         position is a name: every one of them carries the method's own stuffers.
     parts
-        The FASTA of every part list, each record named for the position it fills.
+        The FASTA of every part list, each record named for the position it fills. Omitted where
+        nothing is designed from proteins: a plan made from parts already in hand reads no FASTA,
+        and the key then belongs to no stage of the build
+        (`docs/adr/0032-the-project-resolves-each-stage-s-build.md`).
     vector
         The destination vector, circular: a ``.dna``, GenBank or FASTA file.
     entry_vector
@@ -178,7 +181,9 @@ class Build:
     batch_size
         How many parts one batch of the bench work carries.
     completeness
-        The chance each round is sized for that none of its products is missing.
+        The chance each round is sized for that none of its products is missing. Omitted where no
+        round is sized: it is the rounds' own dial, so a build that only orders fragments states
+        none and `synbio.igga.plan_igga` refuses one that reaches the rounds without it.
     validate_from
         The fragment-count floor at or above which a design is read back one well at a time.
         Omitted, nothing is read and the library stays polyclonal; ``0`` reads every design.
@@ -240,13 +245,13 @@ class Build:
     name: str
     _: KW_ONLY
     positions: tuple[str, ...]
-    parts: Path
     vector: Path
     entry_vector: Path
     host: str
     oligo_length: int
     batch_size: int
-    completeness: float
+    parts: Path | None = None
+    completeness: float | None = None
     primers: Path | None = None
     working_vector: Path | None = None
     carrier: Path | None = None
@@ -271,7 +276,8 @@ class Build:
         """Normalise the lists and paths, then check everything a designer will read."""
         object.__setattr__(self, "positions", tuple(self.positions))
         object.__setattr__(self, "reserved_extra", tuple(self.reserved_extra))
-        object.__setattr__(self, "parts", Path(self.parts))
+        if self.parts is not None:
+            object.__setattr__(self, "parts", Path(self.parts))
         object.__setattr__(self, "vector", Path(self.vector))
         object.__setattr__(self, "entry_vector", Path(self.entry_vector))
         if self.working_vector is not None:
@@ -340,7 +346,7 @@ class Build:
         ):
             if value <= 0:
                 raise ValueError(f"{named} is {value}, and a build states a positive one")
-        if not 0.0 < self.completeness < 1.0:
+        if self.completeness is not None and not 0.0 < self.completeness < 1.0:
             raise ValueError(
                 f"completeness is {self.completeness}, and a build states a chance between 0 and 1"
             )
@@ -484,8 +490,25 @@ def read_build(path: str | os.PathLike[str]) -> Build:
     >>> read_build("project.json").positions  # doctest: +SKIP
     ('N', 'DBD', 'C')
     """
-    file = Path(path)
-    data = jsonfile.read_object(path)
+    return build_from(jsonfile.read_object(path), Path(path))
+
+
+def build_from(data: Mapping[str, Any], file: str | os.PathLike[str]) -> Build:
+    """Read a build out of the keys `data` holds, naming every file against `file`'s directory.
+
+    This is what `read_build` reads a build file with, and what a caller holding the same keys
+    from somewhere else -- a resolved project settings, say -- builds the same `Build` from, so
+    one set of keys means one thing wherever it was written.
+
+    Raises
+    ------
+    ValueError
+        On a missing or unknown key, a value of another JSON type, a path naming no file, or any
+        check `Build` makes.
+    KeyError
+        If it names an enzyme or a codon usage table this package does not ship.
+    """
+    anchor = Path(file)
     jsonfile.refuse_keys(data, _BUILD_KEYS, _BUILD_OPTIONAL, "a build")
     given = dict(data)
     return Build(
@@ -494,14 +517,18 @@ def read_build(path: str | os.PathLike[str]) -> Build:
             jsonfile.one_text(one, f"positions[{index}]")
             for index, one in enumerate(jsonfile.listing(given, "positions", "a build's"))
         ),
-        parts=jsonfile.named_file(
-            file, jsonfile.text(given, "parts", "a build's"), "parts", "a build's"
+        parts=(
+            jsonfile.named_file(
+                anchor, jsonfile.text(given, "parts", "a build's"), "parts", "a build's"
+            )
+            if "parts" in given
+            else None
         ),
         vector=jsonfile.named_file(
-            file, jsonfile.text(given, "vector", "a build's"), "vector", "a build's"
+            anchor, jsonfile.text(given, "vector", "a build's"), "vector", "a build's"
         ),
         entry_vector=jsonfile.named_file(
-            file,
+            anchor,
             jsonfile.text(given, "entry_vector", "a build's"),
             "entry_vector",
             "a build's",
@@ -509,17 +536,19 @@ def read_build(path: str | os.PathLike[str]) -> Build:
         host=jsonfile.text(given, "host", "a build's"),
         oligo_length=jsonfile.whole(given, "oligo_length", "a build's"),
         batch_size=jsonfile.whole(given, "batch_size", "a build's"),
-        completeness=jsonfile.number(given, "completeness", "a build's"),
+        completeness=(
+            jsonfile.number(given, "completeness", "a build's") if "completeness" in given else None
+        ),
         primers=(
             jsonfile.named_file(
-                file, jsonfile.text(given, "primers", "a build's"), "primers", "a build's"
+                anchor, jsonfile.text(given, "primers", "a build's"), "primers", "a build's"
             )
             if "primers" in given
             else None
         ),
         working_vector=(
             jsonfile.named_file(
-                file,
+                anchor,
                 jsonfile.text(given, "working_vector", "a build's"),
                 "working_vector",
                 "a build's",
@@ -529,7 +558,7 @@ def read_build(path: str | os.PathLike[str]) -> Build:
         ),
         carrier=(
             jsonfile.named_file(
-                file, jsonfile.text(given, "carrier", "a build's"), "carrier", "a build's"
+                anchor, jsonfile.text(given, "carrier", "a build's"), "carrier", "a build's"
             )
             if "carrier" in given
             else None
@@ -595,17 +624,17 @@ _BUILD_KEYS = frozenset(
     {
         "name",
         "positions",
-        "parts",
         "vector",
         "entry_vector",
         "host",
         "oligo_length",
         "batch_size",
-        "completeness",
     }
 )
 _BUILD_OPTIONAL = frozenset(
     {
+        "parts",
+        "completeness",
         "seed",
         "reserved_extra",
         "barcode",
@@ -626,6 +655,10 @@ _BUILD_OPTIONAL = frozenset(
         "primer_plates",
     }
 )
+#: Every key a build may be written with, required or not. A caller that resolves the same keys
+#: from somewhere else holds to this set, so one key set means one build.
+BUILD_SETTINGS = _BUILD_KEYS | _BUILD_OPTIONAL
+
 _BARCODE_OPTIONAL = frozenset({"length", "min_distance"})
 _PLATES_REQUIRED = frozenset({"nanomoles", "stock_um", "working_ul"})
 _PLATES_OPTIONAL = frozenset({"working_um", "wells", "copies"})

@@ -9,6 +9,18 @@ sets one.
 
 ### Added
 
+- A whole project is planned from the proteins it starts with.
+  `pixi run synbio project plan PROTEINS.fasta --out DIR` asks for one file — every part as a
+  protein record, named for the position group it fills and then for itself — and resolves
+  everything else: the groups off those names, every dial off the method, and the lab's
+  standing stock off the directory the proteins sit in. It writes the resolved settings beside
+  where each one came from, a stage directory each for fragment synthesis and the library, and
+  one overview linking them. `--settings` states whatever this run means to change, under the
+  build's own key names, and a setting written as `null` takes its key away. Each stage is
+  written where it is read on its own, and the parts reach the rounds as a part collection, so
+  `igga plan --collection` over that file plans the same library. `plan_project` is the same
+  plan in Python.
+
 - Fragment synthesis has a way in of its own.
   `pixi run synbio synthesis plan BUILD --out DIR` plans the blocks to order and the clonal
   stock each one makes when it closes into the DMX entry vector, and stops there: no round is
@@ -334,6 +346,10 @@ sets one.
 
 ### Changed
 
+- A build names only what the stage reading it takes. `parts` and `completeness` are now
+  optional: a plan made from parts already in hand reads no proteins FASTA, and an order
+  planned for no library sizes no round. Either planner refuses a build that reaches the work
+  needing the key, naming it.
 - Planning a library is faster, and plans the same library. A plan designs its read-back primer
   pairs once rather than on every ask, a primer tail is built once an argument set, and the
   residue a junction shares with its host's codons is read once. Every library plan gains, and

@@ -12,7 +12,8 @@ data, and the pages rendered from it.
 designs back is a separate job the lab may or may not do, so `validate` turns it on and the
 build's own floor and routes then say which designs are read and how. Nothing here opens a
 destination vector, simulates a round or moves a finished library: that is `synbio.igga`'s,
-and a reader of this plan needs none of it.
+and a reader of this plan needs none of it. Nor does the build: the chance a round is sized for
+is the rounds' own dial, and an order planned here states none.
 
 **An order whose blocks are a library's parts hands them on, and still plans no round.**
 `handoff` writes the part collection `synbio.igga.plan.plan_igga` takes, which carries the
@@ -79,6 +80,7 @@ from synbio.igga.plan import (
     designs,
     entry_destination,
     part_sequences,
+    parts_fasta,
     pool_primer_order,
     read_part_lists,
     seated_in_carrier,
@@ -460,10 +462,11 @@ def plan_synthesis(
     Raises
     ------
     ValueError
-        If a record's name says no position of the build or says more than one, if two records
-        share a name, if a part is not a protein or not a coding sequence, if no overhang
-        standard fits the part lists, if the entry vector releases no cargo, or if `prices`
-        names a file that is not a price record.
+        If the build names no parts FASTA and none is supplied, if a record's name says no
+        position of the build or says more than one, if two records share a name, if a part is
+        not a protein or not a coding sequence, if no overhang standard fits the part lists, if
+        the entry vector releases no cargo, or if `prices` names a file that is not a price
+        record.
     KeyError
         If the build names a codon usage table or an enzyme this package does not ship.
     mbio.barcodes.SpaceExhaustedError
@@ -487,7 +490,9 @@ def plan_synthesis(
         else tuple(dict.fromkeys((*chosen.reserved_extra, admits.name)))
     )
     given = (
-        parts if parts is not None else read_part_lists(chosen.parts, positions, pattern=pattern)
+        parts
+        if parts is not None
+        else read_part_lists(parts_fasta(chosen), positions, pattern=pattern)
     )
     lists, coded = part_sequences(checked_lists(given, positions), kind)
     standard = cost_standard(

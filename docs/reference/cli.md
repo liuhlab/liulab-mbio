@@ -38,6 +38,7 @@ and the commands in step. Each command also wraps a function you can call yourse
 | `synbio igga plan` | Plan a barcoded combinatorial library |
 | `synbio synthesis plan` | Plan the fragments to synthesise, and the clones they make |
 | `synbio synthesis igga-plan` | Plan those fragments as the parts of an iGGA library |
+| `synbio project plan` | Plan a whole project from the proteins it starts with |
 
 ## How positions are written
 
@@ -351,6 +352,57 @@ data the plan used.
 
 Barcode ligation also writes `dmx-barcode-assignments.tsv` and `dmx-readback-primers.tsv`.
 The checksum identifies the file even when its release version is unknown.
+
+## Plan a whole project
+
+`synbio project plan` plans the whole of one project from the proteins it starts with. It asks
+for that one file and resolves the rest: the position groups off the record names, every dial off
+the method, and the lab's standing stock off the directory the proteins sit in.
+
+```bash
+pixi run synbio project plan PROTEINS --out DIR
+pixi run synbio project plan PROTEINS --out DIR --settings SETTINGS --stock SHELF
+```
+
+`PROTEINS` is a FASTA of every part. Each record is named for the position group it fills and
+then for itself, the two parted by an underscore: `DBD_JUN` fills `DBD`. The groups are filled in
+the order the file first names each.
+
+The shelf is read for five records, each under the name the method gives it: `vector`, which a
+round opens, and `entry-vector`, which a part is released from, are both needed;
+`working-vector`, `carrier` and `primers` leave a stage's own hole where the lab keeps none. A
+record is read from `.gb`, `.gbk`, `.genbank`, `.dna`, `.fasta`, `.fa` or `.fna`, and a primer
+set from `.tsv`.
+
+| Option | Default | What it is |
+| --- | --- | --- |
+| `--out`, `-o` | required | Folder to write the project into |
+| `--settings` | none | What this run states instead of the method's own value, as `.json`, under the build's key names |
+| `--stock` | the proteins' own folder | The folder the lab keeps its standing records in |
+| `--name` | the destination vector's own name | What this project is called, on every page it writes |
+| `--prices` | none | A banded price record you hold, as `.csv`, to cost each stage's bill |
+| `--site` | none | Feature name, or `START-END`, to put an internal stuffer at, where the destination vector carries none |
+| `--working-site` | none | Feature name, or `START-END`, to put the ccdB cassette at, where the working vector carries none |
+
+A settings file states any key a build is written with, save the two the proteins themselves say
+— `positions` and `parts`. A key written as `null` takes it away rather than replacing it, which
+is how a project asks for no read-back at all. A file it names is read against the settings
+file's own folder.
+
+The folder holds the project's own three files, and a folder per stage.
+
+| File | What it holds |
+| --- | --- |
+| `settings.json` | every setting this run resolved, beside where each came from: the method, the proteins, the lab's shelf, or this run |
+| `overview.json`, `overview.html` | every stage, what it planned, how it was judged, and a link into its folder |
+| `synthesis/` | the whole of `synthesis igga-plan`, the part collection included |
+| `igga/` | the whole of `igga plan --collection`, planned from that collection |
+
+Each stage folder holds everything that stage planned and names no file in the other's, so a
+collaborator reads one of them on its own. Every verdict on the overview is the stage's own, read
+off the stage rather than restated. The settings go down first and the overview last, so a stage
+whose checks failed leaves its own reports on disk and the overview names no file that was never
+written.
 
 ## Plan the fragments to synthesise
 

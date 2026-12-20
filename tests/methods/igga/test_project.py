@@ -42,6 +42,7 @@ def test_the_ap1_build_reads_as_what_the_demo_plans():
 
     assert made.name == "AP-1 DESynR"
     assert made.positions == ("N", "DBD", "C")
+    assert made.parts is not None
     assert made.parts.name == "parts.fasta"
     assert made.vector.is_file()
     assert made.entry_vector.is_file()
@@ -122,8 +123,8 @@ def test_a_missing_key_is_refused_naming_it(tmp_path):
 
     with pytest.raises(
         ValueError,
-        match=r"^a build is missing batch_size, completeness, entry_vector, host, "
-        r"oligo_length, parts, positions, vector$",
+        match=r"^a build is missing batch_size, entry_vector, host, oligo_length, "
+        r"positions, vector$",
     ):
         read_build(path)
 
