@@ -84,6 +84,13 @@ class BarcodeRules:
         The cloning scar joining one barcode to the next, ``""`` where a barcode stands alone.
         A barcode is read with the scar on either side of it, so a forbidden site, a stop or a
         homopolymer run spanning that junction is found rather than missed.
+    flank
+        What the barcode is joined to in the molecule it is read in, 5' side then 3' side, where
+        that is not a barcode block: an index primer's annealing region, an adapter, a constant
+        region. ``""`` on a side leaves that end free. ``None``, the default, is the block
+        layout, and reads the scar on both sides. A site or a run reaching across a flank's
+        junction is found exactly as one reaching across a scar's is. It is the other layout, so
+        it is given with no `scar`, and nothing reads codons through it, so `phase` is ``None``.
     phase
         The reading frames a barcode is read in, each how many bases of its first codon were
         read before it, 0, 1 or 2: one frame, or several where more than one construct
@@ -108,9 +115,9 @@ class BarcodeRules:
     ------
     ValueError
         Naming what cannot be designed under: a length or a distance that is not positive, a
-        scar that is not definite bases, no frame at all, a phase outside 0 to 2, a barcode and
-        scar that are not a whole number of codons together, a GC band outside 0 to 1, or a
-        metric that is neither.
+        scar or a flank that is not definite bases, a flank given with a cloning scar, no frame
+        at all, a phase outside 0 to 2, a barcode and scar that are not a whole number of codons
+        together, a GC band outside 0 to 1, or a metric that is neither.
     KeyError
         If a forbidden enzyme is not one the package ships.
     """
@@ -118,6 +125,7 @@ class BarcodeRules:
     length: int
     _: KW_ONLY
     scar: str = ""
+    flank: tuple[str, str] | None = None
     phase: int | Iterable[int] | None = 0
     forbidden: Iterable[EnzymeLike] = ()
     distance: int = MIN_DISTANCE
@@ -126,8 +134,11 @@ class BarcodeRules:
     metric: Metric = METRIC
 
     def __post_init__(self) -> None:
-        """Normalise the scar, then refuse rules no set could be designed under."""
+        """Normalise the scar and the flank, then refuse rules no set could be designed under."""
         object.__setattr__(self, "scar", self.scar.upper())
+        if self.flank is not None:
+            before, after = self.flank
+            object.__setattr__(self, "flank", (before.upper(), after.upper()))
         object.__setattr__(self, "forbidden", tuple(self.forbidden))
         if self.phase is not None:
             given = (self.phase,) if isinstance(self.phase, int) else tuple(self.phase)
@@ -143,6 +154,22 @@ class BarcodeRules:
             raise ValueError(
                 f"a cloning scar needs definite bases, and {''.join(bad)} is not one of ACGT"
             )
+        if self.flank is not None:
+            if self.scar:
+                raise ValueError(
+                    f"a barcode is joined to a cloning scar or to a flank, not to both, and "
+                    f"{self.scar!r} and {self.flank!r} were both given"
+                )
+            if bad := sorted(set("".join(self.flank)) - set(BASES)):
+                raise ValueError(
+                    f"a flank needs definite bases, and {''.join(bad)} is not one of ACGT"
+                )
+            if self.phase is not None:
+                read = ", ".join(str(one) for one in self.frames)
+                raise ValueError(
+                    f"a flank carries no reading frame, so a barcode joined to one is read in "
+                    f"none; got phase {read}, and None is what a flank takes"
+                )
         if self.max_homopolymer is not None and self.max_homopolymer < 1:
             raise ValueError(
                 f"a homopolymer cap is at least one base, got {self.max_homopolymer}; "
@@ -162,6 +189,15 @@ class BarcodeRules:
     def enzymes(self) -> tuple[Enzyme, ...]:
         """The forbidden enzymes, each read into a record."""
         return _resolve(self.forbidden)
+
+    @property
+    def flanks(self) -> tuple[str, str]:
+        """What the barcode is read joined to, 5' side then 3' side.
+
+        The `flank` as given, or the cloning scar on both sides, which is the block layout. One
+        pair, so a check reads what the molecule holds without asking which was named.
+        """
+        return self.flank if self.flank is not None else (self.scar, self.scar)
 
     @property
     def frames(self) -> tuple[int, ...]:
@@ -383,21 +419,21 @@ def _problem(
 
 
 def _homopolymer(barcode: str, rules: BarcodeRules) -> tuple[str, str] | None:
-    """Whether a run of one base through this barcode is over the cap, the cloning scar included.
+    """Whether a run of one base through this barcode is over the cap, what it is joined to too.
 
-    The block reads barcode-scar-barcode, so a run can grow across the junction the ligation
-    makes, and the run that matters is the longest one the block carries at or through this
-    barcode. A run inside the scar alone is the scar's and belongs to no barcode.
+    A barcode is read joined to something on each side, so a run can grow across either
+    junction, and the run that matters is the longest one that molecule carries at or through
+    this barcode. A run inside a flank alone is the flank's and belongs to no barcode.
     """
     if rules.max_homopolymer is None:
         return None
-    start = len(rules.scar)
+    before, after = rules.flanks
     base, run, crosses = _longest_run(
-        rules.scar + barcode + rules.scar, (start, start + rules.length)
+        before + barcode + after, (len(before), len(before) + rules.length)
     )
     if run <= rules.max_homopolymer:
         return None
-    where = " across the junction with the cloning scar" if crosses else ""
+    where = f" across the junction with {_joined(rules)}" if crosses else ""
     return (
         "homopolymer",
         f"carries a run of {run} {base}{where}, over the cap of {rules.max_homopolymer}",
@@ -405,21 +441,32 @@ def _homopolymer(barcode: str, rules: BarcodeRules) -> tuple[str, str] | None:
 
 
 def _site(barcode: str, rules: BarcodeRules, enzymes: tuple[Enzyme, ...]) -> tuple[str, str] | None:
-    """Whether a forbidden enzyme reads a site in this barcode, the cloning scar included.
+    """Whether a forbidden enzyme reads a site this barcode puts a base in, flanks included.
 
-    The barcode is searched with the scar on either side of it, so a site spanning the junction
-    the ligation makes is found. A site needing bases from two different barcodes is not: those
-    are neighbours only once the block is built.
+    The barcode is searched joined to what it sits between, so a site spanning either junction
+    is found: the scar a ligation leaves on both sides of a barcode block, or the flank a
+    one-sided junction puts against one end. Two things are not the barcode's doing and are
+    passed over — a site lying wholly inside a flank, which is the flank's, and a site needing
+    bases from two different barcodes, which are neighbours only once the block is built.
     """
-    found = find_sites(SequenceRecord(rules.scar + barcode + rules.scar), enzymes)
+    before, after = rules.flanks
+    start, end = len(before), len(before) + rules.length
+    found = [
+        site
+        for site in find_sites(SequenceRecord(before + barcode + after), enzymes)
+        if site.start < end and site.end > start
+    ]
     if not found:
         return None
     site = found[0]
-    crosses = bool(rules.scar) and not (
-        site.start >= len(rules.scar) and site.end <= len(rules.scar) + rules.length
-    )
-    where = " across the junction with the cloning scar" if crosses else ""
+    crosses = site.start < start or site.end > end
+    where = f" across the junction with {_joined(rules)}" if crosses else ""
     return "site", f"spells a {site.enzyme.name} site{where}"
+
+
+def _joined(rules: BarcodeRules) -> str:
+    """Name the bases over a junction as a refusal names them: a cloning scar, or a flank."""
+    return "the cloning scar" if rules.flank is None else "the flanking sequence"
 
 
 def _codons(barcode: str, rules: BarcodeRules) -> list[tuple[int, str]]:

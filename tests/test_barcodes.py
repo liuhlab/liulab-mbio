@@ -46,6 +46,20 @@ JUNCTION_RUN = "GGGGGATCTAC"
 # TTTTT is at the cap and sits where the scar meets it, but the scar opens on A and leaves it.
 CAPPED_RUN = "ACGATCTTTTT"
 
+# What a mark that names one well is joined to on its 3' side and nothing on its 5' side: the
+# reverse well primer, read off `synbio.igga.gate.WELL_PRIMERS` so this module keeps mbio's side
+# of the import. It opens GCCCC, which is what the marks below complete a site with.
+ANNEALING = "GCCCCAAGGGGTTATGCTAGTTATTGCTC"
+
+# The enzymes the chain that reads such a mark cuts with.
+CHAIN = ["BsaI", "BsmBI", "BbsI", "PmeI", "SrfI"]
+
+# Marks that spell no site alone and spell one once joined to that region, each with the enzyme
+# it hands a site to and how many bases past the mark that site reaches. Drawn by this module
+# under rules that saw no junction: issue #704, measured over 1,920 marks in
+# `docs/research/barcode-design-capacity.md`.
+JUNCTION_MARKS = (("AGTGAGAC", "BsmBI", 1), ("TTTGGGAGAC", "BsmBI", 1), ("TCGCCCGG", "SrfI", 2))
+
 
 def distance(one: str, other: str) -> int:
     """Count the mismatches, independently of the module under test."""
@@ -91,6 +105,41 @@ def test_a_site_only_the_cloning_scar_completes_is_found() -> None:
     (problem,) = check_barcodes([JUNCTION_SITE], rules)
     assert problem == (
         f"{JUNCTION_SITE} spells a BsmBI site across the junction with the cloning scar"
+    )
+
+
+def test_a_site_only_what_the_barcode_is_joined_to_on_one_side_completes_is_found() -> None:
+    for mark, enzyme, past in JUNCTION_MARKS:
+        free = BarcodeRules(len(mark), phase=None, forbidden=CHAIN)
+        # Clean alone, and clean with a flank that stops short of the bases the site needs.
+        assert check_barcodes([mark], free) == ()
+        short = dataclasses.replace(free, flank=("", ANNEALING[: past - 1]))
+        assert check_barcodes([mark], short) == ()
+        joined = dataclasses.replace(free, flank=("", ANNEALING))
+        assert check_barcodes([mark], joined) == (
+            f"{mark} spells a {enzyme} site across the junction with the flanking sequence",
+        )
+
+
+def test_a_draw_that_is_given_the_flank_hands_back_no_mark_the_junction_spoils() -> None:
+    rules = BarcodeRules(8, phase=None, flank=("", ANNEALING), forbidden=CHAIN)
+    marks = design_barcodes(96, rules, seed=4)
+    assert len(set(marks)) == 96
+    for mark in marks:
+        assert not has_site(SequenceRecord(mark + ANNEALING), CHAIN)
+
+
+def test_a_site_lying_wholly_inside_the_flank_is_the_flank_s_and_refuses_no_barcode() -> None:
+    # A flank is a stretch of someone else's molecule and can carry a site of its own. No barcode
+    # put it there and none can take it away, so it refuses none.
+    carrier = "CCGGTCTCAT"
+    assert has_site(SequenceRecord(carrier), "BsaI")
+    rules = BarcodeRules(8, phase=None, flank=(carrier, ""), forbidden=["BsaI", "BsmBI"])
+    assert check_barcodes(["ACGTACGT"], rules) == ()
+    # A site the barcode puts a base in is still found, on whichever side the flank sits.
+    behind = BarcodeRules(len(JUNCTION_SITE), phase=None, flank=("AGCG", ""), forbidden=["BsmBI"])
+    assert check_barcodes([JUNCTION_SITE], behind) == (
+        f"{JUNCTION_SITE} spells a BsmBI site across the junction with the flanking sequence",
     )
 
 
@@ -167,6 +216,17 @@ def test_a_metric_that_is_neither_is_refused_naming_both() -> None:
 def test_a_barcode_and_scar_that_are_not_whole_codons_are_refused() -> None:
     with pytest.raises(ValueError, match="not a whole number of codons"):
         BarcodeRules(10, scar=SCAR)
+
+
+def test_a_flank_that_describes_a_block_or_a_frame_as_well_is_refused() -> None:
+    # A barcode is joined to a scar on both sides or to a flank on one; it is not both layouts.
+    with pytest.raises(ValueError, match="not to both"):
+        BarcodeRules(8, scar=SCAR, flank=("", ANNEALING), phase=None)
+    # A flank is someone else's molecule, so no construct reads the barcode as codons through it.
+    with pytest.raises(ValueError, match="a flank carries no reading frame"):
+        BarcodeRules(9, flank=("", ANNEALING))
+    with pytest.raises(ValueError, match="a flank needs definite bases"):
+        BarcodeRules(8, flank=("", "NNNN"), phase=None)
 
 
 def test_the_dials_default_to_a_homopolymer_cap_and_to_no_gc_band() -> None:

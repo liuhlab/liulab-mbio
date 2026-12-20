@@ -3,8 +3,8 @@ name: barcode-design
 description: >-
   Design a set of DNA barcodes with `mbio`: every pair of one part list far enough apart,
   by the set's distance metric, that no two read as one, no restriction or Type IIS site in either orientation,
-  the junction with the cloning scar included, and no stop codon where the construct translates
-  the barcode. The set is reproducible from a seed, and a set someone already holds is checked
+  the junction with whatever the barcode is joined to included — a cloning scar on both sides, or a
+  flank on one — and no stop codon where the construct translates the barcode. The set is reproducible from a seed, and a set someone already holds is checked
   by the same rules. Use whenever someone wants barcodes designed or checked: naming the members
   of a pooled or combinatorial library, indexing a screen, a barcoded Golden Gate part, asking
   how far apart two barcodes must stand, or whether a GC or homopolymer limit is worth imposing.
@@ -12,8 +12,8 @@ description: >-
 
 # Barcode design
 
-`mbio.barcodes` designs the set and judges it. Your job is to state the length, the
-cloning scar, every reading frame and the enzymes. Never write a barcode from your own knowledge:
+`mbio.barcodes` designs the set and judges it. Your job is to state the length, what the barcode
+is joined to, every reading frame and the enzymes. Never write a barcode from your own knowledge:
 nothing checks a base you invented, and the package draws each one
 (`docs/adr/0002-editable-protocols.md`).
 
@@ -24,6 +24,10 @@ from mbio.barcodes import BarcodeRules, check_barcodes, design_barcodes
 
 rules = BarcodeRules(11, scar="AGCG", phase=(0, 1), forbidden=["BsaI", "BbsI"])
 design_barcodes(24, rules)
+
+# A mark naming one well, joined to its primer's annealing region on its 3' side and to
+# nothing on its 5' side. Nothing translates it, so it is read in no frame.
+indexing = BarcodeRules(8, flank=("", "GCCCCAAGGGG"), phase=None, forbidden=["BsmBI", "SrfI"])
 ```
 
 `BarcodeRules` is checked as it is built, so an impossible request fails where it is written
@@ -35,8 +39,13 @@ pixi run python -c "from mbio.barcodes import design_barcodes; help(design_barco
 
 ## The four things to ask the user
 
-- **Length**, and the **cloning scar** the ligation leaves between one barcode and the next.
-  Pass `scar=""` where a barcode stands alone.
+- **Length**, and **what the barcode is joined to**, because a site or a run can span either
+  junction and the draw only sees what it is given. A barcode block takes `scar`, the cloning
+  scar the ligation leaves between one barcode and the next. Anything else takes `flank`, the
+  bases on each side, 5' then 3', with `""` where that end is free: an index primer's annealing
+  region, an adapter, a constant region. Ask what sits against the barcode before you accept
+  `scar=""` — a mark reading clean alone and spelling an enzyme site once joined to its primer
+  is measured, not hypothetical (`docs/adr/0036-a-barcode-is-judged-in-the-molecule-it-sits-in.md`).
 - **The frames.** `phase` is how many bases of the first codon were read before the barcode, 0
   where it starts one, and it takes every frame a construct reads the barcode in: pass several
   where more than one molecule translates it, as an iGGA barcode is read at phase 1 in the

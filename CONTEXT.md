@@ -1044,6 +1044,15 @@ scarless junction, which gains nothing. A scheme has one, shared at every part's
 what joins each round's barcode to the barcodes already there.
 _Avoid_: linker, junction sequence, spacer
 
+### Flank
+
+What a barcode is joined to in the molecule it is read in, where that is not a **barcode block**:
+the bases on its 5' side and on its 3' side, either of which may be none. An index primer's
+annealing region is one, and so is an adapter or a constant region. It is not a **cloning scar** —
+no ligation left it, it is not repeated, and no construct reads codons through it — but a barcode
+is judged across its junction for the same reason, because a site or a run can span one.
+_Avoid_: context, neighbour, adjacent sequence
+
 ### Barcode block
 
 The run of barcodes a finished product carries, each separated from the last by the cloning scar.
