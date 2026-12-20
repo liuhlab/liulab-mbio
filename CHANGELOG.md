@@ -453,6 +453,12 @@ sets one.
 
 ### Fixed
 
+- A read-back planned on its own writes its check report, a clean run included. The standalone
+  `synbio dmx plan` used to write `checks.html` and `checks.json` only where a check had failed,
+  so on a run where nothing failed a check the plan could not judge was stated nowhere: the
+  published read-back example shipped neither report. Both are now written every run, before any
+  sheet, so a `NOT EVALUATED` row and its reason are read off the page rather than off a missing
+  page. A failed check still stops the command with no order written.
 - A barcode is held clear of stop codons in every frame a construct reads it in, not one.
   `BarcodeRules.phase` now takes the frames a barcode is read in, and `--phase` repeats once per
   frame. An iGGA barcode is read twice: at phase 1 in the assembled library, and at phase 0 on

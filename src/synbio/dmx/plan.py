@@ -53,16 +53,19 @@ class Files:
     protocol
         The interactive bench protocol, as one self-contained HTML page rendered from
         `protocol_data`.
+    reports
+        The checks in JSON and HTML.
     """
 
     protocol_data: Path
     protocol: Path
     barcode_sheets: tuple[Path, ...] = ()
+    reports: tuple[Path, ...] = ()
 
     @property
     def paths(self) -> tuple[Path, ...]:
-        """The protocol and route-specific sheets."""
-        return (self.protocol_data, self.protocol, *self.barcode_sheets)
+        """The protocol, the route-specific sheets and the checks."""
+        return (self.protocol_data, self.protocol, *self.barcode_sheets, *self.reports)
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,14 +145,19 @@ class ReadBackPlan:
         The directory is made when it is not there, the files are named by
         `mbio.protocol.render`, and a second run over the same inputs writes the same
         bytes. A run of one protocol is one page, so nothing here is a folder.
+
+        Raises
+        ------
+        ValueError
+            If a check fails. The reports are written and order export stops.
         """
         out = Path(directory)
         pending = _barcode_sheets(self.validation, self.kit)
         project = self.chain()
-        write_checks(project, out, only_on_failure=True, references=self.references)
+        reports = write_checks(project, out, references=self.references)
         written = write_run_files(project, out)
         sheets = write_barcode_sheets(pending, out)
-        return Files(written.data, written.page, sheets)
+        return Files(written.data, written.page, sheets, reports)
 
     def _overview(self) -> dict[str, str]:
         """Return the facts a reader scans before starting."""
