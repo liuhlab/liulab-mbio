@@ -272,10 +272,17 @@ Both failure shapes are the reverse region's doing: it begins `GCCCC`, so a mark
 carried one bad mark**, so a set drawn and shipped without the junction check has roughly a
 one-in-seven chance of carrying one. The rate per mark is about 1 in 640.
 
-This is a real gap between what `design_barcodes` promises and what Route B needs, and it is
-cheap to close two ways — check after drawing and redraw with another seed, or pass the
-annealing region's first bases where a rule can see them. **Neither is done here**: #703
-measures, and a code change is its own ticket. It is in the open gaps below.
+This is a real gap between what `design_barcodes` promises and what Route B needs, and **#704
+closed it the second way**: `BarcodeRules` takes `flank`, what a barcode is joined to on each
+side, and the site rule reads it, so a draw given the reverse annealing region rejects such a
+mark instead of handing it back. `docs/adr/0036-a-barcode-is-judged-in-the-molecule-it-sits-in.md`
+holds the decision. The three marks above are pinned as its regression test.
+
+**The sets in the table were drawn before that, under rules that saw no junction**, so the
+counts measure the gap rather than current practice. Repeating the measurement now means
+passing the annealing region as `flank=("", ...)`, and the three marks are then never drawn.
+A draw given a flank is a different draw: one seed still returns one set, but not the set that
+seed returned without it.
 
 ## 8. What follows, and what does not
 
@@ -305,9 +312,9 @@ A designed set now has a measured case; it does not yet have a decision.
   bigger than 272 the 8-mer space really is, nobody read here says.
 - **Capacity at 10 nt was not measured with `design_barcodes`** (§3): hours of pure Python for
   a number two other constructions already bound well above 96. Unmeasured, not estimated.
-- **The junction with the annealing region is checked after the draw, not during it** (§7).
-  Whether `BarcodeRules` should grow a way to express a one-sided junction is a design
-  question this note does not answer.
+- ~~**The junction with the annealing region is checked after the draw, not during it**~~
+  **Closed by #704** (§7): `BarcodeRules` grew `flank`, and the draw refuses what the junction
+  spoils.
 - **Nothing here measures a real read.** `barcode-design.md`'s open gap is unchanged: the
   metric is chosen for an error model, and no measurement in this package says how often a
   real nanopore read of a Route B amplicon loses a base.
