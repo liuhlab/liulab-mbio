@@ -481,6 +481,19 @@ sets one.
   the entry vector's plate. One plate, two antibiotics. The page now asks for one outgrowth per
   design and reads its plate off the entry vector. A library plan runs rounds and opens a
   destination, so every word of its own pages is what it was.
+- An oligo pool is checked for PCR specificity before its order sheet is written. The planner
+  read each oligo's layout, its cut sites and its filler. It took no notice of which templates a
+  primer pair met in the tube, so a pool passed in which one block's PCR2 pair copied a block
+  belonging to another design. Every amplification is now judged where it runs: each PCR1
+  against the whole ordered pool, each PCR2 against its own batch alone. So a gene primer reused
+  in a second batch is no fault, because the two batches never share a tube. An amplicon is named
+  by its template and both its ends, so an unintended one is caught even when it is exactly as
+  long as an intended one. A binding site with nothing facing it is no amplicon at all. A pair
+  that copies a block it was not given, or that copies nothing on its own block, fails. The
+  report names the tube, the two primers, the oligo and where on it. The check searches for exact
+  matches, and a caller who asks for near matches gets them as warnings rather than failures. The
+  AP-1 example's primers, oligos and order sheet are unchanged, and every one of its 73 tubes
+  passes. `docs/adr/0031-pool-specificity-by-amplicon.md` holds the decision and what it costs.
 - A barcode is held clear of stop codons in every frame a construct reads it in, not one.
   `BarcodeRules.phase` now takes the frames a barcode is read in, and `--phase` repeats once per
   frame. An iGGA barcode is read twice: at phase 1 in the assembled library, and at phase 0 on

@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "53a6f1f43b685c2d",
+  "key": "a5fec7cf95ff10fb",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -16268,6 +16268,16 @@
       "name": "terminal stop",
       "status": "pass",
       "detail": "the library product reads through what it keeps without a stop"
+    },
+    {
+      "name": "unintended amplicons",
+      "status": "pass",
+      "detail": "73 judged, worst: OP107 with OP146 amplifies nothing on the 131 templates of PCR1 of batch 1 but the 131 amplicons it is there for, where every site matched exactly, so a near match was not looked for"
+    },
+    {
+      "name": "intended amplicons",
+      "status": "pass",
+      "detail": "73 judged, worst: OP107 with OP146 makes every one of the 131 amplicons PCR1 of batch 1 is there for"
     }
   ],
   "sources": {

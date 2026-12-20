@@ -28,6 +28,7 @@ from mbio.sites import CutSite, find_sites, released
 from mbio.translate import translate
 from synbio import dmx
 from synbio.igga.bench import choppers
+from synbio.igga.cargo import Batch
 from synbio.igga.gate import (
     WELL_PRIMERS,
     Verdict,
@@ -780,6 +781,13 @@ def test_a_build_names_both_the_working_vector_and_its_enzyme_or_neither(judge, 
     _, working = final
     with pytest.raises(ValueError, match="name both, or neither"):
         judge(working=working)
+
+
+def test_a_pool_is_judged_with_the_batches_it_is_pulled_out_in_or_not_at_all(judge, build):
+    """Blocks a lab already holds are amplified from nothing, so neither is given for them."""
+    with pytest.raises(ValueError, match="name both, or neither"):
+        judge(batches=(Batch(1, forward="OP107", outer="OP146", blocks=("N_JUN",)),))
+    assert "unintended amplicons" not in {one.name for one in judge().checks}
 
 
 def test_a_donor_held_in_a_circular_backbone_is_judged_on_its_cargo(judge, blocks):
