@@ -709,6 +709,11 @@ columns below come from the one walk, which is what makes them comparable with e
 | 10 | 10,970 | 2,818 | 3.9 |
 | 11 | 37,747 | 9,440 | 4.0 |
 
+The source paper's own supplementary Table S1 gives the same quantity for its own
+construction and its own filters — 188 at 8 bases, 2,123 at 10, 5,714 at 11 — which is the
+first outside check this column has had. `docs/research/barcode-design-capacity.md` reads it
+and measures what the designer reaches at a part list's actual size.
+
 At 11 bases with the cloning scar `AGCG` either side and the stop-codon rule at one frame,
 phase 1, the two are **34,456** and **9,172**. A library that reads its barcode in a second frame
 holds to the rule twice and has less to draw from; this walk was not rerun for that.
