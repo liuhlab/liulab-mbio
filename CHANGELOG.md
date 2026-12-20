@@ -443,6 +443,12 @@ sets one.
 
 ### Fixed
 
+- A fragment-synthesis plan no longer asks for work no round does. Planned on its own, its
+  Fragment assembly page wanted one outgrowth per round. It also named the destination vector's
+  antibiotic on the selective broth and plates, while the step beside it spread each design on
+  the entry vector's plate. One plate, two antibiotics. The page now asks for one outgrowth per
+  design and reads its plate off the entry vector. A library plan runs rounds and opens a
+  destination, so every word of its own pages is what it was.
 - A barcode is held clear of stop codons in every frame a construct reads it in, not one.
   `BarcodeRules.phase` now takes the frames a barcode is read in, and `--phase` repeats once per
   frame. An iGGA barcode is read twice: at phase 1 in the assembled library, and at phase 0 on

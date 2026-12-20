@@ -460,6 +460,10 @@ class Run:
 
         Where there is a pool the blocks are not bought, so the part lists say what they are
         built from; what the pool itself buys is the ordering protocol's.
+
+        A run with no round of its own still closes each cargo into the entry vector, so it
+        counts its outgrowths by design and selects on that vector rather than on the
+        destination a round would have opened.
         """
         came_from = (
             f"assembled from the oligo pool; {self.pool_sheet} says which oligos"
@@ -541,8 +545,15 @@ class Run:
                 citation=shot.citation,
             )
         )
-        made.append(Material(RECOVERY, amount="one outgrowth per round"))
-        made.append(Material(SELECTIVE, note=_selection_note(self.vector, "destination")))
+        if self.rounds:
+            outgrowths = "one outgrowth per round"
+            selected = _selection_note(self.vector, "destination")
+        else:
+            found = self.entry_vector
+            outgrowths = "one outgrowth per design"
+            selected = _selection_note(found[0].record if found else None, "entry")
+        made.append(Material(RECOVERY, amount=outgrowths))
+        made.append(Material(SELECTIVE, note=selected))
         if self.working is not None:
             made.append(
                 Material(
@@ -622,14 +633,15 @@ def marks_sentence(constructs: int, marks: RepresentationMarks, what: str) -> Ex
     )
 
 
-def _selection_note(record: SequenceRecord, which: str) -> str:
+def _selection_note(record: SequenceRecord | None, which: str) -> str:
     """Return what this vector's transformants are selected on, read off its own marker.
 
-    A record annotating no marker this method can name a drug for leaves the plate to the reader
-    rather than naming one, and `stages.ROUND_SELECTION` then stands as the protocol's hole.
+    A record annotating no marker this method can name a drug for, and a vector this run never
+    read, leave the plate to the reader rather than naming one, and `stages.ROUND_SELECTION`
+    then stands as the protocol's hole.
     """
-    plate = stages.selection_for(record)
-    marker = selection_marker(record)
+    plate = stages.selection_for(record) if record is not None else ""
+    marker = selection_marker(record) if record is not None else None
     if not plate or marker is None:
         return f"the {which} vector's own antibiotic, which this plan does not name"
     return f"LB with {plate}, the {which} vector's own marker ({marker.name})"
