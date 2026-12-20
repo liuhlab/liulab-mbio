@@ -13,6 +13,7 @@ and `scripts/check_examples.py` holds every byte of that export to what its own 
 """
 
 import json
+from dataclasses import fields
 from pathlib import Path
 
 import pytest
@@ -26,7 +27,9 @@ from synbio.cli import app
 from synbio.igga.collection import COLLECTION_FILE, read_collection, write_collection
 from synbio.igga.method import IGGA
 from synbio.igga.plan import PARTS_FILE, plan_igga, read_part_lists
+from synbio.igga.project import Build
 from synbio.igga.vector import entry_cassette
+from synbio.project import settings as project_settings
 from synbio.project.overview import OVERVIEW_DATA, OVERVIEW_PAGE
 from synbio.project.plan import (
     LIBRARY_DIR,
@@ -325,3 +328,35 @@ def test_a_project_whose_shelf_keeps_no_entry_vector_says_which_record_it_wanted
     assert result.exit_code == 1
     assert "entry_vector" in result.output
     assert "entry-vector.gb" in result.output
+
+
+def test_each_stage_build_reads_the_whole_and_differs_in_its_own_keys_alone(settings) -> None:
+    """Each stage copy reads the whole build, and drops only the keys that are not its own."""
+    whole = settings.build
+
+    # Which keys the published project's stage copies read otherwise, read off the AP-1
+    # project itself: the rest of its stage-only keys are at the value nothing names already.
+    assert _differing(whole, settings.synthesis) == {"completeness"}
+    assert _differing(whole, settings.library) == {
+        "parts",
+        "primers",
+        "carrier",
+        "validate_from",
+        "routes",
+    }
+
+
+@pytest.mark.parametrize("key", ["vector", "nonesuch"])
+def test_a_stage_cannot_drop_a_key_no_build_may_leave_unnamed(settings, key, monkeypatch) -> None:
+    """A stage-only key naming a field every build states, or no field at all, says which."""
+    monkeypatch.setattr(project_settings, "LIBRARY_ONLY", (*LIBRARY_ONLY, key))
+
+    with pytest.raises(KeyError, match=key):
+        _ = settings.synthesis
+
+
+def _differing(whole: Build, stage: Build) -> set[str]:
+    """Which of a build's keys one stage's own copy reads otherwise."""
+    return {
+        one.name for one in fields(Build) if getattr(whole, one.name) != getattr(stage, one.name)
+    }
