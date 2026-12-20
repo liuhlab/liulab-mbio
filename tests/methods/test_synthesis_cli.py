@@ -24,7 +24,10 @@ from synbio.cli import app
 from synbio.dmx.method import VALIDATION_TITLE
 from synbio.igga.collection import COLLECTION_FILE, read_collection
 from synbio.igga.method import IGGA
+from synbio.igga.protocols.creation import CREATION
+from synbio.igga.protocols.run import RECOVERY, SELECTIVE
 from synbio.igga.vector import entry_cassette
+from synbio.synthesis import plan_synthesis
 
 LISTS = (
     {"N_a": "MKTAEK", "N_b": "MKTCEK"},
@@ -231,3 +234,18 @@ def test_the_exported_collection_plans_the_rounds_from_anywhere_on_disk(exported
         carried = [one for one in held.grouped(position) if one.barcode in product]
         assert len(carried) == 1, position
         assert carried[0].sequence[carried[0].coding.start : carried[0].coding.end] in product
+
+
+def test_the_stage_counts_its_outgrowths_by_design_and_plates_on_the_entry_vector(build):
+    """A stage running no round grows one outgrowth a design, on the vector it closes into.
+
+    Both reagents are the rounds' own, shared with the page that transforms. The rounds say
+    what they do per round and plate on the destination; neither reads true where no round
+    follows, and the assembly step itself already names the entry vector's plate.
+    """
+    page = next(one for one in plan_synthesis(build).chain().protocols if one.title == CREATION)
+    listed = {one.name: one for one in page.materials}
+
+    assert listed[RECOVERY].amount == "one outgrowth per design"
+    assert "entry vector" in listed[SELECTIVE].note
+    assert "destination" not in listed[SELECTIVE].note
