@@ -878,6 +878,17 @@ so every member of a list carries the same entry overhangs and differs only in w
 and in its barcode.
 _Avoid_: pool, insert list, position list
 
+### Part collection
+
+The synthesised blocks a lab already holds, as one file: every part's name, the position group it
+fills, the block itself, its barcode, where its own coding bases lie in it, and what the product
+reads there. It names no other file, so a lab plans the rounds from it wherever it sits and
+whatever made the parts. It is not a **build** — it carries no vector, no dial and no reference
+to stock — and not a **part list**, whose members are the proteins a position may be filled with.
+`docs/adr/0029-a-part-collection-is-the-handoff-into-the-rounds.md` records what it leaves out.
+_Avoid_: part library, parts database, inventory, part set
+_Package_: synbio
+
 ### Scheme
 
 What a method fixes rather than works out: the positions, the enzymes that cut internally,

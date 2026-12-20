@@ -168,6 +168,9 @@ class Run:
     `seated` is every part in its own well of the carrier, and `None` for a build naming no
     carrier, whose parts are already in hand.
 
+    `supplied` says the parts came in as a collection a lab already holds. The run then orders
+    nothing and makes no cargo, so neither protocol is in the chain and neither sheet is linked.
+
     `final_assembly`, `pcr1_cycles` and `pcr2_cycles` are what this build measured where the
     method leaves the number open, and `None` where it measured none. Stated, the step prints
     the number and says it is this run's own; left out, the hole stands as it does today.
@@ -209,6 +212,7 @@ class Run:
     destination_file: str = ""
     primer_plates: PrimerPlates | None = None
     seated: SeatedParts | None = None
+    supplied: bool = False
     records_at: str = RECORDS_AT
 
     @property
