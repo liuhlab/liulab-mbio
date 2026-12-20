@@ -20,7 +20,7 @@ a method's name, which inverts the package boundary. The grouping belongs in thi
 note can sit under two headings at once. Within the directory, a note in a family takes the
 family's name as a prefix, so `ls` clusters it at no cost.
 
-Forty-two notes, under ten headings. Four of them earn a second heading, listed at the end.
+Forty-five notes, under ten headings. Six of them earn a second heading, listed at the end.
 
 ## Shipped data and where it came from
 
@@ -51,6 +51,7 @@ Forty-two notes, under ten headings. Four of them earn a second heading, listed 
 | [`oligo-pool-pcr-cycles.md`](oligo-pool-pcr-cycles.md) | the cycle counts for the two oligo-pool PCRs, which had looked sourced and were not |
 | [`bench-numbers.md`](bench-numbers.md) | every number the generated protocol carries and cannot compute, stage by stage |
 | [`barcode-design.md`](barcode-design.md) | whether a barcode set needs a GC band and a homopolymer cap beyond distance and site freedom |
+| [`barcode-design-capacity.md`](barcode-design-capacity.md) | how many marks the designer can actually draw at a given length, distance and metric, and the published code sizes that bound it |
 | [`heat-inactivation-order.md`](heat-inactivation-order.md) | whether one 80 °C hold inactivates an enzyme the supplier lists at 65 °C, or the tube needs both |
 
 ## What a vector tolerates, and whether it survived
@@ -82,6 +83,8 @@ Forty-two notes, under ten headings. Four of them earn a second heading, listed 
 | [`route-choice.md`](route-choice.md) | how a reader picks between barcode ligation and index PCR, or neither, and what a run that reads nothing back holds |
 | [`route-b-index-pcr.md`](route-b-index-pcr.md) | the per-well numbers of LevSeq's index PCR, the one stage the bench-numbers inventory left out |
 | [`route-b-index-primers.md`](route-b-index-primers.md) | where the index primers bind and what marks a well, against a premise that turned out wrong |
+| [`route-b-index-set.md`](route-b-index-set.md) | which published document establishes 192 marks, every mark read against it, and why none of them passes the package's own distance rule |
+| [`barcode-design-capacity.md`](barcode-design-capacity.md) | that 96 marks, and 192, can be drawn at Sequence-Levenshtein 3 at both 8 and 10 nt, so no published set had to be the source |
 | [`cargo-site-freedom.md`](cargo-site-freedom.md) | why barcode ligation cannot read back a design whose cargo carries a BsaI site, measured |
 | [`dmx-page-facts.md`](dmx-page-facts.md) | the read-back steps in order, where the barcodes meet the design and in what, how the pool is amplified, and both depth floors in their sources' words |
 
@@ -117,7 +120,7 @@ Forty-two notes, under ten headings. Four of them earn a second heading, listed 
 | [`dnachisel-evaluation.md`](dnachisel-evaluation.md) | what DnaChisel and the Edinburgh Genome Foundry stack would replace here, and why little of it is worth adopting |
 | [`gantt-conventions.md`](gantt-conventions.md) | whether a ready convention charts a protocol whose durations are mostly unknown |
 
-## Four notes that belong under two headings
+## Six notes that belong under two headings
 
 This is the reason the directory has no subdirectories: a tree makes you pick one, and an index
 lists a note twice for nothing.
@@ -131,3 +134,5 @@ lists a note twice for nothing.
   it is also what barcode ligation does to one that does not comply.
 - [`dmx-page-facts.md`](dmx-page-facts.md) is about the library method, and it is also about
   reading one back.
+- [`barcode-design-capacity.md`](barcode-design-capacity.md) is what the barcode designer can
+  reach, and it is also the answer to whether a read-back needs a vendor's index set.
