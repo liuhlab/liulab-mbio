@@ -823,12 +823,16 @@ def check_pool(
     ------
     KeyError
         If an oligo names a primer the pool does not carry.
+    ValueError
+        If an oligo of a batch carries no inner primer, or more than one, beside that batch's
+        own pair: one block is pulled out by exactly one.
     """
     bases = {one.name: one.sequence for one in pool.primers}
     lengths = {one.name: len(one.sequence) for one in pool.oligos}
+    # Every oligo of every batch is in the PCR1 tube, so the templates are the pool itself.
+    carried = tuple(_template(one) for one in pool.oligos)
     made: list[Judgement] = []
     for batch in batches:
-        carried = tuple(_template(one) for one in pool.oligos)
         mine = tuple(one for one in pool.oligos if one.source in batch.blocks)
         made.extend(
             _specific(

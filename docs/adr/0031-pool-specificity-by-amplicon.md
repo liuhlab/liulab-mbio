@@ -9,8 +9,9 @@ search:
 PCR1 a batch, on the whole ordered pool, and one PCR2 a block, on its own batch and nothing else.
 Each tube carries two checks, `unintended amplicons` and `intended amplicons`, so a pair that
 amplifies a block it was not allotted and a pair that amplifies nothing on its own both fail, and
-`plan_igga` writes no order sheet after a failure. `mbio.primers.specificity` holds the search:
-any method pooling oligos asks this same question, and which tube holds which template is iGGA's.
+`plan_synthesis` writes no order sheet after a failure. `mbio.primers.specificity` holds the
+search: any method pooling oligos asks this same question, and which tube holds which template
+is iGGA's.
 
 ## An amplicon is its template and both endpoints
 

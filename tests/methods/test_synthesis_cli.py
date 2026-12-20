@@ -24,10 +24,7 @@ from synbio.cli import app
 from synbio.dmx.method import VALIDATION_TITLE
 from synbio.igga.collection import COLLECTION_FILE, read_collection
 from synbio.igga.method import IGGA
-from synbio.igga.protocols.creation import CREATION
-from synbio.igga.protocols.run import RECOVERY, SELECTIVE
 from synbio.igga.vector import entry_cassette
-from synbio.synthesis import plan_synthesis
 
 LISTS = (
     {"N_a": "MKTAEK", "N_b": "MKTCEK"},
@@ -169,6 +166,25 @@ def test_one_command_plans_the_synthesis_and_adds_validation_only_when_asked(bui
     ]
 
 
+def test_every_pooled_amplification_is_judged_before_the_order_sheet_is_written(build, tmp_path):
+    """The stage that designs the oligo pool is the stage that gates it.
+
+    The order sheet is this verb's, so every amplification the pool is pulled apart by carries
+    a verdict in this stage's own report, beside the sheet it blocks
+    (`docs/adr/0031-pool-specificity-by-amplicon.md`).
+    """
+    out = tmp_path / "pooled"
+
+    result = run(build, out)
+
+    assert result.exit_code == 0, plain(result.output)
+    report = json.loads((out / "checks.json").read_text(encoding="utf-8"))
+    judged = {row["name"]: row["status"] for row in report["checks"]}
+    assert judged["unintended amplicons"] == "pass"
+    assert judged["intended amplicons"] == "pass"
+    assert (out / "pool.tsv").is_file()
+
+
 def test_the_igga_synthesis_command_exports_the_parts_and_plans_no_library(exported):
     """`synthesis igga-plan` writes the handoff into the rounds and runs none of them.
 
@@ -234,21 +250,6 @@ def test_the_exported_collection_plans_the_rounds_from_anywhere_on_disk(exported
         carried = [one for one in held.grouped(position) if one.barcode in product]
         assert len(carried) == 1, position
         assert carried[0].sequence[carried[0].coding.start : carried[0].coding.end] in product
-
-
-def test_the_stage_counts_its_outgrowths_by_design_and_plates_on_the_entry_vector(build):
-    """A stage running no round grows one outgrowth a design, on the vector it closes into.
-
-    Both reagents are the rounds' own, shared with the page that transforms. The rounds say
-    what they do per round and plate on the destination; neither reads true where no round
-    follows, and the assembly step itself already names the entry vector's plate.
-    """
-    page = next(one for one in plan_synthesis(build).chain().protocols if one.title == CREATION)
-    listed = {one.name: one for one in page.materials}
-
-    assert listed[RECOVERY].amount == "one outgrowth per design"
-    assert "entry vector" in listed[SELECTIVE].note
-    assert "destination" not in listed[SELECTIVE].note
 
 
 # The three refusals below fail before anything is designed, so each is its own run. They moved

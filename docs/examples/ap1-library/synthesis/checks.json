@@ -74,6 +74,20 @@
     },
     {
       "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "unintended amplicons",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "73 judged, worst: OP107 with OP146 amplifies nothing on the 131 templates of PCR1 of batch 1 but the 131 amplicons it is there for, where every site matched exactly, so a near match was not looked for"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "intended amplicons",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "73 judged, worst: OP107 with OP146 makes every one of the 131 amplicons PCR1 of batch 1 is there for"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
       "name": "handoffs",
       "status": "pass",
       "state": "PASS",

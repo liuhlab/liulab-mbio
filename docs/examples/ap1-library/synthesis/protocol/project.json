@@ -1,6 +1,6 @@
 {
   "title": "AP-1 DESynR: 72 fragments to synthesise",
-  "key": "a9e752aba0b9b9c6",
+  "key": "5ee2a7aa89b1657f",
   "summary": "Order 72 synthesised blocks across 3 part lists and close each one into DMX-entry vector with BsmBI, over 5 protocols. What comes out is one clonal stock a design, which the library this lab builds next is assembled from.",
   "background": [
     {
@@ -12993,6 +12993,16 @@
       "name": "well primers",
       "status": "pass",
       "detail": "72 judged, worst: no primer that reads a well binds the N cargo 1"
+    },
+    {
+      "name": "unintended amplicons",
+      "status": "pass",
+      "detail": "73 judged, worst: OP107 with OP146 amplifies nothing on the 131 templates of PCR1 of batch 1 but the 131 amplicons it is there for, where every site matched exactly, so a near match was not looked for"
+    },
+    {
+      "name": "intended amplicons",
+      "status": "pass",
+      "detail": "73 judged, worst: OP107 with OP146 makes every one of the 131 amplicons PCR1 of batch 1 is there for"
     }
   ],
   "sources": {

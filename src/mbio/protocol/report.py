@@ -8,6 +8,20 @@ from pathlib import Path
 from mbio.protocol.model import Check, Project
 
 
+def reported_checks(project: Project) -> tuple[tuple[str, Check], ...]:
+    """Return every check both reports carry, each under the scope it is written beside.
+
+    One pair a row, in the order the rows are written: each part's own checks, then what the
+    part's own audit adds. Anything summarising a report elsewhere reads these same pairs, so
+    no summary can carry a verdict the page itself does not show.
+    """
+    return tuple(
+        (part.title, check)
+        for part in (project, *project.protocols)
+        for check in (*part.checks, *part.audit())
+    )
+
+
 def _row(scope: str, check: Check) -> dict[str, str | None]:
     detail = check.detail
     if check.status is None and not detail.strip():
@@ -32,16 +46,15 @@ def write_checks(
     Every run writes both reports, a clean one included: a check nothing could judge is read
     off the page, never off the absence of a page.
 
+    `directory` is made where it is not there. A plan reports before it exports anything, so
+    this is the write that makes the directory the rest of the export is written into.
+
     Raises
     ------
     ValueError
         After writing both reports if a check failed. An unevaluated check keeps a null status.
     """
-    rows = [
-        _row(part.title, check)
-        for part in (project, *project.protocols)
-        for check in (*part.checks, *part.audit())
-    ]
+    rows = [_row(scope, check) for scope, check in reported_checks(project)]
     failures = [row for row in rows if row["status"] == "fail"]
     blocked = bool(failures)
     directory.mkdir(parents=True, exist_ok=True)

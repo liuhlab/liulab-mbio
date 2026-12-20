@@ -49,5 +49,11 @@ half's, and naming one is refused. `project plan` writes both, one per stage, an
 
 Two things do not change. The design is the same design: both halves reserve the same enzymes
 and draw every barcode from the same seed, so one build orders the same DNA whichever verb you
-type. And nothing is kept for compatibility — there is no flag that brings the old behaviour
-back.
+type. And no command brings the old behaviour back. There is no flag for it, and `igga plan`
+without `--collection` plans nothing at all.
+
+One thing does stay, out of reach of the command line. `plan_igga`, the Python function the verb
+calls, still does the whole old job when it is called with no part collection: it designs the
+parts from proteins, orders them and builds the library. It stays because the tests for the
+published example are written against that call. Nothing you can type reaches it, and new work
+belongs at one of the four verbs above.

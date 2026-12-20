@@ -429,3 +429,30 @@ def test_a_pcr2_pair_that_finishes_nothing_on_its_own_block_fails_by_name(build,
     ]
     assert "a_f1" in failed[0].check.detail
     assert failed[0].findings == (Segment(0, len(broken) - tail),)
+
+
+def test_a_near_match_on_another_block_warns_and_is_found_only_where_it_is_asked_for(
+    build, primers
+):
+    """The same plant as the known reproduction, one base out: a product the bases do not carry.
+
+    The exact search proves nothing there, so the pool passes. Asked for a near match, the same
+    tube reports the amplicon primer3 makes plausible, and it warns rather than fails: a
+    predicted product is not a proven one
+    (`docs/adr/0031-pool-specificity-by-amplicon.md`).
+    """
+    inner = reverse_complement(primers[1].sequence)
+    at = len(inner) // 2
+    off = inner[:at] + {"A": "C", "C": "A", "G": "T", "T": "G"}[inner[at]] + inner[at + 1 :]
+    pooled = doctored(build, primers, [(off, 67 - CORE_AT - len(off))])
+
+    assert {one.status for one in check_pool(pooled.pool, pooled.batches)} == {"pass"}
+
+    loose = check_pool(pooled.pool, pooled.batches, mismatches=1)
+
+    warned = [one for one in loose if one.status == "warn"]
+    assert not [one for one in loose if one.status == "fail"]
+    assert [(one.where, one.name) for one in warned] == [
+        ("PCR2 of block b in batch 1", "unintended amplicons")
+    ]
+    assert "a_f1" in warned[0].check.detail

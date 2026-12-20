@@ -7,9 +7,9 @@ import typer
 
 from mbio.bench.prices import PRICES_ENV
 from mbio.checks import counted
-from mbio.cloning.cli import plan_command
+from mbio.cloning.cli import plan_command, read_site
 from mbio.ligase import LIGASE_MATRIX_ENV
-from synbio.igga.plan import Kind, LibraryPlan, Site, plan_igga
+from synbio.igga.plan import Kind, LibraryPlan, plan_igga
 
 app = typer.Typer(help="Plan combinatorial protein libraries.", no_args_is_help=True)
 
@@ -157,19 +157,3 @@ def read_kind(text: str) -> Kind:
     if text == "dna":
         return "dna"
     raise ValueError(f"--kind is 'protein' or 'dna', got {text!r}")
-
-
-def read_site(text: str) -> Site | None:
-    """Read where a cassette goes: nothing, a feature name, or a START-END span.
-
-    Examples
-    --------
-    >>> read_site("120-180")
-    (120, 180)
-    """
-    if not text:
-        return None
-    start, sep, end = text.partition("-")
-    if sep and start.strip().isdigit() and end.strip().isdigit():
-        return int(start), int(end)
-    return text
