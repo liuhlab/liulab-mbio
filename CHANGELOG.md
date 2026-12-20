@@ -17,7 +17,7 @@ sets one.
   primer collection, so its default reports the source and the version as unknown rather than
   naming a likely one. Neither set's sequences ship. A plate name, or a copy short of a complete
   one, is never reported as the whole set.
-  `docs/adr/0029-a-reference-default-is-its-provenance.md` holds the decision.
+  `docs/adr/0030-a-reference-default-is-its-provenance.md` holds the decision.
 - `plan_dmx` and `plan_igga` take `barcode_kit`: the 96 barcodes a run marks its wells with,
   as a file or as one already read. It overrides `LIULAB_SYNBIO_DMX_BARCODES`. The plan records
   which copy it read, and supplying one changes nothing about the other reference set.

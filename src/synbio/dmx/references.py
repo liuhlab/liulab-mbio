@@ -3,7 +3,7 @@
 Neither set's sequences ship, so what a clean installation resolves is the method's own record
 of where a complete copy comes from: the document, its edition, and how many records it holds.
 A run that reads a copy the user holds records that copy instead.
-`docs/adr/0029-a-reference-default-is-its-provenance.md` holds the decision and its cost.
+`docs/adr/0030-a-reference-default-is-its-provenance.md` holds the decision and its cost.
 """
 
 from collections.abc import Sequence
