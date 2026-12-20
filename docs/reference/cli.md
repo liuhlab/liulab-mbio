@@ -37,6 +37,7 @@ and the commands in step. Each command also wraps a function you can call yourse
 | `synbio dmx plan` | Plan a read-back of designs the lab already holds |
 | `synbio igga plan` | Plan a barcoded combinatorial library |
 | `synbio synthesis plan` | Plan the fragments to synthesise, and the clones they make |
+| `synbio synthesis igga-plan` | Plan those fragments as the parts of an iGGA library |
 
 ## How positions are written
 
@@ -397,6 +398,25 @@ The pool and the oligo record are written only where the build names a primer se
 ligation also writes `dmx-barcode-assignments.tsv` and `dmx-readback-primers.tsv`, as it does
 standalone.
 
+## Plan the fragments an iGGA library takes
+
+`synbio synthesis igga-plan` plans the same order under the requirements iGGA puts on a part,
+and writes the **part collection** the library's rounds start from. It runs no round either: the
+collection is the handoff, and the library is planned from it.
+
+```bash
+pixi run synbio synthesis igga-plan BUILD --out DIR
+```
+
+Every option is `synthesis plan`'s, and so is every file, plus one.
+
+| File | What it holds |
+| --- | --- |
+| `parts.json` | every part: its name, the position group it fills, the block as synthesised, its barcode, where its own coding bases lie in it, and what the product reads there |
+
+`parts.json` names no other file, so put it wherever the parts themselves are recorded and plan
+the library from it there.
+
 ## Plan a library
 
 `synbio igga plan` plans a barcoded combinatorial library: lists of parts joined round by round,
@@ -404,6 +424,7 @@ every part carrying a barcode that names it.
 
 ```bash
 pixi run synbio igga plan BUILD --out DIR
+pixi run synbio igga plan BUILD --out DIR --collection PARTS
 ```
 
 `BUILD` is a JSON file naming the positions, the part file, the two vector files — `vector`,
@@ -414,6 +435,7 @@ the lab holds, on any marker.
 | Option | Default | What it is |
 | --- | --- | --- |
 | `--out`, `-o` | required | Folder to write into |
+| `--collection` | none | A part collection you hold, as `.json`, whose blocks the rounds are planned from |
 | `--kind` | `protein` | What the parts FASTA holds: `protein` or `dna` |
 | `--site` | none | Feature name, or `START-END`, to put an internal stuffer at, where the vector carries none |
 | `--working-site` | none | Feature name, or `START-END`, to put the ccdB cassette at, where the working vector carries none |
@@ -421,6 +443,12 @@ the lab holds, on any marker.
 | `--prices` | none | A banded price record you hold, as `.csv`, to cost the bill |
 | `--ligase-matrix` | none | A ligase fidelity file you hold, to report how often the ligase joins each round's overhangs |
 | `--ligase-sheet` | the only sheet | Which sheet of that file to read, for a workbook holding several |
+
+With `--collection` the parts are the blocks that file names and nothing is designed from the
+proteins: the run writes no `parts.tsv` and no `changes.tsv`, because the DNA exists and the
+order was placed elsewhere. The build then names the stock and the dials the rounds need, and
+may name no input only fragment synthesis makes something of — a primer set, a carrier, a
+fragment-count floor or a read-back route — because this plan makes no fragment.
 
 Without `--prices` the quantities still compute, and every money cell is left as a hole naming
 what went unpriced, because nothing here is ever estimated. Nothing is designed on the ligase

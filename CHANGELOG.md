@@ -19,6 +19,16 @@ sets one.
   draw each barcode from the same seed, so one build orders the same DNA whichever is typed.
   `plan_synthesis` is the same plan in Python.
 
+- The fragments an iGGA library takes are ordered from a verb of their own, which hands the
+  parts on. `pixi run synbio synthesis igga-plan BUILD --out DIR` plans the same order
+  `synthesis plan` does, under the requirements iGGA puts on a part, and writes `parts.json`
+  beside it: the **part collection** the library's rounds start from. It plans no round, no
+  destination vector and no final transfer. The collection names no other file, so it is moved
+  where the parts themselves are recorded and the library is planned from it there:
+  `pixi run synbio igga plan BUILD --out DIR --collection PARTS`, which the new `--collection`
+  option is for. `plan_synthesis(build, handoff=True)` is the same order in Python, and
+  `SynthesisPlan.collection` the handoff on its own.
+
 - A lab whose parts are already made can plan the rounds from them alone.
   `plan_igga(build, collection=...)` takes a **part collection**: one JSON file naming every
   part, the position group it fills, the block as synthesised, its barcode and where its own
