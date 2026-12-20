@@ -23,7 +23,7 @@ from mbio.enzymes import Enzyme
 from mbio.ligase import LigaseProfile
 from mbio.overhangs import fidelity, on_target
 from mbio.primers.placement import find_binding_sites
-from mbio.primers.specificity import Amplicon, Specificity, check_specificity
+from mbio.primers.specificity import Amplicon, Specificity, check_specificity, pair_amplicons
 from mbio.reaction import Pool, Reaction, Role
 from mbio.sequence import (
     Segment,
@@ -69,6 +69,13 @@ WELL_PRIMERS: tuple[str, ...] = (
     "ATCTCGATCCCGCGAAATTAATACGACTCAC",
     "GCCCCAAGGGGTTATGCTAGTTATTGCTC",
 )
+
+#: What one read-back reaction is judged on: the product it must make and the ones it must not.
+#: One name for both routes and for both halves of the judgement, because a read-back tube is
+#: there for one product, and a tube making none and a tube making two fail the same question:
+#: ``docs/adr/0035-a-read-back-product-is-predicted-on-the-molecule-the-well-holds.md``. The
+#: reactions are DMX's, so the name is read off DMX rather than restated here.
+READBACK = dmx.READBACK
 
 
 @dataclass(frozen=True, slots=True)
@@ -698,6 +705,213 @@ def _barcode_chain(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgem
     )
 
 
+def check_readback(
+    donors: Mapping[str, SequenceRecord],
+    *,
+    build: Build,
+    kit: dmx.Kit | None = None,
+    annealing: Sequence[str] = WELL_PRIMERS,
+    mismatches: int = 0,
+) -> tuple[Judgement, ...]:
+    """Judge every read-back PCR a design is read by, on the molecule the well actually holds.
+
+    Four reactions a design, one a route. Index PCR runs on the **whole loaded plasmid**, the
+    backbone included, because the primers that read a well bind the backbone and nothing else;
+    the three barcode-ligation reads run on the **closed** barcoded molecule, which
+    `synbio.dmx.method.barcoded_template` assembles from the user's kit and the design.
+
+    These are DMX's requirements, judged here because DMX cannot describe the molecules: it
+    takes a design as a name and a fragment count, which is what lets it read back any stock a
+    lab holds. `_barcode_chain` sets that precedent, and `synbio.dmx.readback_coverage` keeps
+    the half of this that needs no sequence.
+
+    **`check_library` does not call this, and the stage that plans a read-back does.** The
+    read-back's pages and both of its order sheets are fragment synthesis', so that is the gate
+    the sheets are written behind, which is the rule
+    `docs/adr/0031-pool-specificity-by-amplicon.md` already states for the oligo pool. Running
+    it in the library gate too searches the same molecules a second time for an answer one
+    stage has, and `_barcode_chain` is what the library gate asks of the same vector.
+
+    One product, named by the pair that makes it and the template it was predicted on. The
+    intended one is the product that reads **across the design**, which is what a read is for;
+    a tube making none of those, more than one, or a second product the bases prove, fails and
+    blocks the order export. A product needing a mismatch is plausible and not proven, so it
+    warns. A binding site with nothing facing it on the same molecule establishes neither,
+    which is what tells a design merely carrying an annealing region from one that yields a
+    second amplicon.
+
+    A reaction whose template cannot be built is **not evaluated** and says which input it
+    lacked. With no barcode kit that is the three barcode-ligation reads; the index read needs
+    no file beyond the loaded plasmid itself, since the marks a lab buys are 5' tails that move
+    no binding site (`docs/research/route-b-index-primers.md` section 3).
+
+    Parameters
+    ----------
+    donors
+        Each loaded DMX entry vector, keyed by the design it carries. A read-back well holds
+        this molecule, and `synbio.igga.vector.loaded_donor` builds one.
+    build
+        What the build chose, which carries the method and so the enzyme that frees a design.
+    kit
+        The 96 barcodes a user holds, where this run read a copy. Without one the barcode
+        ligation route's reads are not evaluated.
+    annealing
+        What each primer that reads a well anneals to, 5' to 3'.
+    mismatches
+        How many bases a binding site may leave unpaired. Zero, the default, proves what it
+        finds from the bases alone; above zero a plausible product is predicted and warns.
+
+    Raises
+    ------
+    ValueError
+        If `annealing` is not the two regions one index PCR anneals to, or if the external
+        enzyme frees anything but one cargo from a donor, which is what `cargo_of` asks of one.
+    """
+    if len(annealing) != 2:
+        raise ValueError(
+            f"an index PCR anneals to one region a primer and {counted(len(annealing), 'region')}"
+            " were given: a read-back is one pair a tube"
+        )
+    made: list[Judgement] = []
+    for name, donor in donors.items():
+        made.append(_indexed(donor, build, name, annealing, mismatches))
+        made.extend(_barcoded(donor, build, name, kit, mismatches))
+    return tuple(made)
+
+
+def _indexed(
+    donor: SequenceRecord,
+    build: Build,
+    name: str,
+    annealing: Sequence[str],
+    mismatches: int,
+) -> Judgement:
+    """Judge the index PCR of one well, on the loaded plasmid the well holds.
+
+    The backbone is in the tube and carries both binding sites, so the template is the whole
+    molecule and not the insert. What the read has to cross is the cargo, which is read off the
+    digest that frees it rather than stated.
+
+    A backbone no well primer reads at all is not judged, the way `check_entry_vector` asks it
+    for no blunt site: there is no index read on such a vector to predict a product for. Where
+    one primer binds and the other does not there is a read and no product, which fails.
+    """
+    where = f"the index PCR of {name}"
+    if not _read_by_a_well_primer(donor, annealing):
+        return _unevaluated(
+            where,
+            f"neither primer that reads a well binds {name}, so the index PCR route marks no "
+            "well in this backbone and has no product to predict",
+        )
+    cargo = released_cargo(donor, build.scheme)
+    if cargo is None:
+        return _unevaluated(
+            where,
+            f"{build.scheme.external.name} frees no cargo from {name}, so nothing says which "
+            "bases the read has to cross",
+        )
+    forward, reverse = annealing[0], annealing[1]
+    return _amplified(
+        (("the forward well primer", forward), ("the reverse well primer", reverse)),
+        donor,
+        cargo,
+        where=where,
+        mismatches=mismatches,
+    )
+
+
+def _barcoded(
+    donor: SequenceRecord,
+    build: Build,
+    name: str,
+    kit: dmx.Kit | None,
+    mismatches: int,
+) -> tuple[Judgement, ...]:
+    """Judge the three barcode-ligation reads of one well, on the closed barcoded molecule.
+
+    Built closed, because every one of the six primers binds a barcode facing outward: the same
+    pieces in a line predict no product at all, and each product here runs the long way round
+    and past the record's length as `docs/adr/0001-coordinates.md` has a span do.
+    """
+    named = tuple(
+        f"the barcode-ligation read-back pair {number} of {name}"
+        for number in range(1, len(dmx.READBACK_PAIRS) + 1)
+    )
+    if kit is None:
+        return tuple(
+            _unevaluated(
+                one,
+                "no barcode kit file was supplied, so the four barcodes the design shuts the "
+                f"circle on are unknown: name one, or set {dmx.KIT_ENV}",
+            )
+            for one in named
+        )
+    cargo = cargo_of(donor, build).sequence
+    try:
+        template = dmx.barcoded_template(kit, cargo, name=name)
+    except ValueError as refused:
+        return tuple(
+            _unevaluated(one, f"no barcoded template could be built: {refused}") for one in named
+        )
+    design = Segment(0, len(cargo))
+    return tuple(
+        _amplified(pair, template, design, where=one, mismatches=mismatches)
+        for pair, one in zip(dmx.READBACK_PAIRS, named, strict=True)
+    )
+
+
+def _unevaluated(where: str, reason: str) -> Judgement:
+    """Return the verdict a reaction gets when it lacks an input: none at all, and the reason."""
+    return Judgement(Check(READBACK, None, 0, reason), where)
+
+
+def _amplified(
+    pair: tuple[tuple[str, str], tuple[str, str]],
+    template: SequenceRecord,
+    design: Segment,
+    *,
+    where: str,
+    mismatches: int,
+) -> Judgement:
+    """Judge what one pair makes on one template, against the one product that reads the design.
+
+    The intended product is identified by what it crosses and not by a length a gel would read,
+    so a second product the size of the first is still a second product.
+    """
+    (forward_name, forward), (reverse_name, reverse) = pair
+    by = f"{forward_name} with {reverse_name}"
+    length = len(template.sequence)
+    products = pair_amplicons(forward, reverse, (template,), mismatches=mismatches)
+    across = tuple(one for one in products if one.proven and template.covers(one.span, design))
+    found = Specificity(products, across)
+    unwanted = (*found.proven, *found.predicted)
+    listing = "; ".join(_placed(one, {template.name: length}) for one in unwanted)
+    if len(across) != 1:
+        detail = (
+            f"{by} makes {counted(len(across), 'product')} reading across the design of "
+            f"{template.name}, and a read is called on one"
+            + (f"; it also makes {listing}" if unwanted else "")
+        )
+    elif unwanted:
+        detail = (
+            f"{by} reads across the design of {template.name} in "
+            f"{_placed(across[0], {template.name: length})}, and also makes {listing}"
+        )
+    else:
+        detail = (
+            f"{by} makes one product on {template.name}, "
+            f"{_placed(across[0], {template.name: length})}, which reads across the design"
+        )
+    status: Status = (
+        "fail" if len(across) != 1 or found.proven else "warn" if found.predicted else "pass"
+    )
+    return Judgement(
+        Check(READBACK, status, len(found.found), detail),
+        where,
+        tuple(one.span for one in (unwanted if status != "pass" else ())),
+    )
+
+
 def check_reaction(
     reaction: Reaction, *, build: Build, profile: LigaseProfile | None = None
 ) -> tuple[Judgement, ...]:
@@ -1102,10 +1316,17 @@ def _worst(name: str, group: Sequence[Check]) -> Check:
     A group no threshold judges is counted and not ranked: the badge opens with `not judged`,
     so a detail saying how many were judged, and which was worst, reads as a contradiction
     before the explanation arrives.
+
+    A group only part of which was judged says so, against the whole. One read-back reaction a
+    run holds the molecules for and another it does not are one check here, and a count of the
+    group would report the ones nothing judged as judged.
     """
     kept = max(group, key=lambda one: STATUSES.index(one.status) if one.status else -1)
+    ranked = [one for one in group if one.status is not None]
     if len(group) == 1:
         detail = kept.detail
+    elif kept.status is not None and len(ranked) != len(group):
+        detail = f"{len(ranked)} of {len(group)} judged, worst: {kept.detail}"
     elif kept.status is None:
         detail = f"{len(group)} measured, including: {kept.detail}"
     else:

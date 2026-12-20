@@ -15,6 +15,7 @@ from pathlib import Path
 
 from mbio.checks import counted
 from mbio.cloning.plan import as_project
+from mbio.protocol.model import Check as Badge
 from mbio.protocol.model import Item, Project, Protocol, Topic, citing
 from mbio.protocol.render import write_run_files
 from mbio.protocol.report import write_checks
@@ -31,6 +32,7 @@ from synbio.dmx.method import (
     Validation,
     barcode_assignments,
     marking_stock,
+    readback_coverage,
     readback_oligos,
     readback_primer_order,
     selected_on,
@@ -132,11 +134,19 @@ class ReadBackPlan:
         )
 
     def chain(self) -> Project:
-        """Return the run as a project of one, carrying why it is shaped as it is."""
+        """Return the run as a project of one, carrying why it is shaped as it is.
+
+        The run's own checks carry the coverage statement: which of the route's read-back PCRs
+        this run could predict a product for, and which input it lacked. A clean run writes it
+        too, because a reaction nothing could judge is read off the report and never off the
+        absence of one.
+        """
+        one = readback_coverage(self.validation, self.kit)
         return replace(
             as_project(self.protocol()),
             title=self.build.name,
             background=self._background(),
+            checks=(Badge(one.name, one.status, one.detail),),
         )
 
     def write(self, directory: str | os.PathLike[str]) -> Files:

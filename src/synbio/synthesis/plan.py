@@ -57,6 +57,7 @@ from synbio.igga.gate import (
     check_cargo,
     check_entry_vector,
     check_pool,
+    check_readback,
 )
 from synbio.igga.method import Scheme
 from synbio.igga.parts import (
@@ -548,6 +549,11 @@ def plan_synthesis(
     )
     entry = entry_destination(as_record(chosen.entry_vector), design)
     pool = designed_pool(chosen, built)
+    kit = (
+        barcode_kit
+        if barcode_kit is None or isinstance(barcode_kit, Kit)
+        else read_kit(barcode_kit)
+    )
     return SynthesisPlan(
         chosen,
         design,
@@ -557,24 +563,26 @@ def plan_synthesis(
         tuple(coded) if coded is not None else tuple({} for _ in lists),
         standard,
         built,
-        _judged(chosen, built, entry, pool),
+        _judged(chosen, built, entry, pool, kit),
         chosen.host,
         chosen.name or one.name,
         prices if prices is None or isinstance(prices, PriceRecord) else read_prices(prices),
         pool,
         seated_in_carrier(chosen, design, built, standard),
-        barcode_kit
-        if barcode_kit is None or isinstance(barcode_kit, Kit)
-        else read_kit(barcode_kit),
+        kit,
         validate=validate,
         handoff=handoff,
     )
 
 
 def _judged(
-    build: Build, parts: Sequence[Part], entry: Destination, pool: PoolPlan | None
+    build: Build,
+    parts: Sequence[Part],
+    entry: Destination,
+    pool: PoolPlan | None,
+    kit: Kit | None = None,
 ) -> Verdict:
-    """Judge what this stage designed: the entry vector, every cargo, barcode set and amplicon.
+    """Judge what this stage designed: the entry vector, cargos, barcode sets, amplicons, reads.
 
     Nothing here judges a round or a product: no round has run, and the gate's own reaction
     checks belong to the planner that composes them. What is judged is judged by exactly the
@@ -585,6 +593,10 @@ def _judged(
     amplification the pool is pulled apart by is judged here, before that sheet can be written
     (`docs/adr/0031-pool-specificity-by-amplicon.md`). A build naming no primer set pools
     nothing and is judged without them.
+
+    The read-back is this stage's too: it is the stage whose pages describe one, so every
+    read-back reaction is judged here, on the loaded entry vector a well holds
+    (`docs/adr/0035-a-read-back-product-is-predicted-on-the-molecule-the-well-holds.md`).
     """
     made = list(check_entry_vector(entry.record, scheme=build.scheme))
     last = build.positions[-1]
@@ -600,6 +612,13 @@ def _judged(
                     ends_chain=position == last,
                 )
             )
+    made.extend(
+        check_readback(
+            {one.name: loaded_donor(entry, one.sequence, name=one.name) for one in parts},
+            build=build,
+            kit=kit,
+        )
+    )
     if pool is not None:
         made.extend(check_pool(pool.pool, pool.batches))
     return Verdict(made)

@@ -1,6 +1,6 @@
 {
   "title": "AP-1 DMX validation",
-  "key": "217f14d322424920",
+  "key": "4c434310c1a3a424",
   "summary": "Take 32 archived designs to 128 clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
   "overview": {
     "Designs": "32 of 72 on the sheet",
@@ -34,7 +34,13 @@
       ]
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "name": "read-back products",
+      "status": null,
+      "detail": "0 of 1 read-back PCR on the index PCR route was predicted on its own template: this run holds no bases for any design, which a read-back is never given"
+    }
+  ],
   "choice": "",
   "consumes": [
     {

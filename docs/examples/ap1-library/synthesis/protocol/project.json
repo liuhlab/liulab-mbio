@@ -1,6 +1,6 @@
 {
   "title": "AP-1 DESynR: 72 fragments to synthesise",
-  "key": "5ee2a7aa89b1657f",
+  "key": "9f5e4d874bdac510",
   "summary": "Order 72 synthesised blocks across 3 part lists and close each one into DMX-entry vector with BsmBI, over 5 protocols. What comes out is one clonal stock a design, which the library this lab builds next is assembled from.",
   "background": [
     {
@@ -12993,6 +12993,11 @@
       "name": "well primers",
       "status": "pass",
       "detail": "72 judged, worst: no primer that reads a well binds the N cargo 1"
+    },
+    {
+      "name": "read-back products",
+      "status": "pass",
+      "detail": "72 of 288 judged, worst: the forward well primer with the reverse well primer makes one product on N_JUN, 1051 bp on N_JUN at 246 .. 1296, which reads across the design"
     },
     {
       "name": "unintended amplicons",

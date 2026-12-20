@@ -37,10 +37,11 @@ from mbio.protocol.model import (
     Transfer,
     Well,
 )
-from mbio.sequence import Feature, Segment, SequenceRecord
+from mbio.sequence import Feature, Segment, SequenceRecord, reverse_complement
+from mbio.sites import released
 from mbio.verification.judge import verify
 from mbio.verification.result import SequencingResult
-from synbio.dmx.kit import GROUP_SIZE, GROUPS, Kit, KitBarcode
+from synbio.dmx.kit import CHAIN, GROUP_SIZE, GROUPS, Kit, KitBarcode
 
 #: Colonies picked per design. Four is Lund's only measured anchor, and it is a build's input
 #: rather than a constant of the method.
@@ -1321,12 +1322,137 @@ def barcode_master_mix(one: Validation) -> ReactionTable:
     )
 
 
-# Qian SI Supplementary Table 4 lists each reverse primer before its forward partner.
-_READBACK_PAIRS = (
+#: The three pairs that read a barcoded well back, each as ``((forward name, bases), (reverse
+#: name, bases))``. Qian SI Supplementary Table 4 lists each reverse primer before its forward
+#: partner. Every one of the six binds a constant region of the kit's own barcodes, facing
+#: outward across the design, so a pair amplifies only round a closed circle:
+#: ``docs/adr/0035-a-read-back-product-is-predicted-on-the-molecule-the-well-holds.md``.
+READBACK_PAIRS: tuple[tuple[tuple[str, str], tuple[str, str]], ...] = (
     (("DMX 2_fw", "CTGGTTGGGATCAGTCGCTTAGTGC"), ("DMX 1_rv", "TCATGCCGCGACGCATACTTTAGAC")),
     (("DMX 4_fw", "CGACACCGAACGTGCGACAAAACTA"), ("DMX 3_rv", "CTGGGTACTGTCCCAAGGACCACTC")),
     (("DMX 6_fw", "TTTATTCAGGGCACTACCCGGAGCT"), ("DMX 5_rv", "CTCTGCGACCTAGCCGGTTTATCCA")),
 )
+
+#: What a read-back reaction is judged on, named once for both halves of the judgement: the
+#: product a run holding the molecules predicts, and the reason a run holding none reports.
+#: The reactions are this method's, so the name is too.
+READBACK = "read-back products"
+
+
+def readback_coverage(one: Validation, kit: Kit | None = None) -> Check:
+    """Return how many of this route's read-back PCRs this run judged, and what it lacked.
+
+    None of them, on this path, and the verdict is therefore **none at all** with the reason
+    rather than a pass. A read-back takes a design as a name and a count of its fragments,
+    which is what lets any clonal stock a lab holds be read back, so a run planned from a sheet
+    alone holds no template to predict a product on. A run that does hold the loaded plasmids
+    judges the same reactions on the molecules themselves.
+
+    The kit is read too, because the barcode ligation route's template is chained from it. A
+    run holding the kit and no design still lacks a template, so naming both is what keeps the
+    reason from reading as the kit's fault alone.
+
+    Examples
+    --------
+    >>> readback_coverage(validation(ROUTE_INDEX_PCR, [Design("one", 3)], 1)).status is None
+    True
+    """
+    reads = len(READBACK_PAIRS) if one.route is ROUTE_LIGATION else 1
+    lacking = ["bases for any design, which a read-back is never given"]
+    if one.route is ROUTE_LIGATION and kit is None:
+        lacking.append("barcode kit to chain a template from")
+    return Check(
+        READBACK,
+        None,
+        0,
+        f"0 of {counted(reads, 'read-back PCR')} on the {one.route.name} route was predicted on "
+        f"its own template: this run holds no {', and no '.join(lacking)}",
+    )
+
+
+def barcoded_template(kit: Kit, design: str, *, name: str = "") -> SequenceRecord:
+    """Return the molecule barcode ligation makes of one design: the four barcodes and it, closed.
+
+    The kit chains its four barcodes between two fixed overhangs and the design is the fifth
+    piece shutting the circle, so the product is **circular**. Every read-back pair binds two
+    adjacent barcodes facing outward, so each amplifies the long way round, through the
+    remaining barcodes and across the design; the same five pieces concatenated in a line
+    predict no product at all. A span across the origin is what
+    `docs/adr/0001-coordinates.md` has it be.
+
+    `design` is the piece a loaded entry vector gives up: its entry overhang first, and the
+    overhang the chain closes on counted with the piece that follows it, as
+    `mbio.sites.released` reads any fragment. One barcode a group goes in, because a pair
+    binds the constant region every member of a group shares.
+
+    The kit spells its barcodes on the other strand, so each goes in reverse complemented and
+    the four read back towards the design. Each is taken as `LIGATION_ENZYME` frees it, on its
+    own two overhangs, rather than by cutting its stated overhangs out of its stated sequence.
+
+    Parameters
+    ----------
+    kit
+        The barcodes a user holds, as `synbio.dmx.kit.read_kit` reads them.
+    design
+        The design's bases, beginning on the overhang the chain's head leaves.
+    name
+        What to call the result.
+
+    Raises
+    ------
+    ValueError
+        If the design does not begin on the chain's head, if a group holds no barcode, if the
+        kit spells its chain on the cargo's own strand rather than the barcodes', or if the
+        ligation enzyme does not free one of them on the two overhangs it states.
+    """
+    head = CHAIN[0]
+    if not design.startswith(head):
+        raise ValueError(
+            f"this design begins {design[: len(head)]!r} where the kit's barcode chain closes "
+            f"on {head!r}: barcode ligation can mark no design in it"
+        )
+    pieces = [design]
+    for group in range(GROUPS, 0, -1):
+        members = kit.group(group)
+        if not members:
+            raise ValueError(f"the kit holds no barcode of group {group}")
+        pieces.append(_chained(members[0]))
+    shuts = reverse_complement(kit.group(1)[0].overhang5)
+    if shuts != head:
+        raise ValueError(
+            f"the kit's first group begins on {kit.group(1)[0].overhang5}, which reads {shuts} "
+            f"where the design begins on {head}: a kit spelling its chain on the cargo's own "
+            "strand closes no circle round one"
+        )
+    return SequenceRecord("".join(pieces), name=name, topology="circular")
+
+
+def _chained(barcode: KitBarcode) -> str:
+    """Return one barcode as the closed template spells it: reverse complemented, overhang first.
+
+    Taken off a digest rather than off the row: the bases between the two cuts are what the
+    ligation carries, and a row whose stated overhangs the enzyme does not leave would
+    otherwise be spliced in by a substring search that cannot see the cut.
+
+    Raises
+    ------
+    ValueError
+        If the ligation enzyme frees anything but one piece on the two overhangs it states.
+    """
+    record = SequenceRecord(barcode.sequence)
+    freed = [
+        one
+        for one in released(record, LIGATION_ENZYME)
+        if (one.left_overhang, one.right_overhang) == (barcode.overhang5, barcode.overhang3)
+    ]
+    if len(freed) != 1:
+        raise ValueError(
+            f"{LIGATION_ENZYME} frees {counted(len(freed), 'piece')} of barcode "
+            f"{barcode.name} on {barcode.overhang5} and {barcode.overhang3}, the pair its row "
+            "states, and the chain takes one"
+        )
+    body = record.bases(freed[0].start + len(barcode.overhang5), freed[0].end)
+    return reverse_complement(barcode.overhang3) + reverse_complement(body)
 
 
 def readback_oligos(one: Validation) -> tuple[Oligo, ...]:
@@ -1335,7 +1461,7 @@ def readback_oligos(one: Validation) -> tuple[Oligo, ...]:
         return ()
     return tuple(
         Oligo(name, sequence, purpose=f"Read-back PCR pair {number}, {direction}", stock="10 µM")
-        for number, pair in enumerate(_READBACK_PAIRS, 1)
+        for number, pair in enumerate(READBACK_PAIRS, 1)
         for (name, sequence), direction in zip(pair, ("forward", "reverse"), strict=True)
     )
 
@@ -1372,7 +1498,7 @@ def readback_reactions(one: Validation) -> tuple[ReactionTable, ...]:
             title=f"{forward[0]} and {reverse[0]}",
             reactions=len(one.compressed),
         )
-        for forward, reverse in _READBACK_PAIRS
+        for forward, reverse in READBACK_PAIRS
     )
 
 
