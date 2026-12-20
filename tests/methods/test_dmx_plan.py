@@ -193,6 +193,26 @@ def test_the_plan_passes_the_grouping_option_down_to_the_plates(tmp_path):
     ]
 
 
+def test_a_clean_run_still_reports_the_number_no_source_fills(tmp_path, build):
+    """Nothing fails here, and the open number is still NOT EVALUATED in both reports.
+
+    A run whose checks all hold writes the reports too: a reader learns which numbers the
+    package could not judge from the page, not from the absence of one.
+    """
+    out = tmp_path / "clean"
+    plan_dmx(build).write(out)
+    report = json.loads((out / "checks.json").read_text(encoding="utf-8"))
+    page = (out / "checks.html").read_text(encoding="utf-8")
+    assert not report["orders_blocked"]
+    assert "Orders blocked" not in page
+    open_check = next(row for row in report["checks"] if row["name"] == "holes")
+    assert open_check["status"] is None
+    assert open_check["state"] == "NOT EVALUATED"
+    assert INDEX_MARKS.id in open_check["detail"]
+    assert ">NOT EVALUATED<" in page
+    assert open_check["detail"] in page
+
+
 def test_the_same_build_writes_the_same_bytes(tmp_path, build):
     """A plan is a function of its inputs, so a second run over them writes the file again."""
     first = plan_dmx(build).write(tmp_path / "one")
@@ -211,7 +231,12 @@ def test_the_verb_writes_the_page_and_turns_a_refusal_into_an_error_line(tmp_pat
     call = ["dmx", "plan", str(build), "--out", str(out), "--group-by-fragments"]
     result = CliRunner().invoke(app, call)
     assert result.exit_code == 0, result.output
-    assert sorted(path.name for path in out.iterdir()) == ["protocol.html", "protocol.json"]
+    assert sorted(path.name for path in out.iterdir()) == [
+        "checks.html",
+        "checks.json",
+        "protocol.html",
+        "protocol.json",
+    ]
     page = (out / "protocol.html").read_text(encoding="utf-8")
     assert "<h1>Shelf read-back</h1>" in page
     assert "How a well is told from the rest" in page

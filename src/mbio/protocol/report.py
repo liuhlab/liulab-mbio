@@ -25,10 +25,12 @@ def write_checks(
     project: Project,
     directory: Path,
     *,
-    only_on_failure: bool = False,
     references: Mapping[str, str] | None = None,
 ) -> tuple[Path, ...]:
     """Write the project and protocol checks as JSON and HTML before exporting orders.
+
+    Every run writes both reports, a clean one included: a check nothing could judge is read
+    off the page, never off the absence of a page.
 
     Raises
     ------
@@ -42,8 +44,6 @@ def write_checks(
     ]
     failures = [row for row in rows if row["status"] == "fail"]
     blocked = bool(failures)
-    if only_on_failure and not blocked:
-        return ()
     directory.mkdir(parents=True, exist_ok=True)
     data = directory / "checks.json"
     page = directory / "checks.html"

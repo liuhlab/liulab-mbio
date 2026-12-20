@@ -469,6 +469,18 @@ sets one.
 
 ### Fixed
 
+- A read-back planned on its own writes its check report, a clean run included. The standalone
+  `synbio dmx plan` used to write `checks.html` and `checks.json` only where a check had failed,
+  so on a run where nothing failed a check the plan could not judge was stated nowhere: the
+  published read-back example shipped neither report. Both are now written every run, before any
+  sheet, so a `NOT EVALUATED` row and its reason are read off the page rather than off a missing
+  page. A failed check still stops the command with no order written.
+- A fragment-synthesis plan no longer asks for work no round does. Planned on its own, its
+  Fragment assembly page wanted one outgrowth per round. It also named the destination vector's
+  antibiotic on the selective broth and plates, while the step beside it spread each design on
+  the entry vector's plate. One plate, two antibiotics. The page now asks for one outgrowth per
+  design and reads its plate off the entry vector. A library plan runs rounds and opens a
+  destination, so every word of its own pages is what it was.
 - A barcode is held clear of stop codons in every frame a construct reads it in, not one.
   `BarcodeRules.phase` now takes the frames a barcode is read in, and `--phase` repeats once per
   frame. An iGGA barcode is read twice: at phase 1 in the assembled library, and at phase 0 on

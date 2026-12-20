@@ -47,6 +47,8 @@ pixi run synbio dmx plan docs/examples/ap1-readback/build.json --out readback/
 AP-1 DMX validation: 32 of 72 designs read back on index PCR, 128 wells over 1 picked plate
 readback/protocol.json
 readback/protocol.html
+readback/checks.json
+readback/checks.html
 ```
 
 The floor is a fragment count, and this build set it at 2: the 32 designs stitched from two
@@ -54,8 +56,9 @@ pieces or more are read, and the 40 made in one are not. Set it to zero to read 
 on the sheet. Four colonies a design is 128 wells, which fits one 384-well plate and fills two
 index plates.
 
-Nothing here is designed, so the command writes the protocol and nothing else: no sequence
-file and no primer sheet. The run is one sitting, so it is one page rather than a folder.
+Nothing here is designed, so the command writes the protocol and its check report and nothing
+else: no sequence file and no primer sheet. The run is one sitting, so it is one page rather
+than a folder.
 
 ## What it wrote
 
@@ -63,9 +66,15 @@ file and no primer sheet. The run is one sitting, so it is one page rather than 
 | --- | --- |
 | [protocol.html](../examples/ap1-readback/protocol.html) | the bench page: what is read, what to order, array and pick, mark every well, call every well |
 | [protocol.json](../examples/ap1-readback/protocol.json) | the run as data, which `mbio protocol render` turns back into that page |
+| [checks.html](../examples/ap1-readback/checks.html) | every check and its result: pass, warn, fail, or not evaluated with the reason |
+| [checks.json](../examples/ap1-readback/checks.json) | the same results as data |
 
 Each name links to what that run wrote, published here unedited; the same two inputs always
 write the same bytes.
+
+Every run writes both check reports, a clean one included. A row reading `NOT EVALUATED` says
+what the plan could not judge and why, so a missing number is read off the page. If a check
+fails, the command writes both reports and then stops.
 
 ## What the bench works through
 

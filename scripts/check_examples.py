@@ -200,7 +200,7 @@ GENERATORS: tuple[Generator, ...] = (
         directory=REPO / READBACK,
         commands=(f"synbio dmx plan {READBACK}/build.json --out {OUT}",),
         reads=(f"{READBACK}/build.json", f"{READBACK}/designs.tsv"),
-        writes=("protocol.html", "protocol.json"),
+        writes=("checks.html", "checks.json", "protocol.html", "protocol.json"),
     ),
     Generator(
         what="the pUC19-GFP Gibson plan",

@@ -383,8 +383,14 @@
   ],
   "references": {
     "Barcode kit": "Stock names only",
+    "Barcode kit source": "Qian et al. 2026, Supplementary Information",
+    "Barcode kit version": "Nat. Commun. 10.1038/s41467-026-76740-9",
+    "Barcode kit scope": "96 barcodes in 4 groups of 24",
+    "Barcode kit origin": "Method default",
     "Index primers": "Unavailable",
-    "Reference source": "Unavailable",
-    "Reference version": "Unknown"
+    "Index primers source": "Unknown",
+    "Index primers version": "Unknown",
+    "Index primers scope": "96 forward and 96 reverse marks, 192 primers",
+    "Index primers origin": "Method default"
   }
 }
