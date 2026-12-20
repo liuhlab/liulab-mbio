@@ -157,6 +157,10 @@ class Run:
     none. With one, the blocks are not ordered: they are amplified out of the pool and
     assembled, so ordering and making the cargo are two protocols instead of one step.
 
+    `destination` is the vector round 1 opens, and `None` for a run that opens none: the
+    fragment-synthesis stage orders the blocks and loads them into the entry vector, and no
+    round of its own runs, so it has no destination to retrofit.
+
     `entry` is the DMX entry vector a cargo closes into and a round releases it from, and
     `entry_named` is what it is called and the file the plan wrote it to. `destination_file` is
     where the plan wrote the vector round 1 opens. `records_at` says where those records sit
@@ -178,7 +182,7 @@ class Run:
     positions: Sequence[str]
     barcode_length: int
     vector: SequenceRecord
-    destination: Destination
+    destination: Destination | None = None
     part_lists: Sequence[PartList]
     standard: Standard
     parts: Sequence[Part]

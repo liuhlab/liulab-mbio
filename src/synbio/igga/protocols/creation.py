@@ -15,6 +15,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass, field, replace
 from itertools import batched
 
+from mbio.bench.amounts import SOURCES as AMOUNT_SOURCES
 from mbio.bench.gels import choose_ladder
 from mbio.bench.goldengate import (
     INSERT_RATIO,
@@ -23,6 +24,7 @@ from mbio.bench.goldengate import (
     assembly_program,
     assembly_reaction,
 )
+from mbio.bench.goldengate import SOURCES as GOLDEN_GATE_SOURCES
 from mbio.bench.materials import kit
 from mbio.bench.pcr import PRIMER_STOCK_UM, pcr_program, pcr_reaction
 from mbio.bench.pcr import SOURCES as PCR_SOURCES
@@ -390,8 +392,18 @@ class Creation(Protocol):
         return (*self.reached.plates, *stocks)
 
     def sources(self, run: Run) -> dict[str, Source]:
-        """Return the sources for the cloning and the route that supplied the cargo."""
-        return CREATION_SOURCES | dict(self.reached.sources)
+        """Return the sources for the cloning and the route that supplied the cargo.
+
+        The kit manual and the mass conversion are among them: this page borrows the kit's own
+        cycling and weighs its reaction in it, so the reference resolves in a chain that runs
+        no round and never reaches the protocols those documents were first named by.
+        """
+        return (
+            dict(AMOUNT_SOURCES)
+            | dict(GOLDEN_GATE_SOURCES)
+            | CREATION_SOURCES
+            | dict(self.reached.sources)
+        )
 
 
 def pool_cycles(length_nt: int) -> tuple[int, int]:

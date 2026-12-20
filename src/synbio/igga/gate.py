@@ -653,7 +653,7 @@ def _barcode_chain(vector: SequenceRecord, scheme: Scheme, where: str) -> Judgem
     cannot say so, taking a design as a name and a fragment count, so it is said here.
 
     A read-back well holds a loaded entry vector, so this is asked of that molecule. The design is
-    the released piece ending where the chain closes, as `_cargo` takes one from a donor: the
+    the released piece ending where the chain closes, as `cargo_of` takes one from a donor: the
     backbone cut from around it carries the same two overhangs the other way round, and that end
     is what tells the two apart.
 
@@ -866,7 +866,7 @@ def check_library(
         for index, block in enumerate(blocks[position]):
             made.extend(
                 check_cargo(
-                    _cargo(block, build),
+                    cargo_of(block, build),
                     build=build,
                     where=f"the {position} cargo {index + 1}",
                     ends_chain=position == last,
@@ -927,7 +927,7 @@ def _worst(name: str, group: Sequence[Check]) -> Check:
     return Check(name, kept.status, kept.value, detail)
 
 
-def _cargo(block: SequenceRecord, build: Build) -> SequenceRecord:
+def cargo_of(block: SequenceRecord, build: Build) -> SequenceRecord:
     """Return what the external enzyme releases from one block, its entry overhang first.
 
     The piece is taken by the end it leaves on and not by being the only one: a block held in a
