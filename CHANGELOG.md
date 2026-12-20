@@ -22,6 +22,18 @@ sets one.
   refused beside a collection.
   `docs/adr/0029-a-part-collection-is-the-handoff-into-the-rounds.md` records what the
   collection carries, what it leaves to the build, and what that costs.
+- Every plan says which reference data it used. For each set the route it plans rests on, a
+  read-back page and its check report now name five things: the document the set comes from,
+  that document's edition, what a complete copy holds, how much of it this run resolved, and
+  whether the copy came from the method's own default or from the user. The DMX barcode kit's
+  document is published, so its default names it. No document has been confirmed for the index
+  primer collection, so its default reports the source and the version as unknown rather than
+  naming a likely one. Neither set's sequences ship. A plate name, or a copy short of a complete
+  one, is never reported as the whole set.
+  `docs/adr/0030-a-reference-default-is-its-provenance.md` holds the decision.
+- `plan_dmx` and `plan_igga` take `barcode_kit`: the 96 barcodes a run marks its wells with,
+  as a file or as one already read. It overrides `LIULAB_SYNBIO_DMX_BARCODES`. The plan records
+  which copy it read, and supplying one changes nothing about the other reference set.
 - The published site has a page for each method the package plans: Golden Gate, Gibson,
   restriction and ligation, Gateway, primer design with its genome check, barcode sets, codon
   optimisation, and maps and figures, under one page that chooses between them. Each one prints
