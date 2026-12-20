@@ -649,8 +649,10 @@ def plan_igga(
         standard fits the part lists, if a block spells a site the method does not expect or
         gives up no cargo, if the vector cannot be made a destination, if a round cannot ligate,
         if `prices` names a file that is not a price record, if `profile` names one that is
-        not a ligation count matrix, or if a supplied `collection` groups by other positions
-        than the build fills or stands beside a fragment-synthesis input the build names.
+        not a ligation count matrix, if the build states no completeness or designs from
+        proteins and names no parts FASTA, or if a supplied `collection` groups by other
+        positions than the build fills or stands beside a fragment-synthesis input the build
+        names.
     KeyError
         If the build names a codon usage table or an enzyme this package does not ship.
     mbio.barcodes.SpaceExhaustedError
@@ -663,6 +665,7 @@ def plan_igga(
     """
     chosen = build if isinstance(build, Build) else read_build(build)
     held = _collection(collection, chosen)
+    sized = _completeness(chosen)
     # Read before anything is designed, so a file that is not a matrix is refused at once.
     ligase = _profile(profile, profile_sheet)
     design = chosen.scheme
@@ -684,7 +687,7 @@ def plan_igga(
         given = (
             parts
             if parts is not None
-            else read_part_lists(chosen.parts, positions, pattern=pattern)
+            else read_part_lists(parts_fasta(chosen), positions, pattern=pattern)
         )
         lists, coded = part_sequences(checked_lists(given, positions), kind)
         standard = cost_standard(
@@ -734,7 +737,7 @@ def plan_igga(
         donors=[donors[part.name] for part in chain],
         name=named,
     )
-    rows = plan_coverage([len(each) for each in lists], completeness=chosen.completeness)
+    rows = plan_coverage([len(each) for each in lists], completeness=sized)
     working = (
         None
         if into is None
@@ -792,6 +795,40 @@ _SYNTHESIS_INPUTS = (
     ("validate_from", "designs to read back"),
     ("routes", "designs to read back"),
 )
+
+
+def parts_fasta(build: Build) -> Path:
+    """Return the parts FASTA `build` names, refusing one that designs and names none.
+
+    Raises
+    ------
+    ValueError
+        If the build names no FASTA. Designing a block starts from the proteins, so a plan that
+        designs one is given them, by the build or by the caller.
+    """
+    if build.parts is None:
+        raise ValueError(
+            "this build names no parts FASTA, and a block is designed from the protein it "
+            "codes for: name one, or supply the parts already made"
+        )
+    return build.parts
+
+
+def _completeness(build: Build) -> float:
+    """Return what the rounds are sized for, refusing a build that reaches them stating none.
+
+    Raises
+    ------
+    ValueError
+        If the build states no completeness. Every round is sized to a chance that nothing is
+        missing, and nobody else's chance is this build's to assume.
+    """
+    if build.completeness is None:
+        raise ValueError(
+            "this build states no completeness, and every round is sized for a chance that "
+            "none of its products is missing: state one between 0 and 1"
+        )
+    return build.completeness
 
 
 def _collection(
@@ -926,11 +963,20 @@ def read_part_lists(
     >>> read_part_lists("parts.fasta", ("N", "DBD", "C"))  # doctest: +SKIP
     ({'N_ATF2': 'MKT...'}, {'DBD_JUN': 'WQA...'}, {'C_VP64': 'MKT...'})
     """
-    return _sorted(_fasta(path), positions, pattern)
+    return _sorted(part_records(path), positions, pattern)
 
 
-def _fasta(path: str | os.PathLike[str]) -> dict[str, str]:
-    """Read every record of a FASTA as its name and the letters it spells."""
+def part_records(path: str | os.PathLike[str]) -> dict[str, str]:
+    """Read every record of a FASTA as its name and the letters it spells.
+
+    The names come back in the file's own order, so a caller that has yet to learn the positions
+    can read the grouping off them.
+
+    Raises
+    ------
+    ValueError
+        If the file holds no record, or two records share a name.
+    """
     from Bio import SeqIO
 
     found: dict[str, str] = {}

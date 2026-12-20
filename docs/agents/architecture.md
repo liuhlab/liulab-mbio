@@ -26,6 +26,7 @@ One direction, bottom to top — nothing lower imports anything higher.
 | pipeline | `cloning/` | `plan`, what every cloning plan writes and how it is judged; `goldengate/`: `design`, `assembly`, `oligos`, `steps`, joined by its own `plan`, its reaction and cycling being `bench/goldengate`'s; `gibson/`: those modules plus `bench`, where `design` chooses each junction's overlap and lays out a stitched part's and a bridging oligo, and `bench` holds each assembly product's own numbers; `restriction/`: the same again, plus `digest`, `amplify`, `ligation` and `verdicts`, where `design` chooses the enzyme pair; `gateway/`: `att`, the site sequences and the arithmetic a junction follows, then `design` for the attB tail and its PCR, `recombination` for one reaction on two records, `checks`, `oligos`, `bench` and `steps` |
 | pipeline | `synbio.dmx/` | DMX, standing beside `igga/` and taking any cargo: `method`, the two marking routes, a well's derived address, each route's depth floor and the pass rule; `kit`, the barcode kit a user holds; `carrier`, one part a well in its own plasmid, which ends in no library; `build`, what one run chooses; `steps`; and `plan`, its way in |
 | pipeline | `synbio.igga/` | `method`, the one method as code; `project`, what one build chooses; `gate`, which judges a finished design reaction by reaction in the method's own words; then `standard`, `parts`, `cargo`, `vector`, `stages`, `rounds`, `reads`, `bench`, `figures`, and `protocols/`, one module a protocol of the run, ordered by `chain` and joined by `plan` |
+| pipeline | `synbio.project/` | the project entry point: `settings`, which resolves the method's dials, the groups the record names carry and the lab's standing stock, and hands each stage a build naming only its own keys; `overview`, the page linking the stage directories; `plan`, its way in |
 | command line | `cli`, and each feature's own `cli` | the verbs: each package's root app mounts one sub-app per feature it holds, or the one verb a feature's line is, as `sequence-verify`; `cloning/cli` one per method and the spine they share |
 
 Each pipeline has one way in. `plan_assembly`, `plan_gibson` and `plan_restriction` each write
@@ -36,7 +37,7 @@ entry clone where it planned a BP reaction.
 it writes the synthesis order sheet, the barcode and amino-acid change
 tables, a record per round, destination and DMX entry vectors, the product, maps and a
 `protocol` folder: the run as a chain of protocols, one page each. `synbio.dmx.plan_dmx` writes
-one page with reference details. Barcode ligation adds two sheets. The method
+one page with reference details. `synbio.project.plan_project` writes the resolved settings, a directory a stage and one overview linking them; each stage is what that stage's own verb writes. Barcode ligation adds two sheets. The method
 is code and one build's choices are a file: `docs/adr/0010-method-in-code.md` draws that
 line. A pipeline's protocol is data an agent may edit and render again, never a place to
 invent a number the package computes: `build-protocol` says how, `docs/adr/0002-editable-protocols.md` why.
@@ -91,6 +92,7 @@ temporary files. `reference_docs/README.md` says how.
 | a clone's sequencing checked | `pixi run mbio sequence-verify PRODUCT RESULT...` |
 | a read-back plan | `pixi run synbio dmx plan BUILD --out DIR` |
 | a library plan | `pixi run synbio igga plan BUILD --out DIR` |
+| a whole project | `pixi run synbio project plan PROTEINS --out DIR` |
 | the skills | `python skills/install.py --target all`, and `--check` |
 
 ## Test-time traps

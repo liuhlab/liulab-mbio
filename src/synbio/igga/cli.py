@@ -102,8 +102,8 @@ def plan(
             build,
             collection=collection,
             kind=read_kind(kind),
-            site=_site(site),
-            working_site=_site(working_site),
+            site=read_site(site),
+            working_site=read_site(working_site),
             pattern=pattern,
             prices=prices,
             profile=ligase_matrix,
@@ -140,8 +140,14 @@ def read_kind(text: str) -> Kind:
     raise ValueError(f"--kind is 'protein' or 'dna', got {text!r}")
 
 
-def _site(text: str) -> Site | None:
-    """Read where a cassette goes: nothing, a feature name, or a START-END span."""
+def read_site(text: str) -> Site | None:
+    """Read where a cassette goes: nothing, a feature name, or a START-END span.
+
+    Examples
+    --------
+    >>> read_site("120-180")
+    (120, 180)
+    """
     if not text:
         return None
     start, sep, end = text.partition("-")
