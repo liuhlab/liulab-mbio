@@ -1,17 +1,15 @@
 {
-  "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "a5fec7cf95ff10fb",
-  "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
+  "title": "AP-1 DESynR: 72 fragments to synthesise",
+  "key": "a9e752aba0b9b9c6",
+  "summary": "Order 72 synthesised blocks across 3 part lists and close each one into DMX-entry vector with BsmBI, over 5 protocols. What comes out is one clonal stock a design, which the library this lab builds next is assembled from.",
   "background": [
     {
-      "title": "How this library is designed",
+      "title": "How these fragments are designed",
       "body": [
-        "One round appends one part list to every member of the library at once, so 3 rounds make 13,824 constructs out of 72 synthesised parts.",
-        "The product keeps BbsI's sites, which is what lets the next round open it, and loses BsaI's with the external stuffers.",
-        "Your vector already carried an internal stuffer, so every part enters position N on AGGA, which is the overhang that stuffer spells: DNA that exists cannot be re-chosen.",
+        "72 blocks are ordered across 3 part lists: parts.tsv is the order, and barcodes.tsv says which barcode names which part.",
+        "A block carries no external stuffer of its own. DMX-entry vector spells them, so every part sits on one whatever position it fills, and BsaI releases the same cargo from each.",
         "The overhang standard changes 50 amino acids across 48 part ends; changes.tsv has wild type beside synthesised, and that is what you are about to pay for.",
-        "The last round needs 195,386 colonies for a 0.99 chance that none of its 13,824 products is missing, which is 14x its products. A round short of that floor loses members no later round can put back.",
-        "The finished barcode block is 41 bp and reads in the reverse of the order the rounds ran; barcodes.tsv says which barcode names which part."
+        "No round runs here. This plan stops at one clonal stock a design, so a part list can be ordered, loaded and read back before the library it joins is planned at all."
       ]
     },
     {
@@ -31,10 +29,7 @@
     "../changes.tsv",
     "../pool.tsv",
     "../pool-primers.tsv",
-    "../library-read-primers.tsv",
-    "../destination.dna",
-    "../entry-vector.dna",
-    "../working-vector-ccdb.dna"
+    "../entry-vector.dna"
   ],
   "inputs": [
     {
@@ -46,14 +41,7 @@
     },
     {
       "name": "DMX entry vector",
-      "what": "DMX-entry, which every position's block closes into and every round releases a part from",
-      "spec": [],
-      "storage": "-20 °C",
-      "rules": []
-    },
-    {
-      "name": "destination vector",
-      "what": "DMX-iGGA, which round 1 opens",
+      "what": "DMX-entry, which every position's block closes into",
       "spec": [],
       "storage": "-20 °C",
       "rules": []
@@ -73,19 +61,12 @@
       ],
       "storage": "-20 °C",
       "rules": []
-    },
-    {
-      "name": "working vector",
-      "what": "pLVX-TetOne-dom the finished library ends in",
-      "spec": [],
-      "storage": "-20 °C",
-      "rules": []
     }
   ],
   "protocols": [
     {
       "title": "Part carrier",
-      "key": "bdd725174eee78cc",
+      "key": "69e1c1baa19dccef",
       "summary": "Put each of 72 parts in its own pCR-Blunt II-TOPO, one part a well, so the collection keeps and BsmBI can release any of them again.",
       "overview": {
         "Parts": "72, one a well",
@@ -154,10 +135,7 @@
         "../changes.tsv",
         "../pool.tsv",
         "../pool-primers.tsv",
-        "../library-read-primers.tsv",
-        "../destination.dna",
-        "../entry-vector.dna",
-        "../working-vector-ccdb.dna"
+        "../entry-vector.dna"
       ],
       "equipment": [],
       "vessels": [],
@@ -303,7 +281,7 @@
     },
     {
       "title": "Primer plates",
-      "key": "f752a616335cac6e",
+      "key": "bb87e5a63a8ef0a8",
       "summary": "Order 74 primers as one 96-well plate, resuspend them to 100 µM, and split 1 working plate at 10 µM, one of them thawed for each run that needs these primers.",
       "overview": {
         "Primers": "74 in a 96-well plate",
@@ -1132,10 +1110,7 @@
         "../changes.tsv",
         "../pool.tsv",
         "../pool-primers.tsv",
-        "../library-read-primers.tsv",
-        "../destination.dna",
-        "../entry-vector.dna",
-        "../working-vector-ccdb.dna"
+        "../entry-vector.dna"
       ],
       "equipment": [
         "Multichannel pipette",
@@ -2274,7 +2249,7 @@
     },
     {
       "title": "Cargo ordering and pool preparation",
-      "key": "bf17cefb03f8255e",
+      "key": "d5f0c49198d8787b",
       "summary": "Order the synthesised material this library is built from, and put it away ready for the bench.",
       "overview": {},
       "highlights": [],
@@ -2325,10 +2300,7 @@
         "../changes.tsv",
         "../pool.tsv",
         "../pool-primers.tsv",
-        "../library-read-primers.tsv",
-        "../destination.dna",
-        "../entry-vector.dna",
-        "../working-vector-ccdb.dna"
+        "../entry-vector.dna"
       ],
       "equipment": [],
       "vessels": [],
@@ -2419,7 +2391,7 @@
     },
     {
       "title": "Fragment assembly",
-      "key": "b767c2955e63891d",
+      "key": "0bbe0095865f8baa",
       "summary": "Pull every block out of the ordered pool and close each one's cargo into the DMX entry vector, one archived well a design.",
       "overview": {},
       "highlights": [],
@@ -2655,7 +2627,7 @@
           "supplier": "",
           "catalog": "",
           "storage": "",
-          "amount": "one outgrowth per round",
+          "amount": "one outgrowth per design",
           "note": "",
           "contains": [],
           "rules": [],
@@ -2668,7 +2640,7 @@
           "catalog": "",
           "storage": "",
           "amount": "",
-          "note": "LB with 50 µg/mL kanamycin, the destination vector's own marker (KanR)",
+          "note": "LB with 50 µg/mL kanamycin, the entry vector's own marker (KanR)",
           "contains": [],
           "rules": [],
           "cautions": [],
@@ -2683,10 +2655,7 @@
         "../changes.tsv",
         "../pool.tsv",
         "../pool-primers.tsv",
-        "../library-read-primers.tsv",
-        "../destination.dna",
-        "../entry-vector.dna",
-        "../working-vector-ccdb.dna"
+        "../entry-vector.dna"
       ],
       "equipment": [
         "Thermocycler taking a 96-well plate",
@@ -3985,7 +3954,7 @@
     },
     {
       "title": "DMX validation: barcode ligation",
-      "key": "e9e3a840265bd649",
+      "key": "165846d19e99a606",
       "summary": "Pick colonies from the original selective plates, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [
@@ -4316,10 +4285,7 @@
         "../changes.tsv",
         "../pool.tsv",
         "../pool-primers.tsv",
-        "../library-read-primers.tsv",
-        "../destination.dna",
         "../entry-vector.dna",
-        "../working-vector-ccdb.dna",
         "../dmx-barcode-assignments.tsv",
         "../dmx-readback-primers.tsv"
       ],
@@ -8512,7 +8478,7 @@
     },
     {
       "title": "DMX validation: index PCR",
-      "key": "b4f9e63b8dbc349b",
+      "key": "aec297b3246bd46c",
       "summary": "Pick colonies from the original selective plates, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -8685,10 +8651,7 @@
         "../changes.tsv",
         "../pool.tsv",
         "../pool-primers.tsv",
-        "../library-read-primers.tsv",
-        "../destination.dna",
-        "../entry-vector.dna",
-        "../working-vector-ccdb.dna"
+        "../entry-vector.dna"
       ],
       "equipment": [
         "QPix XE Microbial Colony Picker",
@@ -12978,3212 +12941,9 @@
       },
       "holes": [],
       "bill": null
-    },
-    {
-      "title": "iGGA",
-      "key": "64630f49ab8d2b94",
-      "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
-      "overview": {
-        "Method": "iGGA",
-        "Part lists": "N 24, DBD 24, C 24",
-        "Parts": "72 blocks, assembled from 131 oligos",
-        "Constructs": "13,824 distinct",
-        "Rounds": "3, one a part list",
-        "Opened with": "BbsI-HF (R3539)",
-        "Released with": "BsaI-HFv2 (R3733)",
-        "Blunt enzymes": "SrfI and PmeI",
-        "Entry overhang": "AGGA",
-        "Cloning scar": "TTCC",
-        "Barcode": "11 bp, block 41 bp",
-        "Codon usage": "human",
-        "Product": "AP-1 DESynR round 3, 6435 bp",
-        "Completeness": "0.99 chance nothing is missing, 195,386 colonies at the end",
-        "Amino acids changed": "50 over 48 part ends",
-        "Designs read back": "72, every one"
-      },
-      "highlights": [],
-      "background": [],
-      "checks": [],
-      "choice": "",
-      "consumes": [
-        {
-          "name": "part carrier plate",
-          "what": "one pCR-Blunt II-TOPO a part, one part a well, selected on KanR",
-          "spec": [],
-          "storage": "-80 °C glycerol stock",
-          "rules": []
-        },
-        {
-          "name": "clonal picked plate",
-          "what": "one well a picked colony, each well one clone",
-          "spec": [],
-          "storage": "",
-          "rules": []
-        },
-        {
-          "name": "well calls",
-          "what": "a pass or a fail a well, and which design each well holds",
-          "spec": [],
-          "storage": "",
-          "rules": []
-        },
-        {
-          "name": "destination vector",
-          "what": "DMX-iGGA, which round 1 opens",
-          "spec": [],
-          "storage": "",
-          "rules": []
-        }
-      ],
-      "produces": [
-        {
-          "name": "library prep, round 3",
-          "what": "the pooled library after round 3, as a plasmid prep",
-          "spec": [],
-          "storage": "-20 °C",
-          "rules": []
-        }
-      ],
-      "materials": [
-        {
-          "name": "BsaI-HFv2",
-          "supplier": "NEB",
-          "catalog": "R3733",
-          "storage": "",
-          "amount": "",
-          "note": "",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": {
-            "source": "NEB BsaI",
-            "locator": ""
-          }
-        },
-        {
-          "name": "N part list",
-          "supplier": "",
-          "catalog": "",
-          "storage": "-20 °C",
-          "amount": "24 members, pooled",
-          "note": "assembled from the oligo pool; pool.tsv says which oligos",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "DBD part list",
-          "supplier": "",
-          "catalog": "",
-          "storage": "-20 °C",
-          "amount": "24 members, pooled",
-          "note": "assembled from the oligo pool; pool.tsv says which oligos",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "C part list",
-          "supplier": "",
-          "catalog": "",
-          "storage": "-20 °C",
-          "amount": "24 members, pooled",
-          "note": "assembled from the oligo pool; pool.tsv says which oligos",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "DMX-iGGA vector",
-          "supplier": "",
-          "catalog": "",
-          "storage": "-20 °C",
-          "amount": "",
-          "note": "opened by the internal digest in round 1",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "BbsI-HF",
-          "supplier": "New England Biolabs",
-          "catalog": "R3539",
-          "storage": "-20 °C",
-          "amount": "2.5 µL per digest",
-          "note": "opens the library, excising its stuffer",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "BsaI-HFv2",
-          "supplier": "New England Biolabs",
-          "catalog": "R3733",
-          "storage": "-20 °C",
-          "amount": "2.5 µL per digest",
-          "note": "releases a part from its donor",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "SrfI",
-          "supplier": "New England Biolabs",
-          "catalog": "R0629",
-          "storage": "-20 °C",
-          "amount": "2.5 µL per digest",
-          "note": "cuts the excised stuffer, so it cannot ligate back",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "PmeI",
-          "supplier": "New England Biolabs",
-          "catalog": "R0560",
-          "storage": "-20 °C",
-          "amount": "2.5 µL per digest",
-          "note": "cuts the donor backbone, so it cannot ligate back",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "CutSmart Buffer",
-          "supplier": "",
-          "catalog": "",
-          "storage": "-20 °C",
-          "amount": "",
-          "note": "both digests run in it",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "T7 DNA Ligase",
-          "supplier": "NEB",
-          "catalog": "#M0318L",
-          "storage": "-20 °C",
-          "amount": "",
-          "note": "3,000,000 U/mL. Refuses blunt ends, which is what removes escapees.",
-          "contains": [],
-          "rules": [
-            {
-              "kind": "forbids",
-              "subject": "PEG",
-              "detail": "Never add PEG to a T7 ligase reaction. Blunt-end ligation is forced above 20% (w/v) PEG 6000, and StickTogether buffer already carries 7.5%; the refusal that removes escapees holds only while nothing adds more.",
-              "when": "",
-              "citation": {
-                "source": "M0318",
-                "locator": "reaction conditions"
-              }
-            },
-            {
-              "kind": "forbids",
-              "subject": "heat inactivation",
-              "detail": "Do not heat-inactivate T7 DNA ligase in PEG: transformation will be inhibited. Go from the ligation straight to the clean-up.",
-              "when": "PEG",
-              "citation": {
-                "source": "M0318",
-                "locator": "note 4"
-              }
-            }
-          ],
-          "cautions": [],
-          "citation": {
-            "source": "M0318",
-            "locator": "reaction conditions"
-          }
-        },
-        {
-          "name": "StickTogether DNA Ligase Buffer",
-          "supplier": "NEB",
-          "catalog": "#B0535S",
-          "storage": "-20 °C",
-          "amount": "",
-          "note": "Supplied 2x. 1x is 7.5% PEG 6000, well under the 20% that would force blunt ligation.",
-          "contains": [
-            "PEG 6000"
-          ],
-          "rules": [],
-          "cautions": [],
-          "citation": {
-            "source": "M0318",
-            "locator": "reaction conditions"
-          }
-        },
-        {
-          "name": "SPRI paramagnetic beads",
-          "supplier": "",
-          "catalog": "",
-          "storage": "",
-          "amount": "2 volumes after a digest, 1 after a ligation",
-          "note": "the two ratios differ; both elute in water",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "Endura ElectroCompetent Cells",
-          "supplier": "Lucigen",
-          "catalog": "60242-2",
-          "storage": "-80 °C",
-          "amount": "4 aliquots, one a pulse, 25 µL each",
-          "note": "pulsed at 1800 V, 600 Ω and 10 µF in a 1 mm cuvette",
-          "contains": [],
-          "rules": [],
-          "cautions": [
-            "Keep the cells and the cuvette on ice; a warm cuvette arcs."
-          ],
-          "citation": {
-            "source": "MA133",
-            "locator": "p. 4-5"
-          }
-        },
-        {
-          "name": "Recovery medium",
-          "supplier": "",
-          "catalog": "",
-          "storage": "",
-          "amount": "one outgrowth per round",
-          "note": "",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "Selective broth and plates",
-          "supplier": "",
-          "catalog": "",
-          "storage": "",
-          "amount": "",
-          "note": "LB with 50 µg/mL kanamycin, the destination vector's own marker (KanR)",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "Plasmid prep kit",
-          "supplier": "",
-          "catalog": "",
-          "storage": "",
-          "amount": "one prep per round",
-          "note": "",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "Electroporation cuvettes",
-          "supplier": "",
-          "catalog": "",
-          "storage": "",
-          "amount": "4, one a pulse",
-          "note": "",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        }
-      ],
-      "oligos": [],
-      "order_sheet": "",
-      "files": [
-        "../parts.tsv",
-        "../barcodes.tsv",
-        "../changes.tsv",
-        "../pool.tsv",
-        "../pool-primers.tsv",
-        "../library-read-primers.tsv",
-        "../destination.dna",
-        "../entry-vector.dna",
-        "../working-vector-ccdb.dna"
-      ],
-      "equipment": [
-        "Incubator or heat block at 37 °C",
-        "Magnetic rack for the bead clean-ups",
-        "Electroporator and cuvettes",
-        "Shaking incubator at 30 °C",
-        "Spectrophotometer (NanoDrop) or fluorometer (Qubit)",
-        "Long-read sequencer, for the linkage read of the finished library",
-        "Short-read sequencer, for the representation read of the finished library"
-      ],
-      "vessels": [],
-      "plates": [],
-      "steps": [
-        {
-          "title": "Pool each part list",
-          "key": "pool-part-lists",
-          "section": "Pool the part lists",
-          "instructions": [
-            "Clean up each assembly and measure each concentration.",
-            "Pool the members of each part list in equal picomoles, one tube a position: each member gives the position's total divided by its member count, which is unequal masses because the members differ in length.",
-            "Bring each pool to at least 22.3 ng/µL. The round's 50 µL digest leaves 45 µL for the DNA after its two 2.5 µL enzymes, and the whole total has to arrive in it."
-          ],
-          "cautions": [],
-          "notes": [
-            "Library coverage is counted on equally represented members, so an uneven pool loses members that no later round can put back.",
-            {
-              "text": "Equal picomoles are unequal masses: a short member weighs less than a long one for the same number of molecules, and weighing them equally would not pool them equally.",
-              "citation": {
-                "source": "NEBioCalculator",
-                "locator": "dsDNA molecular weight"
-              }
-            },
-            "Every round's digest table is laid out at 22.3 ng/µL, which is the floor and not a target: at it the pool takes almost the whole tube and the buffer and water line all but disappears. Concentrate well above it and pipette less pool; the buffer and water line makes the volume up either way.",
-            "N: 0.0114 pmol a member is 0.683 ng of its shortest at 97 bp and 7.74 ng of its longest at 1,099 bp.",
-            "DBD: 0.012 pmol a member is 1.79 ng of its shortest at 241 bp and 2.32 ng of its longest at 313 bp.",
-            "C: 0.012 pmol a member is 0.612 ng of its shortest at 83 bp and 7.35 ng of its longest at 998 bp."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "N: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.0114 pmol of each member.",
-            "DBD: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.012 pmol of each member.",
-            "C: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.012 pmol of each member."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "One member is much more dilute than the rest",
-              "solution": "Pool to the lowest member rather than to the mean; a member short here is short in every round after it.",
-              "citation": null
-            },
-            {
-              "problem": "The pool is below 22.3 ng/µL",
-              "solution": "Concentrate it, by SPRI at the round's own 2x ratio, or scale the digest up so the same mass arrives in a larger volume.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 1: open DMX-iGGA with BbsI",
-          "key": "round-1-open",
-          "section": "Round 1",
-          "instructions": [
-            "Set the digest below up with BbsI alone, and start the program.",
-            "After the first hour add SrfI and run the second."
-          ],
-          "cautions": [],
-          "notes": [
-            "BbsI is the enzyme the product keeps sites for. That is the design working, not a site left behind."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "DMX-iGGA",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.301 pmol (1000 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "BbsI-HF (R3539)",
-                  "volume_ul": 2.5,
-                  "stock": "R3539L, 20 U/µL",
-                  "final": "50 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R3539L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "SrfI (R0629)",
-                  "volume_ul": 2.5,
-                  "stock": "R0629L, 20 U/µL",
-                  "final": "50 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R0629L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "CutSmart Buffer and nuclease-free water",
-                  "volume_ul": 44.0,
-                  "stock": "",
-                  "final": "to 50 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "Digest with BbsI and SrfI",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "BbsI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "BbsI and SrfI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                }
-              ],
-              "title": "Digest with BbsI and SrfI",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "DMX-iGGA opens on AGGA and TTCC, leaving 5363 bp of backbone.",
-            "The 30 bp internal stuffer comes out, and SrfI cuts it so it cannot go back in."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Mostly empty library later",
-              "solution": "The destination was not opened to completion. Run a little of the digest on a gel before ligating the next round.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 1: release the N part list with BsaI",
-          "key": "round-1-release",
-          "section": "Round 1",
-          "instructions": [
-            "Set the digest below up with BsaI alone, and start the program.",
-            "After the first hour add PmeI and run the second."
-          ],
-          "cautions": [],
-          "notes": [
-            {
-              "text": "One tube takes the whole part list: every member carries the same stuffers and differs only in its coding bases and its barcode.",
-              "citation": {
-                "source": "method",
-                "locator": ""
-              }
-            },
-            "The amounts are weighed at the pool's mean block length, 5918 bp."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "N part list",
-                  "volume_ul": 44.84,
-                  "stock": "",
-                  "final": "0.274 pmol (1000 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "BsaI-HFv2 (R3733)",
-                  "volume_ul": 2.5,
-                  "stock": "R3733L, 20 U/µL",
-                  "final": "50 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R3733L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "PmeI (R0560)",
-                  "volume_ul": 2.5,
-                  "stock": "R0560L, 10 U/µL",
-                  "final": "25 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R0560L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "CutSmart Buffer and nuclease-free water",
-                  "volume_ul": 0.16,
-                  "stock": "",
-                  "final": "to 50 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "Digest with BsaI and PmeI",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "BsaI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "BsaI and PmeI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                }
-              ],
-              "title": "Digest with BsaI and PmeI",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "Every member of the N part list is released, about 559 bp, on the same two overhangs the destination now offers.",
-            "PmeI cuts the two external stuffers left behind, so neither can ligate back."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "A member is missing from the library later",
-              "solution": "Its block was under-represented in the pool, or its own digest was incomplete. Check the pool before repeating the round.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 1: clean both digests up",
-          "key": "round-1-digest-cleanup",
-          "section": "Round 1",
-          "instructions": [
-            "Add 2 volumes of SPRI paramagnetic beads to each digest and elute in water.",
-            "Measure both concentrations; the ligation table asks for picomoles, not nanograms."
-          ],
-          "cautions": [],
-          "notes": [
-            "2 volumes here and 1 after the ligation. The two ratios differ; they are not one number used twice."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "DMX-iGGA, opened: 0.00605 pmol is 20 ng at 5363 bp.",
-            "N part list, released: 0.00605 pmol is 2.08 ng at 559 bp."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Too dilute for the ligation",
-              "solution": "Elute in a smaller volume, or scale the ligation up.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 1: ligate the N part list into the library",
-          "key": "round-1-ligate",
-          "section": "Round 1",
-          "instructions": [
-            "Pipette the two DNAs into the tube first, then the ligase, its buffer and water.",
-            "Hold at room temperature for 30 minutes."
-          ],
-          "cautions": [],
-          "notes": [
-            {
-              "text": "The 1:1 ratio is the method's, and it is a molar ratio: the shorter fragment weighs less at the same one.",
-              "citation": {
-                "source": "takacsi-nagy-2026",
-                "locator": "p. e4, DNA Constructs and HDR Templates: ligation"
-              }
-            },
-            "The method names T7 DNA Ligase and StickTogether DNA Ligase Buffer and publishes neither the units nor the volume, so the last line of the table is the supplier's own."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "DMX-iGGA, opened",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.00605 pmol (20 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "N part list, released",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.00605 pmol (2.08 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "T7 DNA Ligase in StickTogether DNA Ligase Buffer, and nuclease-free water",
-                  "volume_ul": 198.0,
-                  "stock": "",
-                  "final": "to 200 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "Ligation",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [],
-          "timers": [
-            {
-              "label": "Ligation",
-              "seconds": 1800
-            }
-          ],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [
-            {
-              "records": [
-                "../destination.dna",
-                "../round-1.dna"
-              ],
-              "caption": "Round 1 of 3 joins N_JUN at position N, entering on AGGA and leaving TTCC: what it opens above, what it makes below",
-              "span": [
-                280,
-                1262
-              ],
-              "linear": true,
-              "sequence_view": false,
-              "enzymes": [
-                "BbsI",
-                "BsaI"
-              ],
-              "highlight": [
-                "N_JUN"
-              ],
-              "citation": {
-                "source": "figure-sources",
-                "locator": "section 4, iGGA"
-              }
-            }
-          ],
-          "gels": [],
-          "expected": [
-            "Nothing visible. 0.00605 pmol of the released part list against 0.00605 pmol of the opened library is the 1:1 molar ratio."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Few colonies after this round",
-              "solution": "Check that both digests went to completion; an uncut end cannot ligate.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 1: clean the ligation up",
-          "key": "round-1-ligation-cleanup",
-          "section": "Round 1",
-          "instructions": [
-            "Add 1 volume of SPRI paramagnetic beads and elute in water.",
-            "Measure the concentration."
-          ],
-          "cautions": [],
-          "notes": [
-            "One volume here, not the 2 the digests took. Eluting in water rather than a buffer is what keeps the salt out of the cuvette."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "Enough for one electroporation: 100 ng is 0.0264 pmol at 6161 bp."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "The eluate is still salty",
-              "solution": "Repeat the clean-up; salt carried into the cuvette arcs the pulse.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 1: electroporate into Endura ElectroCompetent Cells",
-          "key": "round-1-electroporate",
-          "section": "Round 1",
-          "instructions": [
-            "Thaw one aliquot of Endura ElectroCompetent Cells on ice, 25 µL a pulse.",
-            "Add at most 100 ng of the purified ligation and mix without making bubbles.",
-            "Pulse at 1800 V, 600 Ω and 10 µF in a 1 mm cuvette."
-          ],
-          "cautions": [],
-          "notes": [
-            "The method names the instrument and none of the settings, so the program is the cells' own: it is keyed by 60242-2 and changes when the cells do. The materials table says where it was read."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "A pulse with no arc, and a time constant of 3.5 to 4.5 ms."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "The cuvette arcs",
-              "solution": "The DNA carries salt. Clean it up again, elute in water, and use a fresh aliquot of cells.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 1: recover and grow at 30 °C",
-          "key": "round-1-grow",
-          "section": "Round 1",
-          "instructions": [
-            "Add recovery medium straight away and shake for the first hour.",
-            "Plate a measured dilution of the recovery on 50 µg/mL kanamycin as round 1 titre, and grow the rest in selective broth.",
-            "Plate the no-donor ligation from the same digest as round 1 no-donor control, at the same dilution."
-          ],
-          "cautions": [],
-          "notes": [
-            "Both steps run at 30 °C and not at 37 °C. That is a library precaution rather than an oversight.",
-            "The program carries the shorter outgrowth; 12 to 16 hours is the range the method gives.",
-            "The 0.99 was chosen for this run, and follows from the representation the screen downstream asks for. No source sets it, and nothing here defaults it; it works out at 8x this round's products.",
-            {
-              "text": "The colony floor is what the chance of a missing member comes to over a library whose members are equally represented.",
-              "citation": {
-                "source": "clarke-1976",
-                "locator": "the clones a library takes"
-              }
-            },
-            "The control measures the chain the design rests on — two cuts, a blunt chopper, a ligase that refuses blunt ends and the 2x clean-up — rather than assuming it."
-          ],
-          "tables": [],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "Recovery, shaking",
-                      "temperature_c": 30.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "Outgrowth",
-                      "temperature_c": 30.0,
-                      "seconds": 43200,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
-                  }
-                }
-              ],
-              "title": "Recovery and outgrowth at 30 °C",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "At least 183 net colonies, scaled up from the dilution: the floor for the 0.99 chance this design asked for that none of its 24 distinct products is missing, equally represented.",
-            "At that count the chance a named product is missing is 4.15 × 10⁻⁴.",
-            "The round 1 no-donor control should be near empty beside it; its colonies come off the count."
-          ],
-          "calculator": {
-            "floor": 183,
-            "counted": "round 1 titre",
-            "counting": "colonies",
-            "control": "round 1 no-donor control",
-            "below_floor": "Fewer net colonies than the count above"
-          },
-          "troubleshooting": [
-            {
-              "problem": "Fewer net colonies than the count above",
-              "solution": "The round has lost library members and no later round can put them back. Electroporate more of the ligation, or run the round again.",
-              "citation": null
-            },
-            {
-              "problem": "The no-donor control is not empty",
-              "solution": "The destination was not opened to completion, or the blunt chopper missed. What grows is the round before's library, one position short, and it reaches the linkage read as truncated members.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 1: prep the library",
-          "key": "round-1-prep",
-          "section": "Round 1",
-          "instructions": [
-            "Harvest the whole culture rather than a single colony.",
-            "Prep the plasmid and measure the concentration."
-          ],
-          "cautions": [],
-          "notes": [
-            "Harvesting the whole culture is what keeps the library a library; picking colonies here throws away everything not picked."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "One pool of plasmid, 6161 bp per molecule. This is the destination round 2 opens.",
-            "BbsI cuts it in 2 places, around the stuffer the part carried in. BsaI cuts it in 2 places, as it cut the destination: the part brought none in."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "A low yield",
-              "solution": "The culture was grown too briefly, or the antibiotic was wrong for this backbone. Check the vector's own marker.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 2: open AP-1 DESynR round 1 with BbsI",
-          "key": "round-2-open",
-          "section": "Round 2",
-          "instructions": [
-            "Set the digest below up with BbsI alone, and start the program.",
-            "After the first hour add SrfI and run the second."
-          ],
-          "cautions": [],
-          "notes": [
-            "BbsI is the enzyme the product keeps sites for. That is the design working, not a site left behind."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "AP-1 DESynR round 1",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.264 pmol (1000 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "BbsI-HF (R3539)",
-                  "volume_ul": 2.5,
-                  "stock": "R3539L, 20 U/µL",
-                  "final": "50 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R3539L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "SrfI (R0629)",
-                  "volume_ul": 2.5,
-                  "stock": "R0629L, 20 U/µL",
-                  "final": "50 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R0629L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "CutSmart Buffer and nuclease-free water",
-                  "volume_ul": 44.0,
-                  "stock": "",
-                  "final": "to 50 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "Digest with BbsI and SrfI",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "BbsI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "BbsI and SrfI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                }
-              ],
-              "title": "Digest with BbsI and SrfI",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "AP-1 DESynR round 1 opens on AGGA and TTCC, leaving 6131 bp of backbone.",
-            "The 30 bp internal stuffer comes out, and SrfI cuts it so it cannot go back in."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Mostly empty library later",
-              "solution": "The destination was not opened to completion. Run a little of the digest on a gel before ligating the next round.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 2: release the DBD part list with BsaI",
-          "key": "round-2-release",
-          "section": "Round 2",
-          "instructions": [
-            "Set the digest below up with BsaI alone, and start the program.",
-            "After the first hour add PmeI and run the second."
-          ],
-          "cautions": [],
-          "notes": [
-            {
-              "text": "One tube takes the whole part list: every member carries the same stuffers and differs only in its coding bases and its barcode.",
-              "citation": {
-                "source": "method",
-                "locator": ""
-              }
-            },
-            "The amounts are weighed at the pool's mean block length, 5614 bp."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "DBD part list",
-                  "volume_ul": 44.84,
-                  "stock": "",
-                  "final": "0.289 pmol (1000 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "BsaI-HFv2 (R3733)",
-                  "volume_ul": 2.5,
-                  "stock": "R3733L, 20 U/µL",
-                  "final": "50 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R3733L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "PmeI (R0560)",
-                  "volume_ul": 2.5,
-                  "stock": "R0560L, 10 U/µL",
-                  "final": "25 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R0560L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "CutSmart Buffer and nuclease-free water",
-                  "volume_ul": 0.16,
-                  "stock": "",
-                  "final": "to 50 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "Digest with BsaI and PmeI",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "BsaI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "BsaI and PmeI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                }
-              ],
-              "title": "Digest with BsaI and PmeI",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "Every member of the DBD part list is released, about 255 bp, on the same two overhangs the destination now offers.",
-            "PmeI cuts the two external stuffers left behind, so neither can ligate back."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "A member is missing from the library later",
-              "solution": "Its block was under-represented in the pool, or its own digest was incomplete. Check the pool before repeating the round.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 2: clean both digests up",
-          "key": "round-2-digest-cleanup",
-          "section": "Round 2",
-          "instructions": [
-            "Add 2 volumes of SPRI paramagnetic beads to each digest and elute in water.",
-            "Measure both concentrations; the ligation table asks for picomoles, not nanograms."
-          ],
-          "cautions": [],
-          "notes": [
-            "2 volumes here and 1 after the ligation. The two ratios differ; they are not one number used twice."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "AP-1 DESynR round 1, opened: 0.0053 pmol is 20 ng at 6131 bp.",
-            "DBD part list, released: 0.0053 pmol is 0.83 ng at 255 bp."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Too dilute for the ligation",
-              "solution": "Elute in a smaller volume, or scale the ligation up.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 2: ligate the DBD part list into the library",
-          "key": "round-2-ligate",
-          "section": "Round 2",
-          "instructions": [
-            "Pipette the two DNAs into the tube first, then the ligase, its buffer and water.",
-            "Hold at room temperature for 30 minutes."
-          ],
-          "cautions": [],
-          "notes": [
-            {
-              "text": "The 1:1 ratio is the method's, and it is a molar ratio: the shorter fragment weighs less at the same one.",
-              "citation": {
-                "source": "takacsi-nagy-2026",
-                "locator": "p. e4, DNA Constructs and HDR Templates: ligation"
-              }
-            },
-            "The method names T7 DNA Ligase and StickTogether DNA Ligase Buffer and publishes neither the units nor the volume, so the last line of the table is the supplier's own."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "AP-1 DESynR round 1, opened",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.0053 pmol (20 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "DBD part list, released",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.0053 pmol (0.83 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "T7 DNA Ligase in StickTogether DNA Ligase Buffer, and nuclease-free water",
-                  "volume_ul": 198.0,
-                  "stock": "",
-                  "final": "to 200 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "Ligation",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [],
-          "timers": [
-            {
-              "label": "Ligation",
-              "seconds": 1800
-            }
-          ],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [
-            {
-              "records": [
-                "../round-1.dna",
-                "../round-2.dna"
-              ],
-              "caption": "Round 2 of 3 joins DBD_JUN at position DBD, entering on AGGA and leaving TTCC: what it opens above, what it makes below",
-              "span": [
-                1033,
-                1454
-              ],
-              "linear": true,
-              "sequence_view": false,
-              "enzymes": [
-                "BbsI",
-                "BsaI"
-              ],
-              "highlight": [
-                "DBD_JUN"
-              ],
-              "citation": {
-                "source": "figure-sources",
-                "locator": "section 4, iGGA"
-              }
-            }
-          ],
-          "gels": [],
-          "expected": [
-            "Nothing visible. 0.0053 pmol of the released part list against 0.0053 pmol of the opened library is the 1:1 molar ratio."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Few colonies after this round",
-              "solution": "Check that both digests went to completion; an uncut end cannot ligate.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 2: clean the ligation up",
-          "key": "round-2-ligation-cleanup",
-          "section": "Round 2",
-          "instructions": [
-            "Add 1 volume of SPRI paramagnetic beads and elute in water.",
-            "Measure the concentration."
-          ],
-          "cautions": [],
-          "notes": [
-            "One volume here, not the 2 the digests took. Eluting in water rather than a buffer is what keeps the salt out of the cuvette."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "Enough for one electroporation: 100 ng is 0.0255 pmol at 6368 bp."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "The eluate is still salty",
-              "solution": "Repeat the clean-up; salt carried into the cuvette arcs the pulse.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 2: electroporate into Endura ElectroCompetent Cells",
-          "key": "round-2-electroporate",
-          "section": "Round 2",
-          "instructions": [
-            "Thaw one aliquot of Endura ElectroCompetent Cells on ice, 25 µL a pulse.",
-            "Add at most 100 ng of the purified ligation and mix without making bubbles.",
-            "Pulse at 1800 V, 600 Ω and 10 µF in a 1 mm cuvette."
-          ],
-          "cautions": [],
-          "notes": [
-            "The method names the instrument and none of the settings, so the program is the cells' own: it is keyed by 60242-2 and changes when the cells do. The materials table says where it was read."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "A pulse with no arc, and a time constant of 3.5 to 4.5 ms."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "The cuvette arcs",
-              "solution": "The DNA carries salt. Clean it up again, elute in water, and use a fresh aliquot of cells.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 2: recover and grow at 30 °C",
-          "key": "round-2-grow",
-          "section": "Round 2",
-          "instructions": [
-            "Add recovery medium straight away and shake for the first hour.",
-            "Plate a measured dilution of the recovery on 50 µg/mL kanamycin as round 2 titre, and grow the rest in selective broth.",
-            "Plate the no-donor ligation from the same digest as round 2 no-donor control, at the same dilution."
-          ],
-          "cautions": [],
-          "notes": [
-            "Both steps run at 30 °C and not at 37 °C. That is a library precaution rather than an oversight.",
-            "The program carries the shorter outgrowth; 12 to 16 hours is the range the method gives.",
-            "The 0.99 was chosen for this run, and follows from the representation the screen downstream asks for. No source sets it, and nothing here defaults it; it works out at 11x this round's products.",
-            {
-              "text": "The colony floor is what the chance of a missing member comes to over a library whose members are equally represented.",
-              "citation": {
-                "source": "clarke-1976",
-                "locator": "the clones a library takes"
-              }
-            },
-            "The control measures the chain the design rests on — two cuts, a blunt chopper, a ligase that refuses blunt ends and the 2x clean-up — rather than assuming it."
-          ],
-          "tables": [],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "Recovery, shaking",
-                      "temperature_c": 30.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "Outgrowth",
-                      "temperature_c": 30.0,
-                      "seconds": 43200,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
-                  }
-                }
-              ],
-              "title": "Recovery and outgrowth at 30 °C",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "At least 6,306 net colonies, scaled up from the dilution: the floor for the 0.99 chance this design asked for that none of its 576 distinct products is missing, equally represented.",
-            "At that count the chance a named product is missing is 1.74 × 10⁻⁵.",
-            "The round 2 no-donor control should be near empty beside it; its colonies come off the count."
-          ],
-          "calculator": {
-            "floor": 6306,
-            "counted": "round 2 titre",
-            "counting": "colonies",
-            "control": "round 2 no-donor control",
-            "below_floor": "Fewer net colonies than the count above"
-          },
-          "troubleshooting": [
-            {
-              "problem": "Fewer net colonies than the count above",
-              "solution": "The round has lost library members and no later round can put them back. Electroporate more of the ligation, or run the round again.",
-              "citation": null
-            },
-            {
-              "problem": "The no-donor control is not empty",
-              "solution": "The destination was not opened to completion, or the blunt chopper missed. What grows is the round before's library, one position short, and it reaches the linkage read as truncated members.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 2: prep the library",
-          "key": "round-2-prep",
-          "section": "Round 2",
-          "instructions": [
-            "Harvest the whole culture rather than a single colony.",
-            "Prep the plasmid and measure the concentration."
-          ],
-          "cautions": [],
-          "notes": [
-            "Harvesting the whole culture is what keeps the library a library; picking colonies here throws away everything not picked."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "One pool of plasmid, 6368 bp per molecule. This is the destination round 3 opens.",
-            "BbsI cuts it in 2 places, around the stuffer the part carried in. BsaI cuts it in 2 places, as it cut the destination: the part brought none in."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "A low yield",
-              "solution": "The culture was grown too briefly, or the antibiotic was wrong for this backbone. Check the vector's own marker.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 3: open AP-1 DESynR round 2 with BbsI",
-          "key": "round-3-open",
-          "section": "Round 3",
-          "instructions": [
-            "Set the digest below up with BbsI alone, and start the program.",
-            "After the first hour add SrfI and run the second."
-          ],
-          "cautions": [],
-          "notes": [
-            "BbsI is the enzyme the product keeps sites for. That is the design working, not a site left behind."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "AP-1 DESynR round 2",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.255 pmol (1000 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "BbsI-HF (R3539)",
-                  "volume_ul": 2.5,
-                  "stock": "R3539L, 20 U/µL",
-                  "final": "50 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R3539L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "SrfI (R0629)",
-                  "volume_ul": 2.5,
-                  "stock": "R0629L, 20 U/µL",
-                  "final": "50 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R0629L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "CutSmart Buffer and nuclease-free water",
-                  "volume_ul": 44.0,
-                  "stock": "",
-                  "final": "to 50 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "Digest with BbsI and SrfI",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "BbsI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "BbsI and SrfI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                }
-              ],
-              "title": "Digest with BbsI and SrfI",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "AP-1 DESynR round 2 opens on AGGA and TTCC, leaving 6338 bp of backbone.",
-            "The 30 bp internal stuffer comes out, and SrfI cuts it so it cannot go back in."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Mostly empty library later",
-              "solution": "The destination was not opened to completion. Run a little of the digest on a gel before ligating the next round.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 3: release the C part list with BsaI",
-          "key": "round-3-release",
-          "section": "Round 3",
-          "instructions": [
-            "Set the digest below up with BsaI alone, and start the program.",
-            "After the first hour add PmeI and run the second."
-          ],
-          "cautions": [],
-          "notes": [
-            {
-              "text": "One tube takes the whole part list: every member carries the same stuffers and differs only in its coding bases and its barcode.",
-              "citation": {
-                "source": "method",
-                "locator": ""
-              }
-            },
-            "The amounts are weighed at the pool's mean block length, 5655 bp."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "C part list",
-                  "volume_ul": 44.84,
-                  "stock": "",
-                  "final": "0.287 pmol (1000 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "BsaI-HFv2 (R3733)",
-                  "volume_ul": 2.5,
-                  "stock": "R3733L, 20 U/µL",
-                  "final": "50 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R3733L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "PmeI (R0560)",
-                  "volume_ul": 2.5,
-                  "stock": "R0560L, 10 U/µL",
-                  "final": "25 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R0560L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "CutSmart Buffer and nuclease-free water",
-                  "volume_ul": 0.16,
-                  "stock": "",
-                  "final": "to 50 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "Digest with BsaI and PmeI",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "BsaI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "BsaI and PmeI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e4, DNA Constructs and HDR Templates: digest"
-                  }
-                }
-              ],
-              "title": "Digest with BsaI and PmeI",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "Every member of the C part list is released, about 296 bp, on the same two overhangs the destination now offers.",
-            "PmeI cuts the two external stuffers left behind, so neither can ligate back."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "A member is missing from the library later",
-              "solution": "Its block was under-represented in the pool, or its own digest was incomplete. Check the pool before repeating the round.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 3: clean both digests up",
-          "key": "round-3-digest-cleanup",
-          "section": "Round 3",
-          "instructions": [
-            "Add 2 volumes of SPRI paramagnetic beads to each digest and elute in water.",
-            "Measure both concentrations; the ligation table asks for picomoles, not nanograms."
-          ],
-          "cautions": [],
-          "notes": [
-            "2 volumes here and 1 after the ligation. The two ratios differ; they are not one number used twice."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "AP-1 DESynR round 2, opened: 0.00512 pmol is 20 ng at 6338 bp.",
-            "C part list, released: 0.00512 pmol is 0.93 ng at 296 bp."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Too dilute for the ligation",
-              "solution": "Elute in a smaller volume, or scale the ligation up.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 3: ligate the C part list into the library",
-          "key": "round-3-ligate",
-          "section": "Round 3",
-          "instructions": [
-            "Pipette the two DNAs into the tube first, then the ligase, its buffer and water.",
-            "Hold at room temperature for 30 minutes."
-          ],
-          "cautions": [],
-          "notes": [
-            {
-              "text": "The 1:1 ratio is the method's, and it is a molar ratio: the shorter fragment weighs less at the same one.",
-              "citation": {
-                "source": "takacsi-nagy-2026",
-                "locator": "p. e4, DNA Constructs and HDR Templates: ligation"
-              }
-            },
-            "The method names T7 DNA Ligase and StickTogether DNA Ligase Buffer and publishes neither the units nor the volume, so the last line of the table is the supplier's own."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "AP-1 DESynR round 2, opened",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.00512 pmol (20 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "C part list, released",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.00512 pmol (0.93 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "T7 DNA Ligase in StickTogether DNA Ligase Buffer, and nuclease-free water",
-                  "volume_ul": 198.0,
-                  "stock": "",
-                  "final": "to 200 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "Ligation",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [],
-          "timers": [
-            {
-              "label": "Ligation",
-              "seconds": 1800
-            }
-          ],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [
-            {
-              "records": [
-                "../round-2.dna",
-                "../product.dna"
-              ],
-              "caption": "Round 3 of 3 joins C_JUN at position C, entering on AGGA and leaving TTCC: what it opens above, what it makes below",
-              "span": [
-                1225,
-                1506
-              ],
-              "linear": true,
-              "sequence_view": false,
-              "enzymes": [
-                "BbsI",
-                "BsaI"
-              ],
-              "highlight": [
-                "C_JUN"
-              ],
-              "citation": {
-                "source": "figure-sources",
-                "locator": "section 4, iGGA"
-              }
-            }
-          ],
-          "gels": [],
-          "expected": [
-            "Nothing visible. 0.00512 pmol of the released part list against 0.00512 pmol of the opened library is the 1:1 molar ratio."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Few colonies after this round",
-              "solution": "Check that both digests went to completion; an uncut end cannot ligate.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 3: clean the ligation up",
-          "key": "round-3-ligation-cleanup",
-          "section": "Round 3",
-          "instructions": [
-            "Add 1 volume of SPRI paramagnetic beads and elute in water.",
-            "Measure the concentration."
-          ],
-          "cautions": [],
-          "notes": [
-            "One volume here, not the 2 the digests took. Eluting in water rather than a buffer is what keeps the salt out of the cuvette."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "Enough for one electroporation: 100 ng is 0.0252 pmol at 6435 bp."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "The eluate is still salty",
-              "solution": "Repeat the clean-up; salt carried into the cuvette arcs the pulse.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 3: electroporate into Endura ElectroCompetent Cells",
-          "key": "round-3-electroporate",
-          "section": "Round 3",
-          "instructions": [
-            "Thaw one aliquot of Endura ElectroCompetent Cells on ice, 25 µL a pulse.",
-            "Add at most 100 ng of the purified ligation and mix without making bubbles.",
-            "Pulse at 1800 V, 600 Ω and 10 µF in a 1 mm cuvette."
-          ],
-          "cautions": [],
-          "notes": [
-            "The method names the instrument and none of the settings, so the program is the cells' own: it is keyed by 60242-2 and changes when the cells do. The materials table says where it was read."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "A pulse with no arc, and a time constant of 3.5 to 4.5 ms."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "The cuvette arcs",
-              "solution": "The DNA carries salt. Clean it up again, elute in water, and use a fresh aliquot of cells.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 3: recover and grow at 30 °C",
-          "key": "round-3-grow",
-          "section": "Round 3",
-          "instructions": [
-            "Add recovery medium straight away and shake for the first hour.",
-            "Plate a measured dilution of the recovery on 50 µg/mL kanamycin as round 3 titre, and grow the rest in selective broth.",
-            "Plate the no-donor ligation from the same digest as round 3 no-donor control, at the same dilution."
-          ],
-          "cautions": [],
-          "notes": [
-            "Both steps run at 30 °C and not at 37 °C. That is a library precaution rather than an oversight.",
-            "The program carries the shorter outgrowth; 12 to 16 hours is the range the method gives.",
-            "The 0.99 was chosen for this run, and follows from the representation the screen downstream asks for. No source sets it, and nothing here defaults it; it works out at 14x this round's products.",
-            {
-              "text": "The colony floor is what the chance of a missing member comes to over a library whose members are equally represented.",
-              "citation": {
-                "source": "clarke-1976",
-                "locator": "the clones a library takes"
-              }
-            },
-            "The control measures the chain the design rests on — two cuts, a blunt chopper, a ligase that refuses blunt ends and the 2x clean-up — rather than assuming it."
-          ],
-          "tables": [],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "Recovery, shaking",
-                      "temperature_c": 30.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "Outgrowth",
-                      "temperature_c": 30.0,
-                      "seconds": 43200,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
-                  }
-                }
-              ],
-              "title": "Recovery and outgrowth at 30 °C",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "At least 195,386 net colonies, scaled up from the dilution: the floor for the 0.99 chance this design asked for that none of its 13,824 distinct products is missing, equally represented.",
-            "At that count the chance a named product is missing is 7.27 × 10⁻⁷.",
-            "The round 3 no-donor control should be near empty beside it; its colonies come off the count."
-          ],
-          "calculator": {
-            "floor": 195386,
-            "counted": "round 3 titre",
-            "counting": "colonies",
-            "control": "round 3 no-donor control",
-            "below_floor": "Fewer net colonies than the count above"
-          },
-          "troubleshooting": [
-            {
-              "problem": "Fewer net colonies than the count above",
-              "solution": "The round has lost library members and no later round can put them back. Electroporate more of the ligation, or run the round again.",
-              "citation": null
-            },
-            {
-              "problem": "The no-donor control is not empty",
-              "solution": "The destination was not opened to completion, or the blunt chopper missed. What grows is the round before's library, one position short, and it reaches the linkage read as truncated members.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Round 3: prep the library",
-          "key": "round-3-prep",
-          "section": "Round 3",
-          "instructions": [
-            "Harvest the whole culture rather than a single colony.",
-            "Prep the plasmid and measure the concentration."
-          ],
-          "cautions": [],
-          "notes": [
-            "Harvesting the whole culture is what keeps the library a library; picking colonies here throws away everything not picked."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "One pool of plasmid, 6435 bp per molecule. This is the library the rounds built.",
-            "BbsI cuts it in 2 places, around the stuffer the part carried in. BsaI cuts it in 2 places, as it cut the destination: the part brought none in."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "A low yield",
-              "solution": "The culture was grown too briefly, or the antibiotic was wrong for this backbone. Check the vector's own marker.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Read linkage",
-          "key": "read-linkage",
-          "section": "Read the library back",
-          "instructions": [
-            "Amplify the whole cargo out of the library the rounds built, from the vector before the first AGGA to the vector past the final TTCC, so one read carries a member's parts and its barcode block together, on Linkage read forward and Linkage read reverse from library-read-primers.tsv, which give a 1197 bp amplicon.",
-            "Sequence the amplicon as a long read.",
-            "Decode each read's block against barcodes.tsv, then read the coding bases beside it against the member that block names."
-          ],
-          "cautions": [],
-          "notes": [
-            "The block reads in the reverse of the order the rounds ran: each round inserted its barcode ahead of the ones already there.",
-            "None of the single-base deletions a barcode can carry leave a read another barcode of the same part list could leave, which no read can be assigned through.",
-            "This build passes the linkage read at 90.0% of reads carrying a barcode that still names its part. That is this run's own mark, not a published one."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "A table from barcode combination to cargo: each read decodes to one member of each part list, and the coding bases it carries are that member's.",
-            "The 41 bp block reads C, DBD and N, each barcode separated from the last by the cloning scar TTCC, at 1402 .. 1442 of the representative construct."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "A read carries fewer barcodes than there are rounds",
-              "solution": "A round did not go in. Check that round's prep against its own record before blaming the sequencing.",
-              "citation": null
-            },
-            {
-              "problem": "A combination decodes to a member the coding bases are not",
-              "solution": "That round joined a block to the wrong barcode, so barcodes.tsv no longer names what the library holds. Rebuild that round rather than carrying the table forward; no later round repairs it.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Read representation",
-          "key": "read-representation",
-          "section": "Read the library back",
-          "instructions": [
-            "Amplify across the 41 bp barcode block alone, forward from the 30 bp internal stuffer every member keeps and back from the vector past the final TTCC, on Representation read forward and Representation read reverse from library-read-primers.tsv, which give a 134 bp amplicon.",
-            "Sequence the amplicon as a short read, decode each read against barcodes.tsv, and count the reads each barcode combination gets."
-          ],
-          "cautions": [],
-          "notes": [
-            "Read representation again after every later bottleneck — the final assembly, and anything downstream that resamples the library. Linkage is read once; this one is read at each.",
-            "The short amplicon is what makes repeating it cheap: linkage spans the whole cargo, this spans the block.",
-            {
-              "text": "Where you amplify the block to read it, carry any sample index on a primer rather than ligating it on: a ligated barcode spreads read counts about twofold where the same one amplified on did not.",
-              "citation": {
-                "source": "alon-2011",
-                "locator": "ligated against amplified barcodes"
-              }
-            },
-            {
-              "text": "Keep the barcodes away from where a primer anneals: a barcode 3 bp from the insert gave up to 100-fold differences in read counts, where one 34 bp away did not.",
-              "citation": {
-                "source": "van-nieuwerburgh-2011",
-                "locator": "barcode position"
-              }
-            }
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "A count for each of up to 13,824 distinct combinations: how many of them are seen at all, and how evenly they are read.",
-            "A combination with no reads is a member the library has lost.",
-            {
-              "text": "At least 99.5% of the combinations seen; a 90th/10th percentile skew ratio below 10, judged at 100 or more reads a member, which is 1,382,400 reads over 13,824 combinations.",
-              "citation": {
-                "source": "joung-2017",
-                "locator": "library representation"
-              }
-            }
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "A combination is missing",
-              "solution": "It was lost at a round or at a bottleneck since, and no later step puts it back. Read the rounds' own titre plates before re-reading this one.",
-              "citation": null
-            },
-            {
-              "problem": "The counts are heavily skewed",
-              "solution": "Members differ in length and a bottleneck can favour the short ones. The skew is priced in screen coverage: a 90th/10th ratio of 2.5 wants 200-fold, 5 wants 300-fold and 10 wants 400-fold, so a skewed library costs cells downstream rather than failing here.",
-              "citation": {
-                "source": "imkeller-2020",
-                "locator": "Table 2"
-              }
-            }
-          ],
-          "holes": []
-        }
-      ],
-      "sources": {
-        "M0318": {
-          "document": "New England Biolabs #M0318 T7 DNA Ligase product page",
-          "edition": "",
-          "url": "https://www.neb.com/en/products/m0318-t7-dna-ligase",
-          "read_as": "r.jina.ai",
-          "date": "2026-10-06",
-          "note": ""
-        },
-        "MA133": {
-          "document": "Endura Competent Cells manual, Lucigen / Biosearch Technologies",
-          "edition": "MA133 26Feb2018",
-          "url": "",
-          "read_as": "plain curl",
-          "date": "2026-10-06",
-          "note": ""
-        },
-        "NEB specifications": {
-          "document": "New England Biolabs product specification sheets",
-          "edition": "#R3733S/L, #R3539S/L, #R0629S/L, #R0560S/L",
-          "url": "",
-          "read_as": "plain curl",
-          "date": "2026-10-06",
-          "note": "docs/research/bench-numbers.md"
-        },
-        "figure-sources": {
-          "document": "liulab-mbio, Figure sources for four designs",
-          "edition": "",
-          "url": "",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/figure-sources.md"
-        },
-        "NEBioCalculator": {
-          "document": "New England Biolabs NEBioCalculator",
-          "edition": "script main-6f3020c533.js, capture 2026-08-28",
-          "url": "",
-          "read_as": "Wayback Machine",
-          "date": "",
-          "note": "docs/research/primer-design-and-pcr.md"
-        },
-        "NEB BsaI": {
-          "document": "New England Biolabs, BsaI-HFv2",
-          "edition": "",
-          "url": "https://www.neb.com/en-us/products/r3733-bsai-hfv2",
-          "read_as": "",
-          "date": "",
-          "note": ""
-        },
-        "takacsi-nagy-2026": {
-          "document": "Takacsi-Nagy, O. et al. (2026) Synthetic transcription factors designed by domain recombination enhance CAR T cell antitumor function. Cell 189, 1-20",
-          "edition": "STAR Methods, METHOD DETAILS pp. e4-e5",
-          "url": "https://doi.org/10.1016/j.cell.2026.07.054",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/protein-library-assembly.md"
-        },
-        "clarke-1976": {
-          "document": "Clarke, L. and Carbon, J. (1976) A colony bank containing synthetic ColE1 hybrid plasmids representative of the entire E. coli genome. Cell 9, 91-99",
-          "edition": "",
-          "url": "https://doi.org/10.1016/0092-8674(76)90055-6",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/protein-library-assembly.md"
-        },
-        "joung-2017": {
-          "document": "Joung, J. et al. (2017) Genome-scale CRISPR-Cas9 knockout and transcriptional activation screening. Nat. Protoc. 12, 828-863",
-          "edition": "",
-          "url": "https://doi.org/10.1038/nprot.2017.016",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/vector-qc-panel.md"
-        },
-        "imkeller-2020": {
-          "document": "Imkeller, K. et al. (2020) gscreend: modelling asymmetric count ratios in CRISPR screens to decrease experiment size and improve phenotype detection. Genome Biol. 21, 53",
-          "edition": "",
-          "url": "https://doi.org/10.1186/s13059-020-1939-1",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/vector-qc-panel.md"
-        },
-        "van-nieuwerburgh-2011": {
-          "document": "Van Nieuwerburgh, F. et al. (2011) Quantitative bias in Illumina TruSeq and a novel post amplification barcoding strategy for multiplexed DNA and small RNA deep sequencing. PLoS ONE 6, e26969",
-          "edition": "",
-          "url": "https://doi.org/10.1371/journal.pone.0026969",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/barcode-design.md"
-        },
-        "alon-2011": {
-          "document": "Alon, S. et al. (2011) Barcoding bias in high-throughput multiplex sequencing of miRNA. Genome Res. 21, 1506-1511",
-          "edition": "",
-          "url": "https://doi.org/10.1101/gr.121715.111",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/barcode-design.md"
-        },
-        "method": {
-          "document": "docs/projects/igga.md, the iGGA method page. The 34-base internal stuffer is the method's own, and a round excises the 30-base core of it: the two figures are the same stuffer, counted whole and counted after the entry overhang it opens on. The external stuffers lay BsaI and PmeI at the offsets their own cut offsets ask for, so every overhang is read off the DNA rather than stated.",
-          "edition": "",
-          "url": "https://liuhlab.github.io/liulab-mbio/projects/igga/",
-          "read_as": "",
-          "date": "",
-          "note": ""
-        }
-      },
-      "holes": [
-        {
-          "id": "H23",
-          "missing": "nobody has published two enzymes run in one tube, the second added to the first's reaction with no heat kill before the beads; the one source is the paper itself",
-          "kind": "unpublished",
-          "where": "the split digest, the procedure",
-          "filled_by": "nothing; it is the method's own"
-        }
-      ],
-      "bill": null
-    },
-    {
-      "title": "Final cargo ligation",
-      "key": "56713e641c801a8a",
-      "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
-      "overview": {},
-      "highlights": [],
-      "background": [],
-      "checks": [],
-      "choice": "",
-      "consumes": [
-        {
-          "name": "library prep, round 3",
-          "what": "the pooled library after round 3, as a plasmid prep",
-          "spec": [],
-          "storage": "-20 °C",
-          "rules": []
-        },
-        {
-          "name": "working vector",
-          "what": "the backbone the library ends in",
-          "spec": [],
-          "storage": "",
-          "rules": []
-        }
-      ],
-      "produces": [
-        {
-          "name": "the library in its working vector",
-          "what": "3 part lists joined, pooled and ready for the screen",
-          "spec": [],
-          "storage": "-20 °C",
-          "rules": []
-        }
-      ],
-      "materials": [
-        {
-          "name": "BsaI-HFv2",
-          "supplier": "NEB",
-          "catalog": "R3733",
-          "storage": "",
-          "amount": "",
-          "note": "",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": {
-            "source": "NEB BsaI",
-            "locator": ""
-          }
-        },
-        {
-          "name": "pLVX-TetOne-dom vector",
-          "supplier": "",
-          "catalog": "",
-          "storage": "-20 °C",
-          "amount": "",
-          "note": "the library's final home; PaqCI releases its ccdB cassette to admit the cargo",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "PaqCI",
-          "supplier": "New England Biolabs",
-          "catalog": "R0745",
-          "storage": "-20 °C",
-          "amount": "2.5 µL per digest",
-          "note": "admits the finished cargo to the working vector",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "BsaI-HFv2",
-          "supplier": "New England Biolabs",
-          "catalog": "R3733",
-          "storage": "-20 °C",
-          "amount": "2.5 µL per digest",
-          "note": "releases a part from its donor",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "PmeI",
-          "supplier": "New England Biolabs",
-          "catalog": "R0560",
-          "storage": "-20 °C",
-          "amount": "2.5 µL per digest",
-          "note": "cuts the donor backbone, so it cannot ligate back",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "CutSmart Buffer",
-          "supplier": "",
-          "catalog": "",
-          "storage": "-20 °C",
-          "amount": "",
-          "note": "both digests run in it",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "T7 DNA Ligase",
-          "supplier": "NEB",
-          "catalog": "#M0318L",
-          "storage": "-20 °C",
-          "amount": "",
-          "note": "3,000,000 U/mL. Refuses blunt ends, which is what removes escapees.",
-          "contains": [],
-          "rules": [
-            {
-              "kind": "forbids",
-              "subject": "PEG",
-              "detail": "Never add PEG to a T7 ligase reaction. Blunt-end ligation is forced above 20% (w/v) PEG 6000, and StickTogether buffer already carries 7.5%; the refusal that removes escapees holds only while nothing adds more.",
-              "when": "",
-              "citation": {
-                "source": "M0318",
-                "locator": "reaction conditions"
-              }
-            },
-            {
-              "kind": "forbids",
-              "subject": "heat inactivation",
-              "detail": "Do not heat-inactivate T7 DNA ligase in PEG: transformation will be inhibited. Go from the ligation straight to the clean-up.",
-              "when": "PEG",
-              "citation": {
-                "source": "M0318",
-                "locator": "note 4"
-              }
-            }
-          ],
-          "cautions": [],
-          "citation": {
-            "source": "M0318",
-            "locator": "reaction conditions"
-          }
-        },
-        {
-          "name": "StickTogether DNA Ligase Buffer",
-          "supplier": "NEB",
-          "catalog": "#B0535S",
-          "storage": "-20 °C",
-          "amount": "",
-          "note": "Supplied 2x. 1x is 7.5% PEG 6000, well under the 20% that would force blunt ligation.",
-          "contains": [
-            "PEG 6000"
-          ],
-          "rules": [],
-          "cautions": [],
-          "citation": {
-            "source": "M0318",
-            "locator": "reaction conditions"
-          }
-        },
-        {
-          "name": "SPRI paramagnetic beads",
-          "supplier": "",
-          "catalog": "",
-          "storage": "",
-          "amount": "2 volumes after a digest, 1 after a ligation",
-          "note": "the two ratios differ; both elute in water",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "Endura ElectroCompetent Cells",
-          "supplier": "Lucigen",
-          "catalog": "60242-2",
-          "storage": "-80 °C",
-          "amount": "4 aliquots, one a pulse, 25 µL each",
-          "note": "pulsed at 1800 V, 600 Ω and 10 µF in a 1 mm cuvette",
-          "contains": [],
-          "rules": [],
-          "cautions": [
-            "Keep the cells and the cuvette on ice; a warm cuvette arcs."
-          ],
-          "citation": {
-            "source": "MA133",
-            "locator": "p. 4-5"
-          }
-        },
-        {
-          "name": "Selective plates for the final transfer",
-          "supplier": "",
-          "catalog": "",
-          "storage": "",
-          "amount": "",
-          "note": "LB with 100 µg/mL carbenicillin, the working vector's own marker (AmpR)",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "Plasmid prep kit",
-          "supplier": "",
-          "catalog": "",
-          "storage": "",
-          "amount": "one prep per round",
-          "note": "",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        },
-        {
-          "name": "Electroporation cuvettes",
-          "supplier": "",
-          "catalog": "",
-          "storage": "",
-          "amount": "4, one a pulse",
-          "note": "",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": null
-        }
-      ],
-      "oligos": [],
-      "order_sheet": "",
-      "files": [
-        "../parts.tsv",
-        "../barcodes.tsv",
-        "../changes.tsv",
-        "../pool.tsv",
-        "../pool-primers.tsv",
-        "../library-read-primers.tsv",
-        "../destination.dna",
-        "../entry-vector.dna",
-        "../working-vector-ccdb.dna"
-      ],
-      "equipment": [
-        "Incubator or heat block at 37 °C",
-        "Magnetic rack for the bead clean-ups",
-        "Electroporator and cuvettes",
-        "Shaking incubator at 30 °C",
-        "Spectrophotometer (NanoDrop) or fluorometer (Qubit)",
-        "Short-read sequencer, for the final representation read of the finished library"
-      ],
-      "vessels": [],
-      "plates": [],
-      "steps": [
-        {
-          "title": "Pick the working vector and confirm PaqCI opens it",
-          "key": "pick-working-vector",
-          "section": "Choose the working vector",
-          "instructions": [
-            "Take one tube of pLVX-TetOne-dom stock: the backbone the build named with this plan's ccdB cassette put in, 10284 bp in all.",
-            "Have it made to working-vector-ccdb.dna, which is the record every length below is read off. The backbone alone does not open.",
-            "Digest a little of it with PaqCI (R0745) and run it on a gel."
-          ],
-          "cautions": [],
-          "notes": [
-            "PaqCI cuts nothing in the final-assembly pot but the cassette it opens.",
-            "ccdB is what makes the assembly self-selecting: a vector that took no cargo keeps the cassette and kills its host."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "10284 bp opens on AGGA and TTCC, giving up its 385 bp ccdB cassette.",
-            "Two bands and no more: PaqCI reads this vector nowhere else."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "The stock will not open",
-              "solution": "The cassette is not where the record says, or the enzyme has lost activity. Sequence the stock before assembling into it.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Release the cargo with BsaI and PmeI",
-          "key": "release-cargo",
-          "section": "Move the library across",
-          "instructions": [
-            "Digest the library the rounds built with BsaI and PmeI at 37 °C.",
-            "Heat-kill, then leave the tube alone: nothing is purified between the two stages."
-          ],
-          "cautions": [],
-          "notes": [
-            "One tube, two stages. Killing the releasing enzymes before the working vector goes in is what keeps them off its backbone."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "AP-1 DESynR round 3",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.252 pmol (1000 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "BsaI-HFv2 (R3733)",
-                  "volume_ul": 2.5,
-                  "stock": "R3733L, 20 U/µL",
-                  "final": "50 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R3733L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "PmeI (R0560)",
-                  "volume_ul": 2.5,
-                  "stock": "R0560L, 10 U/µL",
-                  "final": "25 units",
-                  "master_mix": true,
-                  "citation": {
-                    "source": "NEB specifications",
-                    "locator": "#R0560L, concentration"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "CutSmart Buffer and nuclease-free water",
-                  "volume_ul": 44.0,
-                  "stock": "",
-                  "final": "to 50 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "Digest with BsaI and PmeI",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "BsaI and PmeI",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": null
-                }
-              ],
-              "title": "Digest with BsaI and PmeI",
-              "lid_temperature_c": null
-            },
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "Heat inactivation",
-                      "temperature_c": 80.0,
-                      "seconds": 1200,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": null
-                }
-              ],
-              "title": "BsaI heat inactivation",
-              "lid_temperature_c": null
-            },
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "Heat inactivation",
-                      "temperature_c": 65.0,
-                      "seconds": 1200,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": null
-                }
-              ],
-              "title": "PmeI heat inactivation",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "The whole 1076 bp cargo free, on AGGA and TTCC, out of 6435 bp of library.",
-            "PmeI cuts the backbone it came out of, so that backbone cannot close again."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "The library backbone survives the assembly",
-              "solution": "The blunt enzyme missed, or the heat kill was short. Both show up as colonies carrying the round's own vector rather than the working one.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Assemble the cargo into pLVX-TetOne-dom with PaqCI",
-          "key": "assemble-into-working-vector",
-          "section": "Move the library across",
-          "instructions": [
-            "Add 75 ng of working vector, PaqCI (R0745) and T7 DNA Ligase in StickTogether DNA Ligase Buffer to the release tube.",
-            "Run the cycling below without purifying anything first."
-          ],
-          "cautions": [],
-          "notes": [
-            "6435 bp of library goes in and the cargo alone comes out: the backbone the rounds ran in is shredded and stays behind.",
-            "The cycling is NEB's longer single-insert program, which it gives for library preparation rather than for cloning one gene.",
-            {
-              "text": "It ends without the 60 °C soak that program carries: this tube holds the blunt-refusing ligase in its own buffer, and heating that ligase in PEG inhibits the transformation. Go straight to the clean-up below.",
-              "citation": {
-                "source": "M0318",
-                "locator": "note 4"
-              }
-            },
-            "75 ng of vector is what this run measured, not a published figure. The cargo is not measured out: the release tube goes in whole.",
-            "The release delivers the cargo at 20.5:1 over the vector, which is what the digest frees and not a ratio anyone sets."
-          ],
-          "tables": [
-            {
-              "components": [
-                {
-                  "name": "AP-1 DESynR round 3 cargo, in the release",
-                  "volume_ul": 50.0,
-                  "stock": "",
-                  "final": "0.252 pmol (167.21 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "pLVX-TetOne-dom, opened",
-                  "volume_ul": 1.0,
-                  "stock": "",
-                  "final": "0.0123 pmol (75 ng)",
-                  "master_mix": false,
-                  "citation": {
-                    "source": "NEBioCalculator",
-                    "locator": "dsDNA molecular weight"
-                  },
-                  "calculator": null
-                },
-                {
-                  "name": "PaqCI (R0745)",
-                  "volume_ul": 2.5,
-                  "stock": "",
-                  "final": "",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                },
-                {
-                  "name": "T7 DNA Ligase in StickTogether DNA Ligase Buffer, and nuclease-free water",
-                  "volume_ul": 146.5,
-                  "stock": "",
-                  "final": "to 200 µL",
-                  "master_mix": true,
-                  "citation": null,
-                  "calculator": null
-                }
-              ],
-              "title": "One-pot assembly",
-              "reactions": 1,
-              "overage": 0.1
-            }
-          ],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "Assembly",
-                      "temperature_c": 37.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "M1100",
-                    "locator": "cycling"
-                  }
-                }
-              ],
-              "title": "Golden Gate assembly",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [
-            {
-              "records": [
-                "../product.dna"
-              ],
-              "caption": "The end the library is freed on, which the working vector takes: BsaI leaves AGGA here.",
-              "span": [
-                346,
-                398
-              ],
-              "linear": true,
-              "sequence_view": true,
-              "enzymes": [
-                "BsaI"
-              ],
-              "highlight": [],
-              "citation": {
-                "source": "figure-sources",
-                "locator": "section 2, Cargo GGA ligation"
-              }
-            }
-          ],
-          "gels": [],
-          "expected": [
-            "One circular final vector a member, about 10975 bp, joined on AGGA and TTCC.",
-            "The ccdB cassette is displaced, so a vector that took no cargo kills its host."
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Colonies that are still ccdB-positive",
-              "solution": "The working vector was not opened to completion. Check the pick step's gel before repeating.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Clean the assembly up and electroporate into Endura ElectroCompetent Cells",
-          "key": "electroporate-and-grow",
-          "section": "Move the library across",
-          "instructions": [
-            "Add SPRI paramagnetic beads at 1x the volume and elute in water, as every round did after its ligation.",
-            "Pulse at 1800 V, 600 Ω and 10 µF in a 1 mm cuvette.",
-            "Recover and grow at 30 °C, as every round did."
-          ],
-          "cautions": [],
-          "notes": [
-            "This is a bottleneck like a round's, and the library can only lose members here. Electroporate all of the assembly rather than a measured part of it.",
-            "The settings are the cells' own and are keyed by their catalogue number, not set by this method.",
-            "ccdB does the selecting here, so the plates carry pLVX-TetOne-dom's own marker."
-          ],
-          "tables": [],
-          "programs": [
-            {
-              "stages": [
-                {
-                  "incubations": [
-                    {
-                      "label": "Recovery, shaking",
-                      "temperature_c": 30.0,
-                      "seconds": 3600,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
-                  }
-                },
-                {
-                  "incubations": [
-                    {
-                      "label": "Outgrowth",
-                      "temperature_c": 30.0,
-                      "seconds": 43200,
-                      "delta_c": null,
-                      "citation": null
-                    }
-                  ],
-                  "cycles": 1,
-                  "citation": {
-                    "source": "takacsi-nagy-2026",
-                    "locator": "p. e5, DNA Constructs and HDR Templates: recovery and outgrowth"
-                  }
-                }
-              ],
-              "title": "Recovery and outgrowth at 30 °C",
-              "lid_temperature_c": null
-            }
-          ],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "At least 195,386 net colonies: the floor for the 0.99 chance this design asked for that none of its 13,824 distinct members is missing, equally represented.",
-            "At that count the chance a named member is missing is 7.27 × 10⁻⁷.",
-            "Near-empty plates from the no-cargo control beside it; what grows there is working vector that kept its ccdB cassette."
-          ],
-          "calculator": {
-            "floor": 195386,
-            "counted": "the plates",
-            "counting": "colonies",
-            "control": "the no-cargo control",
-            "below_floor": "Fewer net colonies than the count above"
-          },
-          "troubleshooting": [
-            {
-              "problem": "Fewer net colonies than the count above",
-              "solution": "The library has lost members in the transfer. Nothing downstream puts them back; repeat the assembly from more of the released cargo.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        },
-        {
-          "title": "Read representation in the final vector",
-          "key": "read-final-representation",
-          "section": "Read the library back",
-          "instructions": [
-            "Amplify across the barcode block again, on Final representation read forward and Final representation read reverse from library-read-primers.tsv, which give a 149 bp amplicon.",
-            "Sequence, decode each read against barcodes.tsv, and compare the counts with the read taken in the library backbone."
-          ],
-          "cautions": [],
-          "notes": [
-            "Linkage is read once, in the library backbone; a barcode still names the same part after the move, because the move carries the whole cargo in one piece.",
-            "The forward anchor is the same retained internal stuffer, which travels with the cargo; the reverse anchor moved with the vector, so this pair is designed against the final record rather than reused from the read before the move."
-          ],
-          "tables": [],
-          "programs": [],
-          "timers": [],
-          "waits": [],
-          "hands_on_seconds": null,
-          "transfers": [],
-          "figures": [],
-          "gels": [],
-          "expected": [
-            "The same combinations, at a similar evenness. A combination seen before the move and not after it was lost in the transfer into pLVX-TetOne-dom.",
-            {
-              "text": "At least 99.5% of what survived the move seen; a 90th/10th percentile skew ratio below 10, judged at 100 or more reads a member, which is 1,382,400 reads over 13,824 combinations.",
-              "citation": {
-                "source": "joung-2017",
-                "locator": "library representation"
-              }
-            }
-          ],
-          "calculator": null,
-          "troubleshooting": [
-            {
-              "problem": "Markedly fewer combinations than before the move",
-              "solution": "The transfer was the bottleneck, not the rounds. Compare the colony count with the step above before rebuilding anything.",
-              "citation": null
-            }
-          ],
-          "holes": []
-        }
-      ],
-      "sources": {
-        "M0318": {
-          "document": "New England Biolabs #M0318 T7 DNA Ligase product page",
-          "edition": "",
-          "url": "https://www.neb.com/en/products/m0318-t7-dna-ligase",
-          "read_as": "r.jina.ai",
-          "date": "2026-10-06",
-          "note": ""
-        },
-        "MA133": {
-          "document": "Endura Competent Cells manual, Lucigen / Biosearch Technologies",
-          "edition": "MA133 26Feb2018",
-          "url": "",
-          "read_as": "plain curl",
-          "date": "2026-10-06",
-          "note": ""
-        },
-        "NEB specifications": {
-          "document": "New England Biolabs product specification sheets",
-          "edition": "#R3733S/L, #R3539S/L, #R0629S/L, #R0560S/L",
-          "url": "",
-          "read_as": "plain curl",
-          "date": "2026-10-06",
-          "note": "docs/research/bench-numbers.md"
-        },
-        "figure-sources": {
-          "document": "liulab-mbio, Figure sources for four designs",
-          "edition": "",
-          "url": "",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/figure-sources.md"
-        },
-        "NEBioCalculator": {
-          "document": "New England Biolabs NEBioCalculator",
-          "edition": "script main-6f3020c533.js, capture 2026-08-28",
-          "url": "",
-          "read_as": "Wayback Machine",
-          "date": "",
-          "note": "docs/research/primer-design-and-pcr.md"
-        },
-        "M1100": {
-          "document": "New England Biolabs, Protocol for NEBridge Ligase Master Mix (NEB #M1100)",
-          "edition": "capture 2023-03-31",
-          "url": "https://web.archive.org/web/20230331002719id_/https://www.neb.com/protocols/2021/09/14/protocol-for-nebridge-ligase-master-mix-neb-m1100",
-          "read_as": "Wayback Machine",
-          "date": "",
-          "note": "docs/research/golden-gate-assembly.md"
-        },
-        "NEB BsaI": {
-          "document": "New England Biolabs, BsaI-HFv2",
-          "edition": "",
-          "url": "https://www.neb.com/en-us/products/r3733-bsai-hfv2",
-          "read_as": "",
-          "date": "",
-          "note": ""
-        },
-        "takacsi-nagy-2026": {
-          "document": "Takacsi-Nagy, O. et al. (2026) Synthetic transcription factors designed by domain recombination enhance CAR T cell antitumor function. Cell 189, 1-20",
-          "edition": "STAR Methods, METHOD DETAILS pp. e4-e5",
-          "url": "https://doi.org/10.1016/j.cell.2026.07.054",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/protein-library-assembly.md"
-        },
-        "joung-2017": {
-          "document": "Joung, J. et al. (2017) Genome-scale CRISPR-Cas9 knockout and transcriptional activation screening. Nat. Protoc. 12, 828-863",
-          "edition": "",
-          "url": "https://doi.org/10.1038/nprot.2017.016",
-          "read_as": "",
-          "date": "",
-          "note": "docs/research/vector-qc-panel.md"
-        }
-      },
-      "holes": [],
-      "bill": null
     }
   ],
   "checks": [
-    {
-      "name": "blunt sites",
-      "status": "pass",
-      "detail": "2 judged, worst: 1 blunt site inside 371 .. 400, the piece the DMX vector gives up, where SrfI re-cuts a stuffer core that re-forms"
-    },
     {
       "name": "entry cassette",
       "status": "pass",
@@ -16205,24 +12965,9 @@
       "detail": "the DMX entry vector carries no BbsI recognition sites"
     },
     {
-      "name": "destination opens",
+      "name": "blunt sites",
       "status": "pass",
-      "detail": "4 judged, worst: BbsI cuts 1 destination of round 1 opening, each in 2 places"
-    },
-    {
-      "name": "donor releases",
-      "status": "pass",
-      "detail": "4 judged, worst: BsaI and PmeI free the cargo whole from 24 donors of round 1 release, on AGGA and TTCC"
-    },
-    {
-      "name": "ends distinguishable",
-      "status": "pass",
-      "detail": "4 judged, worst: the ends meeting in round 1 ligation read as AGGA, TTCC, which a ligation pairs one way"
-    },
-    {
-      "name": "ligation fidelity",
-      "status": null,
-      "detail": "4 measured, including: round 1 ligation scores 1.000 on Pryor 2020 S4 Table, measured with BbsI-HF, a T4 ligase measurement cycled with the enzyme present; this round ligates with T7 DNA Ligase in StickTogether DNA Ligase Buffer"
+      "detail": "2 blunt sites beside the DMX entry vector's cassette, each between a BsaI site and the primer that reads a well, in 277 .. 363 or 812 .. 899"
     },
     {
       "name": "barcode spacing",
@@ -16248,36 +12993,6 @@
       "name": "well primers",
       "status": "pass",
       "detail": "72 judged, worst: no primer that reads a well binds the N cargo 1"
-    },
-    {
-      "name": "product opens",
-      "status": "pass",
-      "detail": "BbsI cuts the library product in the 2 places a further round opens it on"
-    },
-    {
-      "name": "barcode block",
-      "status": "pass",
-      "detail": "the library product keeps one barcode a round, ACTATTCACAT then CACATAGTCGA then TACCATTGTCT, in the reverse of the order the rounds ran"
-    },
-    {
-      "name": "terminal block",
-      "status": "pass",
-      "detail": "the 75 bases the library product keeps past its last part are whole codons"
-    },
-    {
-      "name": "terminal stop",
-      "status": "pass",
-      "detail": "the library product reads through what it keeps without a stop"
-    },
-    {
-      "name": "unintended amplicons",
-      "status": "pass",
-      "detail": "73 judged, worst: OP107 with OP146 amplifies nothing on the 131 templates of PCR1 of batch 1 but the 131 amplicons it is there for, where every site matched exactly, so a near match was not looked for"
-    },
-    {
-      "name": "intended amplicons",
-      "status": "pass",
-      "detail": "73 judged, worst: OP107 with OP146 makes every one of the 131 amplicons PCR1 of batch 1 is there for"
     }
   ],
   "sources": {
@@ -16319,97 +13034,6 @@
         "hole": null
       },
       {
-        "item": "BbsI-HF",
-        "quantity": 7.5,
-        "unit": "µL",
-        "key": "R3539",
-        "charge": "41.50",
-        "headroom": "",
-        "citation": {
-          "source": "prices",
-          "locator": "R3539"
-        },
-        "hole": null
-      },
-      {
-        "item": "BsaI-HFv2",
-        "quantity": 7.5,
-        "unit": "µL",
-        "key": "R3733",
-        "charge": "12.45",
-        "headroom": "",
-        "citation": {
-          "source": "prices",
-          "locator": "R3733"
-        },
-        "hole": null
-      },
-      {
-        "item": "SrfI",
-        "quantity": 7.5,
-        "unit": "µL",
-        "key": "R0629",
-        "charge": "27.90",
-        "headroom": "",
-        "citation": {
-          "source": "prices",
-          "locator": "R0629"
-        },
-        "hole": null
-      },
-      {
-        "item": "PmeI",
-        "quantity": 7.5,
-        "unit": "µL",
-        "key": "R0560",
-        "charge": "13.20",
-        "headroom": "",
-        "citation": {
-          "source": "prices",
-          "locator": "R0560"
-        },
-        "hole": null
-      },
-      {
-        "item": "Endura ElectroCompetent Cells",
-        "quantity": 3,
-        "unit": "aliquots",
-        "key": "60242-2",
-        "charge": "71.04",
-        "headroom": "3 count, 21 below the next band",
-        "citation": {
-          "source": "prices",
-          "locator": "60242-2 count 1-24"
-        },
-        "hole": null
-      },
-      {
-        "item": "Electroporation cuvettes",
-        "quantity": 3,
-        "unit": "cuvettes",
-        "key": "cuvettes",
-        "charge": "11.82",
-        "headroom": "3 count, 47 below the next band",
-        "citation": {
-          "source": "prices",
-          "locator": "cuvettes count 1-50"
-        },
-        "hole": null
-      },
-      {
-        "item": "Plasmid prep kit",
-        "quantity": 3,
-        "unit": "preps",
-        "key": "plasmid prep",
-        "charge": "7.68",
-        "headroom": "3 count, 47 below the next band",
-        "citation": {
-          "source": "prices",
-          "locator": "plasmid prep count 1-50"
-        },
-        "hole": null
-      },
-      {
         "item": "pCR-Blunt II-TOPO",
         "quantity": null,
         "unit": "",
@@ -16418,7 +13042,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P10",
+          "id": "P3",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "pCR-Blunt II-TOPO, money",
@@ -16434,7 +13058,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P11",
+          "id": "P4",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Zero Blunt TOPO PCR Cloning Kit, money",
@@ -16450,7 +13074,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P12",
+          "id": "P5",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "nuclease-free water, money",
@@ -16466,7 +13090,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P13",
+          "id": "P6",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Empty 96-well plate, money",
@@ -16482,7 +13106,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P14",
+          "id": "P7",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Adhesive plate seals, money",
@@ -16498,7 +13122,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P15",
+          "id": "P8",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "NEBridge Golden Gate Assembly Kit, BsmBI-v2, money",
@@ -16514,7 +13138,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P16",
+          "id": "P9",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Q5 DNA Polymerase, money",
@@ -16530,7 +13154,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P17",
+          "id": "P10",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Q5 dNTP mix, money",
@@ -16546,7 +13170,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P18",
+          "id": "P11",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DNA Clean & Concentrator-5, money",
@@ -16562,7 +13186,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P19",
+          "id": "P12",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Zymoclean Gel DNA Recovery Kit, money",
@@ -16578,7 +13202,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P20",
+          "id": "P13",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "E. cloni EXPRESS BL21(DE3) electrocompetent cells, money",
@@ -16594,7 +13218,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P21",
+          "id": "P14",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "T4 DNA Ligase Buffer, money",
@@ -16610,7 +13234,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P22",
+          "id": "P15",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Zymoclean Gel DNA Recovery Kit, money",
@@ -16626,7 +13250,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P23",
+          "id": "P16",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMX-entry vector, money",
@@ -16642,7 +13266,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P24",
+          "id": "P17",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "BsmBI-v2, money",
@@ -16658,7 +13282,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P25",
+          "id": "P18",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "CutSmart Buffer, money",
@@ -16668,13 +13292,13 @@
       {
         "item": "Recovery medium",
         "quantity": null,
-        "unit": "one outgrowth per round",
+        "unit": "one outgrowth per design",
         "key": "Recovery medium",
         "charge": "",
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P26",
+          "id": "P19",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Recovery medium, money",
@@ -16690,7 +13314,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P27",
+          "id": "P20",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Selective broth and plates, money",
@@ -16706,7 +13330,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P28",
+          "id": "P21",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "25 cm BioAssay plate, money",
@@ -16722,7 +13346,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P29",
+          "id": "P22",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "384-well culture plate, money",
@@ -16738,7 +13362,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P30",
+          "id": "P23",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "1536-well barcoding plate, money",
@@ -16754,7 +13378,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P31",
+          "id": "P24",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Axygen aluminium sealing foil, money",
@@ -16770,7 +13394,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P32",
+          "id": "P25",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMX barcode kit, money",
@@ -16786,10 +13410,26 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P33",
+          "id": "P26",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Breathe-Easier sealing membrane, money",
+          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
+        }
+      },
+      {
+        "item": "BsaI-HFv2",
+        "quantity": null,
+        "unit": "",
+        "key": "R3733",
+        "charge": "",
+        "headroom": "",
+        "citation": null,
+        "hole": {
+          "id": "P27",
+          "missing": "nothing prices this item",
+          "kind": "price",
+          "where": "BsaI-HFv2, money",
           "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
         }
       },
@@ -16802,7 +13442,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P34",
+          "id": "P28",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Salt-T4 DNA Ligase, money",
@@ -16818,7 +13458,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P35",
+          "id": "P29",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Zyppy Plasmid Miniprep Kit, money",
@@ -16834,7 +13474,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P36",
+          "id": "P30",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "KAPA HiFi HotStart ReadyMix, money",
@@ -16850,7 +13490,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P37",
+          "id": "P31",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Qubit dsDNA HS, money",
@@ -16866,7 +13506,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P38",
+          "id": "P32",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Ligation Sequencing Kit V14, money",
@@ -16882,7 +13522,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P39",
+          "id": "P33",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoding master mix, money",
@@ -16898,7 +13538,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P40",
+          "id": "P34",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "96-well half-skirted PCR plate, money",
@@ -16914,7 +13554,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P41",
+          "id": "P35",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoded index primer plate, money",
@@ -16930,7 +13570,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P42",
+          "id": "P36",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "ThermoPol Reaction Buffer, money",
@@ -16946,7 +13586,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P43",
+          "id": "P37",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Taq DNA Polymerase, money",
@@ -16962,177 +13602,17 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P44",
+          "id": "P38",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMSO, molecular biology grade, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "N part list",
-        "quantity": null,
-        "unit": "24 members, pooled",
-        "key": "N part list",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P45",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "N part list, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "DBD part list",
-        "quantity": null,
-        "unit": "24 members, pooled",
-        "key": "DBD part list",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P46",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "DBD part list, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "C part list",
-        "quantity": null,
-        "unit": "24 members, pooled",
-        "key": "C part list",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P47",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "C part list, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "DMX-iGGA vector",
-        "quantity": null,
-        "unit": "",
-        "key": "DMX-iGGA vector",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P48",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "DMX-iGGA vector, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "T7 DNA Ligase",
-        "quantity": null,
-        "unit": "",
-        "key": "#M0318L",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P49",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "T7 DNA Ligase, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "StickTogether DNA Ligase Buffer",
-        "quantity": null,
-        "unit": "",
-        "key": "#B0535S",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P50",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "StickTogether DNA Ligase Buffer, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "SPRI paramagnetic beads",
-        "quantity": null,
-        "unit": "2 volumes after a digest, 1 after a ligation",
-        "key": "SPRI paramagnetic beads",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P51",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "SPRI paramagnetic beads, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "pLVX-TetOne-dom vector",
-        "quantity": null,
-        "unit": "",
-        "key": "pLVX-TetOne-dom vector",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P52",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "pLVX-TetOne-dom vector, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "PaqCI",
-        "quantity": null,
-        "unit": "2.5 µL per digest",
-        "key": "R0745",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P53",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "PaqCI, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
-        "item": "Selective plates for the final transfer",
-        "quantity": null,
-        "unit": "",
-        "key": "Selective plates for the final transfer",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P54",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "Selective plates for the final transfer, money",
           "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
         }
       }
     ],
     "title": "What this run consumes",
     "currency": "USD",
-    "total": "3130.59",
+    "total": "2945.00",
     "record": "prices"
   }
 }

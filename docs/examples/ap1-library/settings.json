@@ -1,0 +1,67 @@
+{
+  "format": "liulab-mbio/project-settings/1",
+  "settings": {
+    "positions": [
+      "N",
+      "DBD",
+      "C"
+    ],
+    "parts": "parts.fasta",
+    "name": "AP-1 DESynR",
+    "host": "human",
+    "oligo_length": 350,
+    "batch_size": 96,
+    "completeness": 0.99,
+    "validate_from": 0,
+    "routes": [
+      "barcode ligation",
+      "index PCR"
+    ],
+    "vector": "vector.gb",
+    "entry_vector": "entry-vector.gb",
+    "working_vector": "working-vector.gb",
+    "carrier": "carrier.gb",
+    "primers": "primers.tsv",
+    "primer_plates": {
+      "nanomoles": 25,
+      "stock_um": 100,
+      "working_ul": 100
+    },
+    "bands": {
+      "count": [
+        "1-100",
+        "101-500",
+        "501-"
+      ],
+      "length": [
+        "1-250",
+        "251-300",
+        "301-350"
+      ]
+    },
+    "linkage_fidelity": 0.9,
+    "final_assembly": {
+      "vector_ng": 75
+    }
+  },
+  "origins": {
+    "positions": "the proteins",
+    "parts": "the proteins",
+    "name": "override",
+    "host": "method default",
+    "oligo_length": "method default",
+    "batch_size": "method default",
+    "completeness": "method default",
+    "validate_from": "method default",
+    "routes": "method default",
+    "vector": "lab stock",
+    "entry_vector": "lab stock",
+    "working_vector": "lab stock",
+    "carrier": "lab stock",
+    "primers": "lab stock",
+    "primer_plates": "override",
+    "bands": "override",
+    "linkage_fidelity": "override",
+    "final_assembly": "override"
+  }
+}

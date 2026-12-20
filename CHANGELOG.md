@@ -27,9 +27,9 @@ sets one.
   simulated, no destination vector is retrofitted and nothing moves into a working vector, so
   the folder is a plan someone reads by itself. `--validate` adds the DMX read-back, on the
   routes and from the floor the build names; without it no read-back protocol is written at
-  all. The build file is the one `igga plan` reads, and both verbs reserve the same enzymes and
-  draw each barcode from the same seed, so one build orders the same DNA whichever is typed.
-  `plan_synthesis` is the same plan in Python.
+  all. It reads the build file the old all-in-one `igga plan` read, and both stages reserve the
+  same enzymes and draw each barcode from the same seed, so one build orders the same DNA
+  whichever verb is typed. `plan_synthesis` is the same plan in Python.
 
 - The fragments an iGGA library takes are ordered from a verb of their own, which hands the
   parts on. `pixi run synbio synthesis igga-plan BUILD --out DIR` plans the same order
@@ -346,6 +346,23 @@ sets one.
 
 ### Changed
 
+- **`synbio igga plan` now joins parts that are already made, and nothing upstream of them.**
+  It needs `--collection`, the `parts.json` that `synthesis igga-plan` or `project plan` writes,
+  and it plans the rounds and the final transfer alone: no block is designed, no DNA is ordered
+  and nothing is read back. Typed the old way, with a build alone, it plans nothing, exits 1 and
+  names the two verbs that start from proteins — `project plan` for the whole run,
+  `synthesis igga-plan` for the fragments — rather than quietly writing the downstream half of a
+  run that was meant whole. No flag brings the old behaviour back. `--kind` and `--pattern` are
+  gone from this verb with the parts FASTA they read; both are still on `synthesis plan`.
+  [Where to start](https://liuhlab.github.io/liulab-mbio/projects/starting-points/) maps each
+  starting point to its verb and each old use to what to run now.
+- **The published AP-1 example starts at the project entry point.** It is written by
+  `synbio project plan docs/examples/ap1-library/parts.fasta`, from the 72 grouped proteins and
+  an overrides file holding the four things this lab measured, and it lands as `settings.json`,
+  `overview.json`, `overview.html` and one directory a stage: `synthesis/` for the order and the
+  pool, `igga/` for the rounds and the transfer. Every sheet and record is byte for byte what
+  the old all-in-one command wrote, in its stage's directory rather than loose in one. A link
+  into the example moves with it.
 - A build names only what the stage reading it takes. `parts` and `completeness` are now
   optional: a plan made from parts already in hand reads no proteins FASTA, and an order
   planned for no library sizes no round. Either planner refuses a build that reaches the work

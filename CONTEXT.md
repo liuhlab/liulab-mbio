@@ -25,11 +25,13 @@ _Avoid_: the library package, extension, plugin
 One way in that plans a whole experiment and writes what the bench follows: one **protocol** for
 each of the four cloning methods, a whole **project** of them for a library, and a project of one
 for a read-back.
-Five plan from the records they are given — picking the enzymes, designing the DNA and
+Most plan from the records they are given — picking the enzymes, designing the DNA and
 simulating the product — while **DMX** designs nothing and plans from designs a lab already
-holds. Six ship: `plan_assembly`, `plan_gibson`, `plan_restriction`, `plan_gateway`, `plan_igga`
-and `plan_dmx`, each the single entry point of its own subpackage. A module below one decides a
-detail of the design.
+holds. Eight ship: `plan_assembly`, `plan_gibson`, `plan_restriction`, `plan_gateway`,
+`plan_igga`, `plan_dmx`, `plan_synthesis` and `plan_project`, each the single entry point of its
+own subpackage. A library has three of them, one a starting point: the whole run from the
+proteins, fragment synthesis alone, and the rounds alone from a **part collection**. A module
+below one decides a detail of the design.
 _Avoid_: workflow, driver, orchestrator
 
 ### Sequence record
@@ -168,6 +170,29 @@ procedure. What a build chooses
 is a file it is read from, and `docs/adr/0010-method-in-code.md` draws that line; what a build
 writes is this chain of protocols.
 _Avoid_: workflow, pipeline, campaign
+
+### Project overview
+
+What a **project** says about itself above its stages: its name, the position groups and their
+sizes, and one row a stage naming what that stage planned, how it was judged and where its own
+files sit. Every verdict on it is read off the stage rather than restated, so it cannot disagree
+with the stage it summarises, and every link points down into a stage's directory and never
+sideways into another's. It is not a **protocol**'s own overview, which is what one bench page
+opens with. Written as data and as the page rendered from it.
+_Avoid_: dashboard, summary page, report
+_Package_: synbio
+
+### Resolved settings
+
+Every value one **project** run worked out before it planned anything, each beside where it came
+from: the method's own default, the proteins' record names, the lab's **standing stock**, or what
+this run stated instead. It is a record of the run and not an input to another, so it names a
+file under that file's own name and never under the path it was read from, and one project
+exports the same bytes wherever it ran. A **build** is what one stage reads; these are the whole,
+and each stage's build is cut from them with the other stage's keys taken out.
+`docs/adr/0032-the-project-resolves-each-stage-s-build.md` draws that line.
+_Avoid_: config, parameters, the resolved build
+_Package_: synbio
 
 ### Choice
 
@@ -762,14 +787,15 @@ feature it falls in and carries no verdict, because whether it matters is a judg
 what that feature does. A **DMX** well's call is a verification of its designed region.
 _Avoid_: validation, confirmation, QC
 
-### DAD-GGA-DMX
+### Fragment synthesis
 
-The experiment that makes and checks cargo one design at a time. **Fragment assembly**
-produces candidate colonies by design. **DMX validation** checks picked colonies where the
-**build** calls for it. **iGGA** uses the resulting parts to build a library. The
-`synthesis plan` command plans the first two stages on their own, the second only when asked
-for, and calls the pair fragment synthesis.
-_Avoid_: cargo pipeline, the validation pipeline
+The experiment that makes and checks cargo one design at a time, and the umbrella over its two
+stages. **Fragment assembly** produces candidate colonies by design. **DMX validation** checks
+picked colonies where the **build** calls for it. **iGGA** uses the resulting parts to build a
+library and is no part of this. The `synthesis plan` command plans both stages, the second only
+when asked for. The published method calls the experiment DAD-GGA-DMX; say that only where the
+paper is what is being cited, because three initials are a name a reader cannot look up.
+_Avoid_: DAD-GGA-DMX (outside a citation), cargo pipeline, the validation pipeline
 _Package_: synbio
 
 ### Fragment assembly
@@ -782,8 +808,8 @@ colonies tracked by design.
 ### DMX validation
 
 A protocol for multiplexed validation. One picked clone sits in each well, and the well is
-marked, sequenced and called on its own. The `dmx plan` command can run it on its own from a
-**build**. Barcode ligation and index PCR share picking and the pass rule. Each route has its
+marked, sequenced and called on its own. The `dmx plan` command runs it on its own from a
+**build**, and `synthesis plan --validate` runs it after **fragment assembly**. Barcode ligation and index PCR share picking and the pass rule. Each route has its
 own marking step, plate and depth floor. In AP-1 the original cultures that pass go forward
 to **iGGA**.
 _Avoid_: cargo validation, the validation pipeline, read-back pipeline, QC
@@ -797,8 +823,8 @@ in the backbone, so a part is cut back out on its own and the plasmid stays whol
 is not a round: a round joins a part list to the library and hands back a pool, while
 this hands back one plasmid a well and makes no library. It is also not a **seating**, which is
 where things sit in a plate — a carrier holds a part, a seating says which well holds what.
-`plan_igga` plans the step where a **build** names a carrier, as the protocol its chain opens
-with; a build naming none holds its parts already and nothing is seated.
+`plan_synthesis` plans the step where a **build** names a carrier, as the protocol its chain
+opens with; a build naming none holds its parts already and nothing is seated.
 _Avoid_: holding vector, shuttle vector, seating (where things sit in a plate, and its own entry)
 _Package_: synbio
 
@@ -861,7 +887,7 @@ _Package_: synbio
 
 ### iGGA
 
-The pooled experiment built from the parts DAD-GGA-DMX synthesised: **rounds** of Golden Gate,
+The pooled experiment built from the parts **fragment synthesis** made: **rounds** of Golden Gate,
 each appending one part list and its barcode to every member of the library at once. Its product
 is a pool that goes straight to a pooled screen or to a downstream experiment. No member of it is
 ever picked, and nothing in it is re-validated for identity. What judges it are representation and
@@ -1193,6 +1219,20 @@ its bill; a **citation** of a source and a locator hangs on the row or sentence 
 A page lists only the sources its citations name.
 _Avoid_: reference, bibliography, provenance
 
+### Reference set
+
+A complete, versioned collection of records a method marks or reads wells with: the DMX
+**barcode kit**, or the index primer plate. It is identified by the document it comes from, that
+document's edition, and how many records the whole set holds. A plan records which copy it
+actually read — the method's own record where nothing overrode it, the user's file where one
+did — so two plans that used different copies cannot read alike. A plate name or a partial copy
+establishes no identity, so a set nobody has established reads as unknown rather than as a likely
+stand-in. It is not a **source**, which is one document a claim rests on, and not a **barcode**,
+which names a library part.
+`docs/adr/0030-a-reference-default-is-its-provenance.md` holds the decision.
+_Avoid_: reference data, lookup table, database
+_Package_: synbio
+
 ### Store
 
 Where a fact is kept. There are five: a file the user holds, `src/mbio/data/`, a
@@ -1201,6 +1241,17 @@ method's own bench module. A new fact goes in the first that fits, asked in that
 facts of one kind cannot end up apart.
 `docs/adr/0020-a-fact-goes-in-the-first-store-that-fits.md` holds the questions.
 _Avoid_: location, home, storage
+
+### Standing stock
+
+The records a lab keeps on its own shelf and reuses across projects: the vector a **round**
+opens, the **DMX entry vector**, the working vector, the **carrier** and the orthogonal primer
+set. A **project** reads each from one directory under the name the method gives it, so a lab
+keeps one set of records and every project in it names the same ones. The first two are needed;
+the rest leave a **hole** where the lab keeps none. It is what a lab holds, never where a sample
+sits — a **stock plate** is a plate — and sample identity, storage and history belong elsewhere.
+_Avoid_: inventory, library of vectors, lab database
+_Package_: synbio
 
 ### Material
 

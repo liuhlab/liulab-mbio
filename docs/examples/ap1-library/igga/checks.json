@@ -130,20 +130,6 @@
     },
     {
       "scope": "DMX-iGGA: 3 part lists in 3 rounds",
-      "name": "unintended amplicons",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "73 judged, worst: OP107 with OP146 amplifies nothing on the 131 templates of PCR1 of batch 1 but the 131 amplicons it is there for, where every site matched exactly, so a near match was not looked for"
-    },
-    {
-      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
-      "name": "intended amplicons",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "73 judged, worst: OP107 with OP146 makes every one of the 131 amplicons PCR1 of batch 1 is there for"
-    },
-    {
-      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
       "name": "ligation on-target rate",
       "status": null,
       "state": "NOT EVALUATED",
@@ -154,14 +140,7 @@
       "name": "handoffs",
       "status": "pass",
       "state": "PASS",
-      "detail": "14 consumed items resolve"
-    },
-    {
-      "scope": "DMX-iGGA: 3 part lists in 3 rounds",
-      "name": "choices",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "2 ways to run DMX validation, each leaving the same 2 things."
+      "detail": "4 consumed items resolve"
     },
     {
       "scope": "DMX-iGGA: 3 part lists in 3 rounds",
@@ -169,181 +148,13 @@
       "status": "pass",
       "state": "PASS",
       "detail": "1 of 1 citations resolve"
-    },
-    {
-      "scope": "Part carrier",
-      "name": "sources",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "1 of 1 citations resolve"
-    },
-    {
-      "scope": "Part carrier",
-      "name": "wells",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 seated wells resolve"
-    },
-    {
-      "scope": "Part carrier",
-      "name": "rules",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 rules hold where their carrier is used"
-    },
-    {
-      "scope": "Part carrier",
-      "name": "holes",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "no number is missing"
-    },
-    {
-      "scope": "Primer plates",
-      "name": "sources",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 of 0 citations resolve"
-    },
-    {
-      "scope": "Primer plates",
-      "name": "wells",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "148 seated wells resolve"
-    },
-    {
-      "scope": "Primer plates",
-      "name": "rules",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "2 rules hold where their carrier is used"
-    },
-    {
-      "scope": "Primer plates",
-      "name": "holes",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "no number is missing"
-    },
-    {
-      "scope": "Cargo ordering and pool preparation",
-      "name": "sources",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "1 of 1 citations resolve"
-    },
-    {
-      "scope": "Cargo ordering and pool preparation",
-      "name": "wells",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 seated wells resolve"
-    },
-    {
-      "scope": "Cargo ordering and pool preparation",
-      "name": "rules",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 rules hold where their carrier is used"
-    },
-    {
-      "scope": "Cargo ordering and pool preparation",
-      "name": "holes",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "no number is missing"
-    },
-    {
-      "scope": "Fragment assembly",
-      "name": "sources",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "12 of 12 citations resolve"
-    },
-    {
-      "scope": "Fragment assembly",
-      "name": "wells",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 seated wells resolve"
-    },
-    {
-      "scope": "Fragment assembly",
-      "name": "rules",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 rules hold where their carrier is used"
-    },
-    {
-      "scope": "Fragment assembly",
-      "name": "holes",
-      "status": null,
-      "state": "NOT EVALUATED",
-      "detail": "2 numbers have no source: H29, H30"
-    },
-    {
-      "scope": "DMX validation: barcode ligation",
-      "name": "sources",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "5 of 5 citations resolve"
-    },
-    {
-      "scope": "DMX validation: barcode ligation",
-      "name": "wells",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 seated wells resolve"
-    },
-    {
-      "scope": "DMX validation: barcode ligation",
-      "name": "rules",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 rules hold where their carrier is used"
-    },
-    {
-      "scope": "DMX validation: barcode ligation",
-      "name": "holes",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "no number is missing"
-    },
-    {
-      "scope": "DMX validation: index PCR",
-      "name": "sources",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "4 of 4 citations resolve"
-    },
-    {
-      "scope": "DMX validation: index PCR",
-      "name": "wells",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 seated wells resolve"
-    },
-    {
-      "scope": "DMX validation: index PCR",
-      "name": "rules",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "0 rules hold where their carrier is used"
-    },
-    {
-      "scope": "DMX validation: index PCR",
-      "name": "holes",
-      "status": null,
-      "state": "NOT EVALUATED",
-      "detail": "1 number has no source: IDX1"
     },
     {
       "scope": "iGGA",
       "name": "sources",
       "status": "pass",
       "state": "PASS",
-      "detail": "13 of 13 citations resolve"
+      "detail": "14 of 14 citations resolve"
     },
     {
       "scope": "iGGA",
@@ -371,7 +182,7 @@
       "name": "sources",
       "status": "pass",
       "state": "PASS",
-      "detail": "9 of 9 citations resolve"
+      "detail": "8 of 8 citations resolve"
     },
     {
       "scope": "Final cargo ligation",
@@ -394,17 +205,5 @@
       "state": "PASS",
       "detail": "no number is missing"
     }
-  ],
-  "references": {
-    "Barcode kit": "Stock names only",
-    "Barcode kit source": "Qian et al. 2026, Supplementary Information",
-    "Barcode kit version": "Nat. Commun. 10.1038/s41467-026-76740-9",
-    "Barcode kit scope": "96 barcodes in 4 groups of 24",
-    "Barcode kit origin": "Method default",
-    "Index primers": "Unavailable",
-    "Index primers source": "Unknown",
-    "Index primers version": "Unknown",
-    "Index primers scope": "96 forward and 96 reverse marks, 192 primers",
-    "Index primers origin": "Method default"
-  }
+  ]
 }

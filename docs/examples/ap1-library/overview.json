@@ -1,0 +1,38 @@
+{
+  "format": "liulab-mbio/project-overview/1",
+  "name": "AP-1 DESynR",
+  "status": "pass",
+  "positions": [
+    "N",
+    "DBD",
+    "C"
+  ],
+  "parts": {
+    "N": 24,
+    "DBD": 24,
+    "C": 24
+  },
+  "stages": [
+    {
+      "name": "Fragment synthesis",
+      "directory": "synthesis",
+      "summary": "72 blocks to order in 3 lists, barcode ligation, index PCR read-back",
+      "status": "pass",
+      "links": {
+        "protocol": "synthesis/protocol/index.html",
+        "checks": "synthesis/checks.html",
+        "parts": "synthesis/parts.json"
+      }
+    },
+    {
+      "name": "iGGA",
+      "directory": "igga",
+      "summary": "13,824 constructs from 3 rounds, 6435 bp each",
+      "status": "pass",
+      "links": {
+        "protocol": "igga/protocol/index.html",
+        "checks": "igga/checks.html"
+      }
+    }
+  ]
+}

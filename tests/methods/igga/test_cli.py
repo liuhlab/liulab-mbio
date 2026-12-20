@@ -1,4 +1,10 @@
-"""The `igga plan` verb: one command runs the whole thing and prints a summary and the paths."""
+"""The `igga plan` verb: one command joins parts in hand and prints a summary and the paths.
+
+The verb plans the rounds and the final transfer, and nothing upstream of them, so every run
+here hands it a part collection. A run that hands it none plans nothing and says which verb to
+type instead; designing the blocks in the first place is `synthesis plan`'s, and
+`tests/methods/test_synthesis_cli.py` is where that verb is refused.
+"""
 
 import io
 import json
@@ -15,8 +21,11 @@ from mbio.protocol import read_project
 from mbio.sequence import SequenceRecord
 from mbio.snapgene import write_dna
 from synbio.cli import app
+from synbio.igga.cli import NO_COLLECTION
+from synbio.igga.collection import COLLECTION_FILE, write_collection
 from synbio.igga.method import IGGA
 from synbio.igga.vector import entry_cassette
+from synbio.synthesis import plan_synthesis
 
 from ...chains import whole
 
@@ -26,12 +35,14 @@ LISTS = (
     {"C_a": "MKTHGK", "C_b": "MKTWGK"},
 )
 
-#: A price record as a user holds one, naming the synthesis order and nothing else.
+#: A price record as a user holds one, naming one enzyme a round buys and nothing else. The
+#: synthesis order is not on it: these rounds buy no DNA, and a row for one would never be read.
 PRICES = """key,item,bands,charge,basis,currency
-synthesised blocks,gene fragments,count 1-100; length_nt 1-2000,1200.00,per order,USD
+R3539,BbsI-HF,,5.533,per unit,USD
 """
 
-#: The build every test here plans, as a user writes one.
+#: The build every test here plans, as a user writes one. It names no input only fragment
+#: synthesis makes something of, because the parts it joins are already made.
 BUILD = {
     "name": "pool",
     "positions": ["N", "bZIP", "C"],
@@ -51,7 +62,7 @@ def plain(text: str) -> str:
     return re.sub(r"\x1b\[[0-9;]*m", "", text)
 
 
-def write_inputs(directory: Path, *, parts: str = "parts.fasta", working: bool = False) -> Path:
+def write_inputs(directory: Path, *, working: bool = False) -> Path:
     """Write a parts FASTA, the two vectors a build runs on, and the build naming them.
 
     The destination carries no stuffer, so the run has to be told where to put one; the DMX
@@ -60,7 +71,7 @@ def write_inputs(directory: Path, *, parts: str = "parts.fasta", working: bool =
     With `working`, a third vector is written and named as the one the library moves into. It
     carries no ccdB cassette either, so the run has to be told where to put one.
     """
-    (directory / parts).write_text(
+    (directory / "parts.fasta").write_text(
         "".join(f">{name}\n{protein}\n" for one in LISTS for name, protein in one.items())
     )
     write_dna(
@@ -79,8 +90,18 @@ def write_inputs(directory: Path, *, parts: str = "parts.fasta", working: bool =
         )
         named = {"working_vector": "stock.dna"}
     build = directory / "project.json"
-    build.write_text(json.dumps({**BUILD, "parts": parts, **named}), encoding="utf-8")
+    build.write_text(json.dumps({**BUILD, **named}), encoding="utf-8")
     return build
+
+
+def collection_beside(build: Path) -> Path:
+    """Write the part collection these parts make, which is what the rounds start from.
+
+    Fragment synthesis is what makes one, and these tests are not about that stage, so it is
+    made here through its own planner rather than through its verb.
+    """
+    made = plan_synthesis(build)
+    return write_collection(made.collection, build.parent / COLLECTION_FILE)
 
 
 @pytest.fixture(scope="module")
@@ -89,9 +110,20 @@ def build(tmp_path_factory):
     return write_inputs(tmp_path_factory.mktemp("inputs"))
 
 
+@pytest.fixture(scope="module")
+def parts(build) -> Path:
+    """The collection beside that build, written once for every test here."""
+    return collection_beside(build)
+
+
 def run(build: Path, out: Path, *extra: str):
-    """Invoke `igga plan` over that build."""
+    """Invoke `igga plan` over that build, exactly as typed."""
     return CliRunner().invoke(app, ["igga", "plan", str(build), "--out", str(out), *extra])
+
+
+def joining(build: Path, parts: Path, out: Path, *extra: str):
+    """Invoke `igga plan` over that build and the collection it joins."""
+    return run(build, out, "--collection", str(parts), *extra)
 
 
 def one_run(out: Path):
@@ -99,27 +131,15 @@ def one_run(out: Path):
     return whole(read_project(out / "protocol" / "project.json"))
 
 
-def test_one_command_plans_the_library_and_prints_the_paths(build, tmp_path):
+def test_one_command_plans_the_library_and_prints_the_paths(build, parts, tmp_path):
     out = tmp_path / "library"
 
     prices = tmp_path / "prices.csv"
     prices.write_text(PRICES, encoding="utf-8")
 
-    # One run for the wiring of every option: what the FASTA holds, the span a stuffer goes at,
-    # the pattern the part names are read with, and the price record the bill is costed against.
-    # The rest is the build file's own.
-    result = run(
-        build,
-        out,
-        "--kind",
-        "protein",
-        "--site",
-        "100-140",
-        "--pattern",
-        r"^{position}_",
-        "--prices",
-        str(prices),
-    )
+    # One run for the wiring of every option: the collection the rounds join, the span a stuffer
+    # goes at, and the price record the bill is costed against. The rest is the build file's own.
+    result = joining(build, parts, out, "--site", "100-140", "--prices", str(prices))
 
     assert result.exit_code == 0, result.output
     lines = plain(result.output).splitlines()
@@ -128,10 +148,9 @@ def test_one_command_plans_the_library_and_prints_the_paths(build, tmp_path):
     assert "3 rounds" in lines[0]
     assert "checks pass" in lines[0]
     written = [Path(line) for line in lines[1:] if line.strip()]
+    # No order sheet and no change table: the blocks exist, and this plan moved no amino acid.
     assert [path.name for path in written] == [
-        "parts.tsv",
         "barcodes.tsv",
-        "changes.tsv",
         "destination.dna",
         "entry-vector.dna",
         "round-1.dna",
@@ -139,13 +158,10 @@ def test_one_command_plans_the_library_and_prints_the_paths(build, tmp_path):
         "product.dna",
         "project.json",
         "index.html",
-        "01-cargo-ordering-and-pool-preparation.html",
-        "02-fragment-assembly.html",
-        "03-igga.html",
-        "04-final-cargo-ligation.html",
+        "01-igga.html",
+        "02-final-cargo-ligation.html",
         "reagents.html",
         "references.html",
-        "entry-vector-map.html",
         "destination-map.html",
         "round-1-map.html",
         "round-2-map.html",
@@ -165,7 +181,8 @@ def test_one_command_plans_the_library_and_prints_the_paths(build, tmp_path):
     assert skipped["detail"] in (out / "checks.html").read_text()
     bill = one_run(out).bill
     assert bill is not None
-    assert bill.rows[0].charge == "1200.00"
+    priced = next(row for row in bill.rows if row.key == "R3539")
+    assert priced.charge
     assert bill.currency == "USD"
 
 
@@ -176,9 +193,11 @@ def test_a_working_vector_carrying_no_cassette_is_planned_from_the_site_named(tm
     gate the shared one passes.
     """
     out = tmp_path / "library"
+    build = write_inputs(tmp_path, working=True)
 
-    result = run(
-        write_inputs(tmp_path, working=True),
+    result = joining(
+        build,
+        collection_beside(build),
         out,
         "--site",
         "100-140",
@@ -209,11 +228,14 @@ def ligase_matrix(tmp_path_factory) -> Path:
     return path
 
 
-def test_a_ligase_matrix_reports_each_round_on_the_sheet_it_names(build, tmp_path, ligase_matrix):
+def test_a_ligase_matrix_reports_each_round_on_the_sheet_it_names(
+    build, parts, tmp_path, ligase_matrix
+):
     out = tmp_path / "library"
 
-    result = run(
+    result = joining(
         build,
+        parts,
         out,
         "--site",
         "100-140",
@@ -233,8 +255,10 @@ def test_a_ligase_matrix_reports_each_round_on_the_sheet_it_names(build, tmp_pat
     assert rates == [checks[0].status]
 
 
-def test_a_workbook_of_several_sheets_is_refused_until_one_is_named(build, tmp_path, ligase_matrix):
-    result = run(build, tmp_path / "library", "--ligase-matrix", str(ligase_matrix))
+def test_a_workbook_of_several_sheets_is_refused_until_one_is_named(
+    build, parts, tmp_path, ligase_matrix
+):
+    result = joining(build, parts, tmp_path / "library", "--ligase-matrix", str(ligase_matrix))
 
     assert result.exit_code == 1
     assert all(name in plain(result.output) for name in SHEETS)
@@ -292,28 +316,20 @@ def _sheet(count: int) -> str:
     )
 
 
-def test_a_kind_that_is_neither_protein_nor_dna_is_refused(build, tmp_path):
-    result = run(build, tmp_path / "library", "--kind", "rna")
+def test_the_old_all_in_one_invocation_plans_nothing_and_names_the_verb_it_wants(build, tmp_path):
+    """The former whole-run invocation: a build alone, no collection, and no legacy mode left.
+
+    It has to fail where someone can read it, naming both verbs that start from proteins, rather
+    than quietly planning the downstream half of a run the typist meant whole.
+    """
+    out = tmp_path / "library"
+
+    result = run(build, out)
 
     assert result.exit_code == 1
-    assert "--kind is 'protein' or 'dna'" in plain(result.output)
-
-
-def test_a_name_that_says_no_position_is_refused_naming_it(tmp_path):
-    strange = write_inputs(tmp_path, parts="strange.fasta")
-    (tmp_path / "strange.fasta").write_text(">Q_zero\nMKTAEK\n")
-
-    result = run(strange, tmp_path / "library")
-
-    assert result.exit_code == 1
-    assert "'Q_zero' says no position" in plain(result.output)
-
-
-def test_a_build_the_barcode_frame_rule_refuses_fails_where_it_is_read(tmp_path):
-    build = write_inputs(tmp_path)
-    build.write_text(json.dumps({**BUILD, "barcode": {"length": 12}}), encoding="utf-8")
-
-    result = run(build, tmp_path / "library")
-
-    assert result.exit_code == 1
-    assert "barcode-frame" in plain(result.output)
+    said = plain(result.output)
+    assert NO_COLLECTION in said
+    assert "synbio project plan" in said
+    assert "synbio synthesis igga-plan" in said
+    # Nothing was planned and nothing was written, so no earlier run's files can pass for this one.
+    assert not out.exists()

@@ -49,6 +49,11 @@ from ...chains import whole
 
 DEMO = Path(__file__).parents[3] / "docs" / "examples" / "ap1-library"
 
+#: The two stage directories the published project writes. Both pages here read records beside
+#: them: the blocks and the pool under the first, every round's record under the second.
+SYNTHESIS = DEMO / "synthesis"
+LIBRARY = DEMO / "igga"
+
 #: The enzymes the method reserves: the three a round uses, and BsmBI, which seats a part in its
 #: carrier and so must not cut a designed block either.
 RESERVED = ("BsaI", "BsmBI", "BbsI", "SrfI", "PmeI")
@@ -859,7 +864,7 @@ def test_the_single_use_rule_reaches_both_pages_that_handle_the_working_plate(pl
             (item.name, rule) for item in (*page.consumes, *page.produces) for rule in item.rules
         ]
         assert carried == [("primer working plate 1", WORKING_PLATE_SINGLE_USE)]
-        assert WORKING_PLATE_SINGLE_USE.detail in render_html(page, base=DEMO / "protocol")
+        assert WORKING_PLATE_SINGLE_USE.detail in render_html(page, base=SYNTHESIS / "protocol")
 
 
 def test_no_rendered_field_prints_a_parenthesised_plural(plan, tmp_path):
@@ -895,7 +900,7 @@ def test_a_prep_step_counts_the_sites_its_own_round_s_product_carries(plan, prot
 
 def test_the_demo_maps_name_their_enzymes_because_a_default_map_draws_none():
     """Every enzyme a round turns on cuts twice but SrfI, and a map shows the unique cutters."""
-    product = read_record(DEMO / "product.dna")
+    product = read_record(LIBRARY / "product.dna")
     named = ["BbsI", "BsaI", "PmeI", "SrfI"]
 
     cuts = Counter(site.enzyme.name for site in find_sites(product, named) if site.cuts)

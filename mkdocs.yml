@@ -42,6 +42,7 @@ nav:
       - Change a protocol: protocols/editing.md
   - Projects:
       - Projects: projects/index.md
+      - Where to start: projects/starting-points.md
       - "iGGA: a barcoded combinatorial library": projects/igga.md
       - DMX validation: projects/dmx.md
   - Reference:

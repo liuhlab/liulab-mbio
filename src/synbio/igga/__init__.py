@@ -1,10 +1,12 @@
 """A barcoded combinatorial library, assembled one round at a time.
 
-`plan_igga` is the way in: it takes one build, a file naming lists of proteins or coding DNA
-and a destination vector, and runs the whole design. `LibraryPlan.write` puts the synthesis order
-sheet, the barcode table, the amino-acid change table, a record for each round, the assembled
-product, the two vectors the build runs on, the protocol as data and the page
-rendered from it in one directory.
+`plan_igga` is the way in: it takes one build, a file naming the destination vector and the
+dials the rounds read, and a part collection whose blocks the rounds join. `LibraryPlan.write`
+puts the barcode table, a record for each round, the assembled product, the two vectors the
+build runs on, the protocol as data and the page rendered from it in one directory. Given lists
+of proteins instead it designs the blocks too, and writes the synthesis order sheet and the
+amino-acid change table beside the rest; the `igga plan` verb never does, because
+`synbio.synthesis` is what designs a block and `synbio.project` what runs both stages.
 
 The submodules are the steps it is made of -- `method`, `project`, `standard`, `parts`, `cargo`,
 `vector`, `rounds`, `reads`, `bench` and `stages` -- and `gate`, which judges a finished design

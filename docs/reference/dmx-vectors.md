@@ -86,7 +86,7 @@ The sequence checks can pass a stock with inert filler in the cassette. Bench co
 requires ccdB. Rule 5 applies where a primer that reads a well binds the plasmid.
 
 The file that ships is the default instance on one chosen backbone:
-[entry-vector.dna](../examples/ap1-library/entry-vector.dna) to open in SnapGene,
+[entry-vector.dna](../examples/ap1-library/synthesis/entry-vector.dna) to open in SnapGene,
 [entry-vector.gb](../examples/ap1-library/entry-vector.gb) as plain text, and
 [entry-region.gb](../examples/ap1-library/entry-region.gb) for the 527 bases alone, which is what
 a lab orders for its choice of backbone.
