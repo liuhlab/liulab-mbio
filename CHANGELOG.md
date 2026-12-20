@@ -9,6 +9,19 @@ sets one.
 
 ### Added
 
+- A lab whose parts are already made can plan the rounds from them alone.
+  `plan_igga(build, collection=...)` takes a **part collection**: one JSON file naming every
+  part, the position group it fills, the block as synthesised, its barcode and where its own
+  coding bases lie. The file names no other file, so it is read from wherever it sits and not
+  from the directory a synthesis order was exported into, and `synbio.igga.collection` writes
+  one as well as reads it. Nothing is designed from it: the plan is the iterative assembly and
+  the final transfer, so it orders no block, writes no order sheet and no amino-acid change
+  table, bills no synthesised DNA and reads no design back. The plate of parts becomes one more
+  thing the bench holds before round 1. A build naming an input only fragment synthesis makes
+  something of — a primer set, a carrier, a fragment-count floor or a read-back route — is
+  refused beside a collection.
+  `docs/adr/0029-a-part-collection-is-the-handoff-into-the-rounds.md` records what the
+  collection carries, what it leaves to the build, and what that costs.
 - The published site has a page for each method the package plans: Golden Gate, Gibson,
   restriction and ligation, Gateway, primer design with its genome check, barcode sets, codon
   optimisation, and maps and figures, under one page that chooses between them. Each one prints

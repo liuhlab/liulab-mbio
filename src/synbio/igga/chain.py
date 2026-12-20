@@ -71,14 +71,18 @@ def ordered(run: Run) -> tuple[Protocol, ...]:
     stuffers being the DMX entry vector's bases however a block was made. A run stating no
     fragment-count floor reads nothing back, and one naming more than one route writes one
     read-back protocol per route, next to each other, because they are the ways of one job.
+
+    A run whose parts were supplied as a collection orders none and makes none, so it opens at
+    the first round: the ordering and the cargo are the fragment synthesis someone else did.
     """
     made: list[Protocol] = []
     if run.seated is not None:
         made.append(Seating())
     if run.plated:
         made.append(PrimerPlating())
-    made.append(Ordering())
-    made.append(Creation(arrival(run)))
+    if not run.supplied:
+        made.append(Ordering())
+        made.append(Creation(arrival(run)))
     made += [ReadBack(one) for one in run.validations]
     made += [Assembly(), FinalLigation()]
     return tuple(made)
@@ -193,8 +197,14 @@ def _sources(run: Run, made: Sequence[Protocol]) -> dict[str, Source]:
 
 
 def _inputs(run: Run) -> tuple[Handed, ...]:
-    """Return what the bench holds before the first protocol: stock the run does not make."""
+    """Return what the bench holds before the first protocol: stock the run does not make.
+
+    A run whose parts were supplied makes no cargo, so the plate of them is one more thing it
+    holds rather than something a protocol of its own leaves.
+    """
     made = [run.to_seat] if run.seated is not None else []
+    if run.supplied:
+        made.append(run.archive)
     found = run.entry_vector
     made += [
         Handed(
@@ -245,7 +255,12 @@ def _highlights(run: Run) -> tuple[str, ...]:
             f"{standard.entry_overhangs[0]}, the overhang "
             "this design chose. Read the edit before you order the vector."
         )
-    if standard.cost:
+    if run.supplied:
+        said.append(
+            "Your parts were supplied as a collection, so this plan writes no base and changes "
+            "no amino acid: every block goes into a round as you hold it."
+        )
+    elif standard.cost:
         said.append(
             f"The overhang standard changes {counted(standard.cost, 'amino acid')} across "
             f"{counted(len(standard.changes), 'part end')}; {run.changes} has wild type beside "
@@ -283,15 +298,17 @@ def _consumed(run: Run, listed: Sequence[Sequence[Material]] = ()) -> Bill:
 
     **The blocks are bought once or not at all.** A build with a pool buys oligos and the
     primers that amplify them, and assembles its blocks from those; one without buys the blocks
-    themselves. Billing both would charge the same DNA twice.
+    themselves. Billing both would charge the same DNA twice. A run whose parts were supplied
+    buys neither: they are DNA the lab holds, and a bill is what this run spends.
     """
     scheme, pool, record = run.scheme, run.pool, run.prices
     inside, outside = choppers(scheme)
     rounds = len(run.rounds)
     digests = [(scheme.internal, rounds), (scheme.external, rounds)]
     digests += [(one, rounds * ((one in inside) + (one in outside))) for one in scheme.blunt]
-    items = [
-        *(
+    blocks: tuple[Item, ...] = ()
+    if not run.supplied:
+        blocks = (
             (
                 Item(
                     "Synthesised blocks",
@@ -306,7 +323,9 @@ def _consumed(run: Run, listed: Sequence[Sequence[Material]] = ()) -> Bill:
             )
             if pool is None
             else (pool.item, _primer_item(pool))
-        ),
+        )
+    items = [
+        *blocks,
         *(
             Item(
                 one.commercial_name or one.name,
