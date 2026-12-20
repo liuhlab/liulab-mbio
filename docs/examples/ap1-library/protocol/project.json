@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "7525175c761fc4c1",
+  "key": "a5fec7cf95ff10fb",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 7 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -2419,7 +2419,7 @@
     },
     {
       "title": "Fragment assembly",
-      "key": "cb6206cdb4531987",
+      "key": "b767c2955e63891d",
       "summary": "Pull every block out of the ordered pool and close each one's cargo into the DMX entry vector, one archived well a design.",
       "overview": {},
       "highlights": [],
@@ -3907,6 +3907,22 @@
           "date": "",
           "note": "docs/research/oligo-pool-pcr-cycles.md"
         },
+        "NEBioCalculator": {
+          "document": "New England Biolabs NEBioCalculator",
+          "edition": "script main-6f3020c533.js, capture 2026-08-28",
+          "url": "",
+          "read_as": "Wayback Machine",
+          "date": "",
+          "note": "docs/research/primer-design-and-pcr.md"
+        },
+        "E1602": {
+          "document": "New England Biolabs #E1602S/L NEBridge Golden Gate Assembly Kit (BsmBI-v2) instruction manual",
+          "edition": "version 3.0_6/26",
+          "url": "https://www.neb.com/-/media/nebus/files/manuals/manuale1602.pdf",
+          "read_as": "",
+          "date": "2026-09-12",
+          "note": "docs/research/golden-gate-assembly.md"
+        },
         "Qian-DMX": {
           "document": "Qian et al. 2026, Accelerating protein design by scaling experimental characterization",
           "edition": "",
@@ -3962,22 +3978,6 @@
           "read_as": "",
           "date": "",
           "note": ""
-        },
-        "NEBioCalculator": {
-          "document": "New England Biolabs NEBioCalculator",
-          "edition": "script main-6f3020c533.js, capture 2026-08-28",
-          "url": "",
-          "read_as": "Wayback Machine",
-          "date": "",
-          "note": "docs/research/primer-design-and-pcr.md"
-        },
-        "E1602": {
-          "document": "New England Biolabs #E1602S/L NEBridge Golden Gate Assembly Kit (BsmBI-v2) instruction manual",
-          "edition": "version 3.0_6/26",
-          "url": "https://www.neb.com/-/media/nebus/files/manuals/manuale1602.pdf",
-          "read_as": "",
-          "date": "2026-09-12",
-          "note": "docs/research/golden-gate-assembly.md"
         }
       },
       "holes": [],
@@ -12981,7 +12981,7 @@
     },
     {
       "title": "iGGA",
-      "key": "3801e9ec13531941",
+      "key": "64630f49ab8d2b94",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -15319,6 +15319,14 @@
           "date": "",
           "note": "docs/research/figure-sources.md"
         },
+        "NEBioCalculator": {
+          "document": "New England Biolabs NEBioCalculator",
+          "edition": "script main-6f3020c533.js, capture 2026-08-28",
+          "url": "",
+          "read_as": "Wayback Machine",
+          "date": "",
+          "note": "docs/research/primer-design-and-pcr.md"
+        },
         "NEB BsaI": {
           "document": "New England Biolabs, BsaI-HFv2",
           "edition": "",
@@ -15359,14 +15367,6 @@
           "date": "",
           "note": "docs/research/vector-qc-panel.md"
         },
-        "NEBioCalculator": {
-          "document": "New England Biolabs NEBioCalculator",
-          "edition": "script main-6f3020c533.js, capture 2026-08-28",
-          "url": "",
-          "read_as": "Wayback Machine",
-          "date": "",
-          "note": "docs/research/primer-design-and-pcr.md"
-        },
         "van-nieuwerburgh-2011": {
           "document": "Van Nieuwerburgh, F. et al. (2011) Quantitative bias in Illumina TruSeq and a novel post amplification barcoding strategy for multiplexed DNA and small RNA deep sequencing. PLoS ONE 6, e26969",
           "edition": "",
@@ -15405,7 +15405,7 @@
     },
     {
       "title": "Final cargo ligation",
-      "key": "0583c4efa7547560",
+      "key": "56713e641c801a8a",
       "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
       "overview": {},
       "highlights": [],
@@ -16133,6 +16133,22 @@
           "date": "",
           "note": "docs/research/figure-sources.md"
         },
+        "NEBioCalculator": {
+          "document": "New England Biolabs NEBioCalculator",
+          "edition": "script main-6f3020c533.js, capture 2026-08-28",
+          "url": "",
+          "read_as": "Wayback Machine",
+          "date": "",
+          "note": "docs/research/primer-design-and-pcr.md"
+        },
+        "M1100": {
+          "document": "New England Biolabs, Protocol for NEBridge Ligase Master Mix (NEB #M1100)",
+          "edition": "capture 2023-03-31",
+          "url": "https://web.archive.org/web/20230331002719id_/https://www.neb.com/protocols/2021/09/14/protocol-for-nebridge-ligase-master-mix-neb-m1100",
+          "read_as": "Wayback Machine",
+          "date": "",
+          "note": "docs/research/golden-gate-assembly.md"
+        },
         "NEB BsaI": {
           "document": "New England Biolabs, BsaI-HFv2",
           "edition": "",
@@ -16156,22 +16172,6 @@
           "read_as": "",
           "date": "",
           "note": "docs/research/vector-qc-panel.md"
-        },
-        "NEBioCalculator": {
-          "document": "New England Biolabs NEBioCalculator",
-          "edition": "script main-6f3020c533.js, capture 2026-08-28",
-          "url": "",
-          "read_as": "Wayback Machine",
-          "date": "",
-          "note": "docs/research/primer-design-and-pcr.md"
-        },
-        "M1100": {
-          "document": "New England Biolabs, Protocol for NEBridge Ligase Master Mix (NEB #M1100)",
-          "edition": "capture 2023-03-31",
-          "url": "https://web.archive.org/web/20230331002719id_/https://www.neb.com/protocols/2021/09/14/protocol-for-nebridge-ligase-master-mix-neb-m1100",
-          "read_as": "Wayback Machine",
-          "date": "",
-          "note": "docs/research/golden-gate-assembly.md"
         }
       },
       "holes": [],
@@ -16268,6 +16268,16 @@
       "name": "terminal stop",
       "status": "pass",
       "detail": "the library product reads through what it keeps without a stop"
+    },
+    {
+      "name": "unintended amplicons",
+      "status": "pass",
+      "detail": "73 judged, worst: OP107 with OP146 amplifies nothing on the 131 templates of PCR1 of batch 1 but the 131 amplicons it is there for, where every site matched exactly, so a near match was not looked for"
+    },
+    {
+      "name": "intended amplicons",
+      "status": "pass",
+      "detail": "73 judged, worst: OP107 with OP146 makes every one of the 131 amplicons PCR1 of batch 1 is there for"
     }
   ],
   "sources": {

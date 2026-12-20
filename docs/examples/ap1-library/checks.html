@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Checks</title>
 <style>body{font:1rem/1.5 system-ui;margin:2rem}table{border-collapse:collapse}th,td{padding:.5rem;border-bottom:1px solid #ccc;text-align:left;vertical-align:top}td:nth-child(3){white-space:nowrap;font-weight:bold}</style>
-<h1>DMX-iGGA: 3 part lists in 3 rounds checks</h1><dl><dt>Barcode kit</dt><dd>Stock names only</dd><dt>Index primers</dt><dd>Unavailable</dd><dt>Reference source</dt><dd>Unavailable</dd><dt>Reference version</dt><dd>Unknown</dd></dl>
+<h1>DMX-iGGA: 3 part lists in 3 rounds checks</h1><dl><dt>Barcode kit</dt><dd>Stock names only</dd><dt>Barcode kit source</dt><dd>Qian et al. 2026, Supplementary Information</dd><dt>Barcode kit version</dt><dd>Nat. Commun. 10.1038/s41467-026-76740-9</dd><dt>Barcode kit scope</dt><dd>96 barcodes in 4 groups of 24</dd><dt>Barcode kit origin</dt><dd>Method default</dd><dt>Index primers</dt><dd>Unavailable</dd><dt>Index primers source</dt><dd>Unknown</dd><dt>Index primers version</dt><dd>Unknown</dd><dt>Index primers scope</dt><dd>96 forward and 96 reverse marks, 192 primers</dd><dt>Index primers origin</dt><dd>Method default</dd></dl>
 <table><thead><tr><th>Scope</th><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>
 <tr><td>DMX-iGGA: 3 part lists in 3 rounds</td><td>blunt sites</td><td>PASS</td><td>2 judged, worst: 1 blunt site inside 371 .. 400, the piece the DMX vector gives up, where SrfI re-cuts a stuffer core that re-forms</td></tr>
 <tr><td>DMX-iGGA: 3 part lists in 3 rounds</td><td>entry cassette</td><td>PASS</td><td>BsmBI gives up 371 .. 800 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries</td></tr>
@@ -20,6 +20,8 @@
 <tr><td>DMX-iGGA: 3 part lists in 3 rounds</td><td>barcode block</td><td>PASS</td><td>the library product keeps one barcode a round, ACTATTCACAT then CACATAGTCGA then TACCATTGTCT, in the reverse of the order the rounds ran</td></tr>
 <tr><td>DMX-iGGA: 3 part lists in 3 rounds</td><td>terminal block</td><td>PASS</td><td>the 75 bases the library product keeps past its last part are whole codons</td></tr>
 <tr><td>DMX-iGGA: 3 part lists in 3 rounds</td><td>terminal stop</td><td>PASS</td><td>the library product reads through what it keeps without a stop</td></tr>
+<tr><td>DMX-iGGA: 3 part lists in 3 rounds</td><td>unintended amplicons</td><td>PASS</td><td>73 judged, worst: OP107 with OP146 amplifies nothing on the 131 templates of PCR1 of batch 1 but the 131 amplicons it is there for, where every site matched exactly, so a near match was not looked for</td></tr>
+<tr><td>DMX-iGGA: 3 part lists in 3 rounds</td><td>intended amplicons</td><td>PASS</td><td>73 judged, worst: OP107 with OP146 makes every one of the 131 amplicons PCR1 of batch 1 is there for</td></tr>
 <tr><td>DMX-iGGA: 3 part lists in 3 rounds</td><td>ligation on-target rate</td><td>NOT EVALUATED</td><td>No ligase matrix was supplied.</td></tr>
 <tr><td>DMX-iGGA: 3 part lists in 3 rounds</td><td>handoffs</td><td>PASS</td><td>14 consumed items resolve</td></tr>
 <tr><td>DMX-iGGA: 3 part lists in 3 rounds</td><td>choices</td><td>PASS</td><td>2 ways to run DMX validation, each leaving the same 2 things.</td></tr>

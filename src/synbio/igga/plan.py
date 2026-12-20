@@ -752,6 +752,8 @@ def plan_igga(
         working=None if working is None else working.record,
         cargo=None if working is None else working.enzyme,
         profile=ligase,
+        pool=None if pool is None else pool.pool,
+        batches=() if pool is None else pool.batches,
     )
     kit = (
         barcode_kit

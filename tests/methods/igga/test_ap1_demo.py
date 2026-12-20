@@ -30,6 +30,7 @@ from synbio.dmx.carrier import released
 from synbio.igga import plan_igga
 from synbio.igga.bench import CUTSMART, LIGASE, SPRI_BEADS, STRAIN
 from synbio.igga.cargo import cargo_record, carrier_part
+from synbio.igga.gate import check_pool
 from synbio.igga.method import IGGA
 from synbio.igga.plan import WORKING_VECTOR_FILE
 from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES, VALIDATION
@@ -132,6 +133,25 @@ def test_the_design_lands_on_the_arithmetic_floor_of_131(plan):
     assert plan.pool.floor == 131
     assert plan.pool.pool.count == 131
     assert plan.pool.over_floor == ()
+
+
+def test_every_amplification_of_the_demos_pool_reads_only_what_it_is_poured_for(plan):
+    """One PCR1 and 72 PCR2 reactions, each judged on the templates sharing its tube.
+
+    Every pair finishes the products it is there for and nothing else, so the order sheet
+    exports: the demo is the measurement that the check does not fire on correct work.
+    """
+    judged = check_pool(plan.pool.pool, plan.pool.batches)
+    tubes = ["PCR1 of batch 1", *(f"PCR2 of block {one.name} in batch 1" for one in plan.parts)]
+    assert [one.where for one in judged] == [one for where in tubes for one in (where, where)]
+    assert {one.status for one in judged} == {"pass"}
+    assert {one.check.value for one in judged if one.name == "unintended amplicons"} == {0}
+    made = {(one.where, one.check.value) for one in judged if one.name == "intended amplicons"}
+    pieces = {one.source: one.fragments for one in plan.pool.pool.oligos}
+    assert made == {
+        ("PCR1 of batch 1", plan.pool.pool.count),
+        *((f"PCR2 of block {name} in batch 1", count) for name, count in pieces.items()),
+    }
 
 
 def test_every_oligo_traces_to_its_protein_and_its_fragment(plan):
