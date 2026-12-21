@@ -242,7 +242,7 @@ def test_one_block_does_not_redraw_at_a_seed_what_its_neighbour_drew_at_the_next
     fresh one. What the two blocks are given here is what makes the collision legible rather
     than what causes it: one cargo between them, and two gene primers of one GC content, so
     the draws are aimed alike and screened alike and only the key they are seeded from is
-    left to tell them apart. Drawn blind, the pair came out the same 68 bases.
+    left to tell them apart.
     """
     rng = random.Random(0)
     roles = [role for role, count in ORTHOGONAL_SPLIT for _ in range(count)]

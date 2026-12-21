@@ -301,10 +301,9 @@ def design_pool(
                     forward=head,
                     reverse=tail,
                     avoid=avoid,
-                    # Keyed, not added: `seed + index` sends block i at seed s and block i - 1
-                    # at seed s + 1 down one random stream, so a changed seed returns the last
-                    # draw shifted by a block. A key no two pairs spell is what makes a seed
-                    # a user changes an independent draw.
+                    # Keyed rather than added: adding a seed to a block's place is not
+                    # injective, and two pairs sharing a stream make one changed seed return
+                    # another block's draw instead of an independent one.
                     seed=f"{seed}:{index}",
                 )
             )

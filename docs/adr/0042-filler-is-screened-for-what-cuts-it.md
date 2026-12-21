@@ -5,6 +5,8 @@ search:
 
 # Filler is screened for what cuts it
 
+**Amended by `docs/adr/0046-filler-compensates-a-rich-cargo.md`.** The filler is now drawn at a composition computed from the cargo, which takes the twenty oligos below to six. The refusal of a fixed band stands, and the counts here are what was measured when this was decided.
+
 `mbio.bench.pools.pad_bases` draws the padding that holds every oligo of a pool to one length.
 In the AP-1 example that padding runs to 193 of 350 bases, more than half of what is ordered,
 and it is the only stretch of the molecule nobody designed.

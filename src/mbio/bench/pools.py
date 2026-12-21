@@ -412,7 +412,7 @@ def _preferences(
         yield (*draw.sample(pair, 2), *draw.sample(other, 2))
 
 
-def _compensating_target(fixed: str, pad: int, length: int) -> float | None:
+def _compensating_target(fixed: str, pad: int) -> float | None:
     """Return the composition to draw `pad` filler bases at, beside an oligo's `fixed` ones.
 
     The aim is what brings the whole molecule to `GC_CEILING`, which is the figure the pool is
@@ -427,7 +427,7 @@ def _compensating_target(fixed: str, pad: int, length: int) -> float | None:
         return None
     # Counted in whole bases and not in percent: a clamp converted the other way rounds a pad to
     # a base richer than its aim, and one base is enough to carry an oligo over the ceiling.
-    aim = int(length * GC_CEILING / 100) - sum(base in "GC" for base in fixed)
+    aim = int((len(fixed) + pad) * GC_CEILING / 100) - sum(base in "GC" for base in fixed)
     least = int(pad * SPACER_GC_FLOOR / 100)
     most = int(pad * UNBIASED_GC / 100)
     return min(max(aim, least), most) / pad * 100
@@ -479,7 +479,7 @@ def build_oligo(
         pad,
         avoid=avoid,
         avoid_bases=[one.sequence for one in (*forward, *reverse)],
-        gc_target=_compensating_target(opening + span + closing + tail, pad, layout.length),
+        gc_target=_compensating_target(opening + span + closing + tail, pad),
         seed=seed,
     )
     sequence = opening + span + closing + filler + tail

@@ -53,7 +53,7 @@ _TRIES = 4096
 #: The composition a drawn primer-tail spacer is held between, as percentages of its own
 #: length. Neither end is sourced on a spacer: they are what keeps a tail a vendor will
 #: synthesise and a primer that anneals, and a spacer is four bases or more before either
-#: binds. `mbio.bench.pools` reads the floor as the least composition it will draw filler at.
+#: binds.
 SPACER_GC_FLOOR = 25.0
 SPACER_GC_ROOF = 75.0
 
