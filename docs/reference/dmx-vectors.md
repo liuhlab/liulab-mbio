@@ -69,8 +69,10 @@ Two things follow, and both are worth saying out loud:
 
 ### One entry vector, not the only one
 
-The lab can choose a marker and backbone for the 527-base region around the cut sites. Check the
-whole assembled plasmid against these rules:
+The lab can choose a marker and backbone for the 711-base region. It holds more than the cut
+sites: it also holds the promoter that drives the counter-selection, and the two places the
+primers that read a well sit down. No backbone has to supply those three. Check the whole
+assembled plasmid against these rules:
 
 1. A cargo enters by the inner enzyme pair, facing inward around the piece they take out.
 2. The outer pair frees that same piece again.
@@ -83,12 +85,13 @@ iGGA's use of the loaded vector as a donor. Each round keeps donor release and d
 opening in separate digests.
 
 The sequence checks can pass a stock with inert filler in the cassette. Bench counter-selection
-requires ccdB. Rule 5 applies where a primer that reads a well binds the plasmid.
+requires ccdB. Rule 5 is measured from the primers that read a well, so on a plasmid neither
+primer binds it is reported as not judged rather than passed.
 
 The file that ships is the default instance on one chosen backbone:
 [entry-vector.dna](../examples/ap1-library/synthesis/entry-vector.dna) to open in SnapGene,
 [entry-vector.gb](../examples/ap1-library/entry-vector.gb) as plain text, and
-[entry-region.gb](../examples/ap1-library/entry-region.gb) for the 527 bases alone, which is what
+[entry-region.gb](../examples/ap1-library/entry-region.gb) for the 711 bases alone, which is what
 a lab orders for its choice of backbone.
 
 ## The iGGA destination: four changes

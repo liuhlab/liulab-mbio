@@ -46,7 +46,7 @@ The entry vector is a shape and not one molecule: ask the user which one their l
 marker. The method owns the region around its cut sites and nothing else, not the marker and not
 a base of the backbone — `docs/adr/0026-the-dmx-entry-vector-is-a-specification.md` holds the
 four principles. A lab holding none orders
-[the default region](../../docs/examples/ap1-library/entry-region.gb), 527 bases, and puts it in
+[the default region](../../docs/examples/ap1-library/entry-region.gb), 711 bases, and puts it in
 a backbone.
 
 The method's own overhangs, enzymes and stuffers are code and not build keys

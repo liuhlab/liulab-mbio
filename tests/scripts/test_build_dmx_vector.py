@@ -220,23 +220,46 @@ def test_the_definition_line_ends_in_one_full_stop_however_the_description_ends(
         assert line == "DEFINITION  a stuffer."
 
 
-def test_the_entry_region_is_the_whole_pmei_to_pmei_span_a_vendor_can_synthesise(
+def test_the_entry_region_carries_the_promoter_and_both_windows_a_backbone_cannot_supply(
     dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
 ) -> None:
-    """What a lab orders to make a plasmid an entry vector: both blunt sites included, whole.
+    """What a lab orders to make a plasmid an entry vector: everything both well primers read.
 
-    A digest fragment is cut mid-site, so the span that comes back from a vendor has to run from
-    the first base of one site to the last of the other, or the plasmid built from it carries no
-    blunt site at all. Three readings exist and only this one is orderable.
+    Wider than the two blunt sites, and that is the point. The promoter that transcribes the
+    counter-selection and the two windows the well primers anneal to all sit outside the
+    PmeI-to-PmeI span, and no backbone has to supply them. A region ordered without them builds
+    a vector whose ccdB is never transcribed and whose blunt sites nothing can judge.
     """
+    from mbio.primers.placement import find_binding_sites
+    from synbio.igga.gate import WELL_PRIMERS
+
     script = _script()
     made = script.entry_vector(dmx0001, pcr_blunt_ii_topo)
     region = script.entry_region(made)
 
-    assert (len(region), region.topology, region.name) == (527, "linear", script.REGION_NAME)
-    assert region.sequence.startswith(script.PMEI_SITE)
-    assert region.sequence.endswith(script.PMEI_SITE)
-    assert region.sequence == made.bases(314, 841)
+    assert (len(region), region.topology, region.name) == (711, "linear", script.REGION_NAME)
+    assert region.sequence == made.bases(245, 956)
+    assert all(len(find_binding_sites(one, region)) == 1 for one in WELL_PRIMERS)
+    assert [one.name for one in region.features if one.type == "promoter"] == ["T7 promoter"]
+    assert script.PMEI_SITE in region.sequence
+
+
+def test_the_entry_region_holds_both_blunt_sites_whole_wherever_its_edges_fall(
+    dmx0001: SequenceRecord, pcr_blunt_ii_topo: SequenceRecord
+) -> None:
+    """Both blunt sites come back from a vendor whole, which is the one thing a backbone cannot.
+
+    A digest fragment is cut mid-site, so a span that ended at a blunt cut would build a plasmid
+    carrying no blunt site at all. The region now runs well past both sites rather than ending
+    on them, so the property is asserted by counting sites rather than by reading the ends.
+    """
+    from mbio.enzymes import get_enzyme
+    from mbio.sites import find_sites
+
+    script = _script()
+    region = script.entry_region(script.entry_vector(dmx0001, pcr_blunt_ii_topo))
+
+    assert len(find_sites(region, get_enzyme("PmeI"))) == script.BLUNT_SITES
 
 
 def test_the_entry_region_spells_no_site_beyond_the_ones_it_is_made_of(
@@ -319,16 +342,24 @@ def test_the_entry_region_annotates_every_element_and_both_overlaps(
         "ccdB",
         "6xHis",
         "ccdB leader",
+        "T7 promoter",
+        "T7 terminator",
         script.ENTRY_OVERHANG_NAME,
         script.SCAR_OVERHANG_NAME,
     }
-    # Counted from the span's own first base: 314 off every coordinate of the vector.
-    assert drawn["RBS"] == ("RBS", [(15, 38)])
-    assert drawn["ccdB"] == ("CDS", [(171, 477)])
-    assert drawn["6xHis"] == ("CDS", [(496, 514)])
-    assert drawn["ccdB leader"] == ("misc_feature", [(67, 171)])
-    assert drawn[script.ENTRY_OVERHANG_NAME] == ("misc_feature", [(56, 60)])
-    assert drawn[script.SCAR_OVERHANG_NAME] == ("misc_feature", [(486, 490)])
+    # Counted from the span's own first base: 245 off every coordinate of the vector.
+    assert drawn["T7 promoter"] == ("promoter", [(18, 37)])
+    assert drawn["RBS"] == ("RBS", [(84, 107)])
+    assert drawn["ccdB"] == ("CDS", [(240, 546)])
+    assert drawn["6xHis"] == ("CDS", [(565, 583)])
+    assert drawn["ccdB leader"] == ("misc_feature", [(136, 240)])
+    assert drawn[script.ENTRY_OVERHANG_NAME] == ("misc_feature", [(125, 129)])
+    assert drawn[script.SCAR_OVERHANG_NAME] == ("misc_feature", [(555, 559)])
+    # The stop's last base is the 3' blunt site's first, which is what anchors it. Counting back
+    # from the region's own end put it 115 bases into the terminator once the span ran past
+    # that site, and the overlap below is the assertion that catches it.
+    assert drawn["stop codon"] == ("misc_feature", [(586, 589)])
+    assert drawn["PmeI"][1] == [(588, 596)]
     assert "overlap" in " ".join(region.notes["Description"].split()).lower()
 
 

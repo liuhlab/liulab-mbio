@@ -591,6 +591,27 @@ def test_a_vector_a_primer_no_longer_reads_says_so_rather_than_passing():
     assert "binds it in 0 places" in judged.check.detail
 
 
+def test_a_backbone_neither_primer_reads_leaves_the_blunt_sites_unjudged_not_absent():
+    """The check reports that it could not run, rather than dropping out of the verdict.
+
+    A backbone neither primer reads gives nothing to bound a blunt site against, so there is no
+    measurement to make -- but omitting the check let a vector with no promoter and no read-back
+    report four passes out of four and nothing said the fifth principle had gone unasked.
+    """
+    bases = str(_entry_vector().sequence)
+    for one in WELL_PRIMERS:
+        for spelled in (one, reverse_complement(one)):
+            bases = bases.replace(spelled, FILLER[: len(spelled)])
+    vector = SequenceRecord(bases, topology="circular", name="unreadable")
+
+    verdict = check_entry_vector(vector)
+    (judged,) = [one for one in verdict if one.name == "blunt sites"]
+
+    assert len(verdict) == 5
+    assert judged.status is None
+    assert "neither primer that reads a well binds" in judged.check.detail
+
+
 def test_an_entry_vector_is_judged_on_the_principles_and_a_destination_is_not_one(build):
     """What the method asks of entry stock, and the molecule the checks tell apart.
 

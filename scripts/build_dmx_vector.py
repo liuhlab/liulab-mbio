@@ -27,14 +27,17 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from mbio.edits import insert, replace
 from mbio.enzymes import Enzyme, get_enzyme
 from mbio.io import read_record
+from mbio.primers.placement import find_binding_sites
 from mbio.sequence import Feature, Segment, SequenceRecord, Strand, reverse_complement
 from mbio.sites import CutSite, domesticate, find_sites
+from synbio.igga.gate import WELL_PRIMERS
 from synbio.igga.method import IGGA
 from synbio.igga.vector import destination_vector, released_cargo, round_cassette
 
@@ -86,9 +89,13 @@ SCAR_OVERHANG_NAME = "cloning scar"
 
 REGION_DESCRIPTION = (
     "The DMX entry region: the span that makes a plasmid a DMX entry vector, as a lab orders it. "
-    "PmeI site through PmeI site, both whole, which is the only one of three readings that is "
-    "orderable -- the span between the blunt cuts is 8 bases shorter and the span between the "
-    "sites 16, and a plasmid built from either carries no blunt site. The entry vector uses a "
+    "Everything both well primers read, whole, and so wider than the two blunt sites: it carries "
+    "the promoter that transcribes the counter-selection, both blunt sites, and the two windows "
+    "the primers that read a well anneal to. A backbone supplies none of those, and a region "
+    "ordered without them builds a vector whose ccdB is never transcribed and whose blunt sites "
+    "nothing can judge. Order this span, not a shorter reading of it: between the blunt cuts it "
+    "is 8 bases shorter and between the blunt sites 16, and a plasmid built from either carries "
+    "no blunt site at all. The entry vector uses a "
     "BbsI-free backbone. This region is not the 378-base entry cassette "
     "synbio.igga.vector.entry_cassette composes, which carries no leader, start codon, ribosome "
     "binding site or tag and is not a thing to order. Two overlaps make it fragile to edit: the "
@@ -310,21 +317,56 @@ def entry_region(vector: SequenceRecord) -> SequenceRecord:
     )
 
 
-def _region_span(vector: SequenceRecord) -> tuple[int, int]:
-    """Return the entry region's span on `vector`: one blunt site's first base through the other's.
+def _region_span(
+    vector: SequenceRecord, annealing: Sequence[str] = WELL_PRIMERS
+) -> tuple[int, int]:
+    """Return the entry region's span on `vector`: everything both well primers read, whole.
+
+    Not the two blunt sites, which is what this ran between until issue #709. Three things the
+    method needs sit outside that narrower reading and no backbone has to supply them: the
+    promoter that transcribes the counter-selection, and the two windows the primers that read
+    a well anneal to. A region ordered without them builds a vector whose ccdB is never
+    transcribed and whose blunt sites `gate.check_entry_vector` cannot judge.
+
+    A boundary that falls inside a drawn feature moves out to that feature's own end, so the
+    span never hands a vendor half of one. That is what carries the terminator past the reverse
+    primer's footprint.
 
     Raises
     ------
     ValueError
-        If `vector` does not read exactly two blunt sites, which is what the span runs between.
+        If either primer does not bind exactly once, if the span would cross the record's
+        origin, or if the two blunt sites do not both fall inside it.
     """
-    blunt = find_sites(vector, get_enzyme("PmeI"))
-    if len(blunt) != BLUNT_SITES:
+    edges: list[tuple[int, int]] = []
+    for region in annealing:
+        sites = find_binding_sites(region, vector)
+        if len(sites) != 1:
+            raise ValueError(
+                f"a primer that reads a well binds {vector.name or 'this vector'} in "
+                f"{len(sites)} place(s), where the entry region runs between one binding of each"
+            )
+        edges.append((sites[0].start, sites[0].end))
+    start, end = min(one[0] for one in edges), max(one[1] for one in edges)
+    if start >= end:
         raise ValueError(
-            f"{vector.name or 'this vector'} reads {len(blunt)} PmeI site(s), where the entry "
-            f"region runs between {BLUNT_SITES}"
+            f"the well primers read {vector.name or 'this vector'} across its origin, which the "
+            "entry region is not written to span"
         )
-    return blunt[0].start, blunt[-1].end
+    for one in vector.features:
+        for segment in one.segments:
+            if segment.start < start < segment.end:
+                start = segment.start
+            if segment.start < end < segment.end:
+                end = segment.end
+    blunt = find_sites(vector, get_enzyme("PmeI"))
+    inside = [one for one in blunt if start <= one.start and one.end <= end]
+    if len(inside) != BLUNT_SITES:
+        raise ValueError(
+            f"{vector.name or 'this vector'} reads {len(inside)} PmeI site(s) inside the entry "
+            f"region and {len(blunt)} in all, where the region carries {BLUNT_SITES}"
+        )
+    return start, end
 
 
 def _elements(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ...]:
@@ -363,6 +405,8 @@ def _elements(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ..
         )
     opening = vector.sequence.index("ATG", _one_binding_site(vector).segments[0].end)
     ccdb = _one_cds(vector, "ccdB").segments[0]
+    inside = [one for one in find_sites(vector, get_enzyme("PmeI")) if start <= one.start < end]
+    closing = max(one.start for one in inside)
     made.extend(
         (
             Feature(
@@ -378,7 +422,9 @@ def _elements(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ..
             Feature(
                 "stop codon",
                 "misc_feature",
-                (Segment(end - len(PMEI_SITE) - 2, end - len(PMEI_SITE) + 1),),
+                # Anchored to the 3' blunt site, whose first base is the stop's last, and not to
+                # the region's own end: the region runs past that site rather than ending on it.
+                (Segment(closing - 2, closing + 1),),
             ),
         )
     )

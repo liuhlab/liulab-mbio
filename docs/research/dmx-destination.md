@@ -204,7 +204,7 @@ and not 58, because the entry overhang `AGGA` and the scar `TTCC` stay on the ca
 it.
 
 **This cassette is not a thing to order.** It is 378 synthetic bases with no leader, no start
-codon, no ribosome binding site and no tag. The 527-base span §5.5 measures is what a vendor is
+codon, no ribosome binding site and no tag. The 711-base span §5.5 measures is what a vendor is
 sent. A lab that orders these 378 bases expecting a default entry vector gets a dead plasmid.
 
 ### 5.2 How the empty stock is judged
@@ -305,33 +305,41 @@ default shares the destination's.
 ### 5.5 The DMX entry region, which is what a lab orders
 
 `entry_region` writes `entry-region.gb`: the span that makes a plasmid an entry vector, drawn
-element by element. **527 bases linear**, `[314, 841)` of the default record, named
+element by element. **711 bases linear**, `[245, 956)` of the default record, named
 `DMX-entry-region`.
 
-Three readings exist and only one is orderable:
+Issue #709 widened it from `[314, 841)`, the 527 bases between the two blunt sites. Three things
+the method needs sit outside that narrower span and no backbone has to supply them: the T7
+promoter at `[263, 282)` that transcribes the counter-selection, and the two windows the well
+primers anneal to at `[245, 276)` and `[899, 928)`. The 5' edge is the forward primer's own
+footprint; the 3' edge is the reverse primer's, carried out to `956` so the T7 terminator it
+overlaps is not cut in half.
+
+Within it, the blunt pair still has three readings and only one is orderable:
 
 | Reading | Span | Length | What it builds |
 | --- | --- | --- | --- |
-| whole sites | `[314, 841)` | 527 | an entry vector |
+| whole sites | `[314, 841)` | 527 | both blunt sites, whole |
 | between the blunt cuts | `[318, 837)` | 519 | a plasmid with no blunt site |
 | between the sites | `[322, 833)` | 511 | the same, 8 bases shorter |
 
 A vendor returns what it is sent, and PmeI cuts inside its own site, so only the whole-site
-reading rebuilds the two sites principle 4 asks for. Do not confuse any of the three with §5.1's
+reading rebuilds the two sites principle 4 asks for. The region now runs well past both, so it
+carries them whole without ending on them. Do not confuse any of the three with §5.1's
 378-base `entry_cassette`, which is a synthetic shape and not DNA to order.
 
-Measured on it, every coordinate 314 less than the record's own: PmeI at `[0, 8)` and `[519, 527)`,
-BsaI at `[49, 55)` forward and `[491, 497)` reverse, BsmBI at `[61, 67)` reverse and `[479, 485)`
-forward, one SrfI at `[251, 259)` inside ccdB, and no BbsI or PaqCI at all. Both pairs cut at 56
-and 486 and give up the same 430 bases on AGGA/TTCC.
+Measured on it, every coordinate 245 less than the record's own: PmeI at `[69, 77)` and
+`[588, 596)`, BsaI at `[118, 124)` forward and `[560, 566)` reverse, BsmBI at `[130, 136)` reverse
+and `[548, 554)` forward, one SrfI at `[320, 328)` inside ccdB, and no BbsI or PaqCI at all. Both
+pairs cut at 125 and 555 and give up the same 430 bases on AGGA/TTCC.
 
 Two overlaps make the span fragile to edit, and `entry_region` draws both so a map shows them:
 
-- The stop codon `TAG` at `[517, 520)` shares its last base with the 3' PmeI site at `[519, 527)`.
+- The stop codon `TAG` at `[586, 589)` shares its last base with the 3' PmeI site at `[588, 596)`.
   Move the blunt site and the tag stops terminating.
-- The 3' BsaI site at `[491, 497)` covers the 6xHis tag's first base at 496.
+- The 3' BsaI site at `[560, 566)` covers the 6xHis tag's first base at 565.
 
-The 104 bases at `[67, 171)` carried no feature on the parent's map. They read in the start
+The 104 bases at `[136, 240)` carried no feature on the parent's map. They read in the start
 codon's frame into ccdB, and the record now draws them as `ccdB leader`.
 
 ### 5.6 A count of releasing sites refused the molecule the lab holds
