@@ -8,7 +8,7 @@ are here too.
 """
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass, replace
 from types import MappingProxyType
 
@@ -31,7 +31,7 @@ from mbio.bench.pcr import (
     pcr_reaction,
 )
 from mbio.bench.phenotype import Phenotype
-from mbio.bench.plates import PrimerPlates, compact, primer_plates, wells_of
+from mbio.bench.plates import PrimerPlates, compact, primer_plates, wells_of, working_well_ul
 from mbio.bench.validation import ColonyCheck, SangerRead
 from mbio.enzymes import Enzyme
 from mbio.primers.polymerase import ONETAQ, Polymerase
@@ -253,6 +253,21 @@ def listed(items: Sequence[str]) -> str:
     if len(items) < 3:
         return " and ".join(items)
     return f"{', '.join(items[:-1])} and {items[-1]}"
+
+
+def spread(values: Iterable[float]) -> str:
+    """Say one number, or the range a set of them covers, as a page prints either.
+
+    Examples
+    --------
+    >>> spread((100.0, 100.0))
+    '100'
+    >>> spread((10.0, 200.75, 10.0))
+    '10 to 201'
+    """
+    found = tuple(values)
+    low, high = min(found), max(found)
+    return number(low) if low == high else f"{number(low)} to {number(high)}"
 
 
 def badges(checks: Sequence[judged.Check]) -> tuple[Check, ...]:
@@ -845,13 +860,65 @@ def sequencing_step(
     )
 
 
+def held_by_well(
+    made: PrimerPlates,
+    *,
+    stock_um: float,
+    working_um: float,
+    draws: Mapping[str, float],
+) -> dict[str, float]:
+    """Return what each seated well of a working plate is made up to, keyed by its well.
+
+    A well is sized by what the run takes out of it, so the primer every reaction of a batch
+    draws on holds many times the one a single reaction draws on. `working_well_ul` is the
+    arithmetic; this is where the plate's own seating says which draw belongs to which well.
+
+    Raises
+    ------
+    ValueError
+        If the concentrations are not positive, a working plate dilutes nothing, or a seated
+        primer has no draw.
+
+    Examples
+    --------
+    >>> made = primer_plates(["IDX1", "IDX2"], wells=96)
+    >>> held_by_well(made, stock_um=100, working_um=10, draws={"IDX1": 182.5, "IDX2": 2.5})
+    {'A1': 200.75, 'A2': 10.0}
+    """
+    for label, value in (
+        ("the stock concentration", stock_um),
+        ("the working concentration", working_um),
+    ):
+        if value <= 0:
+            raise ValueError(f"primer plates: {label} is {number(value)}, which is not positive")
+    if working_um >= stock_um:
+        raise ValueError(
+            f"a working plate at {number(working_um)} µM dilutes nothing from a stock plate at "
+            f"{number(stock_um)} µM"
+        )
+    stock = made.stock
+    seated = {
+        one.well: stock.seating[one.well] for one in wells_of(stock, count=len(stock.seating))
+    }
+    missing = [name for name in seated.values() if name not in draws]
+    if missing:
+        raise ValueError(
+            f"primer plates: nothing draws on {listed(missing)}, and a well is made up to what "
+            "the run takes out of it"
+        )
+    return {
+        well: working_well_ul(draws[name], dilution=stock_um / working_um)
+        for well, name in seated.items()
+    }
+
+
 def primer_plate_steps(
     made: PrimerPlates,
     *,
     nanomoles: float,
     stock_um: float,
     working_um: float,
-    working_ul: float,
+    draws: Mapping[str, float],
     diluent: str = "nuclease-free water",
 ) -> tuple[Step, ...]:
     """Return the steps that turn an order of dried primers into a stock plate and its copies.
@@ -864,43 +931,56 @@ def primer_plate_steps(
         What the vendor delivers in one well, which sets the volume it is resuspended in.
     stock_um, working_um
         What the stock plate and each working plate hold, µM.
-    working_ul
-        What one working well holds.
+    draws
+        What the run takes out of each primer's working well, µL, one entry per primer seated.
+        `held_by_well` turns it into what the well is made up to.
     diluent
         What the primers are resuspended and diluted in.
 
     Raises
     ------
     ValueError
-        If an amount is not positive, or a working plate dilutes nothing.
+        If an amount is not positive, a working plate dilutes nothing, or a seated primer has
+        no draw.
 
     Examples
     --------
     >>> made = primer_plates(["IDX1"], wells=96)
-    >>> steps = primer_plate_steps(made, nanomoles=25, stock_um=100, working_um=1, working_ul=100)
+    >>> steps = primer_plate_steps(made, nanomoles=25, stock_um=100, working_um=1,
+    ...                            draws={"IDX1": 2.5})
     >>> [step.title for step in steps][:2]
     ['Order the primers', 'Resuspend the primers to 100 µM']
     """
-    for label, value in (
-        ("the delivered amount", nanomoles),
-        ("the stock concentration", stock_um),
-        ("the working concentration", working_um),
-        ("the working volume", working_ul),
-    ):
-        if value <= 0:
-            raise ValueError(f"primer plates: {label} is {number(value)}, which is not positive")
-    if working_um >= stock_um:
+    if nanomoles <= 0:
         raise ValueError(
-            f"a working plate at {number(working_um)} µM dilutes nothing from a stock plate at "
-            f"{number(stock_um)} µM"
+            f"primer plates: the delivered amount is {number(nanomoles)}, which is not positive"
         )
+    held = held_by_well(made, stock_um=stock_um, working_um=working_um, draws=draws)
     stock, working = made.stock, made.working
     count = len(stock.seating)
     resuspend_ul = nanomoles * 1000.0 / stock_um
-    carry_ul = working_ul * working_um / stock_um
-    top_up_ul = working_ul - carry_ul
+    carries = tuple(round(one * working_um / stock_um, 2) for one in held.values())
+    top_ups = tuple(
+        round(one - carry, 2) for one, carry in zip(held.values(), carries, strict=True)
+    )
     sources = wells_of(stock, count=count)
     plural = "" if len(working) == 1 else "s"
+    alike = len(set(held.values())) == 1
+    filling = (
+        (
+            f"Add {number(top_ups[0])} µL of {diluent} to the first {count} wells of each "
+            f"working plate.",
+            f"Move {number(carries[0])} µL from each well of {stock.name} into the same well "
+            f"of every working plate.",
+        )
+        if alike
+        else (
+            f"Add {diluent} to the first {count} wells of each working plate, "
+            f"{spread(top_ups)} µL as each well's label on the map below gives it.",
+            f"Move {spread(carries)} µL from each well of {stock.name} into the same well of "
+            f"every working plate, as the table below gives it.",
+        )
+    )
     return (
         Step(
             "Order the primers",
@@ -933,19 +1013,13 @@ def primer_plate_steps(
         Step(
             f"Split {len(working)} working plate{plural} at {number(working_um)} µM",
             key="split-working-plates",
-            instructions=(
-                f"Add {number(top_up_ul)} µL of {diluent} to the first {count} wells of each "
-                f"working plate.",
-                f"Move {number(carry_ul)} µL from each well of {stock.name} into the same well "
-                f"of every working plate.",
-                "Seal each plate, shake it, and spin it down.",
-            ),
+            instructions=(*filling, "Seal each plate, shake it, and spin it down."),
             transfers=tuple(
-                compact(sources, one, carry_ul, title=f"Stock into {one.name}") for one in working
+                compact(sources, one, carries, title=f"Stock into {one.name}") for one in working
             ),
             expected=(
-                f"Each working plate holds {number(working_ul)} µL at {number(working_um)} µM in "
-                f"{count} wells.",
+                f"Each working plate holds {spread(held.values())} µL at {number(working_um)} µM "
+                f"in {count} wells.",
             ),
         ),
         Step(
@@ -972,7 +1046,7 @@ def primer_plate_protocol(
     nanomoles: float,
     stock_um: float,
     working_um: float,
-    working_ul: float,
+    draws: Mapping[str, float],
     diluent: str = "nuclease-free water",
     title: str = "Primer plates",
     order_sheet: str = "",
@@ -993,7 +1067,7 @@ def primer_plate_protocol(
         The format every plate comes in.
     copies
         How many working plates to split, one run each.
-    nanomoles, stock_um, working_um, working_ul, diluent
+    nanomoles, stock_um, working_um, draws, diluent
         As `primer_plate_steps` takes them.
     title
         The page heading, for a run laying out more than one set of primers.
@@ -1012,7 +1086,8 @@ def primer_plate_protocol(
     --------
     >>> order = [Oligo("IDX1", "ACGTACGTACGTACGTACGT")]
     >>> one = primer_plate_protocol(
-    ...     order, wells=96, copies=2, nanomoles=25, stock_um=100, working_um=1, working_ul=100
+    ...     order, wells=96, copies=2, nanomoles=25, stock_um=100, working_um=1,
+    ...     draws={"IDX1": 2.5},
     ... )
     >>> [item.name for item in one.produces]
     ['primer stock plate', 'primer working plate 1', 'primer working plate 2']
@@ -1029,18 +1104,22 @@ def primer_plate_protocol(
         nanomoles=nanomoles,
         stock_um=stock_um,
         working_um=working_um,
-        working_ul=working_ul,
+        draws=draws,
         diluent=diluent,
     )
+    held = held_by_well(made, stock_um=stock_um, working_um=working_um, draws=draws)
     count = len(oligos)
     plural = "" if copies == 1 else "s"
-    diluent_ul = _diluent_ul(
-        count,
-        copies,
-        nanomoles=nanomoles,
-        stock_um=stock_um,
-        working_um=working_um,
-        working_ul=working_ul,
+    per_well = f"{spread(held.values())} µL per well"
+    # A well's own volume is drawn on the map only where the wells differ; where they are all
+    # alike the plate's note already says what every one of them holds.
+    labels = (
+        {}
+        if len(set(held.values())) == 1
+        else {well: f"{number(one)} µL" for well, one in held.items()}
+    )
+    diluent_ul = count * nanomoles * 1000.0 / stock_um + copies * sum(
+        one - one * working_um / stock_um for one in held.values()
     )
     return Protocol(
         title,
@@ -1066,7 +1145,7 @@ def primer_plate_protocol(
                 Item(
                     one.name,
                     f"a copy of {made.stock.name}, used for one run",
-                    spec=(f"{number(working_um)} µM", f"{number(working_ul)} µL per well"),
+                    spec=(f"{number(working_um)} µM", per_well),
                     storage=PRIMER_PLATE_STORAGE,
                     rules=(WORKING_PLATE_SINGLE_USE,),
                 )
@@ -1086,29 +1165,14 @@ def primer_plate_protocol(
             *(
                 replace(
                     one,
-                    note=f"{number(working_um)} µM, {number(working_ul)} µL per well, "
-                    f"{PRIMER_PLATE_STORAGE}",
+                    labels=labels,
+                    note=f"{number(working_um)} µM, {per_well}, {PRIMER_PLATE_STORAGE}",
                 )
                 for one in made.working
             ),
         ),
         steps=steps,
     )
-
-
-def _diluent_ul(
-    count: int,
-    copies: int,
-    *,
-    nanomoles: float,
-    stock_um: float,
-    working_um: float,
-    working_ul: float,
-) -> float:
-    """Return what the whole run takes of the diluent: the resuspension and every dilution."""
-    resuspend_ul = nanomoles * 1000.0 / stock_um
-    top_up_ul = working_ul - working_ul * working_um / stock_um
-    return count * (resuspend_ul + copies * top_up_ul)
 
 
 def phenotype_sentences(phenotype: Phenotype, inserts: Sequence[str]) -> tuple[str, ...]:

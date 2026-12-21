@@ -122,7 +122,7 @@ def _plate_protocol(copies: int = 2) -> Protocol:
         nanomoles=25.0,
         stock_um=100.0,
         working_um=1.0,
-        working_ul=100.0,
+        draws={one.name: 2.5 for one in _index_oligos()},
     )
 
 
@@ -191,7 +191,12 @@ def test_the_split_moves_every_stock_well_into_the_same_well_of_each_copy() -> N
 def test_the_resuspension_volume_reaches_the_stock_concentration() -> None:
     made = primer_plates(["IDX1"], wells=96, copies=1)
     steps = primer_plate_steps(
-        made, nanomoles=25.0, stock_um=100.0, working_um=1.0, working_ul=100.0, diluent="water"
+        made,
+        nanomoles=25.0,
+        stock_um=100.0,
+        working_um=1.0,
+        draws={"IDX1": 2.5},
+        diluent="water",
     )
 
     assert "250 µL of water" in steps[1].instructions[0]
@@ -206,5 +211,40 @@ def test_a_primer_plate_protocol_refuses_a_working_plate_no_weaker_than_the_stoc
             nanomoles=25.0,
             stock_um=10.0,
             working_um=10.0,
-            working_ul=100.0,
+            draws={one.name: 2.5 for one in _index_oligos()},
+        )
+
+
+def test_a_working_well_is_made_up_to_what_its_own_reactions_draw() -> None:
+    """One primer serves a whole batch and the rest one reaction each, so one well is bigger."""
+    one = primer_plate_protocol(
+        _index_oligos(),
+        wells=96,
+        copies=1,
+        nanomoles=25.0,
+        stock_um=100.0,
+        working_um=10.0,
+        draws={"IDX1": 2.5, "IDX2": 2.5, "IDX3": 182.5},
+    )
+    (split,) = [step for step in one.steps if step.transfers]
+    carried = {move.destination.well: move.volume_ul for move in split.transfers[0].moves}
+    held = one.plates[1].labels
+
+    # 182.5 µL drawn and the mix overage over it, against a microlitre of stock diluted tenfold.
+    assert held["A3"] == "201 µL"
+    assert held["A1"] == held["A2"] == "10 µL"
+    assert carried["A3"] > carried["A1"] == carried["A2"]
+    assert one.produces[1].spec == ("10 µM", "10 to 201 µL per well")
+
+
+def test_a_primer_plate_protocol_refuses_a_primer_nothing_draws_on() -> None:
+    with pytest.raises(ValueError, match="IDX3"):
+        primer_plate_protocol(
+            _index_oligos(),
+            wells=96,
+            copies=1,
+            nanomoles=25.0,
+            stock_um=100.0,
+            working_um=10.0,
+            draws={"IDX1": 2.5, "IDX2": 2.5},
         )

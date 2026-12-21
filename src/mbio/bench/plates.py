@@ -267,7 +267,7 @@ def interleave(wells: int, into: int) -> tuple[tuple[str, ...], ...]:
 def compact(
     sources: Sequence[Well],
     destination: Plate,
-    volume_ul: float,
+    volume_ul: float | Sequence[float],
     *,
     title: str,
     instrument: str = "",
@@ -281,16 +281,23 @@ def compact(
     absent and the destination is dense. Hand it a whole plate's wells in order and it is a
     plain or an acoustic transfer; hand it four plates' good wells and it is a compaction.
 
+    `volume_ul` is one volume for every move, or one per source where the wells are not all
+    filled alike. The shape is the same either way, so a page draws a stamp for the first and
+    a move a row for the second.
+
     Raises
     ------
     ValueError
-        If there are no sources, or they run past the destination's last well.
+        If there are no sources, they run past the destination's last well, or the volumes
+        given are not one per source.
 
     Examples
     --------
     >>> big, small = plate("picked", 384), plate("pooled", 96)
     >>> compact(wells_of(big, count=2), small, 2.0, title="Compact").moves[1].destination
     Well(plate='pooled', well='A2')
+    >>> compact(wells_of(big, count=2), small, (2.0, 5.0), title="Compact").moves[1].volume_ul
+    5.0
     """
     if not sources:
         raise ValueError(f"{title}: a transfer needs at least one source well")
@@ -300,9 +307,17 @@ def compact(
             f"{title}: {len(sources)} wells do not fit a {destination.wells}-well plate "
             f"from well {start + 1}"
         )
+    amounts = (
+        [float(volume_ul)] * len(sources) if isinstance(volume_ul, float | int) else list(volume_ul)
+    )
+    if len(amounts) != len(sources):
+        raise ValueError(
+            f"{title}: {len(amounts)} volumes for {len(sources)} source wells, and a move "
+            "takes one each"
+        )
     moves = tuple(
-        Move(source, Well(destination.name, place), volume_ul)
-        for source, place in zip(sources, places, strict=False)
+        Move(source, Well(destination.name, place), amount)
+        for source, place, amount in zip(sources, places, amounts, strict=False)
     )
     return Transfer(title, moves, instrument=instrument, note=note, citation=citation)
 
