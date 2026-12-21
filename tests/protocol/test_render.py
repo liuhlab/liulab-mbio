@@ -115,8 +115,8 @@ def test_a_check_no_threshold_judges_shows_as_unjudged_and_never_as_a_pass() -> 
     page = parse(render_html(protocol))
     badge = page.find_all("li", cls="check")[0]
     assert badge.attrs["class"] == "check is-none"
-    assert badge.find_all(cls="verdict")[0].text == "not judged"
-    assert page.find_all(cls="check-detail")[0].text == "buffer not judged: look the pair up"
+    assert badge.find_all(cls="verdict")[0].text == "no verdict"
+    assert page.find_all(cls="check-detail")[0].text == "buffer no verdict: look the pair up"
 
 
 def test_every_step_and_instruction_has_its_own_checkbox(page: Node) -> None:
@@ -355,7 +355,7 @@ def test_a_clean_row_says_pass_and_an_unjudged_one_says_so() -> None:
         oligos=(Oligo("clean", "ACGTACGTACGTACGTACGT", status="pass"), Oligo("bare", "ACGTACGT")),
     )
     page = parse(render_html(protocol))
-    assert [td.text for td in page.find_all("td", cls="verdict-cell")] == ["pass", "not judged"]
+    assert [td.text for td in page.find_all("td", cls="verdict-cell")] == ["pass", "no verdict"]
     # Nothing fired, so the sheet carries no toggle at all.
     assert not page.find_all("details")
 

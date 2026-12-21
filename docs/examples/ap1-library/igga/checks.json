@@ -62,7 +62,7 @@
       "scope": "DMX-iGGA: 3 part lists in 3 rounds",
       "name": "ligation fidelity",
       "status": null,
-      "state": "NOT EVALUATED",
+      "state": "NO VERDICT",
       "detail": "4 measured, including: round 1 ligation scores 1.000 on Pryor 2020 S4 Table, measured with BbsI-HF, a T4 ligase measurement cycled with the enzyme present; this round ligates with T7 DNA Ligase in StickTogether DNA Ligase Buffer"
     },
     {
@@ -132,7 +132,7 @@
       "scope": "DMX-iGGA: 3 part lists in 3 rounds",
       "name": "ligation on-target rate",
       "status": null,
-      "state": "NOT EVALUATED",
+      "state": "NO VERDICT",
       "detail": "No ligase matrix was supplied."
     },
     {
@@ -174,7 +174,7 @@
       "scope": "iGGA",
       "name": "holes",
       "status": null,
-      "state": "NOT EVALUATED",
+      "state": "NO VERDICT",
       "detail": "1 number has no source: H23"
     },
     {

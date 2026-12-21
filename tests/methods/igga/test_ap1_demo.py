@@ -1022,7 +1022,7 @@ def test_the_method_source_links_the_page_it_names(plan):
 
 
 def test_an_unjudged_badge_never_says_how_many_it_judged(plan):
-    """`ligation fidelity not judged: 4 judged` reads as a contradiction before the detail."""
+    """`ligation fidelity no verdict: 4 judged` reads as a contradiction before the detail."""
     summary = plan.verdict.summary
     grouped = [one for one in summary if one.status is None and "including:" in one.detail]
 

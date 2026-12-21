@@ -219,7 +219,7 @@ def test_the_oligo_summary_names_the_kinds_and_counts_the_rows_it_names(plan):
     for label, rows in fired.items():
         assert f"{label} on {rows}" in detail
     # A check no sourced threshold judges is named, not counted as a pass.
-    assert detail.endswith("not judged: full-primer Tm, 3' end stability")
+    assert detail.endswith("no verdict on: full-primer Tm, 3' end stability")
 
 
 def test_every_oligo_names_the_step_that_uses_it_and_is_no_material(plan):

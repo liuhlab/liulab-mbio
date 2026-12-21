@@ -75,7 +75,7 @@ selection, and the plan fails that check by name.
 
 A check nothing sourced measures says so instead of passing. Here that is whether a reaction
 plated on a ccdB-resistant strain still counter-selects: the manuals require that strain for
-growing the vectors and forbid F′, and say nothing about this. The page shows it as `not judged`
+growing the vectors and forbid F′, and say nothing about this. The page shows it as `no verdict`
 with the guidance beside it. Read that as unmeasured, never as fine.
 
 ## From Python

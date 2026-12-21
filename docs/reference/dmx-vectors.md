@@ -103,7 +103,7 @@ opening in separate digests.
 
 The sequence checks can pass a stock with inert filler in the cassette. Bench counter-selection
 requires ccdB. Rule 5 is measured from the primers that read a well, so on a plasmid neither
-primer binds it is reported as not judged rather than passed.
+primer binds it carries no verdict rather than a pass.
 
 The file that ships is the default instance on one chosen backbone:
 [entry-vector.dna](../examples/ap1-library/synthesis/entry-vector.dna) to open in SnapGene,

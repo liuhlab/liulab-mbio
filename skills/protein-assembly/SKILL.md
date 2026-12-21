@@ -121,7 +121,7 @@ colonies and the tube.
 
 Read each stage's `checks.html` or `checks.json` first, or `overview.html`, which carries the
 worse verdict. If a check fails, report the failure and the paths to both reports. Stop there.
-Never present an earlier order as this run's output. For each `NOT EVALUATED` result, give the
+Never present an earlier order as this run's output. For each `NO VERDICT` result, give the
 reason the report lists.
 
 Open each stage's `protocol/index.html` and read the pages back, as `build-protocol` asks. Then tell the user

@@ -19,7 +19,7 @@ the junction is as likely to be the resistance gene, so detection would fail cor
 a donor or destination vector, and forbid an F′ strain, whose `ccdA` cancels the selection. Both
 of those are judged. Whether a reaction plated on a resistant strain still counter-selects is
 stated nowhere, and the vendor's support page leans the other way, so the check reaches the page
-as guidance with `status=None` and reads "not judged".
+as guidance with `status=None` and reads "no verdict".
 
 ## Considered options
 

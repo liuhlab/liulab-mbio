@@ -194,7 +194,7 @@ def test_the_plan_passes_the_grouping_option_down_to_the_plates(tmp_path):
 
 
 def test_a_clean_run_still_reports_the_number_no_source_fills(tmp_path, build):
-    """Nothing fails here, and the open number is still NOT EVALUATED in both reports.
+    """Nothing fails here, and the open number still carries no verdict in both reports.
 
     A run whose checks all hold writes the reports too: a reader learns which numbers the
     package could not judge from the page, not from the absence of one.
@@ -207,17 +207,17 @@ def test_a_clean_run_still_reports_the_number_no_source_fills(tmp_path, build):
     assert "Orders blocked" not in page
     open_check = next(row for row in report["checks"] if row["name"] == "holes")
     assert open_check["status"] is None
-    assert open_check["state"] == "NOT EVALUATED"
+    assert open_check["state"] == "NO VERDICT"
     assert INDEX_MARKS.id in open_check["detail"]
-    assert ">NOT EVALUATED<" in page
+    assert ">NO VERDICT<" in page
     assert open_check["detail"] in page
 
 
 def test_a_clean_run_states_which_read_back_pcrs_it_could_not_predict(tmp_path, build):
     """The sequence-free half of the product check, written on a run where nothing fails.
 
-    A standalone read-back holds no template, so every one of the route's read-back PCRs is
-    NOT EVALUATED with the reason. This is the path the whole method rests on, and the
+    A standalone read-back holds no template, so every one of the route's read-back PCRs
+    carries no verdict and the reason. This is the path the whole method rests on, and the
     statement has to survive a clean run or it is invisible on exactly that path.
     """
     out = tmp_path / "coverage"
@@ -226,7 +226,7 @@ def test_a_clean_run_states_which_read_back_pcrs_it_could_not_predict(tmp_path, 
     assert not report["orders_blocked"]
     row = next(row for row in report["checks"] if row["name"] == "read-back products")
     assert row["status"] is None
-    assert row["state"] == "NOT EVALUATED"
+    assert row["state"] == "NO VERDICT"
     assert "0 of 1 read-back PCR " in row["detail"]
     assert row["detail"] in (out / "checks.html").read_text(encoding="utf-8")
 
