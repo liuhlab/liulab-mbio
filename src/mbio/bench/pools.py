@@ -15,13 +15,15 @@ oligo is then read once more as a whole, which is what catches a motif the join 
 the headroom to that band's top edge, and `mbio.bench.prices` prices it where the user
 holds a tariff. Headroom is reported, never optimised.
 
-**Composition steers nothing either.** `gc_check` reads each finished oligo's whole-molecule GC
-against `GC_CEILING` and says which members cross it. Nothing here moves a base to lower that
-figure: the cargo's bases are the caller's, and what sets them is a codon table and a split.
+**Composition steers the filler and nothing else.** The padding is aimed at the GC that would
+bring the whole oligo to `GC_CEILING`, clamped so it only ever cools a rich molecule:
+`docs/adr/0046-filler-compensates-a-rich-cargo.md`. The cargo's bases stay the caller's, and
+what sets them is a codon table and a split. `gc_check` then reads each finished oligo against
+the ceiling and says which members still cross it, moving no base of its own.
 """
 
 import random
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass
 from decimal import Decimal
 from types import MappingProxyType
@@ -41,7 +43,7 @@ from mbio.sequence import (
     reverse_complement,
     span_text,
 )
-from mbio.sites import EnzymeLike, find_sites
+from mbio.sites import SPACER_GC_FLOOR, EnzymeLike, find_sites
 from mbio.split import Budget, CargoSplit, Fragment
 
 #: The columns of the pool order sheet. `source` and `fragment` are the provenance: which cargo
@@ -81,6 +83,11 @@ MAX_HOMOPOLYMER = 5
 #: carries both findings, and `docs/adr/0043-whole-oligo-gc-warns.md` says why crossing it warns
 #: rather than refuses.
 GC_CEILING = 65.0
+
+#: The composition of a draw that prefers no base, which is the most filler is ever enriched
+#: to. Compensation is there to cool a cargo the ceiling binds on; past this it would be
+#: raising the GC of a molecule nobody had a reading against.
+UNBIASED_GC = 50.0
 
 #: The document the ceiling is read from, keyed as a `Citation` names it.
 SOURCES: Mapping[str, Source] = MappingProxyType(
@@ -333,7 +340,8 @@ def pad_bases(
     avoid: Iterable[EnzymeLike] = (),
     avoid_bases: Iterable[str] = (),
     max_homopolymer: int | None = MAX_HOMOPOLYMER,
-    seed: int = 0,
+    gc_target: float | None = None,
+    seed: int | str = 0,
 ) -> str:
     """Draw `count` filler bases that spell nothing forbidden, in the context they sit in.
 
@@ -346,6 +354,14 @@ def pad_bases(
     ----------
     max_homopolymer
         The longest run of one base to allow, or ``None`` to allow any.
+    gc_target
+        What share of the filler to draw as G or C, as a percentage, or ``None`` to draw every
+        position from all four bases alike. Taken to the nearest whole base, and an aim rather
+        than a bound: a position whose preferred pair spells something forbidden falls back to
+        the other pair, so a screened draw can land a base either side of it.
+    seed
+        What the draw is seeded from. A string seeds as readily as a number, which is how a
+        caller keys one draw per member without the keys of two runs colliding.
 
     Raises
     ------
@@ -361,10 +377,9 @@ def pad_bases(
         return ""
     motifs = _motifs(avoid, (*avoid_bases, *_runs(max_homopolymer)))
     reach = max((len(one) for one in motifs), default=1)
-    draw = random.Random(seed)
     filler = ""
-    for place in range(count):
-        for base in draw.sample("ACGT", 4):
+    for place, choices in enumerate(_preferences(random.Random(seed), count, gc_target)):
+        for base in choices:
             if not _spells(before + filler + base, after, motifs, reach):
                 filler += base
                 break
@@ -374,6 +389,48 @@ def pad_bases(
                 "ACGT finishes a forbidden motif"
             )
     return filler
+
+
+def _preferences(
+    draw: random.Random, count: int, gc_target: float | None
+) -> Iterator[tuple[str, ...]]:
+    """Yield the four bases to try at each position, the ones this draw prefers first.
+
+    Untargeted, every position offers all four in a seeded order, which is a uniform draw. Aimed
+    at a composition, the G-or-C positions are dealt first and then shuffled over the filler, so
+    the count is exact while which positions carry it is the seed's to say.
+    """
+    if gc_target is None:
+        for _ in range(count):
+            yield tuple(draw.sample("ACGT", 4))
+        return
+    wanted = round(count * gc_target / 100)
+    places = ["GC"] * wanted + ["AT"] * (count - wanted)
+    draw.shuffle(places)
+    for pair in places:
+        other = "AT" if pair == "GC" else "GC"
+        yield (*draw.sample(pair, 2), *draw.sample(other, 2))
+
+
+def _compensating_target(fixed: str, pad: int, length: int) -> float | None:
+    """Return the composition to draw `pad` filler bases at, beside an oligo's `fixed` ones.
+
+    The aim is what brings the whole molecule to `GC_CEILING`, which is the figure the pool is
+    judged on and the only one a filler can move. It is clamped twice: never under the floor
+    `mbio.sites` draws a primer-tail spacer at, and never over an unbiased draw, so filler
+    cools a rich oligo and never enriches one the ceiling does not bind on. A pad too short to
+    reach the aim lands on the floor, which is a figure to draw at and not a refusal.
+
+    `docs/adr/0046-filler-compensates-a-rich-cargo.md` records why it is an aim and not a band.
+    """
+    if pad <= 0:
+        return None
+    # Counted in whole bases and not in percent: a clamp converted the other way rounds a pad to
+    # a base richer than its aim, and one base is enough to carry an oligo over the ceiling.
+    aim = int(length * GC_CEILING / 100) - sum(base in "GC" for base in fixed)
+    least = int(pad * SPACER_GC_FLOOR / 100)
+    most = int(pad * UNBIASED_GC / 100)
+    return min(max(aim, least), most) / pad * 100
 
 
 def build_oligo(
@@ -386,7 +443,7 @@ def build_oligo(
     forward: Sequence[PrimerSite],
     reverse: Sequence[PrimerSite],
     avoid: Iterable[EnzymeLike] = (),
-    seed: int = 0,
+    seed: int | str = 0,
 ) -> Oligo:
     """Build one oligo of the pool from one fragment, padded to the layout's one length.
 
@@ -422,6 +479,7 @@ def build_oligo(
         pad,
         avoid=avoid,
         avoid_bases=[one.sequence for one in (*forward, *reverse)],
+        gc_target=_compensating_target(opening + span + closing + tail, pad, layout.length),
         seed=seed,
     )
     sequence = opening + span + closing + filler + tail

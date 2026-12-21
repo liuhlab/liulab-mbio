@@ -234,6 +234,27 @@ def test_the_filler_is_screened_against_every_enzyme_the_method_cuts_with(parts,
             assert not find_sites(SequenceRecord(filler_of(plan.pool, oligo)), held)
 
 
+def test_one_block_does_not_redraw_at_a_seed_what_its_neighbour_drew_at_the_next(build):
+    """Each block's filler was seeded ``seed + index``, which two pairs reach the same way.
+
+    So block ``i`` at seed ``s`` and block ``i - 1`` at seed ``s + 1`` walked one random
+    stream, and a user changing the seed got the last draw shifted by a block rather than a
+    fresh one. What the two blocks are given here is what makes the collision legible rather
+    than what causes it: one cargo between them, and two gene primers of one GC content, so
+    the draws are aimed alike and screened alike and only the key they are seeded from is
+    left to tell them apart. Drawn blind, the pair came out the same 68 bases.
+    """
+    rng = random.Random(0)
+    roles = [role for role, count in ORTHOGONAL_SPLIT for _ in range(count)]
+    primers = tuple(
+        PrimerSite(role, f"P{index}", bases(rng, PRIMER_LENGTH)) for index, role in enumerate(roles)
+    )
+    twins = [block(name, bases(random.Random(3), 200), index) for index, name in enumerate("ab")]
+    here = design_pool(twins, build, primers=primers, seed=0)
+    there = design_pool(twins, build, primers=primers, seed=1)
+    assert filler_of(here.pool, here.pool.oligos[1]) != filler_of(there.pool, there.pool.oligos[0])
+
+
 def test_the_same_seed_writes_the_same_oligos_and_another_draws_other_filler(
     parts, build, primers, pooled
 ):

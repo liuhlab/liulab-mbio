@@ -1,6 +1,6 @@
 {
   "title": "AP-1 DESynR: 72 fragments to synthesise",
-  "key": "f8af0ea16c7eeab5",
+  "key": "912b412bcdfdd7c9",
   "summary": "Order 72 synthesised blocks across 3 part lists and close each one into DMX-entry vector with BsmBI, over 5 protocols. What comes out is one clonal stock a design, which the library this lab builds next is assembled from.",
   "background": [
     {
@@ -2332,7 +2332,7 @@
     },
     {
       "title": "Cargo ordering and pool preparation",
-      "key": "b98d41b004fff6ad",
+      "key": "e10957a819ab49d5",
       "summary": "Order the synthesised material this library is built from, and put it away ready for the bench.",
       "overview": {},
       "highlights": [],
@@ -2401,7 +2401,7 @@
             "pool.tsv names each oligo's block, which piece of it that is, and the primers that pull it out, so an oligo is traceable to its protein.",
             "131 oligos is the fewest the length budget allows for.",
             {
-              "text": "pool.tsv carries each oligo's whole-molecule GC; the pool spans 49.7% to 72.9%. 20 oligos of 131 sit over 65%, where ten cycles of a standard library amplification depleted a locus to about a hundredth of a mid-GC one; expect those members under-represented in the amplified pool.",
+              "text": "pool.tsv carries each oligo's whole-molecule GC; the pool spans 51.1% to 68.0%. 6 oligos of 131 sit over 65%, where ten cycles of a standard library amplification depleted a locus to about a hundredth of a mid-GC one; expect those members under-represented in the amplified pool.",
               "citation": {
                 "source": "aird-2011",
                 "locator": "ten cycles depleting loci over 65% GC"
@@ -13100,7 +13100,7 @@
     {
       "name": "oligo GC",
       "status": "warn",
-      "detail": "20 oligos of 131 over 65% GC, the pool spanning 49.7% to 72.9%: N_MAF_f3 72.9%, N_JUND_f3 72.0%, N_ATF5_f2 68.9%, N_MAF_f4 68.9%, N_MAFA_f2 68.6%, N_MAFA_f1 67.7%, N_JUN_f2 67.1%, N_ATF5_f1 66.9%, N_JUNB_f3 66.6%, C_BATF2_f1 66.6%, C_BATF2_f2 66.6%, N_FOSB_f1 66.3%, N_FOSB_f2 66.3%, N_JUND_f1 66.0%, N_ATF7_f2 66.0%, N_MAFB_f3 66.0%, N_JUN_f3 65.7%, N_ATF6B_f3 65.7%, C_FOSB_f1 65.4%, N_ATF7_f3 65.1%. Aird et al. 2011 measured ten cycles of a standard library amplification depleting a locus over 65% GC to about a hundredth of a mid-GC one; no step of this plan moves those bases, so the figure is for whoever places the order"
+      "detail": "6 oligos of 131 over 65% GC, the pool spanning 51.1% to 68.0%: N_MAF_f3 68.0%, N_JUND_f3 67.7%, N_MAFA_f1 66.6%, N_JUN_f2 66.3%, N_MAFA_f2 66.3%, N_ATF7_f2 65.4%. Aird et al. 2011 measured ten cycles of a standard library amplification depleting a locus over 65% GC to about a hundredth of a mid-GC one; no step of this plan moves those bases, so the figure is for whoever places the order"
     },
     {
       "name": "unintended amplicons",
