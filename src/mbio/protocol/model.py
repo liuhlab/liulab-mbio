@@ -548,6 +548,12 @@ class Component:
         )
 
 
+#: The excess a shared volume is made at, as a fraction: enough for 10% more than it is drawn
+#: on for. It is one policy, so anything else sized against what will be taken out of it reads
+#: it from here rather than choosing a second number.
+MIX_OVERAGE = 0.1
+
+
 @dataclass(frozen=True, slots=True)
 class ReactionTable:
     """Per-reaction volumes, scaled to a master mix for several reactions.
@@ -562,13 +568,14 @@ class ReactionTable:
         The reaction count shown first; the reader can change it.
     overage
         Extra master mix as a fraction, so ``0.1`` makes enough for 10% more reactions.
+        `MIX_OVERAGE` by default.
     """
 
     components: tuple[Component, ...]
     _: KW_ONLY
     title: str = ""
     reactions: int = 1
-    overage: float = 0.1
+    overage: float = MIX_OVERAGE
 
     def __post_init__(self) -> None:
         """Refuse an empty table, no reaction, a negative overage, or a calculator's stray row."""

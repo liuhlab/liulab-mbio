@@ -86,7 +86,8 @@ class PrimerPlates:
 
     The amounts are the build author's: what the vendor delivers in a well and what this lab
     resuspends and dilutes to. None of them is published anywhere this package can cite, so a
-    build that wants the plates states them and one that does not gets no such protocol.
+    build that wants the plates states them and one that does not gets no such protocol. What
+    one well is made up to is not among them: it follows the reactions that well feeds.
 
     Parameters
     ----------
@@ -94,8 +95,6 @@ class PrimerPlates:
         What the vendor delivers in one well, which sets the volume it is resuspended in.
     stock_um
         What the stock plate is resuspended to, µM.
-    working_ul
-        What one well of a working plate holds.
     working_um
         What a working plate is diluted to, µM. It defaults to what a PCR is pipetted from,
         `mbio.bench.pcr.PRIMER_STOCK_UM`.
@@ -107,7 +106,6 @@ class PrimerPlates:
 
     nanomoles: float
     stock_um: float
-    working_ul: float
     working_um: float = PRIMER_STOCK_UM
     wells: int = PRIMER_PLATE_WELLS
     copies: int = PRIMER_PLATE_COPIES
@@ -117,7 +115,6 @@ class PrimerPlates:
         for key, value in (
             ("nanomoles", self.nanomoles),
             ("stock_um", self.stock_um),
-            ("working_ul", self.working_ul),
             ("working_um", self.working_um),
             ("wells", self.wells),
             ("copies", self.copies),
@@ -661,7 +658,7 @@ _BUILD_OPTIONAL = frozenset(
 BUILD_SETTINGS = _BUILD_KEYS | _BUILD_OPTIONAL
 
 _BARCODE_OPTIONAL = frozenset({"length", "min_distance"})
-_PLATES_REQUIRED = frozenset({"nanomoles", "stock_um", "working_ul"})
+_PLATES_REQUIRED = frozenset({"nanomoles", "stock_um"})
 _PLATES_OPTIONAL = frozenset({"working_um", "wells", "copies"})
 _ASSEMBLY_REQUIRED = frozenset({"vector_ng"})
 
@@ -747,7 +744,6 @@ def _primer_plates(entry: Any) -> PrimerPlates | None:
     return PrimerPlates(
         jsonfile.number(entry, "nanomoles", where),
         jsonfile.number(entry, "stock_um", where),
-        jsonfile.number(entry, "working_ul", where),
         **(
             {"working_um": jsonfile.number(entry, "working_um", where)}
             if "working_um" in entry

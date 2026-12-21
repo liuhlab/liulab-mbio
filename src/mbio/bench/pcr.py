@@ -84,6 +84,9 @@ def polymerase_name(polymerase: Polymerase = Q5) -> str:
     return f"{polymerase.name} DNA Polymerase"
 
 
+#: What one PCR tube holds, µL: NEB's own reaction size for a polymerase of its own.
+PCR_VOLUME_UL = 50.0
+
 #: NEB's colony PCR: a 2X master mix, a colony picked with a toothpick, and a lysis step long
 #: enough to open the cells.
 COLONY_PCR_MASTER_MIX = "OneTaq Quick-Load 2X Master Mix with Standard Buffer (M0486)"
@@ -92,10 +95,36 @@ COLONY_LYSIS_SECONDS = 300
 COLONY_HOLD_CELSIUS = 10.0
 
 
+def primer_volume_ul(
+    polymerase: Polymerase = Q5,
+    *,
+    volume_ul: float = PCR_VOLUME_UL,
+    primer_stock_um: float = PRIMER_STOCK_UM,
+) -> float:
+    """Return what one reaction draws of one primer, µL.
+
+    It follows the polymerase's own final concentration and the tube the primer is pipetted
+    from, so a plate holding that primer and the table pipetting it read one number.
+
+    Raises
+    ------
+    ValueError
+        If the primer stock is not positive.
+
+    Examples
+    --------
+    >>> primer_volume_ul(Q5)
+    2.5
+    """
+    if primer_stock_um <= 0:
+        raise ValueError("primer stock concentration must be positive")
+    return round(volume_ul * polymerase.primer_nm / 1000 / primer_stock_um, 2)
+
+
 def pcr_reaction(
     polymerase: Polymerase = Q5,
     *,
-    volume_ul: float = 50.0,
+    volume_ul: float = PCR_VOLUME_UL,
     reactions: int = 1,
     template_volume_ul: float = DNA_VOLUME_UL,
     primer_stock_um: float = PRIMER_STOCK_UM,
@@ -131,7 +160,7 @@ def pcr_reaction(
         *(
             Component(
                 f"{end} primer",
-                round(volume_ul * polymerase.primer_nm / 1000 / primer_stock_um, 2),
+                primer_volume_ul(polymerase, volume_ul=volume_ul, primer_stock_um=primer_stock_um),
                 stock=f"{primer_stock_um:g} µM",
                 final=f"{polymerase.primer_nm:g} nM",
             )
@@ -169,7 +198,7 @@ def colony_pcr_reaction(
         *(
             Component(
                 f"{end} primer",
-                round(volume_ul * polymerase.primer_nm / 1000 / PRIMER_STOCK_UM, 2),
+                primer_volume_ul(polymerase, volume_ul=volume_ul),
                 stock=f"{PRIMER_STOCK_UM:g} µM",
                 final=f"{polymerase.primer_nm:g} nM",
             )

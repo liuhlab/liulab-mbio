@@ -18,6 +18,7 @@ import pytest
 from mbio.barcodes import MAX_HOMOPOLYMER
 from mbio.bench.amounts import dna_amount
 from mbio.bench.materials import CUVETTE_ON_ICE, POLYMERASE_ON_ICE
+from mbio.bench.pcr import primer_volume_ul
 from mbio.bench.steps import WORKING_PLATE_SINGLE_USE
 from mbio.enzymes import get_enzyme
 from mbio.io import read_record
@@ -35,6 +36,7 @@ from synbio.igga.gate import check_pool
 from synbio.igga.method import IGGA
 from synbio.igga.plan import WORKING_VECTOR_FILE, pool_primer_order
 from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES, VALIDATION
+from synbio.igga.protocols.ordering import POOL_POLYMERASE
 from synbio.igga.protocols.run import (
     CARRIER_ITEM,
     CUVETTES,
@@ -853,6 +855,24 @@ def test_the_primer_plates_are_written_only_where_the_build_says_how(plan):
     ]
     assert bare.protocols[1].title == "Cargo ordering and pool preparation"
     assert bare.audit()[0].status == "pass"
+
+
+def test_no_working_well_is_drawn_on_past_what_the_plate_puts_in_it(plan):
+    """The batch forward sits in its own PCR1 and in every PCR2 of its batch, so it needs more.
+
+    One volume for every well had to cover that one, and did not: the well ran dry part way
+    through the plate while the rest of them finished all but untouched.
+    """
+    working = plan.chain().protocols[1].plates[1]
+    reactions = plan.pool.primer_reactions
+    drawn = primer_volume_ul(POOL_POLYMERASE, primer_stock_um=plan.build.primer_plates.working_um)
+    busiest = max(reactions, key=lambda name: reactions[name])
+    held = {working.seating[well]: label for well, label in working.labels.items()}
+
+    assert busiest in {one.forward for one in plan.pool.batches}
+    assert reactions[busiest] * drawn == 182.5
+    assert held[busiest] == "201 µL"
+    assert set(held.values()) - {held[busiest]} == {"10 µL"}
 
 
 def test_the_primers_are_ordered_once_however_the_run_is_split(plan):

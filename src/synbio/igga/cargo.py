@@ -23,6 +23,7 @@ two differing is a fact about a block, not a defect, and the report names which 
 """
 
 import os
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass
 from decimal import Decimal
@@ -135,6 +136,22 @@ class PoolPlan:
         return tuple(
             dict.fromkeys((oligo.primers[0], oligo.primers[1]) for oligo in self.pool.oligos)
         )
+
+    @property
+    def primer_reactions(self) -> dict[str, int]:
+        """How many reactions of the run draw on each primer, named as the inventory names it.
+
+        One PCR1 a batch and one PCR2 a block, so a batch forward is counted once for its own
+        PCR1 and again for every block of its batch, while an outer or an inner primer serves
+        the one reaction it is in. It is what sizes that primer's working-plate well.
+        """
+        counted: Counter[str] = Counter()
+        for batch in self.batches:
+            counted[batch.forward] += 1 + len(batch.blocks)
+            counted[batch.outer] += 1
+        for _forward, inner in self.inner_pairs:
+            counted[inner] += 1
+        return dict(counted)
 
     def against_lund(self) -> tuple[tuple[int, int, float | None], ...]:
         """How many blocks take each fragment count, beside the share Lund saw clone perfectly.
