@@ -32,12 +32,17 @@ the seconds the example commands take.
 
 from __future__ import annotations
 
+import json
 import shlex
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+# The stamp a PDF is judged on is the one its builder wrote, so the digest is read off the
+# builder rather than spelled again here, where the two could drift apart unnoticed.
+from build_cheatsheet_pdfs import digest
 
 REPO = Path(__file__).resolve().parents[1]
 PUC19 = "docs/examples/pUC19-GFP"
@@ -315,6 +320,38 @@ GENERATORS: tuple[Generator, ...] = (
 )
 
 
+#: The one artefact here whose bytes cannot be compared. A PDF does not reproduce across
+#: machines whose fonts differ, which is why `scripts/build_cheatsheet_pdfs.py` is not a
+#: generator above. What can be compared is which page each committed PDF came from: that
+#: script stamps the page's digest, and the whole of the staleness this misses is a PDF
+#: rendered from a page that has since changed.
+PDF_SOURCES = REPO / "docs/cheatsheet/pdf-sources.json"
+
+
+def stale_pdfs() -> list[str]:
+    """Return a line for every cheatsheet PDF no longer rendered from the page beside it."""
+    if not PDF_SOURCES.exists():
+        return [f"{_said(PDF_SOURCES)}: no such file — run scripts/build_cheatsheet_pdfs.py"]
+    stamped: dict[str, str] = json.loads(PDF_SOURCES.read_text(encoding="utf-8"))
+    pages = sorted(PDF_SOURCES.parent.glob("*.html"))
+    reported = []
+    for page in pages:
+        pdf = page.with_suffix(".pdf")
+        found = stamped.get(pdf.name)
+        if not pdf.exists():
+            reported.append(f"{_said(pdf)}: the page has no PDF beside it")
+        elif found is None:
+            reported.append(f"{_said(pdf)}: rendered from no page this file names")
+        elif found != digest(page):
+            reported.append(f"{_said(pdf)}: rendered from an older {page.name}")
+    named = {one.with_suffix(".pdf").name for one in pages}
+    reported += [
+        f"{_said(PDF_SOURCES.parent / name)}: stamped here, and no page writes it"
+        for name in sorted(set(stamped) - named)
+    ]
+    return reported
+
+
 def run(generator: Generator, into: Path) -> list[str]:
     """Run every command of `generator`, returning what each one that failed printed."""
     failures = []
@@ -378,8 +415,10 @@ MADE_HERE = frozenset(one for generator in GENERATORS for one in owned(generator
 
 
 def main() -> int:
-    """Check every generator, print all of them, and fail if any example has drifted."""
+    """Check every generator and the PDFs, print all of them, and fail if anything drifted."""
     failing = 0
+    # One line a generator, and one more for the cheatsheet PDFs, which no generator writes.
+    checks = len(GENERATORS) + 1
     fresh: set[str] = set()
     for generator in GENERATORS:
         waiting = unproven(generator, frozenset(fresh))
@@ -400,9 +439,17 @@ def main() -> int:
                 print(f"           {line}")
         else:
             print(f"ok         {generator.what}, {len(generator.writes)} files")
+    stale = stale_pdfs()
+    if stale:
+        failing += 1
+        print("DRIFTED    the cheatsheet PDFs, against the pages they were rendered from")
+        for line in stale:
+            print(f"           {line}")
+    else:
+        print("ok         the cheatsheet PDFs came from the pages beside them")
     if failing:
         print(
-            f"\n{failing} of {len(GENERATORS)} generators no longer stand on what is committed. "
+            f"\n{failing} of {checks} checks no longer stand on what is committed. "
             "Run each one's own command, in the order this file lists them, and commit what it "
             "writes.",
             file=sys.stderr,

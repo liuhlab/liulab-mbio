@@ -355,7 +355,7 @@ sets one.
   is caught even when it is exactly as long. A proven second product, or no product at all,
   fails and stops the order export; one needing a mismatch warns. A binding site facing nothing
   on the same molecule is no product. A reaction whose template this run has no input for reads
-  `NOT EVALUATED` and names what was missing, so a read-back planned from design names and
+  `NO VERDICT` and names what was missing, so a read-back planned from design names and
   fragment counts alone still plans and still reports — `readback_coverage` writes that
   statement on a clean run. The AP-1 example's verdicts, primers, oligos and order are
   unchanged, and all 288 of its read-back judgements pass.
@@ -458,7 +458,7 @@ sets one.
   antibiotic and every method's plate step reads it. A resistance gene the table cannot name is
   now found anyway and named on the plate, rather than left out. A marker inside the piece a
   reaction throws away is skipped, because it is not what the plate selects.
-- A check on a protocol page may now carry no verdict, and the page shows it as `not judged`.
+- A check on a protocol page may now carry no verdict, and the page shows it as `no verdict`.
   A check with no verdict used to be dropped from the page, which read as though nobody had
   asked the question. It now gets a badge of its own, in a muted colour, with the reason and
   what to go and look up beneath it. This holds for any protocol, not only a cloning one. The
@@ -516,13 +516,13 @@ sets one.
   report also carries each protocol's own audit. A stage whose report showed three checks that
   nothing could judge was summarised as `PASS`. Every verdict on the overview is now read off the
   rows that report is written from, and it says how many of them carry no verdict at all:
-  `PASS, 3 NOT EVALUATED`. `overview.json` gains an `unevaluated` count for each stage and for the
+  `PASS, 3 NO VERDICT`. `overview.json` gains an `unevaluated` count for each stage and for the
   project, so its format marker now reads `project-overview/2`.
 - A read-back planned on its own writes its check report, a clean run included. The standalone
   `synbio dmx plan` used to write `checks.html` and `checks.json` only where a check had failed,
   so on a run where nothing failed a check the plan could not judge was stated nowhere: the
   published read-back example shipped neither report. Both are now written every run, before any
-  sheet, so a `NOT EVALUATED` row and its reason are read off the page rather than off a missing
+  sheet, so a `NO VERDICT` row and its reason are read off the page rather than off a missing
   page. A failed check still stops the command with no order written.
 - A fragment-synthesis plan no longer asks for work no round does. Planned on its own, its
   Fragment assembly page wanted one outgrowth per round. It also named the destination vector's

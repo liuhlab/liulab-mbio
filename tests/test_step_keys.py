@@ -79,7 +79,7 @@ def igga_protocols(directory: Path) -> tuple[Protocol, ...]:
         batch_size=96,
         completeness=0.99,
         primers=PRIMERS,
-        primer_plates=PrimerPlates(nanomoles=25, stock_um=100, working_ul=100),
+        primer_plates=PrimerPlates(nanomoles=25, stock_um=100),
         validate_from=0,
         routes=tuple(ROUTES),
     )

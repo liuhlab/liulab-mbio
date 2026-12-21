@@ -10,12 +10,16 @@ A library run has more than one way in, because people arrive at it holding diff
 [Where to start](starting-points.md) maps each starting point to its verb, and says what to run
 now if you used to run the old all-in-one command.
 
+[A real order, end to end](order-chain.md) follows this lab's own pilot order through every
+stage, and names the entry point here that each stage calls. That order is a guide and not a
+third project: it lives in a repository of its own, and no command on this site writes it.
+
 ## What earns a page
 
 A project earns a page when it has a pipeline entry that writes files someone takes to the
 bench. Nothing else belongs here. A technique with no entry of its own belongs under
 [Methods](../methods/index.md), and a run with no files to hand over is a lab notebook entry.
-So this section holds two project pages and the guide above, and it will not grow quietly.
+So this section holds two project pages and the two guides above, and it will not grow quietly.
 
 ## The two
 

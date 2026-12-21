@@ -383,6 +383,8 @@ legal set exists at four, so that block spends five.
 Lund's is the only measured curve: of designs assembled from that many fragments, the share with
 a perfect clone among four colonies is 100% at 2, 93.8% at 3, 84.6% at 5, 66.7% at 8, 40.0% at
 12 and 0% at 16. It has no point at 4 or at 6, and nothing here interpolates one.
+`mbio.bench.clean_colony_chance` interpolates linearly between the anchors, and gives 78.6% at
+six fragments.
 
 **The fragment count is the reason to prefer 350.** At 300 one part needs six fragments, past
 every anchor Lund measured above 84.6%. At 350 no part exceeds five, so **all 72 sit at or above

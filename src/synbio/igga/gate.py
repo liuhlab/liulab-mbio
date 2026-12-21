@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from mbio.barcodes import check_barcodes, separation
-from mbio.bench.pools import Oligo
+from mbio.bench.pools import Oligo, gc_check
 from mbio.bench.pools import Pool as OligoPool
 from mbio.bench.steps import listed
 from mbio.checks import STATUSES, Check, Status, counted, worst_of
@@ -599,10 +599,10 @@ def _blunt_sites(
     since a donor may share the destination's marker. `check_entry_vector` states the rule and
     what bounds the bases such a site may take.
 
-    A record neither primer reads is **not judged**, and says so. The window that bounds a blunt
-    site is read off those primers, so there is nothing to measure against -- but the absence is
-    reported rather than omitted, because a check that can pass by not running reported four
-    passes on a vector carrying no promoter and no read-back at all.
+    A record neither primer reads carries **no verdict**, and says so. The window that bounds a
+    blunt site is read off those primers, so there is nothing to measure against -- but the
+    absence is reported rather than omitted, because a check that can pass by not running
+    reported four passes on a vector carrying no promoter and no read-back at all.
     `docs/adr/0038-an-unreadable-backbone-leaves-the-blunt-sites-unjudged.md` says why this is
     not a refusal.
     """
@@ -810,7 +810,7 @@ def _indexed(
     molecule and not the insert. What the read has to cross is the cargo, which is read off the
     digest that frees it rather than stated.
 
-    A backbone no well primer reads at all is not judged, the way `check_entry_vector` asks it
+    A backbone no well primer reads at all carries no verdict, the way `check_entry_vector` asks it
     for no blunt site: there is no index read on such a vector to predict a product for. Where
     one primer binds and the other does not there is a read and no product, which fails.
     """
@@ -1105,6 +1105,16 @@ def check_pool(
     return tuple(made)
 
 
+def check_pool_composition(pool: OligoPool) -> Judgement:
+    """Judge what the ordered pool's own bases come to, which no amplification of it can change.
+
+    Composition is read on the whole molecule and belongs to `mbio.bench.pools`; this method
+    only says that its pool is judged on it. The verdict is the one `mbio.bench.pools.gc_check`
+    reaches, placed on the pool as ordered rather than on any tube it is poured into.
+    """
+    return Judgement(gc_check(pool), where="the ordered pool")
+
+
 def _template(oligo: Oligo) -> SequenceRecord:
     """One oligo as the molecule a PCR reads, named as the order sheet names it."""
     return SequenceRecord(oligo.sequence, name=oligo.name)
@@ -1290,6 +1300,7 @@ def check_library(
             )
     made.extend(check_product(products[-1], build=build, barcodes=barcodes))
     if pool is not None:
+        made.append(check_pool_composition(pool))
         made.extend(check_pool(pool, batches))
     return Verdict(made)
 
@@ -1331,7 +1342,7 @@ def _read_by_a_well_primer(record: SequenceRecord, annealing: Sequence[str]) -> 
 def _worst(name: str, group: Sequence[Check]) -> Check:
     """Return the worst check of one name, saying how many carried it where more than one did.
 
-    A group no threshold judges is counted and not ranked: the badge opens with `not judged`,
+    A group no threshold judges is counted and not ranked: the badge opens with `no verdict`,
     so a detail saying how many were judged, and which was worst, reads as a contradiction
     before the explanation arrives.
 

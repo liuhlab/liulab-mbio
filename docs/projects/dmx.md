@@ -68,13 +68,13 @@ than a folder.
 | --- | --- |
 | [protocol.html](../examples/ap1-readback/protocol.html) | the bench page: what is read, what to order, array and pick, mark every well, call every well |
 | [protocol.json](../examples/ap1-readback/protocol.json) | the run as data, which `mbio protocol render` turns back into that page |
-| [checks.html](../examples/ap1-readback/checks.html) | every check and its result: pass, warn, fail, or not evaluated with the reason |
+| [checks.html](../examples/ap1-readback/checks.html) | every check and its result: pass, warn, fail, or no verdict with the reason |
 | [checks.json](../examples/ap1-readback/checks.json) | the same results as data |
 
 Each name links to what that run wrote, published here unedited; the same two inputs always
 write the same bytes.
 
-Every run writes both check reports, a clean one included. A row reading `NOT EVALUATED` says
+Every run writes both check reports, a clean one included. A row reading `NO VERDICT` says
 what the plan could not judge and why, so a missing number is read off the page. If a check
 fails, the command writes both reports and then stops.
 

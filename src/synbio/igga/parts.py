@@ -118,6 +118,22 @@ def barcode_frames(scheme: Scheme) -> tuple[int, ...]:
     return tuple(sorted({0, barcode_phase(scheme)}))
 
 
+def block_enzymes(scheme: Scheme, reserved: Sequence[str] = ()) -> tuple[Enzyme, ...]:
+    """Every enzyme a block is held clear of: the method's three roles, and what is reserved.
+
+    The first three are allowed in a block's stuffers and nowhere else; a reserved enzyme is
+    allowed nowhere at all, which the method checks of its own stuffers when it is built. A
+    build adds to the reserved list and never replaces it.
+    """
+    held = dict.fromkeys((*scheme.reserved, *reserved))
+    return (
+        scheme.internal,
+        scheme.external,
+        *scheme.blunt,
+        *(get_enzyme(name) for name in held),
+    )
+
+
 def barcode_rules(
     scheme: Scheme,
     length: int,
@@ -138,7 +154,7 @@ def barcode_rules(
         length,
         scar=scheme.cloning_scar,
         phase=barcode_frames(scheme),
-        forbidden=_enzymes(scheme, reserved),
+        forbidden=block_enzymes(scheme, reserved),
         distance=distance,
         max_homopolymer=max_homopolymer,
         gc_band=gc_band,
@@ -210,7 +226,7 @@ def design_parts(
         positions=tuple(positions),
         table=codon_usage(host),
         host=host,
-        enzymes=_enzymes(scheme, reserved),
+        enzymes=block_enzymes(scheme, reserved),
         charged={(one.position, one.part, one.end): one for one in standard.termini},
         coding=_given(positions, coding),
     )
@@ -289,22 +305,6 @@ class _Design:
     enzymes: tuple[Enzyme, ...]
     charged: Mapping[tuple[str, str, End], Terminus]
     coding: tuple[Mapping[str, str], ...]
-
-
-def _enzymes(scheme: Scheme, reserved: Sequence[str] = ()) -> tuple[Enzyme, ...]:
-    """Every enzyme a block is held clear of: the method's three roles, and what is reserved.
-
-    The first three are allowed in a block's stuffers and nowhere else; a reserved enzyme is
-    allowed nowhere at all, which the method checks of its own stuffers when it is built. A
-    build adds to the reserved list and never replaces it.
-    """
-    held = dict.fromkeys((*scheme.reserved, *reserved))
-    return (
-        scheme.internal,
-        scheme.external,
-        *scheme.blunt,
-        *(get_enzyme(name) for name in held),
-    )
 
 
 def _check_lists(positions: Sequence[str], part_lists: Sequence[PartList]) -> None:

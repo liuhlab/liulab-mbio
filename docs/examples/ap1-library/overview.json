@@ -1,7 +1,7 @@
 {
   "format": "liulab-mbio/project-overview/2",
   "name": "AP-1 DESynR",
-  "status": "pass",
+  "status": "warn",
   "unevaluated": 5,
   "positions": [
     "N",
@@ -18,7 +18,7 @@
       "name": "Fragment synthesis",
       "directory": "synthesis",
       "summary": "72 blocks to order in 3 lists, barcode ligation, index PCR read-back",
-      "status": "pass",
+      "status": "warn",
       "unevaluated": 2,
       "links": {
         "protocol": "synthesis/protocol/index.html",

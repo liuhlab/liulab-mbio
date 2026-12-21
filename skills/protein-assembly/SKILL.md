@@ -64,24 +64,23 @@ that transfer, and leave the key out where nothing cuts there.
 Files land under a folder a stage, and `docs/reference/cli.md` lists each one. Each stage's
 `protocol/project.json` is the draft behind its pages, yours to edit through `build-protocol`.
 `pool.tsv` and `pool-primers.tsv` appear only where a primer set is named, and the blocks are
-then not ordered at all. The same inputs write the same bytes.
+then not ordered. The same inputs write the same bytes.
 
 ## Price, and the figures
 
 `--prices prices.csv` costs the bill from a price record the user holds; the package ships none,
-and an unpriced row carries a hole rather than a guess. Ask the user for their record, never for
-a number; without it the quantities still compute.
+and an unpriced row carries a hole rather than a guess. Ask for their record, never for a
+number; without it the quantities still compute.
 
-Draw each record the run wrote with `plot-map`. The gel and the plate layout are already in the
-pages.
+Draw each record the run wrote with `plot-map`. The gel and the plate layout are in the pages.
 
 ## What the counts change
 
 - **One round a position.** Each round appends one part list to every member at once, so three
   lists of 24 are three rounds and 13,824 constructs, not 13,824 syntheses.
-- **The primer-plate amounts are the user's.** `primer_plates` takes `nanomoles`, `stock_um`
-  and `working_ul`; nothing publishes them, so ask. Left out, the primers are ordered with the
-  pool and no plate protocol is written.
+- **The primer-plate amounts are the user's.** `primer_plates` takes `nanomoles` and
+  `stock_um`; nothing publishes them, so ask. Left out, the primers are ordered with the pool
+  and no plate protocol is written. Not what a well holds: that follows the reactions it feeds.
 - **Constructs multiply, and so does the colony count.** `completeness` has no default: ask the
   user what chance of missing a member they accept. Every round is sized separately — one short
   of its floor loses members no later round puts back.
@@ -122,7 +121,7 @@ colonies and the tube.
 
 Read each stage's `checks.html` or `checks.json` first, or `overview.html`, which carries the
 worse verdict. If a check fails, report the failure and the paths to both reports. Stop there.
-Never present an earlier order as this run's output. For each `NOT EVALUATED` result, give the
+Never present an earlier order as this run's output. For each `NO VERDICT` result, give the
 reason the report lists.
 
 Open each stage's `protocol/index.html` and read the pages back, as `build-protocol` asks. Then tell the user

@@ -8,20 +8,28 @@ that oligo, keeps what it came from on it, and writes the sheet an order is plac
 The filler is screened rather than trusted. It sits outboard of the 3' cut, so it never enters
 the product, but a recognition site inside it is still cut in the tube and an oligo spelling an
 amplification primer still mis-primes. So the padding is drawn base by base against both, and
-the finished oligo is read once more as a whole, which is what catches a motif the join spells.
+against a homopolymer run, which is the one thing a vendor's synthesiser slips on. The finished
+oligo is then read once more as a whole, which is what catches a motif the join spells.
 
 **Price steers nothing here.** The pool reports its count, the band each quantity falls in and
 the headroom to that band's top edge, and `mbio.bench.prices` prices it where the user
 holds a tariff. Headroom is reported, never optimised.
+
+**Composition steers nothing either.** `gc_check` reads each finished oligo's whole-molecule GC
+against `GC_CEILING` and says which members cross it. Nothing here moves a base to lower that
+figure: the cargo's bases are the caller's, and what sets them is a codon table and a split.
 """
 
 import random
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass
 from decimal import Decimal
+from types import MappingProxyType
 
 from mbio.bench.prices import Band, Headroom, Item
+from mbio.checks import Check, counted
 from mbio.enzymes import Enzyme, get_enzyme
+from mbio.protocol.model import Citation, Source
 from mbio.sequence import (
     BindingSite,
     Feature,
@@ -29,6 +37,7 @@ from mbio.sequence import (
     Segment,
     SequenceRecord,
     Strand,
+    gc_percent,
     reverse_complement,
     span_text,
 )
@@ -37,6 +46,7 @@ from mbio.split import Budget, CargoSplit, Fragment
 
 #: The columns of the pool order sheet. `source` and `fragment` are the provenance: which cargo
 #: an oligo carries and which piece of it, so an oligo on a plate is traceable to its protein.
+#: `gc` is the whole molecule's, the composition `GC_CEILING` is read against.
 POOL_COLUMNS = (
     "name",
     "sequence",
@@ -48,6 +58,7 @@ POOL_COLUMNS = (
     "overhangs",
     "primers",
     "pad",
+    "gc",
 )
 
 #: The columns of the primer inventory beside a pool: what each primer does and what to order.
@@ -56,6 +67,35 @@ PRIMER_COLUMNS = ("name", "role", "sequence", "length", "oligos")
 #: How far apart a pool's longest and shortest oligo may stand, as a share of the longest, before
 #: a vendor bins it. Padding to one length leaves this at zero, which is the point of padding.
 LENGTH_TOLERANCE = 0.15
+
+#: The longest run of one base filler may spell. A run is where a synthesiser slips, and nothing
+#: else on the oligo is drawn rather than chosen, so the one stretch nobody designed is the one
+#: stretch worth holding. The package caps a run everywhere it draws bases:
+#: `mbio.barcodes.MAX_HOMOPOLYMER` at five and the primer tails of `mbio.sites` at four.
+MAX_HOMOPOLYMER = 5
+
+#: The whole-oligo GC above which an amplified pool is known to lose members, as a percentage.
+#: The molecule is what carries it: Aird et al. 2011 found a 250-bp window around an amplicon a
+#: better predictor of under-coverage than the amplicon itself, which is why this reads the
+#: finished oligo and no window inside it. Section 6 of ``docs/research/barcode-design.md``
+#: carries both findings, and `docs/adr/0043-whole-oligo-gc-warns.md` says why crossing it warns
+#: rather than refuses.
+GC_CEILING = 65.0
+
+#: The document the ceiling is read from, keyed as a `Citation` names it.
+SOURCES: Mapping[str, Source] = MappingProxyType(
+    {
+        "aird-2011": Source(
+            "Aird, D. et al. (2011) Analyzing and minimizing PCR amplification bias in Illumina "
+            "sequencing libraries. Genome Biol. 12, R18",
+            url="https://doi.org/10.1186/gb-2011-12-2-r18",
+            note="docs/research/barcode-design.md",
+        )
+    }
+)
+
+#: Where the ceiling and its measured cost stand in that document.
+GC_CITATION = Citation("aird-2011", "ten cycles depleting loci over 65% GC")
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,6 +232,22 @@ class Oligo:
         """How many bases are ordered."""
         return len(self.sequence)
 
+    @property
+    def gc(self) -> float:
+        """What share of the whole ordered molecule is G or C, as a percentage.
+
+        The whole of it, filler and primer sites included: that is the molecule a pool PCR
+        amplifies, and `GC_CEILING` is stated on nothing smaller.
+
+        Examples
+        --------
+        >>> from mbio.sequence import Segment
+        >>> Oligo("one", "GGCCAT", source="demo", fragment=1, fragments=1, span=Segment(0, 6),
+        ...       cargo_length=6, overhangs=("AAAA", "TTTT"), primers=(), pad=0).gc
+        66.66666666666667
+        """
+        return gc_percent(self.sequence)
+
 
 @dataclass(frozen=True, slots=True)
 class Pool:
@@ -233,6 +289,29 @@ class Pool:
         return (max(lengths) - min(lengths)) / max(lengths)
 
     @property
+    def gc_range(self) -> tuple[float, float]:
+        """The lowest and highest whole-oligo GC in the pool, as percentages.
+
+        The composition spread, which is to `GC_CEILING` what `spread` is to the vendor's
+        uniformity band: reported, and nothing here narrows it. An empty pool spans nothing.
+        """
+        if not self.oligos:
+            return (0.0, 0.0)
+        found = [one.gc for one in self.oligos]
+        return (min(found), max(found))
+
+    @property
+    def over_gc_ceiling(self) -> tuple[Oligo, ...]:
+        """The oligos above `GC_CEILING`, richest first, which is the order to read them in."""
+        return tuple(
+            sorted(
+                (one for one in self.oligos if one.gc > GC_CEILING),
+                key=lambda one: one.gc,
+                reverse=True,
+            )
+        )
+
+    @property
     def sources(self) -> tuple[str, ...]:
         """Each cargo the pool carries, once, in the order the oligos list them."""
         return tuple(dict.fromkeys(one.source for one in self.oligos))
@@ -253,12 +332,20 @@ def pad_bases(
     *,
     avoid: Iterable[EnzymeLike] = (),
     avoid_bases: Iterable[str] = (),
+    max_homopolymer: int | None = MAX_HOMOPOLYMER,
     seed: int = 0,
 ) -> str:
     """Draw `count` filler bases that spell nothing forbidden, in the context they sit in.
 
     The bases either side are given, so a motif the join creates is refused as surely as one
-    inside the filler. The draw is seeded, so the same inputs give the same padding.
+    inside the filler. A homopolymer run is refused the same way, the joins included, so a run
+    the filler finishes against its flanks is caught too. The draw is seeded, so the same inputs
+    give the same padding.
+
+    Parameters
+    ----------
+    max_homopolymer
+        The longest run of one base to allow, or ``None`` to allow any.
 
     Raises
     ------
@@ -272,7 +359,7 @@ def pad_bases(
     """
     if count <= 0:
         return ""
-    motifs = _motifs(avoid, avoid_bases)
+    motifs = _motifs(avoid, (*avoid_bases, *_runs(max_homopolymer)))
     reach = max((len(one) for one in motifs), default=1)
     draw = random.Random(seed)
     filler = ""
@@ -475,6 +562,7 @@ def pool_sheet(pool: Pool) -> str:
                     ",".join(one.overhangs),
                     ",".join(one.primers),
                     str(one.pad),
+                    f"{one.gc:.1f}",
                 )
             )
         )
@@ -488,6 +576,38 @@ def primer_inventory(pool: Pool) -> str:
         serves = sum(1 for oligo in pool.oligos if one.name in oligo.primers)
         lines.append("\t".join((one.name, one.role, one.sequence, str(len(one)), str(serves))))
     return "\n".join(lines) + "\n"
+
+
+def gc_check(pool: Pool) -> Check:
+    """Judge the pool's composition: the whole-oligo GC each member carries, against `GC_CEILING`.
+
+    The value judged is the richest oligo's, and the detail carries the pool's whole spread, so
+    a reader sees the distribution and not only its top. A pool with a member over the ceiling
+    warns and names every member that crosses it, richest first: the bases are the cargo's own
+    and nothing downstream of the codon table and the split can move them, so the verdict is
+    something to weigh before placing the order rather than something to fix here.
+    """
+    low, high = pool.gc_range
+    over = pool.over_gc_ceiling
+    if not over:
+        return Check(
+            "oligo GC",
+            "pass",
+            high,
+            f"{counted(pool.count, 'oligo')}, {low:.1f}% to {high:.1f}% GC, "
+            f"none over {GC_CEILING:g}%",
+        )
+    named = ", ".join(f"{one.name} {one.gc:.1f}%" for one in over)
+    return Check(
+        "oligo GC",
+        "warn",
+        high,
+        f"{counted(len(over), 'oligo')} of {pool.count} over {GC_CEILING:g}% GC, the pool "
+        f"spanning {low:.1f}% to {high:.1f}%: {named}. Aird et al. 2011 measured ten cycles of "
+        f"a standard library amplification depleting a locus over {GC_CEILING:g}% GC to about a "
+        "hundredth of a mid-GC one; no step of this plan moves those bases, so the figure is "
+        "for whoever places the order",
+    )
 
 
 def headroom(quantity: str, value: float, bands: Iterable[Band]) -> Headroom | None:
@@ -534,6 +654,21 @@ def pool_item(
         units=pool.count,
         headroom=found,
     )
+
+
+def _runs(cap: int | None) -> tuple[str, ...]:
+    """Return the shortest run of each base that is over `cap`, which the draw refuses.
+
+    Raises
+    ------
+    ValueError
+        If the cap is shorter than one base, which no filler could meet.
+    """
+    if cap is None:
+        return ()
+    if cap < 1:
+        raise ValueError(f"a homopolymer cap is at least one base, got {cap}")
+    return tuple(base * (cap + 1) for base in "ACGT")
 
 
 def _motifs(avoid: Iterable[EnzymeLike], avoid_bases: Iterable[str]) -> tuple[str, ...]:

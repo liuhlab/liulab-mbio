@@ -18,17 +18,25 @@ if TYPE_CHECKING:
 REPO = Path(__file__).resolve().parents[2]
 
 
-def _script() -> ModuleType:
-    spec = importlib.util.spec_from_file_location(
-        "check_examples", REPO / "scripts/check_examples.py"
-    )
+def _load(name: str, path: Path) -> ModuleType:
+    """Import one script by path, without putting `scripts/` on `sys.path`."""
+    found = sys.modules.get(name)
+    if found is not None:
+        return found
+    spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    # Registered before it runs: `dataclasses` resolves annotations through `sys.modules`.
-    sys.modules[spec.name] = module
+    # Registered before it runs: `dataclasses` resolves annotations through `sys.modules`,
+    # and so does the sibling script this one imports its PDF digest from.
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def _script() -> ModuleType:
+    _load("build_cheatsheet_pdfs", REPO / "scripts/build_cheatsheet_pdfs.py")
+    return _load("check_examples", REPO / "scripts/check_examples.py")
 
 
 def test_a_chained_generator_waits_for_its_input() -> None:

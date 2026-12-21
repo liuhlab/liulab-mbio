@@ -81,6 +81,13 @@
     },
     {
       "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "oligo GC",
+      "status": "warn",
+      "state": "WARN",
+      "detail": "20 oligos of 131 over 65% GC, the pool spanning 49.7% to 72.9%: N_MAF_f3 72.9%, N_JUND_f3 72.0%, N_ATF5_f2 68.9%, N_MAF_f4 68.9%, N_MAFA_f2 68.6%, N_MAFA_f1 67.7%, N_JUN_f2 67.1%, N_ATF5_f1 66.9%, N_JUNB_f3 66.6%, C_BATF2_f1 66.6%, C_BATF2_f2 66.6%, N_FOSB_f1 66.3%, N_FOSB_f2 66.3%, N_JUND_f1 66.0%, N_ATF7_f2 66.0%, N_MAFB_f3 66.0%, N_JUN_f3 65.7%, N_ATF6B_f3 65.7%, C_FOSB_f1 65.4%, N_ATF7_f3 65.1%. Aird et al. 2011 measured ten cycles of a standard library amplification depleting a locus over 65% GC to about a hundredth of a mid-GC one; no step of this plan moves those bases, so the figure is for whoever places the order"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
       "name": "unintended amplicons",
       "status": "pass",
       "state": "PASS",
@@ -175,7 +182,7 @@
       "name": "sources",
       "status": "pass",
       "state": "PASS",
-      "detail": "1 of 1 citations resolve"
+      "detail": "2 of 2 citations resolve"
     },
     {
       "scope": "Cargo ordering and pool preparation",
@@ -223,7 +230,7 @@
       "scope": "Fragment assembly",
       "name": "holes",
       "status": null,
-      "state": "NOT EVALUATED",
+      "state": "NO VERDICT",
       "detail": "2 numbers have no source: H29, H30"
     },
     {
@@ -279,7 +286,7 @@
       "scope": "DMX validation: index PCR",
       "name": "holes",
       "status": null,
-      "state": "NOT EVALUATED",
+      "state": "NO VERDICT",
       "detail": "1 number has no source: IDX1"
     }
   ],

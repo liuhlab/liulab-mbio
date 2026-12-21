@@ -45,6 +45,18 @@ def reverse_complement(sequence: str) -> str:
     return sequence.translate(_COMPLEMENT)[::-1]
 
 
+def gc_percent(bases: str) -> float:
+    """Return what share of `bases` is G or C, as a percentage.
+
+    Examples
+    --------
+    >>> gc_percent("GGAT")
+    50.0
+    """
+    upper = bases.upper()
+    return 100.0 * sum(upper.count(base) for base in "GC") / len(upper) if upper else 0.0
+
+
 def _dna(sequence: str) -> str:
     upper = sequence.upper()
     if bad := set(upper) - IUPAC_DNA:

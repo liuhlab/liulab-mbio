@@ -2,8 +2,7 @@
   "name": "AP-1 DESynR",
   "primer_plates": {
     "nanomoles": 25,
-    "stock_um": 100,
-    "working_ul": 100
+    "stock_um": 100
   },
   "bands": {
     "count": [

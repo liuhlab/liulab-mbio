@@ -57,6 +57,7 @@ from synbio.igga.gate import (
     check_cargo,
     check_entry_vector,
     check_pool,
+    check_pool_composition,
     check_readback,
 )
 from synbio.igga.method import Scheme
@@ -620,5 +621,6 @@ def _judged(
         )
     )
     if pool is not None:
+        made.append(check_pool_composition(pool.pool))
         made.extend(check_pool(pool.pool, pool.batches))
     return Verdict(made)

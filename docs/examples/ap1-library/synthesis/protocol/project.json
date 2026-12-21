@@ -1,6 +1,6 @@
 {
   "title": "AP-1 DESynR: 72 fragments to synthesise",
-  "key": "4e0f4bbfc7eefb4e",
+  "key": "aeff8e633c931900",
   "summary": "Order 72 synthesised blocks across 3 part lists and close each one into DMX-entry vector with BsmBI, over 5 protocols. What comes out is one clonal stock a design, which the library this lab builds next is assembled from.",
   "background": [
     {
@@ -281,7 +281,7 @@
     },
     {
       "title": "Primer plates",
-      "key": "bb87e5a63a8ef0a8",
+      "key": "d7860ce601b28eff",
       "summary": "Order 74 primers as one 96-well plate, resuspend them to 100 µM, and split 1 working plate at 10 µM, one of them thawed for each run that needs these primers.",
       "overview": {
         "Primers": "74 in a 96-well plate",
@@ -309,7 +309,7 @@
           "what": "a copy of primer stock plate, used for one run",
           "spec": [
             "10 µM",
-            "100 µL per well"
+            "10 to 201 µL per well"
           ],
           "storage": "-20 °C",
           "rules": [
@@ -329,7 +329,7 @@
           "supplier": "",
           "catalog": "",
           "storage": "",
-          "amount": "25,160 µL in all",
+          "amount": "19,338 µL in all",
           "note": "",
           "contains": [],
           "rules": [],
@@ -1285,9 +1285,84 @@
             "G1": "OP79",
             "G2": "OP80"
           },
-          "labels": {},
+          "labels": {
+            "A1": "201 µL",
+            "A2": "10 µL",
+            "A3": "10 µL",
+            "A4": "10 µL",
+            "A5": "10 µL",
+            "A6": "10 µL",
+            "A7": "10 µL",
+            "A8": "10 µL",
+            "A9": "10 µL",
+            "A10": "10 µL",
+            "A11": "10 µL",
+            "A12": "10 µL",
+            "B1": "10 µL",
+            "B2": "10 µL",
+            "B3": "10 µL",
+            "B4": "10 µL",
+            "B5": "10 µL",
+            "B6": "10 µL",
+            "B7": "10 µL",
+            "B8": "10 µL",
+            "B9": "10 µL",
+            "B10": "10 µL",
+            "B11": "10 µL",
+            "B12": "10 µL",
+            "C1": "10 µL",
+            "C2": "10 µL",
+            "C3": "10 µL",
+            "C4": "10 µL",
+            "C5": "10 µL",
+            "C6": "10 µL",
+            "C7": "10 µL",
+            "C8": "10 µL",
+            "C9": "10 µL",
+            "C10": "10 µL",
+            "C11": "10 µL",
+            "C12": "10 µL",
+            "D1": "10 µL",
+            "D2": "10 µL",
+            "D3": "10 µL",
+            "D4": "10 µL",
+            "D5": "10 µL",
+            "D6": "10 µL",
+            "D7": "10 µL",
+            "D8": "10 µL",
+            "D9": "10 µL",
+            "D10": "10 µL",
+            "D11": "10 µL",
+            "D12": "10 µL",
+            "E1": "10 µL",
+            "E2": "10 µL",
+            "E3": "10 µL",
+            "E4": "10 µL",
+            "E5": "10 µL",
+            "E6": "10 µL",
+            "E7": "10 µL",
+            "E8": "10 µL",
+            "E9": "10 µL",
+            "E10": "10 µL",
+            "E11": "10 µL",
+            "E12": "10 µL",
+            "F1": "10 µL",
+            "F2": "10 µL",
+            "F3": "10 µL",
+            "F4": "10 µL",
+            "F5": "10 µL",
+            "F6": "10 µL",
+            "F7": "10 µL",
+            "F8": "10 µL",
+            "F9": "10 µL",
+            "F10": "10 µL",
+            "F11": "10 µL",
+            "F12": "10 µL",
+            "G1": "10 µL",
+            "G2": "10 µL"
+          },
           "rules": [],
-          "note": "10 µM, 100 µL per well, -20 °C"
+          "note": "10 µM, 10 to 201 µL per well, -20 °C"
         }
       ],
       "steps": [
@@ -1372,8 +1447,8 @@
           "key": "split-working-plates",
           "section": "",
           "instructions": [
-            "Add 90 µL of nuclease-free water to the first 74 wells of each working plate.",
-            "Move 10 µL from each well of primer stock plate into the same well of every working plate.",
+            "Add nuclease-free water to the first 74 wells of each working plate, 9 to 181 µL as each well's label on the map below gives it.",
+            "Move 1 to 20.1 µL from each well of primer stock plate into the same well of every working plate, as the table below gives it.",
             "Seal each plate, shake it, and spin it down."
           ],
           "cautions": [],
@@ -1396,7 +1471,7 @@
                     "plate": "primer working plate 1",
                     "well": "A1"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 20.07
                 },
                 {
                   "source": {
@@ -1407,7 +1482,7 @@
                     "plate": "primer working plate 1",
                     "well": "A2"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1418,7 +1493,7 @@
                     "plate": "primer working plate 1",
                     "well": "A3"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1429,7 +1504,7 @@
                     "plate": "primer working plate 1",
                     "well": "A4"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1440,7 +1515,7 @@
                     "plate": "primer working plate 1",
                     "well": "A5"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1451,7 +1526,7 @@
                     "plate": "primer working plate 1",
                     "well": "A6"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1462,7 +1537,7 @@
                     "plate": "primer working plate 1",
                     "well": "A7"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1473,7 +1548,7 @@
                     "plate": "primer working plate 1",
                     "well": "A8"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1484,7 +1559,7 @@
                     "plate": "primer working plate 1",
                     "well": "A9"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1495,7 +1570,7 @@
                     "plate": "primer working plate 1",
                     "well": "A10"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1506,7 +1581,7 @@
                     "plate": "primer working plate 1",
                     "well": "A11"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1517,7 +1592,7 @@
                     "plate": "primer working plate 1",
                     "well": "A12"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1528,7 +1603,7 @@
                     "plate": "primer working plate 1",
                     "well": "B1"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1539,7 +1614,7 @@
                     "plate": "primer working plate 1",
                     "well": "B2"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1550,7 +1625,7 @@
                     "plate": "primer working plate 1",
                     "well": "B3"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1561,7 +1636,7 @@
                     "plate": "primer working plate 1",
                     "well": "B4"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1572,7 +1647,7 @@
                     "plate": "primer working plate 1",
                     "well": "B5"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1583,7 +1658,7 @@
                     "plate": "primer working plate 1",
                     "well": "B6"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1594,7 +1669,7 @@
                     "plate": "primer working plate 1",
                     "well": "B7"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1605,7 +1680,7 @@
                     "plate": "primer working plate 1",
                     "well": "B8"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1616,7 +1691,7 @@
                     "plate": "primer working plate 1",
                     "well": "B9"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1627,7 +1702,7 @@
                     "plate": "primer working plate 1",
                     "well": "B10"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1638,7 +1713,7 @@
                     "plate": "primer working plate 1",
                     "well": "B11"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1649,7 +1724,7 @@
                     "plate": "primer working plate 1",
                     "well": "B12"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1660,7 +1735,7 @@
                     "plate": "primer working plate 1",
                     "well": "C1"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1671,7 +1746,7 @@
                     "plate": "primer working plate 1",
                     "well": "C2"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1682,7 +1757,7 @@
                     "plate": "primer working plate 1",
                     "well": "C3"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1693,7 +1768,7 @@
                     "plate": "primer working plate 1",
                     "well": "C4"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1704,7 +1779,7 @@
                     "plate": "primer working plate 1",
                     "well": "C5"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1715,7 +1790,7 @@
                     "plate": "primer working plate 1",
                     "well": "C6"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1726,7 +1801,7 @@
                     "plate": "primer working plate 1",
                     "well": "C7"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1737,7 +1812,7 @@
                     "plate": "primer working plate 1",
                     "well": "C8"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1748,7 +1823,7 @@
                     "plate": "primer working plate 1",
                     "well": "C9"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1759,7 +1834,7 @@
                     "plate": "primer working plate 1",
                     "well": "C10"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1770,7 +1845,7 @@
                     "plate": "primer working plate 1",
                     "well": "C11"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1781,7 +1856,7 @@
                     "plate": "primer working plate 1",
                     "well": "C12"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1792,7 +1867,7 @@
                     "plate": "primer working plate 1",
                     "well": "D1"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1803,7 +1878,7 @@
                     "plate": "primer working plate 1",
                     "well": "D2"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1814,7 +1889,7 @@
                     "plate": "primer working plate 1",
                     "well": "D3"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1825,7 +1900,7 @@
                     "plate": "primer working plate 1",
                     "well": "D4"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1836,7 +1911,7 @@
                     "plate": "primer working plate 1",
                     "well": "D5"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1847,7 +1922,7 @@
                     "plate": "primer working plate 1",
                     "well": "D6"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1858,7 +1933,7 @@
                     "plate": "primer working plate 1",
                     "well": "D7"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1869,7 +1944,7 @@
                     "plate": "primer working plate 1",
                     "well": "D8"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1880,7 +1955,7 @@
                     "plate": "primer working plate 1",
                     "well": "D9"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1891,7 +1966,7 @@
                     "plate": "primer working plate 1",
                     "well": "D10"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1902,7 +1977,7 @@
                     "plate": "primer working plate 1",
                     "well": "D11"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1913,7 +1988,7 @@
                     "plate": "primer working plate 1",
                     "well": "D12"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1924,7 +1999,7 @@
                     "plate": "primer working plate 1",
                     "well": "E1"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1935,7 +2010,7 @@
                     "plate": "primer working plate 1",
                     "well": "E2"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1946,7 +2021,7 @@
                     "plate": "primer working plate 1",
                     "well": "E3"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1957,7 +2032,7 @@
                     "plate": "primer working plate 1",
                     "well": "E4"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1968,7 +2043,7 @@
                     "plate": "primer working plate 1",
                     "well": "E5"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1979,7 +2054,7 @@
                     "plate": "primer working plate 1",
                     "well": "E6"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -1990,7 +2065,7 @@
                     "plate": "primer working plate 1",
                     "well": "E7"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2001,7 +2076,7 @@
                     "plate": "primer working plate 1",
                     "well": "E8"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2012,7 +2087,7 @@
                     "plate": "primer working plate 1",
                     "well": "E9"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2023,7 +2098,7 @@
                     "plate": "primer working plate 1",
                     "well": "E10"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2034,7 +2109,7 @@
                     "plate": "primer working plate 1",
                     "well": "E11"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2045,7 +2120,7 @@
                     "plate": "primer working plate 1",
                     "well": "E12"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2056,7 +2131,7 @@
                     "plate": "primer working plate 1",
                     "well": "F1"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2067,7 +2142,7 @@
                     "plate": "primer working plate 1",
                     "well": "F2"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2078,7 +2153,7 @@
                     "plate": "primer working plate 1",
                     "well": "F3"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2089,7 +2164,7 @@
                     "plate": "primer working plate 1",
                     "well": "F4"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2100,7 +2175,7 @@
                     "plate": "primer working plate 1",
                     "well": "F5"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2111,7 +2186,7 @@
                     "plate": "primer working plate 1",
                     "well": "F6"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2122,7 +2197,7 @@
                     "plate": "primer working plate 1",
                     "well": "F7"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2133,7 +2208,7 @@
                     "plate": "primer working plate 1",
                     "well": "F8"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2144,7 +2219,7 @@
                     "plate": "primer working plate 1",
                     "well": "F9"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2155,7 +2230,7 @@
                     "plate": "primer working plate 1",
                     "well": "F10"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2166,7 +2241,7 @@
                     "plate": "primer working plate 1",
                     "well": "F11"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2177,7 +2252,7 @@
                     "plate": "primer working plate 1",
                     "well": "F12"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2188,7 +2263,7 @@
                     "plate": "primer working plate 1",
                     "well": "G1"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 },
                 {
                   "source": {
@@ -2199,7 +2274,7 @@
                     "plate": "primer working plate 1",
                     "well": "G2"
                   },
-                  "volume_ul": 10.0
+                  "volume_ul": 1.0
                 }
               ],
               "instrument": "",
@@ -2210,7 +2285,7 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "Each working plate holds 100 µL at 10 µM in 74 wells."
+            "Each working plate holds 10 to 201 µL at 10 µM in 74 wells."
           ],
           "calculator": null,
           "troubleshooting": [],
@@ -2249,7 +2324,7 @@
     },
     {
       "title": "Cargo ordering and pool preparation",
-      "key": "d5f0c49198d8787b",
+      "key": "b98d41b004fff6ad",
       "summary": "Order the synthesised material this library is built from, and put it away ready for the bench.",
       "overview": {},
       "highlights": [],
@@ -2316,7 +2391,14 @@
           "cautions": [],
           "notes": [
             "pool.tsv names each oligo's block, which piece of it that is, and the primers that pull it out, so an oligo is traceable to its protein.",
-            "131 oligos is the fewest the length budget allows for."
+            "131 oligos is the fewest the length budget allows for.",
+            {
+              "text": "pool.tsv carries each oligo's whole-molecule GC; the pool spans 49.7% to 72.9%. 20 oligos of 131 sit over 65%, where ten cycles of a standard library amplification depleted a locus to about a hundredth of a mid-GC one; expect those members under-represented in the amplified pool.",
+              "citation": {
+                "source": "aird-2011",
+                "locator": "ten cycles depleting loci over 65% GC"
+              }
+            }
           ],
           "tables": [],
           "programs": [],
@@ -2377,6 +2459,14 @@
         }
       ],
       "sources": {
+        "aird-2011": {
+          "document": "Aird, D. et al. (2011) Analyzing and minimizing PCR amplification bias in Illumina sequencing libraries. Genome Biol. 12, R18",
+          "edition": "",
+          "url": "https://doi.org/10.1186/gb-2011-12-2-r18",
+          "read_as": "",
+          "date": "",
+          "note": "docs/research/barcode-design.md"
+        },
         "DOC-4060": {
           "document": "Twist Bioscience, Twist Oligo Pools Amplification Protocol",
           "edition": "DOC-4060 REV 1.0",
@@ -2391,7 +2481,7 @@
     },
     {
       "title": "Fragment assembly",
-      "key": "ebb26b2e4a13446f",
+      "key": "d80fb6eabfaef0bb",
       "summary": "Pull every block out of the ordered pool and close each one's cargo into the DMX entry vector, one archived well a design.",
       "overview": {},
       "highlights": [],
@@ -2411,7 +2501,7 @@
           "what": "a copy of primer stock plate, used for one run",
           "spec": [
             "10 µM",
-            "100 µL per well"
+            "10 to 201 µL per well"
           ],
           "storage": "-20 °C",
           "rules": [
@@ -13000,6 +13090,11 @@
       "detail": "72 of 288 judged, worst: the forward well primer with the reverse well primer makes one product on N_JUN, 1030 bp on N_JUN at 402 .. 1431, which reads across the design"
     },
     {
+      "name": "oligo GC",
+      "status": "warn",
+      "detail": "20 oligos of 131 over 65% GC, the pool spanning 49.7% to 72.9%: N_MAF_f3 72.9%, N_JUND_f3 72.0%, N_ATF5_f2 68.9%, N_MAF_f4 68.9%, N_MAFA_f2 68.6%, N_MAFA_f1 67.7%, N_JUN_f2 67.1%, N_ATF5_f1 66.9%, N_JUNB_f3 66.6%, C_BATF2_f1 66.6%, C_BATF2_f2 66.6%, N_FOSB_f1 66.3%, N_FOSB_f2 66.3%, N_JUND_f1 66.0%, N_ATF7_f2 66.0%, N_MAFB_f3 66.0%, N_JUN_f3 65.7%, N_ATF6B_f3 65.7%, C_FOSB_f1 65.4%, N_ATF7_f3 65.1%. Aird et al. 2011 measured ten cycles of a standard library amplification depleting a locus over 65% GC to about a hundredth of a mid-GC one; no step of this plan moves those bases, so the figure is for whoever places the order"
+    },
+    {
       "name": "unintended amplicons",
       "status": "pass",
       "detail": "73 judged, worst: OP107 with OP146 amplifies nothing on the 131 templates of PCR1 of batch 1 but the 131 amplicons it is there for, where every site matched exactly, so a near match was not looked for"
@@ -13083,7 +13178,7 @@
       {
         "item": "nuclease-free water",
         "quantity": null,
-        "unit": "25,160 µL in all",
+        "unit": "19,338 µL in all",
         "key": "nuclease-free water",
         "charge": "",
         "headroom": "",
