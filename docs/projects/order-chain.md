@@ -72,8 +72,12 @@ Three rules, each one checked on every run rather than trusted.
   out of this repository at the recorded commit and refuses if any copy has fallen behind. Its
   other inputs are the pilot's own and track nothing here.
 - A second script reads only what the run wrote. It re-derives each property from the sequences,
-  shares no code with the builder beyond this package, and fails on any file the manifest does not
-  name. That last rule catches a file left over from an earlier run before anyone orders it.
+  shares no code with the builder beyond this package, and fails where a file the manifest names
+  has gone missing or changed. That is what catches a file left over from an earlier run before
+  anyone orders it.
+- A file the manifest does not name is reported, not refused. Somebody's draft, a vendor quote or
+  a note may sit beside a built order, and refusing one only teaches people to keep their work
+  where the check cannot see it.
 
 The gathered order folder is copies and nothing else. Correct a file where it was derived and
 build again. A file edited in place there would be overwritten on the next run, and would
@@ -99,8 +103,8 @@ So keep yours beside the package rather than inside it, and give it these proper
 2. The script records the package commit it read, and refuses to run against uncommitted work.
 3. Every input copied from the worked example is tracked back to it, and a stale copy stops the
    build before any design is made.
-4. A second script checks the result from the sequences alone, and fails on any file the manifest
-   does not name.
+4. A second script checks the result from the sequences alone, and fails where anything the run
+   wrote has gone missing or changed.
 5. What you send a supplier is a folder of copies, gathered by supplier, so nothing has to be
    hunted for.
 
