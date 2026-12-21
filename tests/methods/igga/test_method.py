@@ -87,6 +87,21 @@ def scheme(**changes: Any) -> Scheme:
     return Scheme("test", **fields)
 
 
+def longest_shared_stretch(one: str, other: str) -> int:
+    """The longest stretch the two spell alike, over every offset that lines them up ungapped."""
+    best = 0
+    for offset in range(-len(other) + 1, len(one)):
+        run = 0
+        for left in range(len(one)):
+            right = left - offset
+            if 0 <= right < len(other) and one[left] == other[right]:
+                run += 1
+                best = max(best, run)
+            else:
+                run = 0
+    return best
+
+
 def test_igga_derives_what_a_build_reads_off_it():
     retained = IGGA.internal_stuffer
 
@@ -118,6 +133,21 @@ def test_igga_reads_the_cargo_pair_off_its_own_dna():
 
 def test_the_barcode_block_is_whole_codons_however_many_positions_there_are():
     assert [IGGA.retained_length(11, count) % 3 for count in (1, 2, 3, 8)] == [0, 0, 0, 0]
+
+
+def test_the_two_external_stuffers_are_no_more_alike_than_their_elements_force():
+    """The two flanks are a reference shape, so a lab may build them into one plasmid.
+
+    Both spell PmeI and the external enzyme's site at the same offsets once either is turned
+    round, so some reverse-complement match between them is forced. The free bases between those
+    elements must not extend it: a longer arm is an inverted repeat the lab would carry.
+    """
+    arm = longest_shared_stretch(
+        IGGA.external_stuffer_5, reverse_complement(IGGA.external_stuffer_3)
+    )
+
+    # PmeI alone, which both flanks spell: the longest the elements themselves force.
+    assert arm == len(get_enzyme("PmeI").site)
 
 
 def test_a_prefix_not_ending_with_the_entry_overhang_is_refused():
