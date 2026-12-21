@@ -787,6 +787,42 @@ feature it falls in and carries no verdict, because whether it matters is a judg
 what that feature does. A **DMX** well's call is a verification of its designed region.
 _Avoid_: validation, confirmation, QC
 
+### Block
+
+The whole DNA one part is synthesised as: its cargo from the **entry overhang** it enters its
+vector on through its **cloning scar**, barcode and coding bases included. One block is one
+design, and a **part collection** holds the blocks a lab already has. A block too long for one
+oligo is split, each piece one oligo of the pool, and the pieces are joined back into the block
+before it is cloned — so a block is what is designed and a fragment is what is ordered.
+_Avoid_: gene, insert, construct, chunk
+_Package_: synbio
+
+### Batch
+
+The blocks one PCR1 frees from the oligo pool together, which one plate of PCR2 then separates
+one block to a well. A batch holds at most 96 blocks, because 96 is what the inner primer role
+of the **orthogonal primer set** allots and one batch is one plate. A library needing more than
+one batch is cut into equal batches rather than full ones and a remainder, because the evenness
+a pool is judged on compares subpools against each other.
+_Avoid_: subpool, pool (the whole order is the pool), plate (the batch is not its plate)
+_Package_: synbio
+
+### Orthogonal primer set
+
+The 165 mutually orthogonal 20-mers an oligo pool is pulled apart by. The set is the lab's own
+and the package ships none; a sheet states each primer's role, and the method allots the three:
+
+- **P2 gene reverse**, 96, each naming one **block** inside a **batch**.
+- **P1 batch forward**, 35, and **P3 batch outer**, 34, which name the batch between them.
+
+PCR1 runs P1 with P3 on the whole ordered pool and frees one batch; PCR2 runs P1 with P2 on that
+batch and frees one block. So P2 sits inboard of P3 on the oligo, and P1 is in both reactions.
+Orthogonality holds among the primers and says nothing about them against the blocks ordered,
+which is what the pool's own specificity check measures. Which primer takes which role the sheet
+declares and the package never chooses.
+_Avoid_: index primer, barcode primer, P1/P2/P3 as names for the primers rather than the roles
+_Package_: synbio
+
 ### Fragment synthesis
 
 The experiment that makes and checks cargo one design at a time, and the umbrella over its two

@@ -7,6 +7,7 @@ alone: which primer a block takes, what a sheet or a band may say, and what is r
 import random
 from dataclasses import replace
 from decimal import Decimal
+from itertools import zip_longest
 from pathlib import Path
 
 import pytest
@@ -58,14 +59,33 @@ def block(name, sequence, index=0, head=IGGA.entry_overhang):
     )
 
 
-def sheet(tmp_path, rows, header="name\tsequence"):
+def sheet(tmp_path, rows, header="name\trole\tsequence"):
     path = tmp_path / "primers.tsv"
     path.write_text("\n".join([header, *rows]) + "\n", encoding="utf-8")
     return path
 
 
-def rows(count):
-    return [f"p{index}\t{'ACG' * 7}" for index in range(count)]
+def entries(**spare):
+    """Every primer of the set as ``(name, role)``, grouped by role and named in that order.
+
+    A role named in `spare` is given that many primers more than the method allots it, and a
+    negative count holds that many back.
+    """
+    found = []
+    for role, count in ORTHOGONAL_SPLIT:
+        for _ in range(count + spare.get(role.split()[0], 0)):
+            found.append((f"p{len(found)}", role))
+    return found
+
+
+def woven(entries):
+    """The same primers, the roles interleaved: what a sheet may list and an order sheet may not."""
+    queues = {role: [one for one in entries if one[1] == role] for _, role in entries}
+    return [one for row in zip_longest(*queues.values()) for one in row if one is not None]
+
+
+def rows(entries):
+    return [f"{name}\t{role}\t{'ACG' * 7}" for name, role in entries]
 
 
 @pytest.fixture(scope="module")
@@ -245,24 +265,33 @@ def test_a_batch_wider_than_the_plate_of_inner_primers_is_refused(parts, build, 
         design_pool(parts, wide, primers=primers)
 
 
-def test_a_sheet_allots_its_primers_to_the_roles_in_order(tmp_path):
-    found = read_primers(sheet(tmp_path, rows(TOTAL)))
+def test_a_sheet_gives_every_primer_the_role_it_states(tmp_path):
+    found = read_primers(sheet(tmp_path, rows(entries())))
     assert [one.name for one in found] == [f"p{index}" for index in range(TOTAL)]
     roles = [one.role for one in found]
     assert [roles.count(role) for role, _ in ORTHOGONAL_SPLIT] == [INNER, FORWARD, OUTER]
     assert roles == sorted(roles, key=[role for role, _ in ORTHOGONAL_SPLIT].index)
 
 
-def test_a_sheet_may_carry_a_byte_order_mark_blank_rows_and_primers_past_the_set(tmp_path):
-    path = sheet(tmp_path, ["", *rows(TOTAL + 3)])
+def test_the_roles_may_interleave_and_a_role_is_read_in_the_order_the_sheet_lists_it(tmp_path):
+    """The same set, woven: the primers come back grouped, each role in its own sheet order.
+
+    Which rows carry a role is the sheet's to say; the order inside one is the plate seating.
+    """
+    woven_sheet = read_primers(sheet(tmp_path, rows(woven(entries()))))
+    assert woven_sheet == read_primers(sheet(tmp_path, rows(entries())))
+
+
+def test_a_sheet_may_carry_a_byte_order_mark_and_blank_rows(tmp_path):
+    path = sheet(tmp_path, ["", *rows(entries())])
     path.write_text("﻿" + path.read_text(encoding="utf-8"), encoding="utf-8")
     assert len(read_primers(path)) == TOTAL
 
 
-@pytest.mark.parametrize("header", ["sequence\tname", "name"])
-def test_a_sheet_without_the_name_and_sequence_columns_is_not_a_primer_sheet(tmp_path, header):
+@pytest.mark.parametrize("header", ["sequence\trole\tname", "name\tsequence", "name"])
+def test_a_sheet_without_the_name_role_and_sequence_columns_is_not_a_primer_sheet(tmp_path, header):
     with pytest.raises(ValueError, match="is not a primer sheet"):
-        read_primers(sheet(tmp_path, rows(TOTAL), header=header))
+        read_primers(sheet(tmp_path, rows(entries()), header=header))
 
 
 def test_an_empty_file_is_not_a_primer_sheet(tmp_path):
@@ -274,12 +303,25 @@ def test_an_empty_file_is_not_a_primer_sheet(tmp_path):
 
 def test_a_primer_with_no_sequence_is_named_by_its_line(tmp_path):
     with pytest.raises(ValueError, match=r"line 3 .* no sequence"):
-        read_primers(sheet(tmp_path, ["p0\tACGT", "p1\t", *rows(TOTAL)]))
+        read_primers(sheet(tmp_path, ["p0\tP1 batch forward\tACGT", "p1\tP1 batch forward\t"]))
 
 
-def test_a_sheet_short_of_the_set_says_how_many_it_holds(tmp_path):
-    with pytest.raises(ValueError, match=rf"holds {TOTAL - 1} primers"):
-        read_primers(sheet(tmp_path, rows(TOTAL - 1)))
+def test_a_row_naming_no_role_of_this_method_is_named_by_its_line(tmp_path):
+    with pytest.raises(ValueError, match=r"line 2 .* the role 'P4 batch inner'"):
+        read_primers(sheet(tmp_path, ["p0\tP4 batch inner\tACGT", *rows(entries())]))
+
+
+def test_a_role_short_of_its_allotment_says_how_many_it_holds(tmp_path):
+    role, allotted = ORTHOGONAL_SPLIT[0]
+    with pytest.raises(ValueError, match=rf"holds {allotted - 1} '{role}' primers"):
+        read_primers(sheet(tmp_path, rows(entries(P2=-1))))
+
+
+def test_a_role_given_more_than_its_allotment_is_refused_rather_than_cut_to_it(tmp_path):
+    """The spare primers are dropped silently nowhere: a wrong plate is ordered off that."""
+    role, allotted = ORTHOGONAL_SPLIT[1]
+    with pytest.raises(ValueError, match=rf"holds {allotted + 2} '{role}' primers and this "):
+        read_primers(sheet(tmp_path, rows(entries(P1=2))))
 
 
 def test_a_band_with_no_top_is_open_and_a_stated_one_holds_both_ends():

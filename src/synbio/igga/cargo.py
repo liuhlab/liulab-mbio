@@ -148,40 +148,49 @@ class PoolPlan:
 
 
 def read_primers(path: str | os.PathLike[str]) -> tuple[PrimerSite, ...]:
-    """Read the orthogonal primer set from a two-column sheet the user holds.
+    """Read the orthogonal primer set from a three-column sheet the user holds.
 
-    The columns are ``name`` and ``sequence``, tab separated, one primer a row, in the order the
-    roles are allotted. `ORTHOGONAL_SPLIT` says how many each role takes.
+    The columns are ``name``, ``role`` and ``sequence``, tab separated, one primer a row. A role
+    is spelled as `ORTHOGONAL_SPLIT` names it, which is how the order sheet beside the pool
+    spells it too, and `ORTHOGONAL_SPLIT` says how many primers each role takes.
+
+    The roles may interleave: a role's primers are taken in the order the sheet lists them, and
+    that order is the seating, so the inner primers are read out as one plate of PCR2. The
+    primers come back grouped by role, in the order the roles are allotted in.
 
     Raises
     ------
     ValueError
-        If the file is not that sheet, or holds too few primers for the split.
+        If the file is not that sheet, a row names no role of this method or no sequence, or a
+        role is given more or fewer primers than it is allotted.
     """
     rows = Path(path).read_text(encoding="utf-8-sig").splitlines()
-    if not rows or rows[0].split("\t")[:2] != ["name", "sequence"]:
+    if not rows or rows[0].split("\t")[:3] != ["name", "role", "sequence"]:
         raise ValueError(
             f"{os.fspath(path)} is not a primer sheet; expected tab-separated columns "
-            "name, sequence"
+            "name, role, sequence"
         )
-    found: list[PrimerSite] = []
-    allotted = _roles()
+    found: dict[str, list[PrimerSite]] = {role: [] for role, _ in ORTHOGONAL_SPLIT}
     for line, row in enumerate(rows[1:], 2):
         if not row.strip():
             continue
         cells = row.split("\t")
-        if len(cells) < 2 or not cells[1].strip():
+        if len(cells) < 3 or not cells[2].strip():
             raise ValueError(f"line {line} of {os.fspath(path)} names a primer with no sequence")
-        place = len(found)
-        if place >= len(allotted):
-            break
-        found.append(PrimerSite(allotted[place], cells[0].strip(), cells[1].strip()))
-    if len(found) < len(allotted):
-        raise ValueError(
-            f"{os.fspath(path)} holds {len(found)} primers and this method allots "
-            f"{len(allotted)} across its {len(ORTHOGONAL_SPLIT)} roles"
-        )
-    return tuple(found)
+        role = cells[1].strip()
+        if role not in found:
+            raise ValueError(
+                f"line {line} of {os.fspath(path)} gives the role {role!r}, and this method "
+                f"allots {', '.join(repr(one) for one, _ in ORTHOGONAL_SPLIT)}"
+            )
+        found[role].append(PrimerSite(role, cells[0].strip(), cells[2].strip()))
+    for role, allotted in ORTHOGONAL_SPLIT:
+        held = len(found[role])
+        if held != allotted:
+            raise ValueError(
+                f"{os.fspath(path)} holds {held} {role!r} primers and this method allots {allotted}"
+            )
+    return tuple(one for role, _ in ORTHOGONAL_SPLIT for one in found[role])
 
 
 def design_pool(
@@ -336,11 +345,6 @@ def _check_batch(size: int) -> None:
             f"batch_size is {size} and this method allots {plate} {role} primers, one to a "
             "block, because one batch is exactly one plate of PCR2"
         )
-
-
-def _roles() -> tuple[str, ...]:
-    """Which role each primer of the set takes, in the order the set lists them."""
-    return tuple(role for role, count in ORTHOGONAL_SPLIT for _ in range(count))
 
 
 def _allot(
