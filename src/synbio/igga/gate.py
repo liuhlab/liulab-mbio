@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from mbio.barcodes import check_barcodes, separation
-from mbio.bench.pools import Oligo
+from mbio.bench.pools import Oligo, gc_check
 from mbio.bench.pools import Pool as OligoPool
 from mbio.bench.steps import listed
 from mbio.checks import STATUSES, Check, Status, counted, worst_of
@@ -1105,6 +1105,16 @@ def check_pool(
     return tuple(made)
 
 
+def check_pool_composition(pool: OligoPool) -> Judgement:
+    """Judge what the ordered pool's own bases come to, which no amplification of it can change.
+
+    Composition is read on the whole molecule and belongs to `mbio.bench.pools`; this method
+    only says that its pool is judged on it. The verdict is the one `mbio.bench.pools.gc_check`
+    reaches, placed on the pool as ordered rather than on any tube it is poured into.
+    """
+    return Judgement(gc_check(pool), where="the ordered pool")
+
+
 def _template(oligo: Oligo) -> SequenceRecord:
     """One oligo as the molecule a PCR reads, named as the order sheet names it."""
     return SequenceRecord(oligo.sequence, name=oligo.name)
@@ -1290,6 +1300,7 @@ def check_library(
             )
     made.extend(check_product(products[-1], build=build, barcodes=barcodes))
     if pool is not None:
+        made.append(check_pool_composition(pool))
         made.extend(check_pool(pool, batches))
     return Verdict(made)
 
