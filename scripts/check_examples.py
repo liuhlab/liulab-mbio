@@ -32,7 +32,6 @@ the seconds the example commands take.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import shlex
 import subprocess
@@ -40,6 +39,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+# The stamp a PDF is judged on is the one its builder wrote, so the digest is read off the
+# builder rather than spelled again here, where the two could drift apart unnoticed.
+from build_cheatsheet_pdfs import digest
 
 REPO = Path(__file__).resolve().parents[1]
 PUC19 = "docs/examples/pUC19-GFP"
@@ -339,7 +342,7 @@ def stale_pdfs() -> list[str]:
             reported.append(f"{_said(pdf)}: the page has no PDF beside it")
         elif found is None:
             reported.append(f"{_said(pdf)}: rendered from no page this file names")
-        elif found != hashlib.sha256(page.read_bytes()).hexdigest():
+        elif found != digest(page):
             reported.append(f"{_said(pdf)}: rendered from an older {page.name}")
     named = {one.with_suffix(".pdf").name for one in pages}
     reported += [
