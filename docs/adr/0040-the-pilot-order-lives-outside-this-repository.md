@@ -47,6 +47,6 @@ still free here, and an outside order built on an older copy now stops rather th
 bases. Renaming one of them is different. The order's build fails with a missing blob and says
 nothing about the rename, and no check here warns first.
 
-A reader cannot follow a link from the site into the order. Whoever next rewrites
-`tests/methods/igga/test_ap1_demo.py` onto `plan_project`, as ADR 0033 expects, moves the order
-onto the verbs in the same pass, because the all-in-one call it makes goes with those tests.
+A reader cannot follow a link from the site into the order. The order is also built on the
+all-in-one `plan_igga` call, which no verb offers, so this package cannot retire that call without
+breaking a build it cannot see.

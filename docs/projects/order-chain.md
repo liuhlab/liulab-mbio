@@ -17,7 +17,7 @@ one call designs the parts, orders them, reads them back and builds the library.
 No command does that. `synbio igga plan` needs `--collection` now, and plans the downstream half
 alone. [Where to start](starting-points.md) says which verb writes what. So the order is not what
 the commands on this site produce. It sits one layer below them, on a call the four verbs no
-longer offer, and it moves onto the verbs when the worked example's tests do.
+longer offer.
 
 The design is the same design. The enzymes, the overhangs, the barcodes and the splits are this
 package's, and only the way in differs.
