@@ -85,8 +85,8 @@ def _selection_host(host: str) -> Check:
 
     The value is how many of the prohibitions the manuals state the named strain trips, which is
     one or none. The F' rule is the only one they state, so it is the only one that judges: a
-    strain the manuals name neither way is not judged at all, because no genotype can be read off
-    a name.
+    strain the manuals name neither way carries no verdict at all, because no genotype can be
+    read off a name.
     """
     kind = _host_kind(host)
     if kind == "f-prime":

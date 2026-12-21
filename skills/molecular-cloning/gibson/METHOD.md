@@ -79,7 +79,7 @@ anything, so no threshold judges them and each row carries no verdict rather tha
 
 A check nothing sourced measures says so instead of passing: an overlap's GC, and how alike two
 overlaps are. Under In-Fusion, the overlap's melting temperature and the assembly DNA join them,
-because Takara publishes neither. Read "not judged" as unmeasured, never as fine.
+because Takara publishes neither. Read "no verdict" as unmeasured, never as fine.
 
 ## From Python
 

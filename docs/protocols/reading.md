@@ -24,7 +24,7 @@ Another thin line, then a row of badges: `sites`, `pUC19 backbone`, `GFP`, `junc
 `primers`. Four are green. `primers` is amber, and only a badge that is not green prints its line.
 That line says nine oligos were designed, two carry a warning and none fails.
 
-A badge can also read **not judged**. That is not a pass and not a failure. It means nothing
+A badge can also read **no verdict**. That is not a pass and not a failure. It means nothing
 judged it, because no sourced threshold fits what this run does.
 [The library page](../examples/ap1-library/protocol/index.html) carries one on
 `ligation fidelity`: the measurement that exists was made with a different ligase in a different

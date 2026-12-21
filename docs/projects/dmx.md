@@ -74,7 +74,7 @@ than a folder.
 Each name links to what that run wrote, published here unedited; the same two inputs always
 write the same bytes.
 
-Every run writes both check reports, a clean one included. A row reading `NOT EVALUATED` says
+Every run writes both check reports, a clean one included. A row reading `NO VERDICT` says
 what the plan could not judge and why, so a missing number is read off the page. If a check
 fails, the command writes both reports and then stops.
 

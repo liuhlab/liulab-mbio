@@ -344,7 +344,7 @@ amplifies a well at a time.
 
 Both routes write `protocol.html` and `protocol.json`, and the check report as `checks.html`
 and `checks.json`. The overview says which reference data the plan used. The report comes out
-every run, a clean one included: a row reading `NOT EVALUATED` names what the plan could not
+every run, a clean one included: a row reading `NO VERDICT` names what the plan could not
 judge and why. A failed check stops the command once both reports are written.
 
 | Route | What the report can confirm |
@@ -515,7 +515,7 @@ what went unpriced, because nothing here is ever estimated. Nothing is designed 
 file either: it only reports.
 
 `checks.html` and `checks.json` show the same results. Each row names the check and its
-result. `PASS` and `WARN` allow export. `NOT EVALUATED` means the check has no verdict.
+result. `PASS` and `WARN` allow export. `NO VERDICT` means nothing judged the check.
 The JSON row keeps `status` set to `null` and gives the reason in `detail`.
 
 If any check returns `FAIL`, the command exits with code 1. Both reports remain available.
