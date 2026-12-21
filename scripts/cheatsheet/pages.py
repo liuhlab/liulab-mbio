@@ -459,13 +459,6 @@ L2_ENTRY = (
 )
 L2_ROUTES = "Two ways to stamp a well\u2019s address onto its DNA. Pick one per run."
 
-L3_LEDGER = (
-    "One round joins one part list to the library over seven steps, and <b>never in one tube</b>: "
-    "the two digests are cleaned up before the ligase goes in. Everything a round consumes is "
-    "made by the two stages above it. The three rows under the round show how it selects "
-    "without a toxin gene; the transfer after the last round is the exception, going into a "
-    "working vector that carries one."
-)
 L3_FRAME = "Why joining parts on a four-base overhang never breaks the reading frame."
 L3_STUFF = "Three pieces of filler, three jobs. Only the internal one is ever synthesised."
 L3_BC = "Every part carries a barcode, and one read of the block names the whole combination."
@@ -553,7 +546,6 @@ def igga() -> str:
         + card(
             ledger(LEDGER_HEAD, igga_rows(), small=True) + content.LEGEND_TUBE,
             "One iGGA round, reaction by reaction",
-            lede=L3_LEDGER,
             fill=True,
         )
         + rowf(
