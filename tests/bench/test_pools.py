@@ -6,11 +6,14 @@ from decimal import Decimal
 import pytest
 
 from mbio.bench.pools import (
+    GC_CEILING,
     MAX_HOMOPOLYMER,
+    Oligo,
     OligoLayout,
     Pool,
     PrimerSite,
     build_oligo,
+    gc_check,
     headroom,
     oligo_record,
     pad_bases,
@@ -19,7 +22,7 @@ from mbio.bench.pools import (
     primer_inventory,
 )
 from mbio.bench.prices import Band
-from mbio.sequence import SequenceRecord, Strand, reverse_complement
+from mbio.sequence import Segment, SequenceRecord, Strand, reverse_complement
 from mbio.sites import find_sites
 from mbio.split import split_cargo
 
@@ -56,6 +59,34 @@ def pool():
     return Pool("demo", layout=layout, oligos=oligos, primers=(*FORWARD, *REVERSE))
 
 
+def composed(*members: tuple[str, str]) -> Pool:
+    """A pool of oligos written by hand, so each one's composition is the test's own literal."""
+    return Pool(
+        "demo",
+        layout=OligoLayout(350, enzyme="BsmBI"),
+        oligos=tuple(
+            Oligo(
+                name,
+                bases,
+                source="demo",
+                fragment=1,
+                fragments=1,
+                span=Segment(0, len(bases)),
+                cargo_length=len(bases),
+                overhangs=("AAAA", "TTTT"),
+                primers=(),
+                pad=0,
+            )
+            for name, bases in members
+        ),
+    )
+
+
+#: Three 20-mers counted by hand: 11, 12 and 14 of 20 bases are G or C.
+MIXED = (("low", "GGCGGCGGCGGATATATATA"), ("mid", "GGCGGCGGCGGCATATATAT"))
+RICH = ("rich", "GGCGGCGGCGGCGGATATAT")
+
+
 def test_the_layout_leaves_the_span_the_split_is_budgeted_by():
     layout = OligoLayout(350, enzyme="BsmBI")
     assert layout.overhead == 74
@@ -65,6 +96,29 @@ def test_the_layout_leaves_the_span_the_split_is_budgeted_by():
 def test_every_oligo_is_one_length_so_the_pool_sits_inside_the_uniformity_band(pool):
     assert {len(one) for one in pool.oligos} == {350}
     assert pool.spread == 0.0
+
+
+def test_the_sheet_carries_each_oligo_s_whole_molecule_gc():
+    rows = [line.split("\t") for line in pool_sheet(composed(*MIXED, RICH)).splitlines()]
+    assert rows[0][-1] == "gc"
+    assert [row[-1] for row in rows[1:]] == ["55.0", "60.0", "70.0"]
+
+
+def test_a_pool_over_the_sourced_ceiling_warns_and_names_what_crosses_it():
+    check = gc_check(composed(*MIXED, RICH))
+    assert check.status == "warn"
+    assert check.value == 70.0
+    assert "rich" in check.detail
+    assert "low" not in check.detail
+    assert "Aird" in check.detail
+
+
+def test_a_pool_inside_the_ceiling_passes_and_still_reports_its_spread():
+    check = gc_check(composed(*MIXED))
+    assert check.status == "pass"
+    assert check.value == 60.0
+    assert "55.0" in check.detail
+    assert f"{GC_CEILING:g}" in check.detail
 
 
 def test_an_oligo_carries_two_designed_cuts_and_no_other(pool):
