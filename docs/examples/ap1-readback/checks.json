@@ -6,7 +6,7 @@
       "scope": "AP-1 DMX validation",
       "name": "read-back products",
       "status": null,
-      "state": "NOT EVALUATED",
+      "state": "NO VERDICT",
       "detail": "0 of 1 read-back PCR on the index PCR route was predicted on its own template: this run holds no bases for any design, which a read-back is never given"
     },
     {

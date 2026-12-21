@@ -64,7 +64,7 @@ from mbio.protocol.model import (
 )
 
 #: What the page reads where a check carries no verdict, so it is never taken for a pass.
-NO_VERDICT = "not judged"
+NO_VERDICT = "no verdict"
 
 #: What stands where a number would, so a hole can never be read as a figure.
 NO_NUMBER = "no sourced number"

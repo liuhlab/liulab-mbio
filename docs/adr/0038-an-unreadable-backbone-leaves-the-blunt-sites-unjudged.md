@@ -19,7 +19,7 @@ it. Issue #709 is the span; this is the verdict.
 
 ## The decision
 
-The check runs on every record. A record neither primer binds is reported **not judged**: a
+The check runs on every record. A record neither primer binds carries **no verdict**: a
 `Check` with no status, carrying the reason. The verdict is always five judgements long.
 
 Nothing changes where a primer binds. One primer binding and the other not still fails, because
@@ -40,7 +40,7 @@ that is a vector half a read-back reaches, not one it does not reach at all.
 ## Consequences
 
 A `fail` blocks an order export and `None` does not, so an unreadable backbone still plans and
-still orders. What it no longer does is claim the principle held. The badge reads `not judged`,
+still orders. What it no longer does is claim the principle held. The badge reads `no verdict`,
 the detail names the primers, and the lab can decide whether its backbone needs the windows.
 
 The aggregate verdict is unchanged: `worst_of` passes over a check with no status, so the row

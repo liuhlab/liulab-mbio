@@ -273,7 +273,7 @@ nothing here planned, by the same rules.
 `LibraryPlan.status` covers design checks. `LibraryPlan.write` also checks the project
 and its protocols. It always saves `checks.json` and `checks.html`; if a check failed it then
 raises `ValueError` before it writes an order. In the JSON report, a check with
-no verdict has a null `status` and the `state` label `NOT EVALUATED`.
+no verdict has a null `status` and the `state` label `NO VERDICT`.
 
 ::: synbio.igga.plan_igga
 

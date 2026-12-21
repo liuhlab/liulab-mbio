@@ -96,11 +96,11 @@ def test_order_reports_keep_an_unevaluated_check_distinct_from_a_pass(tmp_path: 
     assert report["orders_blocked"]
     assert "Orders blocked" in page
     states = {row["state"] for row in report["checks"]}
-    assert states == {"PASS", "WARN", "FAIL", "NOT EVALUATED"}
+    assert states == {"PASS", "WARN", "FAIL", "NO VERDICT"}
     assert all(f">{state}<" in page for state in states)
     missing = next(row for row in report["checks"] if row["name"] == "comparison")
     assert missing["status"] is None
-    assert missing["state"] == "NOT EVALUATED"
+    assert missing["state"] == "NO VERDICT"
     assert missing["detail"] == "missing reference"
     assert missing["detail"] in page
 
