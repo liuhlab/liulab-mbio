@@ -233,7 +233,10 @@ def primer_check(reports: Sequence[PrimerReport]) -> Check:
     """Return one verdict over every oligo a plan designed, the worst of theirs.
 
     A count alone cannot be acted on, so the detail names each kind of check that fired with
-    the rows it covers, and names apart what no sourced threshold judged.
+    the rows it covers, and names apart what no sourced threshold judged. Those carry no
+    verdict, the state `mbio.protocol.render.NO_VERDICT` names, so the detail says it in those
+    words -- `on` and the labels after it, because this check has a verdict of its own and a
+    bare `no verdict` here would read as that one.
     """
     warned = sum(1 for report in reports if report.status == "warn")
     failed = sum(1 for report in reports if report.status == "fail")
@@ -256,5 +259,5 @@ def primer_check(reports: Sequence[PrimerReport]) -> Check:
             for label, rows in sorted(counted.items(), key=lambda one: (-one[1], one[0]))
         )
         said += f": {kinds}"
-    detail = f"{said}; not judged: {', '.join(unjudged)}" if unjudged else said
+    detail = f"{said}; no verdict on: {', '.join(unjudged)}" if unjudged else said
     return Check("primers", worst(report.status for report in reports), len(reports), detail)
