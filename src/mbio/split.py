@@ -7,8 +7,14 @@ several and joined in one pot. Two questions follow, and this answers both:
   allows and, for each junction, every position it could still sit at with a legal completion
   behind and ahead of it. That window is exact: a position outside it spells no design.
 - **What each cut leaves.** One pass over the junctions takes, at each, the overhang scoring
-  the whole set best by `mbio.overhangs.fidelity`. The candidates are the positions the
-  window allows, so the search never leaves the set of designs the first question proved.
+  the junctions settled so far, and itself, best by `mbio.overhangs.fidelity`. The candidates
+  are the positions the window allows, so the search never leaves the set of designs the first
+  question proved.
+
+The cargo's own two ends are in the finished reaction and no search here may move them, so they
+bind the junctions as `reserved` and are scored beside them: `CargoSplit.overhang_set` is the
+whole set an assembly holds and `CargoSplit.fidelity` is its score. The search ranks on the
+junctions alone, because what the ends cost is the same whichever candidate wins.
 
 Fragment count is the axis that decides whether an assembly works, so the dynamic program
 minimises it and nothing trades it away. Fidelity ranks only the choices left at that count.
@@ -143,7 +149,7 @@ class CargoSplit:
     choices
         What each junction took, and what was refused on the way.
     fidelity
-        How well the whole set should ligate.
+        How well `overhang_set` should ligate, which is the set the assembly holds.
     """
 
     cargo: SequenceRecord
@@ -162,8 +168,27 @@ class CargoSplit:
 
     @property
     def overhangs(self) -> tuple[str, ...]:
-        """The internal overhangs, in cargo order. The terminal two are the cargo's own ends."""
+        """The internal overhangs, in cargo order: what this split chose, and nothing else.
+
+        A cargo that fits one oligo has none. `overhang_set` is what the assembly joins on,
+        which is these and the cargo's own two ends.
+        """
         return tuple(choice.overhang for choice in self.choices)
+
+    @property
+    def overhang_set(self) -> tuple[str, ...]:
+        """Every overhang the assembly holds, in cargo order, the cargo's own two ends included.
+
+        The ends are in the tube. Whatever the fragments close into is cut to present them, so
+        a set scored without them is not the set that ligates, and a cargo of one fragment
+        ligates on its two ends rather than on nothing. Read off the fragments rather than
+        worked out again, so this and `fragments` cannot disagree.
+
+        The ends are no search's to move: they are the cargo's own first and last bases.
+        `split_cargo` takes them as `reserved` instead, which holds every internal junction
+        `min_distance` from both.
+        """
+        return _overhang_set(self.fragments)
 
     def sequence(self, fragment: Fragment) -> str:
         """Return the bases one fragment templates."""
@@ -355,14 +380,17 @@ def _whole(
     """Return the split of a cargo that already fits one oligo: one fragment, no junction."""
     overhang = enzyme.overhang_length
     ends = (bases[:overhang], bases[-overhang:])
+    fragments = (Fragment(0, Segment(0, len(bases)), ends),)
     return CargoSplit(
         cargo,
         enzyme=enzyme,
         budget=budget,
-        fragments=(Fragment(0, Segment(0, len(bases)), ends),),
+        fragments=fragments,
         junctions=(),
         choices=(),
-        fidelity=fidelity((), enzyme, profile=profile, prefer_profile=prefer_profile),
+        fidelity=fidelity(
+            _overhang_set(fragments), enzyme, profile=profile, prefer_profile=prefer_profile
+        ),
     )
 
 
@@ -509,18 +537,25 @@ def _split(
         head = bases[start : start + overhang]
         tail = bases[end - overhang : end]
         fragments.append(Fragment(index, Segment(start, end), (head, tail)))
-    choices = tuple(choice for _, choice in settled)
+    held = tuple(fragments)
     return CargoSplit(
         cargo,
         enzyme=enzyme,
         budget=budget,
-        fragments=tuple(fragments),
+        fragments=held,
         junctions=tuple(junction for junction, _ in settled),
-        choices=choices,
+        choices=tuple(choice for _, choice in settled),
         fidelity=fidelity(
-            [choice.overhang for choice in choices],
-            enzyme,
-            profile=profile,
-            prefer_profile=prefer_profile,
+            _overhang_set(held), enzyme, profile=profile, prefer_profile=prefer_profile
         ),
     )
+
+
+def _overhang_set(fragments: Sequence[Fragment]) -> tuple[str, ...]:
+    """Every overhang an assembly of `fragments` holds, in order, the outer two included.
+
+    One fragment leaves at the overhang the next arrives on, so the set is the first
+    fragment's 5-prime end and then every fragment's 3-prime end: one more than there are
+    fragments, however many that is.
+    """
+    return (fragments[0].overhangs[0], *(one.overhangs[1] for one in fragments))
