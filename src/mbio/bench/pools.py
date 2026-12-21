@@ -37,6 +37,7 @@ from mbio.sequence import (
     Segment,
     SequenceRecord,
     Strand,
+    gc_percent,
     reverse_complement,
     span_text,
 )
@@ -245,8 +246,7 @@ class Oligo:
         ...       cargo_length=6, overhangs=("AAAA", "TTTT"), primers=(), pad=0).gc
         66.66666666666667
         """
-        bases = self.sequence.upper()
-        return 100.0 * sum(bases.count(one) for one in "GC") / len(bases) if bases else 0.0
+        return gc_percent(self.sequence)
 
 
 @dataclass(frozen=True, slots=True)

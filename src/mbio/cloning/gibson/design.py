@@ -39,7 +39,7 @@ from collections.abc import Iterator, Sequence
 from mbio.checks import Check
 from mbio.cloning.gibson.assembly import Bridge, Part, StitchOligo
 from mbio.cloning.gibson.bench import ASSEMBLY_PRODUCTS, AssemblyProduct, OverlapRule
-from mbio.sequence import SequenceRecord, Strand, reverse_complement
+from mbio.sequence import SequenceRecord, Strand, gc_percent, reverse_complement
 
 #: The Wallace rule's degrees per base pair, which is the only way either NEB manual names for
 #: an overlap's melting temperature: "AT pair = 2 C and GC pair = 4 C" (note §4).
@@ -390,18 +390,6 @@ def requires_oligos(product: AssemblyProduct, route: str) -> None:
         f"{product.supplier} documents no single-stranded oligo in the {product.name} reaction, "
         f"so it cannot {route}; {supported} can"
     )
-
-
-def gc_percent(bases: str) -> float:
-    """Return what share of `bases` is G or C, as a percentage.
-
-    Examples
-    --------
-    >>> gc_percent("GGAT")
-    50.0
-    """
-    upper = bases.upper()
-    return 100.0 * sum(upper.count(base) for base in "GC") / len(upper) if upper else 0.0
 
 
 def longest_palindrome(bases: str) -> int:
