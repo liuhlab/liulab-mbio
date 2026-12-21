@@ -758,7 +758,7 @@ def check_readback(
     which is what tells a design merely carrying an annealing region from one that yields a
     second amplicon.
 
-    A reaction whose template cannot be built is **not evaluated** and says which input it
+    A reaction whose template cannot be built **carries no verdict** and says which input it
     lacked. With no barcode kit that is the three barcode-ligation reads; the index read needs
     no file beyond the loaded plasmid itself, since the marks a lab buys are 5' tails that move
     no binding site (`docs/research/route-b-index-primers.md` section 3).
@@ -772,7 +772,7 @@ def check_readback(
         What the build chose, which carries the method and so the enzyme that frees a design.
     kit
         The 96 barcodes a user holds, where this run read a copy. Without one the barcode
-        ligation route's reads are not evaluated.
+        ligation route's reads carry no verdict.
     annealing
         What each primer that reads a well anneals to, 5' to 3'.
     mismatches

@@ -143,9 +143,9 @@ _Avoid_: non-specific product, secondary product
 
 One pass, warn or fail verdict on a primer, a pair or an assembled product, carrying the value
 it judged. A check nothing judges carries no verdict at all rather than a pass, and says so
-wherever it is shown. Two things leave a check unjudged, and the state is the same for both: no
-sourced threshold to judge the value against, or nothing to measure a value from in the first
-place.
+wherever it is shown. Either there is nothing to judge it against — no sourced threshold, or
+nothing bounding the measurement — or there is nothing to judge, the molecule the check reads
+having never been built. One state, and the check says which.
 _Avoid_: validation, rule, test
 
 ### Protocol
