@@ -24,8 +24,8 @@ A `fail` blocks export in `mbio.protocol.report.write_checks`, which would refus
 example's own pool sheet. What sets an oligo's GC is the codon table and the split, and #724
 settled that neither moves for composition. That leaves the filler, which
 `docs/adr/0042-filler-is-screened-for-what-cuts-it.md` holds: the richest oligo, `N_MAF_f3`,
-pads 58 of its 350 bases, and at the 25% floor `mbio.sites` already spells that pad leaves the
-oligo at 68.1%, over the ceiling; of A and T alone it would reach 64.0%, under it. So no band
+pads 58 of its 350 bases. A pad drawn at the 25% floor `mbio.sites` already spells leaves that
+oligo at 68.1%, over the ceiling; a pad of A and T alone would reach 64.0%, under it. So no band
 the package uses clears the worst oligo, and only a filler biased below every one of them
 could — a compensating draw nobody has designed or costed. A gate reachable only by unwritten
 code is a rule that fires on correct work, which `AGENTS.md` section 4 counts as evidence
