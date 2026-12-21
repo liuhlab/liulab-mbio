@@ -1,6 +1,6 @@
 {
   "title": "Gibson assembly: GFP into pUC19",
-  "key": "b367710cda61665f",
+  "key": "c9f99193aa261aec",
   "summary": "Open pUC19 by PCR across 395-452, amplify GFP with the overlap at each junction carried as a primer tail, join the 2 fragments in one NEBuilder HiFi DNA Assembly Master Mix reaction, and confirm the clone by colony PCR and sequencing.",
   "overview": {
     "Vector": "pUC19, 2686 bp",
@@ -79,7 +79,7 @@
     {
       "name": "primers",
       "status": "warn",
-      "detail": "9 designed, 3 with a warning, 0 failing: GC on 2, Tm on 1; not judged: full-primer Tm, 3' end stability"
+      "detail": "9 designed, 3 with a warning, 0 failing: GC on 2, Tm on 1; no verdict on: full-primer Tm, 3' end stability"
     }
   ],
   "choice": "",
