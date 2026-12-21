@@ -12,12 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from mbio.bench.pools import PrimerSite
+from mbio.bench.pools import PrimerSite, oligo_record
 from mbio.enzymes import get_enzyme
 from mbio.overhangs import MIN_DISTANCE
 from mbio.primers.placement import find_binding_sites
 from mbio.primers.specificity import pair_amplicons
 from mbio.sequence import Segment, SequenceRecord, reverse_complement
+from mbio.sites import find_sites
 from synbio.igga.cargo import (
     PRIMER_LENGTH,
     cargo_record,
@@ -203,6 +204,28 @@ def test_a_block_entering_on_an_overhang_that_is_not_the_scheme_s_holds_its_own_
     for overhang in split.overhangs:
         assert apart(overhang, OTHER_ENTRY) >= MIN_DISTANCE
         assert apart(overhang, IGGA.scar_overhang) >= MIN_DISTANCE
+
+
+def filler_of(pool, oligo):
+    """The padding one oligo carries, taken where `oligo_record` marks it."""
+    record = oligo_record(oligo, layout=pool.layout, primers=pool.primers)
+    [found] = [one for one in record.features if one.name == "filler"]
+    return str(record.sequence)[found.segments[0].start : found.segments[0].end]
+
+
+def test_the_filler_is_screened_against_every_enzyme_the_method_cuts_with(parts, build, primers):
+    """Not only the cutter that frees the fragment from the amplicon.
+
+    A site of any of the method's enzymes in the filler cuts the pool in whichever tube holds
+    that enzyme. One draw spelling none proves nothing, so this reads a run of them: the filler
+    is up to 190 bases drawn at random, and a site lands in a few per cent of them.
+    """
+    scheme = build.scheme
+    held = (scheme.internal, scheme.external, *scheme.blunt)
+    for seed in range(10):
+        plan = design_pool(parts, build, primers=primers, seed=seed)
+        for oligo in plan.pool.oligos:
+            assert not find_sites(SequenceRecord(filler_of(plan.pool, oligo)), held)
 
 
 def test_the_same_seed_writes_the_same_oligos_and_another_draws_other_filler(
