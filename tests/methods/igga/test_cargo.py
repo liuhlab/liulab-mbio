@@ -172,6 +172,12 @@ def test_a_batch_shares_its_outer_and_forward_primers_and_a_gene_its_own_inner(p
     assert [one.name for one in pooled.pool.primers] == ["P96", "P0", "P131", "P1", "P97", "P132"]
 
 
+def test_a_primer_feeds_one_pcr1_a_batch_and_one_pcr2_a_block(pooled):
+    """What sizes a working well: a batch forward is in every reaction of its batch."""
+    assert pooled.primer_reactions == {"P96": 3, "P131": 1, "P97": 2, "P132": 1, "P0": 2, "P1": 1}
+    assert set(pooled.primer_reactions) == {one.name for one in pooled.pool.primers}
+
+
 def test_no_internal_junction_spells_the_vector_s_two_overhangs(pooled, build):
     held = {build.scheme.entry_overhang, build.scheme.scar_overhang}
     for oligo in pooled.pool.oligos:

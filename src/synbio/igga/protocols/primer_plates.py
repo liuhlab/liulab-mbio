@@ -3,15 +3,20 @@
 The primers are the pool's own, so there is nothing to plate without one. Every amount is the
 build's; this invents none of them. The page is the shared primer-plate protocol, so its
 steps, materials and plates are that builder's and the chain spreads nothing into it.
+
+What a well is made up to is not the build's: it follows the reactions that well feeds, which
+is the pool's own batching, at the volume one PCR draws of a primer.
 """
 
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 
+from mbio.bench.pcr import primer_volume_ul
 from mbio.bench.steps import primer_plate_protocol
 from mbio.protocol import model
 from mbio.protocol.model import Item as Handed
 from mbio.protocol.model import Material, Oligo, Source, Step
+from synbio.igga.protocols.ordering import POOL_POLYMERASE
 from synbio.igga.protocols.protocol import Protocol
 from synbio.igga.protocols.run import Run
 
@@ -61,6 +66,7 @@ def _plates(run: Run) -> model.Protocol:
     if run.pool is None or run.primer_plates is None:
         raise ValueError("this run lays out no primer plates")
     asked = run.primer_plates
+    drawn = primer_volume_ul(POOL_POLYMERASE, primer_stock_um=asked.working_um)
     return primer_plate_protocol(
         [Oligo(one.name, one.sequence, purpose=one.role) for one in run.pool.pool.primers],
         wells=asked.wells,
@@ -68,7 +74,7 @@ def _plates(run: Run) -> model.Protocol:
         nanomoles=asked.nanomoles,
         stock_um=asked.stock_um,
         working_um=asked.working_um,
-        working_ul=asked.working_ul,
+        draws={name: drawn * reactions for name, reactions in run.pool.primer_reactions.items()},
         title=PRIMER_PLATES,
         # The pages sit in their own folder, so the sheet beside them is a step up.
         order_sheet=f"../{run.primer_sheet}" if run.primer_sheet else "",
