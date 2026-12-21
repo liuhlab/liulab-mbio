@@ -48,8 +48,7 @@ still be controlling the smaller term. The cargo already spreads whole-oligo GC 
 ## Consequences
 
 Twenty of the 131 AP-1 oligos sit above 65% GC, where Aird et al. 2011 measured hundredfold
-depletion. That is the cargo's doing, this decision does not reach it, and it is filed
-separately.
+depletion. That is the cargo's doing, this decision does not reach it, and #724 holds it.
 
 Changing the draw changes the bases ordered. Only the positions the new rules reject move, so 50
 of 131 oligos changed and 74 bases in all, and `synthesis/pool.tsv` is the only committed example
