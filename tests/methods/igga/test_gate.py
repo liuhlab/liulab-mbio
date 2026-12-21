@@ -192,6 +192,12 @@ def _from_the_start_codon(donor):
     return translate(read).partition("*")[0]
 
 
+#: What the entry vector keeps inside its stuffer, and so what a loaded donor must not spell:
+#: the promoter that transcribes the counter-selection and the binding site ahead of it.
+PROMOTER = "TAATACGACTCACTATAGGG"
+BINDING_SITE = "AAGGAGATATACAT"
+
+
 def _codes(barcodes, position, index, code):
     """Return the barcode table with one barcode replaced."""
     changed = {name: list(found) for name, found in barcodes.items()}
@@ -370,24 +376,22 @@ def test_the_gate_hands_back_the_findings_behind_its_checks(good):
     map can draw the cassette the molecule was judged on. Its coordinates are the digest's, taken
     from the shipped record.
     """
-    cassette = Segment(370, 800)
+    cassette = Segment(518, 911)
 
     assert not good.failures
     assert good.findings == (cassette, cassette)
 
 
-def test_a_cargo_of_whole_codons_reads_the_entry_vector_s_six_histidine_tag(build, blocks):
-    """What a validated well's clone makes: the part, and the tag the entry vector carries past it.
+def test_a_loaded_donor_transcribes_none_of_the_cargo_it_carries(build, blocks):
+    """What a validated well's clone makes: nothing. The donor is DNA, and reads none of it.
 
-    Once a cargo goes in, 21 bases of the default entry vector stand in the reading path, the
-    start codon among them: 11 from that codon to the cargo and 10 from the cargo to the tag. So
-    a cargo of whole codons — which is what `check_cargo` holds every block but the chain's last
-    to — leaves the tag in frame and reads it. The block that ends the chain is one base past whole codons by the method's own rule, and
-    reads no tag on this vector or any other. Nothing in iGGA needs the tag; a well that validates
-    a part is sequenced, and the protein it makes is what the bench sees.
+    The entry vector keeps its promoter and its ribosome binding site inside the counter-selection
+    stuffer, so entry carries both away and what comes back can transcribe no cargo. That is the
+    point of the arrangement: a part crosses rounds as sequence, and is expressed only after
+    transfer into a vector chosen for it. The frame rule is unchanged, because a chain still has
+    to concatenate in frame however little of it is read here.
     """
     last = build.positions[-1]
-    read: dict[str, int] = {}
     for position, donors in blocks.items():
         for donor in donors:
             freed = _freed(donor)
@@ -398,15 +402,11 @@ def test_a_cargo_of_whole_codons_reads_the_entry_vector_s_six_histidine_tag(buil
             )
             assert frame.status == "pass", donor.name
             assert len(freed) % 3 == (1 if position == last else 0), donor.name
-            read[position] = read.get(position, 0) + ("HHHHHH" in _from_the_start_codon(donor))
-
-    assert read == {position: 0 if position == last else 24 for position in build.positions}
-    assert sum(read.values()) == 48
-    # The 21 bases themselves, on one donor: what is left of the vector between the start codon
-    # and the tag once the cargo has taken the cassette's place.
-    donor = blocks[build.positions[0]][0]
-    start, tag = (_feature_at(donor, name) for name in ("start codon", "6xHis"))
-    assert tag - start - len(_freed(donor)) == 21
+            bases = str(donor.sequence)
+            for spelt in (PROMOTER, BINDING_SITE):
+                assert spelt not in bases, donor.name
+                assert reverse_complement(spelt) not in bases, donor.name
+            assert not [one for one in donor.features if one.name in ("start codon", "6xHis")]
 
 
 # The known-bad half: one rule at a time.
@@ -589,6 +589,38 @@ def test_a_vector_a_primer_no_longer_reads_says_so_rather_than_passing():
     (judged,) = [one for one in check_entry_vector(vector) if one.name == "blunt sites"]
     assert judged.status == "fail"
     assert "binds it in 0 places" in judged.check.detail
+
+
+def test_a_backbone_neither_primer_reads_leaves_the_blunt_sites_unjudged_not_absent():
+    """The check reports that it could not run, rather than dropping out of the verdict.
+
+    A backbone neither primer reads gives nothing to bound a blunt site against, so there is no
+    measurement to make -- but omitting the check let a vector with no promoter and no read-back
+    report four passes out of four and nothing said the fifth principle had gone unasked.
+    """
+    bases = str(_entry_vector().sequence)
+    for one in WELL_PRIMERS:
+        for spelled in (one, reverse_complement(one)):
+            bases = bases.replace(spelled, FILLER[: len(spelled)])
+    vector = SequenceRecord(bases, topology="circular", name="unreadable")
+
+    judgements = check_entry_vector(vector)
+    (judged,) = [one for one in judgements if one.name == "blunt sites"]
+
+    assert len(judgements) == 5
+    assert judged.status is None
+    assert "neither primer that reads a well binds" in judged.check.detail
+
+    # The no-verdict row has to survive being grouped and ranked, which is where a status of
+    # None meets the rest of the verdict. It carries through as itself, raises no failure, and
+    # leaves the worst verdict among the other four alone.
+    verdict = Verdict(judgements)
+    summary = {one.name: one.status for one in verdict.summary}
+
+    assert len(verdict.summary) == 5
+    assert summary["blunt sites"] is None
+    assert verdict.failures == ()
+    assert verdict.status == "pass"
 
 
 def test_an_entry_vector_is_judged_on_the_principles_and_a_destination_is_not_one(build):

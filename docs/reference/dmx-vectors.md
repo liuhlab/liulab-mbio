@@ -33,7 +33,7 @@ Every number here was measured from the files, not copied from a map.
 
 | | DMX0001 (parent) | DMX entry vector | iGGA destination |
 | --- | --- | --- | --- |
-| Length | 5,839 bp | 5,789 bp | 5,393 bp |
+| Length | 5,839 bp | 3,163 bp | 5,393 bp |
 | Marker | AmpR (ampicillin) | KanR (kanamycin) | KanR (kanamycin) |
 | BsaI sites | 3 | 2 | 2 |
 | BsmBI sites | 2 | 2 | 0 |
@@ -42,24 +42,41 @@ Every number here was measured from the files, not copied from a map.
 | SrfI sites | 1 (inside ccdB) | 1 (inside ccdB) | 1 (inside the spacer) |
 | ccdB | yes | yes | no |
 | What a cut frees | 430 bp, AGGA/TTCC | the loaded part, AGGA/TTCC | the 30-base spacer, AGGA/TTCC |
+| Drives its cargo | yes, from a backbone T7 promoter | **no** | no |
 
 The parent is a good starting point for both. Its two Type IIS pairs sit nested, one inside the
 other, around the ccdB it carries, and both pairs cut at the same two places and leave AGGA and
 TTCC — exactly the overhangs the parts carry. A cargo enters by the inner pair and takes the ccdB
 away with it; the outer pair survives, and can free the part again later.
 
-## The DMX entry vector: three changes
+## The DMX entry vector: four changes
 
 | # | Change | Why |
 | --- | --- | --- |
-| 1 | AmpR is replaced by KanR, and the parent's third BsaI site goes with it | The library ends up in an ampicillin backbone, and the two must not share a marker. That third site sat inside AmpR, so the swap removes it for free |
-| 2 | A PmeI site goes in ahead of the ribosome binding site, and a second past the 6xHis tag | **Not for DMX.** DMX never cuts this plasmid with PmeI. They are there so that a loaded entry vector can be handed to iGGA, which needs a blunt cut outside each of the two sites that free the part |
-| 3 | The four BbsI sites go | The empty vector can then be used in downstream Golden Gate designs that use BbsI. The sites in a loaded cargo follow that cargo's design |
+| 1 | The cassette moves onto pUC57-Kan, and the parent's third BsaI site and all four BbsI sites are left behind | The library ends up in an ampicillin backbone, and the two must not share a marker. The backbone reads no BsaI and no BbsI at all, so what would have been three domestication edits becomes none: only its two BsmBI sites are silenced |
+| 2 | A PmeI site goes outboard of each BsaI site | **Not for DMX.** DMX never cuts this plasmid with PmeI. They are there so that a loaded entry vector can be handed to iGGA, which needs a blunt cut outside each of the two sites that free the part |
+| 3 | The T7 promoter and the ribosome binding site move **inside** the stuffer, between the two BsmBI sites | Entry carries them off with ccdB, so a loaded vector holds its cargo as DNA and transcribes none of it. A part is expressed after transfer, in a vector chosen for it — not here, where uncontrolled expression of a toxic or aggregating domain would bias the library before it is built |
+| 4 | ccdB stops being a fusion and gets its own cistron | The parent translates ccdB from a backbone start codon, through a 42-residue leader, as one reading frame. Move the binding site and that frame goes with it, so ccdB is given back the `ATG` it has of its own. The protein is unchanged |
 
 DMX keeps the parent's entry chemistry. BsmBI admits the cargo, T4 ligase joins it, and the ccdB
 that leaves with the cut selects against empty vector in a sensitive host that expresses it.
 
-Two things follow, and both are worth saying out loud:
+### Both ends of the region are load-bearing, and neither looks it
+
+Moving the promoter nearly cost the read that validates every well, because the forward well
+primer anneals to it. The footprint and the promoter overlap only partly: the primer's 31 bases
+end one base before `TATAGGG`, the initiation module. So the footprint stays exactly where it
+was and the module behind it becomes inert filler — a sequencing site that is not a promoter.
+
+The far end has the same shape. The reverse well primer runs across the 5' end of the T7
+terminator: nine of its bases lie ahead of that terminator and twenty inside it. Trimming the
+terminator as a pET leftover would take most of the only site the reverse read has.
+
+Call the forward pad effectively dead rather than provably dead. Stripped of its initiation
+module, T7 polymerase can still bind the recognition half, and published promoter mutants there
+lose orders of magnitude rather than reaching a clean zero.
+
+Two more things follow, and both are worth saying out loud:
 
 - **The SrfI site inside ccdB is not needed.** It came with the parent and it leaves with the
   ccdB the moment a cargo goes in. DMX has no use for it, and iGGA does not reach it either.
@@ -69,8 +86,10 @@ Two things follow, and both are worth saying out loud:
 
 ### One entry vector, not the only one
 
-The lab can choose a marker and backbone for the 527-base region around the cut sites. Check the
-whole assembled plasmid against these rules:
+The lab can choose a marker and backbone for the 653-base region. It holds more than the cut
+sites: it also holds the promoter that drives the counter-selection, and the two places the
+primers that read a well sit down. No backbone has to supply those three. Check the whole
+assembled plasmid against these rules:
 
 1. A cargo enters by the inner enzyme pair, facing inward around the piece they take out.
 2. The outer pair frees that same piece again.
@@ -83,12 +102,13 @@ iGGA's use of the loaded vector as a donor. Each round keeps donor release and d
 opening in separate digests.
 
 The sequence checks can pass a stock with inert filler in the cassette. Bench counter-selection
-requires ccdB. Rule 5 applies where a primer that reads a well binds the plasmid.
+requires ccdB. Rule 5 is measured from the primers that read a well, so on a plasmid neither
+primer binds it is reported as not judged rather than passed.
 
 The file that ships is the default instance on one chosen backbone:
 [entry-vector.dna](../examples/ap1-library/synthesis/entry-vector.dna) to open in SnapGene,
 [entry-vector.gb](../examples/ap1-library/entry-vector.gb) as plain text, and
-[entry-region.gb](../examples/ap1-library/entry-region.gb) for the 527 bases alone, which is what
+[entry-region.gb](../examples/ap1-library/entry-region.gb) for the 711 bases alone, which is what
 a lab orders for its choice of backbone.
 
 ## The iGGA destination: four changes

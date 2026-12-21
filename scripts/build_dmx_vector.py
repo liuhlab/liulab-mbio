@@ -26,15 +26,20 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import random
+import re
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from mbio.edits import insert, replace
 from mbio.enzymes import Enzyme, get_enzyme
 from mbio.io import read_record
+from mbio.primers.placement import find_binding_sites
 from mbio.sequence import Feature, Segment, SequenceRecord, Strand, reverse_complement
 from mbio.sites import CutSite, domesticate, find_sites
+from synbio.igga.gate import WELL_PRIMERS
 from synbio.igga.method import IGGA
 from synbio.igga.vector import destination_vector, released_cargo, round_cassette
 
@@ -45,6 +50,16 @@ PARENT = REPO / "tests/data/dmx0001.gb"
 
 #: pCR-Blunt II-TOPO, the Zero Blunt TOPO carrier, where the marker that goes in comes from.
 MARKER_SOURCE = REPO / "tests/data/pcr-blunt-ii-topo.gb"
+
+#: pUC57-Kan, the backbone the entry vector is built on. It reads two BsmBI sites, which the
+#: build silences, and no BsaI or BbsI at all, so after it the only sites of either left are the
+#: cassette's own. The destination is not built on it: that one stays a rebuild of the parent.
+BACKBONE = REPO / "tests/data/puc57-kan.gb"
+
+#: Where the entry cassette goes into the backbone, and so what it replaces: the two cutters
+#: that bracket pUC57-Kan's polylinker. The polylinker leaves with it, which is the point --
+#: it reads CCCGGG one base short of a blunt chopper's site.
+CLONING_SITES = ("EcoRI", "HindIII")
 
 #: The marker the rebuild takes out, the coding sequence the source map draws it in place of,
 #: and what the result calls that one. `mbio.bench.phenotype.SELECTION` reads the last
@@ -72,9 +87,11 @@ DESCRIPTION = (
 ENTRY_NAME = "DMX-entry"
 ENTRY_DESCRIPTION = (
     "DMX entry vector, one instance of the specification and not the only molecule the method "
-    "takes: the DMX entry region of DMX0001 (Addgene 247434), with one PmeI site ahead of the "
-    "ribosome binding site and one past the 6xHis tag, on a BbsI-free KanR backbone. The marker is free "
-    "and this one shares the destination's. Built by scripts/build_dmx_vector.py"
+    "takes: the DMX entry cassette of DMX0001 (Addgene 247434) on pUC57-Kan, with the promoter "
+    "and the ribosome binding site inside the counter-selection stuffer. Entry carries both "
+    "away with ccdB, so a loaded vector holds its cargo as DNA and transcribes none of it. What "
+    "the backbone keeps of the promoter is the forward well primer's footprint alone. The "
+    "marker is free and this one shares the destination's. Built by scripts/build_dmx_vector.py"
 )
 
 REGION_NAME = "DMX-entry-region"
@@ -86,15 +103,20 @@ SCAR_OVERHANG_NAME = "cloning scar"
 
 REGION_DESCRIPTION = (
     "The DMX entry region: the span that makes a plasmid a DMX entry vector, as a lab orders it. "
-    "PmeI site through PmeI site, both whole, which is the only one of three readings that is "
-    "orderable -- the span between the blunt cuts is 8 bases shorter and the span between the "
-    "sites 16, and a plasmid built from either carries no blunt site. The entry vector uses a "
-    "BbsI-free backbone. This region is not the 378-base entry cassette "
-    "synbio.igga.vector.entry_cassette composes, which carries no leader, start codon, ribosome "
-    "binding site or tag and is not a thing to order. Two overlaps make it fragile to edit: the "
-    "stop codon's last base is the first base of the 3' PmeI site, and the 3' BsaI site covers "
-    "the 6xHis tag's first base. The start codon reads in frame into ccdB; it does not read in "
-    "frame into the 6xHis tag, which the length of whatever cargo goes in decides. Built by "
+    "Everything both well primers read, whole, and so wider than the two blunt sites: it carries "
+    "the promoter that transcribes the counter-selection, both blunt sites, and the two windows "
+    "the primers that read a well anneal to. A backbone supplies none of those, and a region "
+    "ordered without them builds a vector whose ccdB is never transcribed and whose blunt sites "
+    "nothing can judge. Order this span, not a shorter reading of it: between the blunt cuts it "
+    "is 8 bases shorter and between the blunt sites 16, and a plasmid built from either carries "
+    "no blunt site at all. The promoter and the ribosome binding site lie inside the stuffer, "
+    "between the two entry sites, so entry takes them away with ccdB and a loaded vector reads "
+    "no cargo. Both ends of the span are load-bearing for sequencing rather than for "
+    "expression and neither is spare: the first 31 bases are the forward well primer's "
+    "footprint, kept whole while the promoter behind it is replaced by inert filler, and the "
+    "last 114 carry the reverse well primer's footprint across the 5' end of the T7 terminator. "
+    "This region is not the 378-base entry cassette synbio.igga.vector.entry_cassette composes, "
+    "which carries neither promoter nor binding site and is not a thing to order. Built by "
     "scripts/build_dmx_vector.py"
 )
 
@@ -128,6 +150,20 @@ BLUNT_AFTER = 33
 
 #: What a blunt chopper's site is spelled as when one is put in.
 PMEI_SITE = "GTTTAAAC"
+
+#: The promoter that transcribes the counter-selection, spelled whole. The parent draws it one
+#: base short of its own transcription start, so the build writes it rather than reading the
+#: feature: a promoter missing that base initiates nothing.
+PROMOTER_SITE = "TAATACGACTCACTATAGGG"
+
+#: The promoter's initiation module: the bases the polymerase melts to start, which the forward
+#: well primer's footprint ends one base short of. Filler that replaces it is what leaves the
+#: backbone a place to anneal rather than a promoter.
+INITIATION = "TATAG"
+
+#: What a host polymerase would read if filler spelled it by accident: the -10 and -35 boxes.
+#: The backbone must drive nothing at all, not merely nothing of T7's.
+HOST_BOXES = ("TATAAT", "TTGACA")
 
 #: How many blunt sites either record carries, and so what the entry region runs between: the
 #: method asks for one outboard of each of the two cuts that release a part.
@@ -171,32 +207,234 @@ def rebuild(
     return _annotated(record), changes
 
 
-def entry_vector(parent: SequenceRecord, marker_source: SequenceRecord) -> SequenceRecord:
-    """Return a DMX entry vector: the method's entry cassette on a kanamycin backbone.
+def entry_vector(parent: SequenceRecord, backbone: SequenceRecord) -> SequenceRecord:
+    """Return a DMX entry vector: the method's entry cassette on pUC57-Kan, driving no cargo.
 
     A validated part is held here, and a round releases it with the external enzyme and this
-    record's two blunt sites. The parent already spells the cassette's inner three quarters —
-    the releasing pair outboard of an entry pair facing inward around ccdB — so the build is the
-    marker and the two blunt sites: one in the spacer ahead of the ribosome binding site, one
-    past the 6xHis tag. The stock uses the same BbsI-free backbone as the destination.
+    record's two blunt sites. The parent spells the cassette's inner three quarters — the
+    releasing pair outboard of an entry pair facing inward around ccdB — and this build moves
+    the promoter and the ribosome binding site *inside* that pair, so entry carries both off
+    with the counter-selection. What is loaded is then DNA the vector reads nothing of, which is
+    what the method wants of it: a part is expressed after transfer, not here.
+
+    Two consequences are the whole of the design. The parent translates ccdB as a fusion from a
+    backbone start codon through a 42-residue leader, so moving the binding site means giving
+    ccdB back the start codon it has of its own; and the forward well primer anneals to the
+    promoter being moved, so its 31 bases stay where they are while the initiation module behind
+    them becomes inert filler. Lose either and the vector still assembles but stops working: the
+    first silences the counter-selection, the second takes away the read that calls a well.
 
     This is the default instance and not the only molecule that passes. What the method requires
     is checked by `synbio.igga.gate.check_entry_vector`. A lab can choose its backbone, marker
-    and length. The marker swap removes the third BsaI site along with the parent's `AmpR`.
+    and length.
 
     Raises
     ------
     ValueError
-        If the parent is not one a cargo can enter, or if the result does not carry the shape.
+        If the parent is not one a cargo can enter, if the backbone cannot take the cassette, or
+        if the result does not carry the shape.
     """
     _check_parent(parent)
-    record = _marked(parent, marker_source)
-    binding = _one_binding_site(record)
-    record, _ = insert(record, binding.segments[0].start - BLUNT_BEFORE, PMEI_SITE)
-    record, _ = insert(record, _cassette(record).end + BLUNT_AFTER, PMEI_SITE)
-    record, _ = _domesticated(record, (get_enzyme("BbsI"),))
+    record = _cloned_into(backbone, _entry_core(parent))
+    record, _ = _domesticated(record, (get_enzyme("BsmBI"),))
     _check_entry(record)
-    return _annotated_entry(record)
+    return _annotated_entry(record, parent)
+
+
+def _entry_core(parent: SequenceRecord) -> str:
+    """Compose the entry region's bases: the parent's own, in a new order, with inert spacing.
+
+    Every functional base here is read off the parent rather than typed, so the region stays a
+    measurement of it. What is typed is only the filler between the parts, and `_filler` draws
+    that from a fixed seed against stated constraints, so the same parent gives the same region.
+
+    The order, and why each piece sits where it does:
+
+    - the forward well primer's footprint, which must stay in the backbone to call a loaded well
+    - filler, which replaces the promoter's initiation module and holds the read's lead-in open
+    - the 5' blunt site, then the releasing site, the entry overhang and the entry site
+    - the promoter, filler, the binding site -- all three inside the stuffer, so entry takes them
+    - ccdB, on the start codon it has of its own rather than as a fusion
+    - the entry site, the cloning scar, the releasing site, filler, the 3' blunt site
+    - the parent's tail from its stop codon to the end of its terminator, which carries the
+      reverse well primer's footprint across that terminator's 5' end
+    """
+    bases = parent.sequence
+    pad = bases.find(WELL_PRIMERS[0])
+    if pad < 0 or bases.find(WELL_PRIMERS[0], pad + 1) >= 0:
+        raise ValueError(
+            f"{parent.name or 'the parent'} does not read the forward well primer exactly once, "
+            "so the region has no footprint to keep"
+        )
+    binding = _one_binding_site(parent).segments[0]
+    opening = bases.index("ATG", binding.end)
+    ccdb = _one_cds(parent, "ccdB").segments[0]
+    tag = _one_cds(parent, "6xHis").segments[0]
+    terminator = _one_feature(parent, "terminator", "T7 terminator").segments[0]
+    entering = sorted(find_sites(parent, IGGA.entry), key=lambda one: one.start)
+    releasing = sorted(find_sites(parent, IGGA.external), key=lambda one: one.start)
+
+    footprint = parent.bases(pad, pad + len(WELL_PRIMERS[0]))
+    pieces = (
+        footprint,
+        # Sixty-one bases, not the six the initiation module takes: this is also the lead-in the
+        # forward read needs before it can be trusted, and the parent gives that read 98 bases.
+        _filler(61, 1, footprint, PMEI_SITE),
+        PMEI_SITE,
+        _filler(10, 2, PMEI_SITE, parent.bases(releasing[0].start, entering[0].end)),
+        parent.bases(releasing[0].start, entering[0].end),
+        _filler(8, 3, parent.bases(releasing[0].start, entering[0].end), PROMOTER_SITE),
+        PROMOTER_SITE,
+        _filler(9, 4, PROMOTER_SITE, parent.bases(binding.start, opening)),
+        parent.bases(binding.start, opening),
+        parent.bases(ccdb.start, ccdb.end),
+        parent.bases(ccdb.end, entering[1].start),
+        parent.bases(entering[1].start, releasing[1].end),
+        _filler(10, 5, parent.bases(entering[1].start, releasing[1].end), PMEI_SITE),
+        PMEI_SITE,
+        parent.bases(_stop_after(parent, tag), terminator.end),
+    )
+    return "".join(pieces)
+
+
+def _stop_after(parent: SequenceRecord, tag: Segment) -> int:
+    """Return where the stop codon closing the parent's tagged reading frame ends.
+
+    The entry vector keeps nothing of that frame, so the tail it does keep starts here. Read
+    from the tag rather than written down, because the tag's own length is the parent's to say.
+    """
+    for at in range(tag.end, len(parent), 3):
+        if parent.bases(at, at + 3) in ("TAA", "TAG", "TGA"):
+            return at + 3
+    raise ValueError(
+        f"{parent.name or 'the parent'} closes no reading frame after its tag, so nothing says "
+        "where the region's tail begins"
+    )
+
+
+def _one_feature(record: SequenceRecord, kind: str, name: str) -> Feature:
+    """Return the record's one feature of this type and name, refusing any other count."""
+    found = [one for one in record.features if one.type == kind and one.name == name]
+    if len(found) != 1:
+        raise ValueError(
+            f"{record.name or 'the record'} draws {len(found)} features called {name}, and the "
+            "region needs exactly one to read"
+        )
+    return found[0]
+
+
+def _filler(length: int, seed: int, before: str, after: str) -> str:
+    """Return inert spacing of `length` bases that carries nothing and starts nothing.
+
+    Drawn from `seed` and kept only when it spells no site of any enzyme the method or the
+    cloning uses, no host promoter box, no run of four identical bases, and 40 to 60 per cent
+    GC. A site lying wholly in `before` or `after` is not the filler's doing and does not count
+    against it; one that reaches the filler's own bases does.
+
+    Filler that follows the forward well primer's footprint carries one more constraint. The
+    footprint ends one base short of the promoter's initiation module, so whatever comes next
+    decides whether the backbone keeps a promoter or only a place to anneal. Four of five bases
+    must differ from that module and three of five be G or C, which leaves it a sequencing site
+    and not a weakened promoter -- a single substitution there is known to cost orders of
+    magnitude rather than all of it.
+
+    Raises
+    ------
+    ValueError
+        If the seed yields nothing clean, which means the constraints want revisiting.
+    """
+    rng = random.Random(seed)
+    kills = before.endswith(WELL_PRIMERS[0][-len(INITIATION) :])
+    for _ in range(200_000):
+        made = "".join(rng.choice("ACGT") for _ in range(length))
+        if re.search(r"(.)\1{3}", made) or INITIATION in made:
+            continue
+        if any(box in made for box in HOST_BOXES):
+            continue
+        if not 0.40 <= (made.count("G") + made.count("C")) / length <= 0.60:
+            continue
+        if kills and (
+            sum(one == other for one, other in zip(made[:5], INITIATION, strict=True)) > 1
+            or sum(one in "GC" for one in made[:5]) < 3
+        ):
+            continue
+        if _spells_nothing(before, made, after):
+            return made
+    raise ValueError(f"no inert filler of {length} bases from seed {seed}")
+
+
+def _spells_nothing(before: str, made: str, after: str) -> bool:
+    """Say whether `made` spells no watched site reaching its own bases, read in context."""
+    context = SequenceRecord(before + made + after, topology="linear", name="filler")
+    low, high = len(before), len(before) + len(made)
+    watched = (*METHOD, SHADOWED, *(get_enzyme(one) for one in CLONING_SITES))
+    return not any(
+        one.span.start < high and low < one.span.end for one in find_sites(context, watched)
+    )
+
+
+def _check_backbone(backbone: SequenceRecord) -> None:
+    """Refuse a backbone the cassette cannot simply be cloned into.
+
+    One site of each cutter, so the insert lands one way round, and no site of the releasing or
+    entry enzymes beyond those the build is about to silence. Orientation is load-bearing: the
+    backbone's own promoter reads into the polylinker, and the strain that carries ccdB cannot
+    select against a flip.
+
+    Raises
+    ------
+    ValueError
+        Naming what the backbone reads that it must not, or reads once too often.
+    """
+    named = backbone.name or "the backbone"
+    for one in CLONING_SITES:
+        found = find_sites(backbone, get_enzyme(one))
+        if len(found) != 1:
+            raise ValueError(
+                f"{named} reads {len(found)} {one} sites and the cassette goes in on exactly "
+                "one, so the insert would not land one way round"
+            )
+    for enzyme in (IGGA.external, get_enzyme("BbsI")):
+        found = find_sites(backbone, enzyme)
+        if found:
+            where = ", ".join(str(one.start) for one in found)
+            raise ValueError(
+                f"{named} reads {enzyme.name} at {where}. The entry vector's own are the only "
+                f"{enzyme.name} sites it may carry, and this build silences entry sites only"
+            )
+
+
+def _cloned_into(backbone: SequenceRecord, core: str) -> SequenceRecord:
+    """Return the backbone with its polylinker replaced by the entry region.
+
+    Cut at each of the two cutters, the insert carrying the same pair at its ends, so what comes
+    back reads one site of each and the polylinker between them is gone.
+    """
+    _check_backbone(backbone)
+    first, second = (find_sites(backbone, get_enzyme(one))[0].span for one in CLONING_SITES)
+    if first.start > second.start:
+        first, second = second, first
+    # Anything the cut reaches goes, not merely what it contains. The backbone's own reporter
+    # runs through the polylinker and out the far side, so a filter that kept it would leave a
+    # coding sequence drawn across the cassette -- and the domesticator, reading that, would
+    # take the cassette's own sites for backbone and silence the two a cargo enters by.
+    trimmed = dataclasses.replace(
+        backbone,
+        features=tuple(
+            one
+            for one in backbone.features
+            if not any(
+                segment.start < second.end and first.start < segment.end for segment in one.segments
+            )
+        ),
+    )
+    record, _ = replace(
+        trimmed,
+        first.start,
+        second.end,
+        backbone.bases(first.start, first.end) + core + backbone.bases(second.start, second.end),
+    )
+    return record
 
 
 def _check_parent(parent: SequenceRecord) -> None:
@@ -310,21 +548,56 @@ def entry_region(vector: SequenceRecord) -> SequenceRecord:
     )
 
 
-def _region_span(vector: SequenceRecord) -> tuple[int, int]:
-    """Return the entry region's span on `vector`: one blunt site's first base through the other's.
+def _region_span(
+    vector: SequenceRecord, annealing: Sequence[str] = WELL_PRIMERS
+) -> tuple[int, int]:
+    """Return the entry region's span on `vector`: everything both well primers read, whole.
+
+    Not the two blunt sites, which is what this ran between until issue #709. Three things the
+    method needs sit outside that narrower reading and no backbone has to supply them: the
+    promoter that transcribes the counter-selection, and the two windows the primers that read
+    a well anneal to. A region ordered without them builds a vector whose ccdB is never
+    transcribed and whose blunt sites `gate.check_entry_vector` cannot judge.
+
+    A boundary that falls inside a drawn feature moves out to that feature's own end, so the
+    span never hands a vendor half of one. That is what carries the terminator past the reverse
+    primer's footprint.
 
     Raises
     ------
     ValueError
-        If `vector` does not read exactly two blunt sites, which is what the span runs between.
+        If either primer does not bind exactly once, if the span would cross the record's
+        origin, or if the two blunt sites do not both fall inside it.
     """
-    blunt = find_sites(vector, get_enzyme("PmeI"))
-    if len(blunt) != BLUNT_SITES:
+    edges: list[tuple[int, int]] = []
+    for region in annealing:
+        sites = find_binding_sites(region, vector)
+        if len(sites) != 1:
+            raise ValueError(
+                f"a primer that reads a well binds {vector.name or 'this vector'} in "
+                f"{len(sites)} place(s), where the entry region runs between one binding of each"
+            )
+        edges.append((sites[0].start, sites[0].end))
+    start, end = min(one[0] for one in edges), max(one[1] for one in edges)
+    if start >= end:
         raise ValueError(
-            f"{vector.name or 'this vector'} reads {len(blunt)} PmeI site(s), where the entry "
-            f"region runs between {BLUNT_SITES}"
+            f"the well primers read {vector.name or 'this vector'} across its origin, which the "
+            "entry region is not written to span"
         )
-    return blunt[0].start, blunt[-1].end
+    for one in vector.features:
+        for segment in one.segments:
+            if segment.start < start < segment.end:
+                start = segment.start
+            if segment.start < end < segment.end:
+                end = segment.end
+    blunt = find_sites(vector, get_enzyme("PmeI"))
+    inside = [one for one in blunt if start <= one.start and one.end <= end]
+    if len(inside) != BLUNT_SITES:
+        raise ValueError(
+            f"{vector.name or 'this vector'} reads {len(inside)} PmeI site(s) inside the entry "
+            f"region and {len(blunt)} in all, where the region carries {BLUNT_SITES}"
+        )
+    return start, end
 
 
 def _elements(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ...]:
@@ -361,27 +634,30 @@ def _elements(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ..
                 (Segment(at, at + len(IGGA.entry_overhang)),),
             )
         )
-    opening = vector.sequence.index("ATG", _one_binding_site(vector).segments[0].end)
-    ccdb = _one_cds(vector, "ccdB").segments[0]
-    made.extend(
-        (
-            Feature(
-                "start codon",
-                "misc_feature",
-                (Segment(opening, opening + 3),),
-            ),
-            Feature(
-                "ccdB leader",
-                "misc_feature",
-                (Segment(_first_entry_site(vector).end, ccdb.start),),
-            ),
-            Feature(
-                "stop codon",
-                "misc_feature",
-                (Segment(end - len(PMEI_SITE) - 2, end - len(PMEI_SITE) + 1),),
-            ),
-        )
-    )
+    made.extend(_footprints(vector, start, end))
+    return tuple(made)
+
+
+def _footprints(vector: SequenceRecord, start: int, end: int) -> tuple[Feature, ...]:
+    """Draw the two windows the well primers anneal to, which are what the region runs between.
+
+    Neither is spare, and neither looks load-bearing on a map unless it is drawn. The forward
+    one is what is left of a promoter that has been moved into the stuffer; the reverse one
+    reads across the 5' end of the terminator, so trimming that terminator would take most of
+    it. Both sit in the backbone a loaded vector keeps, which is the point of them.
+    """
+    made: list[Feature] = []
+    for name, primer, strand in (
+        ("fwd well primer pad", WELL_PRIMERS[0], Strand.FORWARD),
+        ("rev well primer pad", reverse_complement(WELL_PRIMERS[1]), Strand.REVERSE),
+    ):
+        at = vector.sequence.find(primer)
+        if at < 0 or not (start <= at and at + len(primer) <= end):
+            raise ValueError(
+                f"{vector.name or 'this vector'} does not read {name} inside the region, so the "
+                "span the well primers define is not the span that was built"
+            )
+        made.append(Feature(name, "primer_bind", (Segment(at, at + len(primer)),), strand=strand))
     return tuple(made)
 
 
@@ -390,7 +666,38 @@ def _first_entry_site(vector: SequenceRecord) -> CutSite:
     return min(find_sites(vector, IGGA.entry), key=lambda one: one.start)
 
 
-def _annotated_entry(record: SequenceRecord) -> SequenceRecord:
+def _composed(record: SequenceRecord, parent: SequenceRecord) -> tuple[Feature, ...]:
+    """Draw the three elements the composition moved, which no map carries over on its own.
+
+    The promoter and the binding site, now inside the stuffer and so leaving with ccdB, and the
+    terminator, which stays in the backbone and which the region must hold whole: it is what
+    stops a read-through transcribing the marker on its antisense strand, and the reverse well
+    primer anneals across its 5' end. Drawing it is also what tells `_region_span` to carry the
+    span out to its last base rather than stopping at the primer's.
+    """
+    binding = _one_binding_site(parent).segments[0]
+    terminator = _one_feature(parent, "terminator", "T7 terminator").segments[0]
+    ccdb = _one_cds(parent, "ccdB").segments[0]
+    made: list[Feature] = []
+    for name, kind, bases in (
+        ("T7 promoter", "promoter", PROMOTER_SITE),
+        ("RBS", "RBS", parent.bases(binding.start, parent.sequence.index("ATG", binding.end))),
+        # Drawn from the parent's own coding sequence, which is what says the toxin arrived
+        # whole and on the start codon it has of its own rather than as somebody's fusion.
+        ("ccdB", "CDS", parent.bases(ccdb.start, ccdb.end)),
+        ("T7 terminator", "terminator", parent.bases(terminator.start, terminator.end)),
+    ):
+        at = record.sequence.find(bases)
+        if at < 0 or record.sequence.find(bases, at + 1) >= 0:
+            raise ValueError(
+                f"{record.name or 'this vector'} does not read {name} exactly once, so the "
+                "composition did not put in what it was asked for"
+            )
+        made.append(Feature(name, kind, (Segment(at, at + len(bases)),)))
+    return tuple(made)
+
+
+def _annotated_entry(record: SequenceRecord, parent: SequenceRecord) -> SequenceRecord:
     """Name the entry vector and draw the two blunt sites and every element between them.
 
     What the parent's own map draws stays. On top of it go the blunt sites the build put in and
@@ -403,12 +710,17 @@ def _annotated_entry(record: SequenceRecord) -> SequenceRecord:
         Feature("PmeI", "protein_bind", (one.span,))
         for one in find_sites(record, get_enzyme("PmeI"))
     )
+    # The composed elements go on before the span is read, because the span runs to the end of
+    # the terminator and only a drawn feature carries it there.
+    drawn = dataclasses.replace(
+        record, features=(*record.features, *sites, *_composed(record, parent))
+    )
     return SequenceRecord(
-        record.sequence,
-        topology=record.topology,
+        drawn.sequence,
+        topology=drawn.topology,
         name=ENTRY_NAME,
-        features=(*record.features, *sites, *_elements(record, *_region_span(record))),
-        primers=record.primers,
+        features=(*drawn.features, *_elements(drawn, *_region_span(drawn))),
+        primers=drawn.primers,
         notes={"Description": ENTRY_DESCRIPTION},
     )
 
@@ -658,6 +970,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--marker-from", type=Path, default=MARKER_SOURCE, help="where the marker comes from"
     )
+    parser.add_argument(
+        "--backbone", type=Path, default=BACKBONE, help="the entry vector's backbone"
+    )
     parser.add_argument("--out", type=Path, default=OUT, help="where the destination goes")
     parser.add_argument(
         "--entry-out", type=Path, default=ENTRY_OUT, help="where the entry vector goes"
@@ -666,11 +981,12 @@ def main(argv: list[str] | None = None) -> int:
         "--region-out", type=Path, default=REGION_OUT, help="where the entry region goes"
     )
     args = parser.parse_args(argv)
-    missing = [path for path in (args.source, args.marker_from) if not path.exists()]
+    missing = [path for path in (args.source, args.marker_from, args.backbone) if not path.exists()]
     if missing:
         for path in missing:
             print(
-                f"{path} is not here. The parent and the marker's source ship in tests/data/; "
+                f"{path} is not here. The parent, the marker's source and the backbone ship "
+                "in tests/data/; "
                 "docs/research/synthesis-and-assembly.md says where each one came from.",
                 file=sys.stderr,
             )
@@ -685,7 +1001,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  marker {marker.name} {at.start}-{at.end} {marker.strand.name.lower()}")
     for change in changes:
         print(f"  {change.enzyme} at {change.position}: {change.before} -> {change.after}")
-    entry = entry_vector(parent, read_record(args.marker_from))
+    entry = entry_vector(parent, read_record(args.backbone))
     write_genbank(entry, args.entry_out)
     _check_written(entry, args.entry_out)
     _report(entry, args.entry_out)

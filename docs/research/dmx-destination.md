@@ -204,7 +204,7 @@ and not 58, because the entry overhang `AGGA` and the scar `TTCC` stay on the ca
 it.
 
 **This cassette is not a thing to order.** It is 378 synthetic bases with no leader, no start
-codon, no ribosome binding site and no tag. The 527-base span §5.5 measures is what a vendor is
+codon, no ribosome binding site and no tag. The 653-base span §5.5 measures is what a vendor is
 sent. A lab that orders these 378 bases expecting a default entry vector gets a dead plasmid.
 
 ### 5.2 How the empty stock is judged
@@ -234,68 +234,63 @@ refused a correct molecule. §5.6 measures it.
 `entry_vector` writes one: DMX0001's own entry region, the marker swapped to kanamycin by
 §2.3's step, the two blunt sites put in, and the backbone BbsI sites removed as in §2.4.
 
-**The 5' site goes upstream of the ribosome binding site.** The parent leaves a 14-base spacer,
-`CCTCTAGAAATAAT` at `[307, 321)`, between the end of its `lac operator` and the start of its
-`RBS`, and the script halves it: `CCTCTAG`, `GTTTAAAC`, `AAATAAT`. `BLUNT_BEFORE` is 7 and is
-counted back from the binding site.
+**Both blunt sites go outboard of the releasing pair**, which is the only placement iGGA asks
+for: one blunt cut between each BsaI site and the primer that reads a well. On pUC57-Kan there is
+no parent spacer to halve, the region being composed rather than edited into place, so each sits
+in filler the build draws against stated constraints.
 
-The destination's own placement is unavailable here. It lands in the seven bases between the
-binding site and the start codon, and that codon is in frame with ccdB 126 bases downstream
-with no binding site of its own — so the spacing is what the toxin's expression rides on.
-Measured on the result: the start codon still sits 7 bases past the binding site, where the
-destination's placement puts it 15.
+**The promoter and the ribosome binding site go inside the stuffer**, between the two entry
+sites, so BsmBI carries both away with ccdB. This is the whole of the redesign, and it has one
+consequence that is not obvious from a map: the parent translates ccdB as a *fusion*, from a
+backbone start codon through a 42-residue leader, in one reading frame. Move the binding site and
+that frame goes with it. So ccdB is given back the `ATG CAG TTT AAG` it has of its own, and the
+leader is dropped.
 
-**The 3' site goes past the 6xHis tag**, at `BLUNT_AFTER`, the same 33 bases past the cassette
-the destination uses. It falls inside the parent's own stop codon and respells it: `TGG TAA` at
-`[828, 834)` becomes `TGG TAG`, the `G` being the blunt site's first base, so the tag still
-terminates. `mbio.translate.translate` reads `W*` either way. Every placement inside the spacer
-was measured clean of all seven enzymes, so halving the spacer is a choice and not the only one
-open.
+**That leader is a fragment of CcdA**, the antidote: residues 4 to 20, `RITVTVDSDSYQLLKAY`, then
+the sequence diverges. Searched both strands and all three frames, DMX0001 carries no full `ccdA`
+ORF, and CcdA neutralises CcdB through its C-terminal domain, which this fragment does not reach.
+It is vestigial context from however the ccd cassette was first cloned, not a functional element.
+The toxin itself is unchanged: 101 residues, `MQFKV…`.
 
-**5,789 bp circular**, named `DMX-entry`.
+**The backbone keeps the forward well primer's footprint and nothing else of the promoter.** That
+primer anneals across the promoter being moved, and the two overlap only partly: its 31 bases end
+one base before `TATAGGG`, the initiation module. So the footprint stays where it is and the
+module becomes filler beginning `CCCAA`, which shares no position with `TATAG` and replaces the
+melting A/T with G and C. Effectively dead rather than provably dead — stripped of its initiation
+module T7 polymerase still binds the recognition half, and published mutants there lose orders of
+magnitude rather than all of it.
+
+**3,163 bp circular**, named `DMX-entry`.
 
 | | sites |
 | --- | --- |
-| BsaI | 2 — 363 F, 805 R |
-| BsmBI | 2 — 375 R, 793 F |
+| BsaI | 2 — 511 F, 916 R |
+| BsmBI | 2 — 523 R, 904 F |
 | BbsI | 0 |
 | PaqCI | 0 |
-| PmeI | 2 — 314 F, 833 F |
-| SrfI | 1 — 565 F, inside the cassette |
+| PmeI | 2 — 493 F, 932 F |
+| SrfI | 1 — 676 F, inside the cassette |
 
-- Both pairs cut at 370 and 800, giving up the same 430 bp piece on AGGA/TTCC, as both pairs
+- Both pairs cut at 518 and 911, giving up the same 393 bp piece on AGGA/TTCC, as both pairs
   cut at 362 and 792 on the parent.
-- `gate.check_entry_vector` passes: 430 for the entry cassette, the donor release and the
-  barcode chain alike, zero BbsI sites, and two blunt sites "in 277 .. 363 or 812 .. 899".
-- `gate._read_by_a_well_primer` is `True`: the LevSeq primers bind at 245 F and 899 R, flanking
-  the cassette.
-- `KanR` is at `[1540, 2335)` reverse, with `KanR promoter` at `[2335, 2440)` reverse behind it,
-  and `bench.phenotype.selection_marker` reads it.
+- `gate.check_entry_vector` passes all five: 393 for the entry cassette, the donor release and
+  the barcode chain alike, zero BbsI sites, and two blunt sites judged rather than skipped.
+- The LevSeq primers bind at 401 F and 1025 R, flanking the cassette. The forward read gets 98
+  bases of lead-in before the cargo begins and the reverse 94, against the parent's 98 and 99.
+  Sanger's first forty bases are not reliable, so that margin is the read's and not spare.
+- `KanR` is at `[2240, 3050)` reverse, and `bench.phenotype.selection_marker` reads it.
+- Only two bases of the backbone change: its own two BsmBI sites, at 50 G→C and 2599 G→A, the
+  second silent in `KanR`. The obvious G→A at 50 spells `CGAAGACG` — a BbsI site — which is why
+  `_one_base` refuses any change that creates a method site rather than only removing one.
 - Every element §5.5 draws on the region is drawn on the plasmid too, in its own coordinates:
-  both releasing and both entry sites, SrfI, the two overhangs, the start codon, the ccdB leader
-  and the stop. `entry_region` now carries them in rather than drawing its own, so a map of the
-  plasmid and a map of the region name the same things, and a SnapGene file of either shows the
-  method's own parts beside the parent's.
+  both releasing and both entry sites, SrfI, the two overhangs, the promoter, the binding site,
+  ccdB and the terminator. A map of the plasmid and a map of the region name the same things.
 
-The entry vector keeps the parent's own ccdB payload rather than §5.1's canonical spelling: the
-payload holds ccdB 126 bases past the backbone's start codon and in frame with it, where the
-canonical arms carry no start codon of their own.
-
-**The 6xHis tag is in frame with that start codon for a cargo of whole codons.** The tag opens at
-810 and the codon at 359, and the cargo takes the place of the cassette between them at
-`[370, 800)`, so 21 vector bases stand in the reading path, the start codon among them: 11 from
-that codon to the cargo and 10 from the cargo to the tag. A whole number of codons, so the frame
-survives a cargo that is one too.
-`gate.check_cargo` holds every cargo but the chain's last to exactly that, which makes the tag
-read on 48 of the 72 blocks the worked example designs. The 24 that end a chain are one base past
-whole codons by the method's own rule, and no tag on this vector reads both them and the rest.
-
-Nothing in the method states this and nothing in iGGA reads the tag, so it stays arithmetic rather
-than a check — but it is arithmetic the tests hold: `tests/methods/igga/test_gate.py` reads
-`HHHHHH` off every block, which is what keeps those 21 bases from moving quietly. The barcodes
-were the other half. Four of the first draw spelled a stop at phase 0, the frame this vector reads
-a barcode in, and truncated the read ahead of the tag; `igga.parts.barcode_frames` now holds a
-barcode clear of stops in that frame and in the library's alike.
+**The loaded vector reads nothing.** No promoter on either strand and no binding site, so a
+cargo crosses rounds as sequence. The 72 blocks of the worked example release byte-identical
+bases on this vector and on the pET-derived one it replaces — 808 for `N_JUN` — so the move cost
+no part a redesign and moved no overhang. What it costs is the tag: there is no 6xHis here, and
+no single-clone pulldown to check that a domain folds before it enters a library.
 
 ### 5.4 The marker is free, and a shared one costs a safeguard
 
@@ -305,34 +300,48 @@ default shares the destination's.
 ### 5.5 The DMX entry region, which is what a lab orders
 
 `entry_region` writes `entry-region.gb`: the span that makes a plasmid an entry vector, drawn
-element by element. **527 bases linear**, `[314, 841)` of the default record, named
+element by element. **653 bases linear**, `[401, 1054)` of the default record, named
 `DMX-entry-region`.
 
-Three readings exist and only one is orderable:
+Issue #709 widened it from the span between the two blunt sites. Three things the method needs
+sit outside that narrower reading and no backbone has to supply them: the promoter that
+transcribes the counter-selection, and the two windows the well primers anneal to. The 5' edge is
+the forward primer's own footprint; the 3' edge is carried out to the end of the T7 terminator the
+reverse primer overlaps, so that terminator is not cut in half.
+
+Within it, the blunt pair still has three readings and only one is orderable:
 
 | Reading | Span | Length | What it builds |
 | --- | --- | --- | --- |
-| whole sites | `[314, 841)` | 527 | an entry vector |
-| between the blunt cuts | `[318, 837)` | 519 | a plasmid with no blunt site |
-| between the sites | `[322, 833)` | 511 | the same, 8 bases shorter |
+| whole sites | `[92, 539)` | 447 | both blunt sites, whole |
+| between the blunt cuts | `[96, 535)` | 439 | a plasmid with no blunt site |
+| between the sites | `[100, 531)` | 431 | the same, 8 bases shorter |
 
 A vendor returns what it is sent, and PmeI cuts inside its own site, so only the whole-site
-reading rebuilds the two sites principle 4 asks for. Do not confuse any of the three with §5.1's
+reading rebuilds the two sites principle 4 asks for. The region runs well past both, so it
+carries them whole without ending on them. Do not confuse any of the three with §5.1's
 378-base `entry_cassette`, which is a synthetic shape and not DNA to order.
 
-Measured on it, every coordinate 314 less than the record's own: PmeI at `[0, 8)` and `[519, 527)`,
-BsaI at `[49, 55)` forward and `[491, 497)` reverse, BsmBI at `[61, 67)` reverse and `[479, 485)`
-forward, one SrfI at `[251, 259)` inside ccdB, and no BbsI or PaqCI at all. Both pairs cut at 56
-and 486 and give up the same 430 bases on AGGA/TTCC.
+Measured on it, every coordinate 401 less than the record's own: the forward primer pad at
+`[0, 31)`, PmeI at `[92, 100)` and `[531, 539)`, BsaI at `[110, 116)` forward and `[515, 521)`
+reverse, BsmBI at `[122, 128)` reverse and `[503, 509)` forward, the promoter at `[136, 156)`,
+the binding site at `[165, 195)`, ccdB at `[195, 501)` with one SrfI at `[275, 283)` inside it,
+and no BbsI or PaqCI at all. Both pairs cut at 117 and 510 and give up the same 393 bases on
+AGGA/TTCC.
 
-Two overlaps make the span fragile to edit, and `entry_region` draws both so a map shows them:
+Both ends are load-bearing for sequencing rather than for expression, which is what makes the
+span fragile to edit, and `entry_region` draws both so a map shows it:
 
-- The stop codon `TAG` at `[517, 520)` shares its last base with the 3' PmeI site at `[519, 527)`.
-  Move the blunt site and the tag stops terminating.
-- The 3' BsaI site at `[491, 497)` covers the 6xHis tag's first base at 496.
+- The first 31 bases are the forward primer's footprint, all that is kept of a promoter that has
+  moved into the stuffer. They look like pET vestige and are the read that calls a well.
+- The reverse primer's footprint at `[596, 625)` runs across the 5' end of the T7 terminator at
+  `[605, 653)`: nine bases ahead of it, twenty inside. Trim the terminator and most of the only
+  reverse site goes with it.
 
-The 104 bases at `[67, 171)` carried no feature on the parent's map. They read in the start
-codon's frame into ccdB, and the record now draws them as `ccdB leader`.
+The terminator still earns its place beyond that. The stuffer's promoter reads toward higher
+coordinates and `KanR` lies on the minus strand, so an unterminated read-through would transcribe
+the marker's antisense. No ccdB-resistant propagation strain carries T7 polymerase, so it never
+happens in practice — but a terminator costs nothing and a promoter is what had to be killed.
 
 ### 5.6 A count of releasing sites refused the molecule the lab holds
 

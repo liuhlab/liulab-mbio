@@ -25,14 +25,16 @@ empty vector.
 | Layer | What it is | What it fixes |
 | --- | --- | --- |
 | The principles | the checks above, as `check_entry_vector` | what any entry vector must do |
-| The DMX entry region | 527 bases, PmeI site through PmeI site | the cut sites, as DNA to order |
-| The default plasmid | `entry-vector.gb`, 5,789 bases, KanR | one region in a BbsI-free backbone |
+| The DMX entry region | 653 bases, everything both well primers read | the cut sites, promoter and windows, as DNA to order |
+| The default plasmid | `entry-vector.gb`, 3,163 bases, KanR | one region in a BbsI-free backbone |
 
-`entry-region.gb` ships the region, drawn element by element. Check the entire plasmid after
-putting it into a backbone.
-It is not `vector.entry_cassette`, 378 synthetic bases with no leader, start codon, ribosome binding
-site or tag, from which the plasmid a vendor returns is dead. The region runs from the first base of
-one blunt site to the last of the other, a digest fragment being cut inside each site.
+`entry-region.gb` ships the region, drawn element by element. Check the whole plasmid after
+putting it in a backbone. It is not `vector.entry_cassette`, 378 synthetic bases with no
+leader, start codon, ribosome binding site or tag, from which the plasmid a vendor returns is
+dead. The region runs past both blunt
+sites rather than ending on them, a digest fragment being cut inside each site. It also carries
+the promoter that transcribes the counter-selection and both primer windows, which no backbone
+supplies: `docs/adr/0038-an-unreadable-backbone-leaves-the-blunt-sites-unjudged.md`.
 
 A count of releasing sites was what refused the molecule the lab holds:
 `docs/adr/0027-a-donor-is-judged-on-what-the-digest-frees.md` records that half.
@@ -51,8 +53,8 @@ fails rather than passing with a count of zero.
 - **Keep one shipped record as the entry vector.** The counts then turn away every other molecule
   the lab makes, which is the defect above.
 - **Ship the region alone.** A worked example needs a whole plasmid to plan against.
-- **Allow BbsI in stock.** This works for the DMX digest but can split the backbone in an assembly
-  that uses BbsI. The shipped vector reuses the four backbone edits in the iGGA destination.
+- **Allow BbsI in stock.** Fine for the DMX digest, but it can split the backbone in an assembly
+  that uses BbsI.
 
 ## Consequences
 

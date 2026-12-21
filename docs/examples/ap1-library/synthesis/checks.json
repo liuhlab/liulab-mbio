@@ -7,14 +7,14 @@
       "name": "entry cassette",
       "status": "pass",
       "state": "PASS",
-      "detail": "BsmBI gives up 371 .. 800 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
+      "detail": "BsmBI gives up 519 .. 911 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
     },
     {
       "scope": "AP-1 DESynR: 72 fragments to synthesise",
       "name": "donor release",
       "status": "pass",
       "state": "PASS",
-      "detail": "BsaI frees 371 .. 800 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
+      "detail": "BsaI frees 519 .. 911 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
     },
     {
       "scope": "AP-1 DESynR: 72 fragments to synthesise",
@@ -35,7 +35,7 @@
       "name": "blunt sites",
       "status": "pass",
       "state": "PASS",
-      "detail": "2 blunt sites beside the DMX entry vector's cassette, each between a BsaI site and the primer that reads a well, in 277 .. 363 or 812 .. 899"
+      "detail": "2 blunt sites beside the DMX entry vector's cassette, each between a BsaI site and the primer that reads a well, in 433 .. 511 or 923 .. 997"
     },
     {
       "scope": "AP-1 DESynR: 72 fragments to synthesise",
@@ -77,7 +77,7 @@
       "name": "read-back products",
       "status": "pass",
       "state": "PASS",
-      "detail": "72 of 288 judged, worst: the forward well primer with the reverse well primer makes one product on N_JUN, 1051 bp on N_JUN at 246 .. 1296, which reads across the design"
+      "detail": "72 of 288 judged, worst: the forward well primer with the reverse well primer makes one product on N_JUN, 1030 bp on N_JUN at 402 .. 1431, which reads across the design"
     },
     {
       "scope": "AP-1 DESynR: 72 fragments to synthesise",

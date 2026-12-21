@@ -97,6 +97,19 @@ def pcr_blunt_ii_topo(data_dir: Path) -> SequenceRecord:
 
 
 @pytest.fixture(scope="session")
+def puc57_kan(data_dir: Path) -> SequenceRecord:
+    """pUC57-Kan, 2,579 bp circular: the backbone the DMX entry vector is built on.
+
+    The GenScript catalogue map, converted from SnapGene to GenBank. It reads two BsmBI sites,
+    which the build silences, and no BsaI or BbsI at all, so the entry cassette's own sites are
+    the only ones left of either.
+    """
+    from mbio.io import read_record
+
+    return read_record(data_dir / "puc57-kan.gb")
+
+
+@pytest.fixture(scope="session")
 def across_origin() -> SequenceRecord:
     """100 bases, circular: C at 2..8 and G at 91..98 as a person counts them, A elsewhere.
 

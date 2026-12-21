@@ -142,8 +142,10 @@ _Avoid_: non-specific product, secondary product
 ### Check
 
 One pass, warn or fail verdict on a primer, a pair or an assembled product, carrying the value
-it judged. A check no sourced threshold judges carries no verdict at all rather than a pass,
-and says so wherever it is shown.
+it judged. A check nothing judges carries no verdict at all rather than a pass, and says so
+wherever it is shown. Either there is nothing to judge it against — no sourced threshold, or
+nothing bounding the measurement — or there is nothing to judge, the thing the check reads
+having never been built. One state, and the check says which.
 _Avoid_: validation, rule, test
 
 ### Protocol

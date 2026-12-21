@@ -449,10 +449,12 @@ def check_entry_vector(
     when selection cannot tell them apart. BbsI-free stock is a separate compatibility rule
     even though BbsI acts only in the destination's digest during an iGGA round.
 
-    Principle 5 is asked only where a primer that reads a well binds this record. A backbone no
-    such primer reads carries no blunt site any primer could reach, so there is no window to
-    judge one against; where one primer binds and the other does not, the window reading fails
-    and says so rather than passing.
+    Principle 5 is judged on every record, and a backbone neither primer reads leaves it **not
+    judged** rather than absent. The window a blunt site has to sit in is read off those
+    primers, so such a backbone gives nothing to measure against; omitting the check there let
+    a vector with no promoter and no read-back report four passes out of four. Requiring the
+    primers instead would narrow the specification to one lab's, which ADR 0026 says it is not:
+    `docs/adr/0038-an-unreadable-backbone-leaves-the-blunt-sites-unjudged.md`.
 
     Parameters
     ----------
@@ -467,15 +469,13 @@ def check_entry_vector(
     where
         What to call this vector in a message.
     """
-    judged = [
+    return (
         _admits_a_cargo(vector, scheme, where),
         _releases_a_cargo(vector, scheme, where),
         _barcode_chain(vector, scheme, where),
         _bbsi_free_stock(vector, where),
-    ]
-    if _read_by_a_well_primer(vector, annealing):
-        judged.append(_blunt_sites(vector, scheme, scheme.external, annealing, where))
-    return tuple(judged)
+        _blunt_sites(vector, scheme, scheme.external, annealing, where),
+    )
 
 
 def _bbsi_free_stock(vector: SequenceRecord, where: str) -> Judgement:
@@ -598,7 +598,25 @@ def _blunt_sites(
     One has to be there: the backbone that digest discards is held off the plate by nothing else,
     since a donor may share the destination's marker. `check_entry_vector` states the rule and
     what bounds the bases such a site may take.
+
+    A record neither primer reads is **not judged**, and says so. The window that bounds a blunt
+    site is read off those primers, so there is nothing to measure against -- but the absence is
+    reported rather than omitted, because a check that can pass by not running reported four
+    passes on a vector carrying no promoter and no read-back at all.
+    `docs/adr/0038-an-unreadable-backbone-leaves-the-blunt-sites-unjudged.md` says why this is
+    not a refusal.
     """
+    if not _read_by_a_well_primer(vector, annealing):
+        return Judgement(
+            Check(
+                "blunt sites",
+                None,
+                0,
+                f"neither primer that reads a well binds {where}, so nothing bounds the bases a "
+                "blunt site may take and none of them is judged here",
+            ),
+            where,
+        )
     flanks, missing = _flanks(vector, enzyme, annealing)
     if missing:
         return Judgement(
@@ -740,7 +758,7 @@ def check_readback(
     which is what tells a design merely carrying an annealing region from one that yields a
     second amplicon.
 
-    A reaction whose template cannot be built is **not evaluated** and says which input it
+    A reaction whose template cannot be built **carries no verdict** and says which input it
     lacked. With no barcode kit that is the three barcode-ligation reads; the index read needs
     no file beyond the loaded plasmid itself, since the marks a lab buys are 5' tails that move
     no binding site (`docs/research/route-b-index-primers.md` section 3).
@@ -754,7 +772,7 @@ def check_readback(
         What the build chose, which carries the method and so the enzyme that frees a design.
     kit
         The 96 barcodes a user holds, where this run read a copy. Without one the barcode
-        ligation route's reads are not evaluated.
+        ligation route's reads carry no verdict.
     annealing
         What each primer that reads a well anneals to, 5' to 3'.
     mismatches
@@ -1303,9 +1321,9 @@ def _opening(product: SequenceRecord, build: Build, where: str) -> Judgement:
 def _read_by_a_well_primer(record: SequenceRecord, annealing: Sequence[str]) -> bool:
     """Whether a primer that reads a well binds this record at all.
 
-    A backbone neither primer reads leaves no window a blunt site has to sit clear of, so
-    `check_entry_vector` asks for none. Where one binds and the other does not, `_blunt_sites`
-    fails rather than passing.
+    Asked where a read-back product is predicted, which a backbone neither primer reads has
+    none of. `check_entry_vector` does not ask it: a vector no well primer reads fails
+    principle 5 rather than skipping it.
     """
     return any(find_binding_sites(region, record) for region in annealing)
 

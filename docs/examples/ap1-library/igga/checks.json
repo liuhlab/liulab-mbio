@@ -14,14 +14,14 @@
       "name": "entry cassette",
       "status": "pass",
       "state": "PASS",
-      "detail": "BsmBI gives up 371 .. 800 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
+      "detail": "BsmBI gives up 519 .. 911 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
     },
     {
       "scope": "DMX-iGGA: 3 part lists in 3 rounds",
       "name": "donor release",
       "status": "pass",
       "state": "PASS",
-      "detail": "BsaI frees 371 .. 800 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
+      "detail": "BsaI frees 519 .. 911 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
     },
     {
       "scope": "DMX-iGGA: 3 part lists in 3 rounds",
