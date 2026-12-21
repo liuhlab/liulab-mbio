@@ -604,12 +604,23 @@ def test_a_backbone_neither_primer_reads_leaves_the_blunt_sites_unjudged_not_abs
             bases = bases.replace(spelled, FILLER[: len(spelled)])
     vector = SequenceRecord(bases, topology="circular", name="unreadable")
 
-    verdict = check_entry_vector(vector)
-    (judged,) = [one for one in verdict if one.name == "blunt sites"]
+    judgements = check_entry_vector(vector)
+    (judged,) = [one for one in judgements if one.name == "blunt sites"]
 
-    assert len(verdict) == 5
+    assert len(judgements) == 5
     assert judged.status is None
     assert "neither primer that reads a well binds" in judged.check.detail
+
+    # The no-verdict row has to survive being grouped and ranked, which is where a status of
+    # None meets the rest of the verdict. It carries through as itself, raises no failure, and
+    # leaves the worst verdict among the other four alone.
+    verdict = Verdict(judgements)
+    summary = {one.name: one.status for one in verdict.summary}
+
+    assert len(verdict.summary) == 5
+    assert summary["blunt sites"] is None
+    assert verdict.failures == ()
+    assert verdict.status == "pass"
 
 
 def test_an_entry_vector_is_judged_on_the_principles_and_a_destination_is_not_one(build):

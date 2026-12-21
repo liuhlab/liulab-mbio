@@ -43,4 +43,9 @@ A `fail` blocks an order export and `None` does not, so an unreadable backbone s
 still orders. What it no longer does is claim the principle held. The badge reads `not judged`,
 the detail names the primers, and the lab can decide whether its backbone needs the windows.
 
+The aggregate verdict is unchanged: `worst_of` passes over a check with no status, so the row
+appearing is the whole of the effect. `Check.value` is a `float`, so the row carries `0` where
+the truth is "not counted" — the detail says which, and widening that type is a change to every
+check rather than this one.
+
 The default entry vector carries both, so the shipped example is judged on all five.
