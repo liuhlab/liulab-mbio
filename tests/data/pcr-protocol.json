@@ -10,7 +10,7 @@
     "A colony that gives no band was too much material, not a failed clone."
   ],
   "checks": [
-    {"name": "primers", "status": "warn", "detail": "2 designed, 2 with a warning, 0 failing: length on 2; not judged: full-primer Tm, 3' end stability"},
+    {"name": "primers", "status": "warn", "detail": "2 designed, 2 with a warning, 0 failing: length on 2; no verdict on: full-primer Tm, 3' end stability"},
     {"name": "controls", "status": "warn", "detail": "no positive control is set up"}
   ],
   "materials": [

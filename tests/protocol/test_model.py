@@ -224,7 +224,7 @@ def test_a_protocol_reads_from_its_json_file(data_dir: Path) -> None:
             "primers",
             "warn",
             detail="2 designed, 2 with a warning, 0 failing: length on 2; "
-            "not judged: full-primer Tm, 3' end stability",
+            "no verdict on: full-primer Tm, 3' end stability",
         ),
         Check("controls", "warn", detail="no positive control is set up"),
     )
