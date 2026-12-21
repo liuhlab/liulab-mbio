@@ -278,6 +278,22 @@ def test_a_dmx_row_only_one_route_runs_names_that_route(layout: ModuleType) -> N
     assert tagged == {layout.row_label(name) for name in layout.ROUTE_ONLY}
 
 
+def test_the_sequence_row_reads_each_routes_address_space_off_the_route(
+    layout: ModuleType,
+) -> None:
+    """How many plates one flow cell tells apart is the route's number, not a typed one.
+
+    `plate_axis` is what a run is refused past, and the two routes differ, so the row reads
+    both off the routes rather than off a count somebody made once.
+    """
+    rows = {one[0]: one for one in layout.dmx_rows() if not isinstance(one, str)}
+    reads = rows[layout.row_label("Sequence")][3]
+
+    assert ROUTE_LIGATION.plate_axis != ROUTE_INDEX_PCR.plate_axis
+    assert f"{ROUTE_LIGATION.plate_axis} plates by ligation" in reads
+    assert f"{ROUTE_INDEX_PCR.plate_axis} by index PCR" in reads
+
+
 def test_the_recode_row_names_every_enzyme_a_block_is_held_clear_of(layout: ModuleType) -> None:
     """A block recoded against two enzymes is still refused for carrying any of the others.
 

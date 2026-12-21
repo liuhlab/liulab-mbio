@@ -43,7 +43,9 @@ Measured on the filler itself, 500 draws a length:
 The band binds only where it cannot matter and is never reached where it could: a uniform draw
 over 58 bases or more never leaves it. A tighter band would reach the long fillers, and it would
 still be controlling the smaller term. The cargo already spreads whole-oligo GC from 49.7% to
-72.9% across the example, and no filler composition closes that.
+72.9% across the example, and the band does not close that: drawn at its 25% floor, the pad on
+the richest oligo still leaves it at 68.1%, over the 65% `docs/adr/0043-whole-oligo-gc-warns.md`
+reads it against.
 
 ## Consequences
 

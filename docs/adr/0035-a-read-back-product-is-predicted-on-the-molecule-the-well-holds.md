@@ -7,7 +7,7 @@ search:
 
 `check_readback` predicts the product of all four reactions a design is read by: one index PCR
 on the whole loaded plasmid, and three barcode-ligation reads on the closed molecule
-`barcoded_template` builds. A reaction whose template cannot be built is **not evaluated** and
+`barcoded_template` builds. A reaction whose template cannot be built carries **no verdict** and
 names the input it lacked; `readback_coverage` says the same where there is no sequence at all.
 
 ## The judgement lives where the molecules are, and runs once

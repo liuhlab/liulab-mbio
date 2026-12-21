@@ -21,12 +21,15 @@ member over the ceiling warns; it never fails.** The check names every oligo tha
 reader acts on names rather than on a count.
 
 A `fail` blocks export in `mbio.protocol.report.write_checks`, which would refuse to write the
-example's own pool sheet. Nothing in reach could clear it. What sets an oligo's GC is the codon
-table and the split, and #724 settled that neither moves for composition; `docs/adr/0042-filler-is-screened-for-what-cuts-it.md`
-measured that the filler cannot reach it either — the longest pad moves a whole oligo 11.4
-points, and the pad on `N_MAF_f3` is 58 bases. A gate the designer can satisfy only by
-abandoning the design is a rule that fires on correct work, which `AGENTS.md` section 4 counts
-as evidence against the rule.
+example's own pool sheet. What sets an oligo's GC is the codon table and the split, and #724
+settled that neither moves for composition. That leaves the filler, which
+`docs/adr/0042-filler-is-screened-for-what-cuts-it.md` holds: the richest oligo, `N_MAF_f3`,
+pads 58 of its 350 bases. A pad drawn at the 25% floor `mbio.sites` already spells leaves that
+oligo at 68.1%, over the ceiling; a pad of A and T alone would reach 64.0%, under it. So no band
+the package uses clears the worst oligo, and only a filler biased below every one of them
+could — a compensating draw nobody has designed or costed. A gate reachable only by unwritten
+code is a rule that fires on correct work, which `AGENTS.md` section 4 counts as evidence
+against the rule.
 
 The verdict is also softer than the source reads. Aird et al. measured Phusion HF under
 Illumina's own thermocycling, where this pool runs Q5 on a vendor's amplification protocol —
