@@ -15,6 +15,7 @@ import importlib
 import importlib.util
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -26,6 +27,15 @@ from mbio.enzymes import enzymes
 from mbio.io import read_record
 from mbio.sequence import reverse_complement
 from synbio.dmx.kit import CHAIN
+from synbio.dmx.method import (
+    ROUTE_INDEX_PCR,
+    ROUTE_LIGATION,
+    Design,
+    Validation,
+    readback_reactions,
+    validation,
+)
+from synbio.igga import parts
 from synbio.igga.bench import (
     LIGATION_SECONDS,
     SPRI_AFTER_DIGEST,
@@ -37,7 +47,7 @@ from synbio.igga.bench import (
     transformation_amount,
 )
 from synbio.igga.method import IGGA, INTERFACE_OVERHANGS
-from synbio.igga.protocols import assembly
+from synbio.igga.protocols import assembly, creation
 
 from ..html import Node, parse
 
@@ -52,6 +62,16 @@ SCRIPTS = REPO / "scripts"
 DRIFTED_STUFFER = "AAGTCTTCAGGCCCGGGCAGGAAGACAATTCCTTCC"
 
 PAGES = ("golden-gate.html", "dmx.html", "igga.html")
+
+#: What a row only one marking route runs reaches for, as `synbio.dmx.method` serves it. Each
+#: one refuses the other route, so a row tagged for the wrong route is a row nothing can run.
+ROUTE_EVIDENCE: dict[str, Callable[[Validation], object]] = {
+    "Compress": lambda one: one.compressed,
+    "Lyse": lambda one: one.compressed,
+    "Mark in lysate": lambda one: one.compressions,
+    "Pool and amplify": lambda one: readback_reactions(one),
+    "Mark by index PCR": lambda one: one.index,
+}
 
 
 def _load(name: str, path: Path, *, package: bool = False) -> ModuleType:
@@ -230,4 +250,60 @@ def test_the_igga_round_ledger_is_the_round_the_protocol_runs(
         for row in layout.igga_rows()
         if not isinstance(row, str) and layout.SOAK in " ".join(row)
     ]
-    assert soaked == ["<b>Fragment assembly</b>"]
+    assert soaked == [layout.row_label("Fragment assembly")]
+
+
+def test_a_dmx_row_only_one_route_runs_names_that_route(layout: ModuleType) -> None:
+    """A reader on the other route must not lyse a plate their own route never pours.
+
+    `Validation` already refuses the plates and the reagents of the route a read does not run,
+    so each tagged row is held to that refusal rather than to prose about the two routes.
+    """
+    designs = (Design("one", 4),)
+    runs = {route: validation(route, designs, 1) for route in (ROUTE_LIGATION, ROUTE_INDEX_PCR)}
+    assert set(layout.ROUTE_ONLY) == set(ROUTE_EVIDENCE)
+    for name, reach in ROUTE_EVIDENCE.items():
+        runs_on = layout.ROUTE_ONLY[name]
+        other = runs[ROUTE_INDEX_PCR if runs_on is ROUTE_LIGATION else ROUTE_LIGATION]
+        mine = runs[runs_on]
+        assert mine is not None
+        assert other is not None
+        reach(mine)
+        with pytest.raises(ValueError, match=f"only the {runs_on.name} route"):
+            reach(other)
+        assert runs_on.name in layout.row_label(name), name
+    tagged = {
+        row[0] for row in layout.dmx_rows() if not isinstance(row, str) and "class='in'" in row[0]
+    }
+    assert tagged == {layout.row_label(name) for name in layout.ROUTE_ONLY}
+
+
+def test_the_recode_row_names_every_enzyme_a_block_is_held_clear_of(layout: ModuleType) -> None:
+    """A block recoded against two enzymes is still refused for carrying any of the others.
+
+    `parts.block_enzymes` holds a block clear of the method's three roles and of what is
+    reserved, so the row reads off that tuple instead of naming the two enzymes a round runs.
+    """
+    held = tuple(one.name for one in parts.block_enzymes(IGGA))
+    assert len(held) > 2
+    row = next(one for one in layout.igga_rows() if not isinstance(one, str) and "Recode" in one[0])
+    for name in held:
+        assert name in row[4], name
+
+
+def test_the_pool_pcr_rows_carry_the_band_that_is_published_and_no_other(
+    layout: ModuleType,
+) -> None:
+    """One of the two pool PCRs has a published cycle count and the other has none.
+
+    The band follows the pool's own length, so it is read off `pool_cycles` rather than typed,
+    and only the reaction nobody published a count for says so.
+    """
+    fewest, most = creation.pool_cycles(layout.facts.OLIGO.length)
+    rows = {one[0]: one for one in layout.dmx_rows() if not isinstance(one, str)}
+    first = rows[layout.row_label("PCR 1")][3]
+    second = rows[layout.row_label("PCR 2")][3]
+    assert f"{fewest} to {most}" in first
+    assert "nobody" not in first.lower()
+    assert f"{fewest} to {most}" not in second
+    assert "nobody" in second.lower()

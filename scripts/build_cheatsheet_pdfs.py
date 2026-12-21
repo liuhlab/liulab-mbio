@@ -8,14 +8,20 @@ units under an `@page` rule, and a browser is what honours those. Chrome is not 
 this package: install it, or point `--chrome` or `$CHROME` at it.
 
 **The HTML is canonical, a PDF is derived.** `scripts/build_cheatsheets.py` writes the pages and
-`pixi run examples-check` holds their bytes; nothing checks a PDF, because a PDF does not
+`pixi run examples-check` holds their bytes; no PDF's bytes are checked, because a PDF does not
 reproduce byte for byte across machines whose fonts differ. A committed PDF is a convenience for
 whoever prints the sheet, so regenerate it after the page changes and look at what came out.
+
+What *is* checked is that the PDF came from the page beside it. Each run records the digest of
+the page it rendered in `SOURCES`, and `examples-check` recomputes those digests. That says the
+sheet someone prints is the sheet the repository holds, without comparing a byte of either PDF.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -26,6 +32,16 @@ REPO = Path(__file__).resolve().parents[1]
 
 #: Where the pages are, and where their PDFs go.
 OUT = REPO / "docs/cheatsheet"
+
+#: Which page each committed PDF was rendered from, by the page's digest. Written here and read
+#: by `scripts/check_examples.py`, which is the one place that judges a committed artefact.
+SOURCES = "pdf-sources.json"
+
+
+def digest(page: Path) -> str:
+    """Return the page's content digest, which is what a PDF beside it is stamped with."""
+    return hashlib.sha256(page.read_bytes()).hexdigest()
+
 
 #: Where Chrome usually is, per platform, tried in order when nothing names it.
 CANDIDATES = (
@@ -80,13 +96,23 @@ def render(page: Path, pdf: Path, browser: str) -> None:
 
 
 def write(out: Path, browser: str | None = None) -> list[Path]:
-    """Render every page in `out` to a PDF of the same stem, and return what was written."""
+    """Render every page in `out` to a PDF of the same stem, and return what was written.
+
+    The last file written is `SOURCES`, naming the page each PDF came from. Every page is
+    rendered, so the manifest is the whole truth about the directory rather than an update to
+    whatever stood there before.
+    """
     browser = browser or chrome()
     written: list[Path] = []
+    stamped: dict[str, str] = {}
     for page in sorted(out.glob("*.html")):
         pdf = page.with_suffix(".pdf")
         render(page, pdf, browser)
+        stamped[pdf.name] = digest(page)
         written.append(pdf)
+    manifest = out / SOURCES
+    manifest.write_text(json.dumps(stamped, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    written.append(manifest)
     return written
 
 

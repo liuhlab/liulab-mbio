@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 
 from mbio.bench.goldengate import END_SOAK_CELSIUS
+from synbio.dmx.method import ROUTE_INDEX_PCR, ROUTE_LIGATION, Route
 
 from . import content, facts, render
 
@@ -71,7 +72,8 @@ def cycling_table() -> str:
         + kit
         + "</table>"
         '<div class="note">The kit counts inserts and the master mix counts fragments, so the '
-        f"two tables do not line up. Every program ends on {SOAK}.</div>"
+        f"two tables do not line up. Both end on {SOAK}, which comes off wherever the tube's "
+        "ligase must not be heated.</div>"
     )
 
 
@@ -102,6 +104,26 @@ SOAK = f"the {END_SOAK_CELSIUS:.0f} \u00b0C soak"
 #: The two holds one cycle of a Golden Gate program alternates, read off the program itself.
 CUT_STEP, SEAL_STEP, CYCLE_CELSIUS = facts.gg_cycle()
 
+#: Each row of the DMX ledger only one marking route runs, and the route that runs it. The
+#: plates and reagents behind these rows are `synbio.dmx.method.Validation`'s, and that class
+#: refuses every one of them to the other route. An untagged row is one both routes run, which
+#: is why the tag is kept here rather than written into a cell: a reader on route B who boils a
+#: compressed plate has followed a sheet that lost the distinction.
+ROUTE_ONLY: dict[str, Route] = {
+    "Compress": ROUTE_LIGATION,
+    "Lyse": ROUTE_LIGATION,
+    "Mark in lysate": ROUTE_LIGATION,
+    "Pool and amplify": ROUTE_LIGATION,
+    "Mark by index PCR": ROUTE_INDEX_PCR,
+}
+
+
+def row_label(name: str) -> str:
+    """One ledger row's name cell, tagged where only one marking route runs the row."""
+    route = ROUTE_ONLY.get(name)
+    tag = f" <span class='in'>{render.esc(route.name)} route</span>" if route else ""
+    return f"<b>{name}</b>{tag}"
+
 
 def ledger(
     head: Sequence[str],
@@ -131,36 +153,37 @@ def ledger(
 
 def dmx_rows() -> list[str | tuple[str, ...]]:
     """Show fragment assembly followed by DMX validation."""
+    fewest, most = facts.POOL_CYCLES
     return [
         "Fragment assembly <em>— two nested PCRs and BsmBI entry</em>",
         (
-            "<b>PCR 1</b>",
+            row_label("PCR 1"),
             "the synthesised pool \u2014 its anatomy is below the ledger",
             "polymerase<br><b>P1 + P3</b>",
-            "set your own cycle count — nobody has published one for this step",
+            f"{fewest} to {most} cycles at {facts.OLIGO.length} nt; more, worse uniformity",
             "one batch, out of the whole pool",
             f"{NEW} {PAR}",
         ),
         (
-            "<b>PCR 2</b>",
+            row_label("PCR 2"),
             "PCR 1's product, which still carries the P2 site",
             "polymerase<br><b>P1 + P2</b>",
-            "set your own cycle count, as for PCR 1",
+            "nobody published one: stop before the curve plateaus",
             "one block, about 1 to 8 oligos a well, down from hundreds",
             f"{NEW} {PAR}",
         ),
         (
-            "<b>Cargo entry</b>",
+            row_label("Cargo entry"),
             "the block's fragments and the DMX entry vector, cut open at its nested cassette",
             "<b>BsmBI</b> + T4 ligase",
             f"42 °C against 16 °C, cycled, then {SOAK}",
             "the design in frame on AGGA and TTCC; ccdB leaves with the cassette. Empty clones "
-            "are selected against in a sensitive host that expresses ccdB",
+            "are selected against in a ccdB-sensitive host",
             f"{SAME}",
         ),
         "DMX validation <em>— pick single colonies, mark the wells, and sequence</em>",
         (
-            "<b>Array</b>",
+            row_label("Array"),
             "the transformed library, one spot a design",
             "—",
             "overnight at 37 °C on the vector's own drug",
@@ -168,17 +191,17 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
             f"{NEW} {PAR}",
         ),
         (
-            "<b>Pick</b>",
+            row_label("Pick"),
             "4 colonies a design into 60 µL low-salt LB",
             "—",
             "overnight at 37 °C, 1,000 rpm",
             "384-well culture plates — <b>these stay the stock</b>",
             f"{NEW} {PAR} {SEQ}",
         ),
-        "Mark every well <em>— one plate of reactions either way; the route decides the plate "
-        "format, the reagent and how deeply each well must be read</em>",
+        "Mark every well <em>— the route decides the plate format, the reagent, the read depth, "
+        "and <b>which rows below you run at all</b></em>",
         (
-            "<b>Compress</b>",
+            row_label("Compress"),
             "2 µL of each 60 µL well",
             "—",
             "—",
@@ -186,7 +209,7 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
             f"{NEW} {SEQ}",
         ),
         (
-            "<b>Lyse</b>",
+            row_label("Lyse"),
             "the compressed plate, foil-sealed and vacuum-bagged",
             "—",
             "98 °C for 30 min, then cool",
@@ -194,7 +217,7 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
             f"{SAME} {PAR}",
         ),
         (
-            "<b>Mark</b> <span class='in'>barcode ligation route</span>",
+            row_label("Mark in lysate"),
             "the lysate as template, plus one barcode from each of the four kit groups, "
             "chosen by the well's assignment, 2 ng per plasmid" + content.dmx_chain_strip(),
             "<b>BsaI-HFv2</b> + Salt-T4 DNA ligase",
@@ -204,16 +227,17 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
             f"{SAME} {PAR}",
         ),
         (
-            "<b>Mark</b> <span class='in'>index PCR route</span>",
-            "1 µL of each picked well, 7 µL master mix, 2 µL of the pair the address names",
+            row_label("Mark by index PCR"),
+            "1 µL of each picked well, 7 µL master mix, 2 µL of the pair the address names. "
+            "<b>No lysate</b>",
             "polymerase, one barcoded pair a well",
             "35 cycles: 10 touching down 68 → 63.5 °C, then 25 at 68 °C",
-            "one barcoded amplicon a well",
+            "one barcoded amplicon a well, ready to pool",
             f"{NEW} {PAR}",
         ),
         "Read it <em>— the wells stop being separate here</em>",
         (
-            "<b>Pool and amplify</b>",
+            row_label("Pool and amplify"),
             "the whole plate, pooled and cleaned up over two columns",
             "polymerase, the kit's three flanking pairs run separately",
             "10 cycles, high fidelity",
@@ -222,15 +246,17 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
             f"{NEW} {PAR}",
         ),
         (
-            "<b>Sequence</b>",
+            row_label("Sequence"),
             "200 fmol of the pooled amplicons",
             "—",
-            "one nanopore flow cell, which carries 24 plates of address space",
+            "one nanopore flow cell; the address space is the route's, "
+            f"{ROUTE_LIGATION.plate_axis} plates by ligation and "
+            f"{ROUTE_INDEX_PCR.plate_axis} by index PCR",
             "reads, each naming its own well",
             f"{NEW}",
         ),
         (
-            "<b>Call</b>",
+            row_label("Call"),
             "the reads",
             "—",
             "—",
@@ -319,27 +345,31 @@ def igga_rows() -> list[str | tuple[str, ...]]:
     entry, scar = facts.INTERFACE["cargo"]
     work5, work3 = facts.INTERFACE["working cassette"]
     return [
-        "Before iGGA <em>— fragment assembly and DMX validation</em>",
+        "Before iGGA <em>— the chain in order: <b>part carrier</b> → recode → "
+        "<b>primer plating</b> → synthesise → <b>pool order</b> → fragment assembly → DMX "
+        "validation. The first and the last are DMX's, and <b>both hand-offs run one way</b>: "
+        "the carrier is the step an iGGA chain opens with, and a loaded entry vector is iGGA's "
+        "donor</em>",
         (
-            "<b>Recode</b>",
+            row_label("Recode"),
             "the protein's coding sequence",
             "—",
             "—",
-            "a sequence free of BsaI and of BsmBI. Recoding every cargo is mandatory, not a "
-            "preference",
+            "a sequence free of " + render.listed(facts.DOMESTICATED) + ", and of whatever the "
+            "working vector reserves on top. Not a preference",
             f"{CALC}",
         ),
         (
-            "<b>Synthesise</b>" + content.igga_part_bar(),
+            row_label("Synthesise") + content.igga_part_bar(),
             f"{entry} — coding sequence — internal stuffer — barcode — {scar}",
             "—",
             "the vendor's own",
-            "<b>no external stuffer is ordered</b>: the part picks the vector's own up when "
+            "<b>no external stuffer is ordered</b>: the part picks its donor's own up when "
             "BsaI releases it",
             f"{NEW} {PAR}",
         ),
         (
-            "<b>Fragment assembly</b>",
+            row_label("Fragment assembly"),
             "the synthesised part and the DMX entry vector",
             "<b>BsmBI</b> + T4 ligase",
             f"42 °C against 16 °C, then {SOAK}",
@@ -347,7 +377,7 @@ def igga_rows() -> list[str | tuple[str, ...]]:
             f"{NEW} {SEQ}",
         ),
         (
-            "<b>DMX validation</b>",
+            row_label("DMX validation"),
             "single colonies from fragment assembly",
             "route-dependent",
             "see the preceding sheet",
@@ -373,12 +403,13 @@ def igga_rows() -> list[str | tuple[str, ...]]:
         ],
         "After the last round <em>— the library leaves for a working vector</em>",
         (
-            "<b>Transfer</b>",
+            row_label("Transfer"),
             "the finished library, and the user's own working vector",
             "<b>BsaI + PmeI</b>, heat-killed, then <b>the vector's own cargo enzyme</b> + T7",
             "37 °C to release, heat-kill, 37 °C to assemble, then straight to the clean-up",
-            f"the whole cassette on {work5} and {work3} — a step outside the rounds, which is why "
-            "a block must spell no BsmBI either",
+            f"the whole cassette on {work5} and {work3} — a step outside the rounds, and the "
+            "reason a block is domesticated against the reserved enzymes as well as the "
+            "round's own",
             f"{NEW} {SEQ}",
         ),
     ]
@@ -421,16 +452,19 @@ L2_OLIGO = (
 )
 L2_ENTRY = (
     "Where the cargo lands. The vector carries two nested pairs of sites: BsmBI brings the cargo "
-    "in, and the BsaI pair outboard of it frees the cargo later."
+    "in, and the BsaI pair outboard of it frees the cargo later. <b>This record is one "
+    "instance, not the specification.</b> Five principles bind any entry vector, and the "
+    "653-base region a lab orders carries the sites, the promoter and both primer windows. "
+    "On another backbone principle 5 reports <b>no verdict</b>, not a pass."
 )
 L2_ROUTES = "Two ways to stamp a well\u2019s address onto its DNA. Pick one per run."
 
 L3_LEDGER = (
     "One round joins one part list to the library over seven steps, and <b>never in one tube</b>: "
-    "the two digests are cleaned up before the ligase goes in. The donor clones come from "
-    "fragment assembly and DMX validation. The three rows under the round show how it selects "
-    "without a toxin gene. The transfer after the last round is the exception: "
-    "it goes into a working vector that carries one."
+    "the two digests are cleaned up before the ligase goes in. Everything a round consumes is "
+    "made by the two stages above it. The three rows under the round show how it selects "
+    "without a toxin gene; the transfer after the last round is the exception, going into a "
+    "working vector that carries one."
 )
 L3_FRAME = "Why joining parts on a four-base overhang never breaks the reading frame."
 L3_STUFF = "Three pieces of filler, three jobs. Only the internal one is ever synthesised."
@@ -487,7 +521,7 @@ def dmx() -> str:
         )
         + '<div class="body" style="grid-template-rows:1fr auto auto;gap:2.4mm">'
         + card(
-            ledger(LEDGER_HEAD, dmx_rows(), small=True, widths=(2, 8, 24, 10, 18, 25, 13))
+            ledger(LEDGER_HEAD, dmx_rows(), small=True, widths=(2, 10, 23, 10, 18, 24, 13))
             + content.LEGEND_TUBE,
             lede=L2_LEDGER,
             fill=True,
@@ -499,7 +533,7 @@ def dmx() -> str:
             note="5\u2032 → 3\u2032 as it is ordered",
         )
         + rowf(
-            "1.42fr 1.36fr 0.74fr",
+            "1.46fr 1.38fr 0.70fr",
             card(
                 content.dmx_entry_bases(7.4), "The DMX entry vector, at base level", lede=L2_ENTRY
             ),
