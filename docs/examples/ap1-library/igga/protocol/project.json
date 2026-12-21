@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "0779d114910f1cc2",
+  "key": "6ea005b4885022d1",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 2 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -55,7 +55,7 @@
   "protocols": [
     {
       "title": "iGGA",
-      "key": "ab8a699aa310deba",
+      "key": "6bc230d2375abccb",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -385,9 +385,9 @@
               }
             },
             "Every round's digest table is laid out at 22.3 ng/µL, which is the floor and not a target: at it the pool takes almost the whole tube and the buffer and water line all but disappears. Concentrate well above it and pipette less pool; the buffer and water line makes the volume up either way.",
-            "N: 0.0114 pmol a member is 0.683 ng of its shortest at 97 bp and 7.74 ng of its longest at 1,099 bp.",
-            "DBD: 0.012 pmol a member is 1.79 ng of its shortest at 241 bp and 2.32 ng of its longest at 313 bp.",
-            "C: 0.012 pmol a member is 0.612 ng of its shortest at 83 bp and 7.35 ng of its longest at 998 bp.",
+            "N: 0.0203 pmol a member is 1.21 ng of its shortest at 97 bp and 13.8 ng of its longest at 1,099 bp.",
+            "DBD: 0.0224 pmol a member is 3.32 ng of its shortest at 241 bp and 4.31 ng of its longest at 313 bp.",
+            "C: 0.0221 pmol a member is 1.13 ng of its shortest at 83 bp and 13.6 ng of its longest at 998 bp.",
             {
               "text": "Either buffer is what a synthesised block is shipped to be dissolved in.",
               "citation": {
@@ -412,9 +412,9 @@
           "figures": [],
           "gels": [],
           "expected": [
-            "N: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.0114 pmol of each member.",
-            "DBD: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.012 pmol of each member.",
-            "C: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.012 pmol of each member."
+            "N: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.0203 pmol of each member.",
+            "DBD: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.0224 pmol of each member.",
+            "C: one tube, 24 members, at least 1,000 ng at 22.3 ng/µL or above, 0.0221 pmol of each member."
           ],
           "calculator": null,
           "troubleshooting": [
@@ -574,7 +574,7 @@
                 "locator": ""
               }
             },
-            "The amounts are weighed at the pool's mean block length, 5918 bp."
+            "The amounts are weighed at the pool's mean block length, 3329 bp."
           ],
           "tables": [
             {
@@ -583,7 +583,7 @@
                   "name": "N part list",
                   "volume_ul": 44.84,
                   "stock": "",
-                  "final": "0.274 pmol (1000 ng)",
+                  "final": "0.488 pmol (1000 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
@@ -1175,7 +1175,7 @@
                 "locator": ""
               }
             },
-            "The amounts are weighed at the pool's mean block length, 5614 bp."
+            "The amounts are weighed at the pool's mean block length, 3025 bp."
           ],
           "tables": [
             {
@@ -1184,7 +1184,7 @@
                   "name": "DBD part list",
                   "volume_ul": 44.84,
                   "stock": "",
-                  "final": "0.289 pmol (1000 ng)",
+                  "final": "0.537 pmol (1000 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
@@ -1776,7 +1776,7 @@
                 "locator": ""
               }
             },
-            "The amounts are weighed at the pool's mean block length, 5655 bp."
+            "The amounts are weighed at the pool's mean block length, 3066 bp."
           ],
           "tables": [
             {
@@ -1785,7 +1785,7 @@
                   "name": "C part list",
                   "volume_ul": 44.84,
                   "stock": "",
-                  "final": "0.287 pmol (1000 ng)",
+                  "final": "0.53 pmol (1000 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
@@ -3223,12 +3223,12 @@
     {
       "name": "entry cassette",
       "status": "pass",
-      "detail": "BsmBI gives up 371 .. 800 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
+      "detail": "BsmBI gives up 519 .. 911 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
     },
     {
       "name": "donor release",
       "status": "pass",
-      "detail": "BsaI frees 371 .. 800 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
+      "detail": "BsaI frees 519 .. 911 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
     },
     {
       "name": "barcode chain",

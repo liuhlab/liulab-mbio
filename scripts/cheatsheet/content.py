@@ -218,17 +218,15 @@ def dmx_length_note() -> str:
 def dmx_entry_bases(size: float = 8.6) -> str:
     """Draw the ordered DMX entry vector's two flanks, from the record itself.
 
-    This is the molecule the lab orders: the Addgene parent's cassette with a PmeI site outboard
-    of each BsaI site, on a KanR backbone. Every site is where `find_sites` says it is, and every
-    overhang is the one the cut leaves, so neither is counted here.
+    This is the molecule the lab orders: the Addgene parent's cassette on a pUC57-Kan backbone,
+    with a PmeI site outboard of each BsaI site and the promoter and binding site moved inside
+    the stuffer. Every site is where `find_sites` says it is, and every overhang is the one the
+    cut leaves, so neither is counted here.
     """
     bases = facts.ENTRY_BASES
-    feature = facts.ENTRY_FEATURES
     pme5, pme3 = facts.entry_site("PmeI", 0), facts.entry_site("PmeI", 1)
     bsa5, bsa3 = facts.entry_site("BsaI", 0), facts.entry_site("BsaI", 1)
     bsm5, bsm3 = facts.entry_site("BsmBI", 0), facts.entry_site("BsmBI", 1)
-    atg = bases.rfind("ATG", feature["RBS"][0], bsa5.start)
-    his = feature["6xHis"]
 
     def mark(site: CutSite, cls: str) -> tuple[int, int, str, str]:
         return (site.start, len(site.enzyme.site), cls, _reads(site))
@@ -252,13 +250,6 @@ def dmx_entry_bases(size: float = 8.6) -> str:
         hi5,
         [
             (pme5.start, len(pme5.enzyme.site), "blunt", "PmeI"),
-            (
-                feature["RBS"][0],
-                feature["RBS"][1] - feature["RBS"][0],
-                "cds",
-                "ribosome binding site",
-            ),
-            (atg, 3, "cds", "start codon"),
             mark(bsa5, "bsa"),
             overhang(bsa5, "entry"),
             mark(bsm5, "bsm"),
@@ -272,21 +263,23 @@ def dmx_entry_bases(size: float = 8.6) -> str:
             mark(bsm3, "bsm"),
             overhang(bsa3, "scar"),
             mark(bsa3, "bsa"),
-            (his[0] + 1, his[1] - his[0] - 1, "cds", "6×His"),
             (pme3.start, len(pme3.enzyme.site), "blunt", "PmeI"),
         ],
     )
     return (
         f'<div class="kv"><b>5\u2032 side</b><div>{five}</div></div>'
         f'<div class="kv"><b>ccdB</b><div>'
-        f"{seq([('ccdB — counter-selection, with SrfI inside it', 'kill')], 8.2)}"
-        '<div class="note">It leaves with the cassette. A sensitive host that expresses ccdB '
-        "selects against empty clones.</div></div></div>"
+        f"{seq([('T7 promoter · RBS · ccdB — counter-selection, with SrfI inside it', 'kill')], 8.2)}"
+        '<div class="note">The promoter and the binding site sit here, inside the stuffer, so '
+        "entry carries them off with ccdB and a loaded vector transcribes no cargo. A sensitive "
+        "host that expresses ccdB selects against empty clones.</div></div></div>"
         f'<div class="kv"><b>3\u2032 side</b><div>{three}</div></div>'
         '<div class="note">The <b>BsmBI</b> sites leave with ccdB. <b>BsaI</b> sites stay on the '
         "clone for barcoding or cargo release. When added to a release digest, <b>PmeI</b> cuts "
         "the spent backbone. Empty stock is <b>BbsI-free</b> for downstream Golden Gate designs. "
-        f"An insert can carry its own sites. {facts.ENTRY_LENGTH:,} bp, KanR.</div>"
+        "What stays at each end is a well primer's footprint, not spare sequence: the 5\u2032 one "
+        "is a promoter stripped to a place to anneal, the 3\u2032 one reads across the "
+        f"terminator. An insert can carry its own sites. {facts.ENTRY_LENGTH:,} bp, KanR.</div>"
     )
 
 

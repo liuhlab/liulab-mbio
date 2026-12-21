@@ -1,4 +1,4 @@
-LOCUS       DMX-entry-region         711 bp    DNA     linear   UNK 01-JAN-1980
+LOCUS       DMX-entry-region         653 bp    DNA     linear   UNK 01-JAN-1980
 DEFINITION  The DMX entry region: the span that makes a plasmid a DMX entry
             vector, as a lab orders it. Everything both well primers read,
             whole, and so wider than the two blunt sites: it carries the
@@ -9,15 +9,17 @@ DEFINITION  The DMX entry region: the span that makes a plasmid a DMX entry
             sites nothing can judge. Order this span, not a shorter reading of
             it: between the blunt cuts it is 8 bases shorter and between the
             blunt sites 16, and a plasmid built from either carries no blunt
-            site at all. The entry vector uses a BbsI-free backbone. This region
-            is not the 378-base entry cassette synbio.igga.vector.entry_cassette
-            composes, which carries no leader, start codon, ribosome binding
-            site or tag and is not a thing to order. Two overlaps make it
-            fragile to edit: the stop codon's last base is the first base of the
-            3' PmeI site, and the 3' BsaI site covers the 6xHis tag's first
-            base. The start codon reads in frame into ccdB; it does not read in
-            frame into the 6xHis tag, which the length of whatever cargo goes in
-            decides. Built by scripts/build_dmx_vector.py.
+            site at all. The promoter and the ribosome binding site lie inside
+            the stuffer, between the two entry sites, so entry takes them away
+            with ccdB and a loaded vector reads no cargo. Both ends of the span
+            are load-bearing for sequencing rather than for expression and
+            neither is spare: the first 31 bases are the forward well primer's
+            footprint, kept whole while the promoter behind it is replaced by
+            inert filler, and the last 114 carry the reverse well primer's
+            footprint across the 5' end of the T7 terminator. This region is not
+            the 378-base entry cassette synbio.igga.vector.entry_cassette
+            composes, which carries neither promoter nor binding site and is not
+            a thing to order. Built by scripts/build_dmx_vector.py.
 ACCESSION   DMX-entry-region
 VERSION     DMX-entry-region
 KEYWORDS    .
@@ -25,59 +27,46 @@ SOURCE      .
   ORGANISM  .
             .
 FEATURES             Location/Qualifiers
-     CDS             566..583
-                     /label="6xHis"
-                     /note="color: #cc99b2"
-     terminator      664..711
-                     /label="T7 terminator"
-                     /note="color: #ffffff"
-     promoter        19..37
+     protein_bind    93..100
+                     /label="PmeI"
+     protein_bind    532..539
+                     /label="PmeI"
+     promoter        137..156
                      /label="T7 promoter"
-                     /note="color: #ffffff"
-     RBS             85..107
+     RBS             166..195
                      /label="RBS"
-                     /note="color: #a6acb3"
-     protein_bind    38..62
-                     /label="lac operator"
-                     /note="color: #31849b"
-     CDS             241..546
+     CDS             196..501
                      /label="ccdB"
-                     /note="color: #993366"
-     protein_bind    70..77
-                     /label="PmeI"
-     protein_bind    589..596
-                     /label="PmeI"
-     protein_bind    119..124
+     terminator      606..653
+                     /label="T7 terminator"
+     protein_bind    111..116
                      /label="BsaI"
-     protein_bind    complement(561..566)
+     protein_bind    complement(516..521)
                      /label="BsaI"
-     protein_bind    complement(131..136)
+     protein_bind    complement(123..128)
                      /label="BsmBI"
-     protein_bind    549..554
+     protein_bind    504..509
                      /label="BsmBI"
-     protein_bind    321..328
+     protein_bind    276..283
                      /label="SrfI"
-     misc_feature    126..129
+     misc_feature    118..121
                      /label="entry overhang"
-     misc_feature    556..559
+     misc_feature    511..514
                      /label="cloning scar"
-     misc_feature    115..117
-                     /label="start codon"
-     misc_feature    137..240
-                     /label="ccdB leader"
-     misc_feature    587..589
-                     /label="stop codon"
+     primer_bind     1..31
+                     /label="fwd well primer pad"
+     primer_bind     complement(597..625)
+                     /label="rev well primer pad"
 ORIGIN
-        1 atctcgatcc cgcgaaatta atacgactca ctatagggga attgtgagcg gataacaatt
-       61 cccctctagg tttaaacaaa taattttgtt taactttaag aaggagatat acatatgggg
-      121 tctcaaggag gagacggaaa gcgtattaca gtgacagttg acagcgacag ctatcagttg
-      181 ctcaaggcat atatgatgtc aatatctccg gtctggtatg cacaaccaag aatgaagccc
-      241 atgcagttta aggtttacac ctataaaaga gagagccgtt atcgtctgtt tgtggatgta
-      301 cagagtgata ttattgacac gcccgggcga cggatggtga tccccctggc cagtgcacgt
-      361 ctgctgtcag ataaagtctc ccgtgaactt tacccggtgg tgcatatcgg ggatgaaagc
-      421 tggcgcatga tgaccaccga tatggccagt gtgccggttt ccgttatcgg ggaagaagtg
-      481 gctgatctca gccaccgcga aaatgacatc aaaaacgcca ttaacctgat gttctgggga
-      541 atatgaaccg tctcgttccg gagaccacca ccaccaccac cactggtagt ttaaacatga
-      601 gatccggctg ctaacaaagc ccgaaaggaa gctgagttgg ctgctgccac cgctgagcaa
-      661 taactagcat aaccccttgg ggcctctaaa cgggtcttga ggggtttttt g
+        1 atctcgatcc cgcgaaatta atacgactca cggtgttaag tgtcgagcta catcacttct
+       61 catgtagcca gaaggctgca actcatcgac tcgtttaaac aaagcggcac ggtctcaagg
+      121 aggagacgcc gtaatgtaat acgactcact atagggagtc cctgatttgt ttaactttaa
+      181 gaaggagata tacatatgca gtttaaggtt tacacctata aaagagagag ccgttatcgt
+      241 ctgtttgtgg atgtacagag tgatattatt gacacgcccg ggcgacggat ggtgatcccc
+      301 ctggccagtg cacgtctgct gtcagataaa gtctcccgtg aactttaccc ggtggtgcat
+      361 atcggggatg aaagctggcg catgatgacc accgatatgg ccagtgtgcc ggtttccgtt
+      421 atcggggaag aagtggctga tctcagccac cgcgaaaatg acatcaaaaa cgccattaac
+      481 ctgatgttct ggggaatatg aaccgtctcg ttccggagac cggatcacag tgtttaaact
+      541 gagatccggc tgctaacaaa gcccgaaagg aagctgagtt ggctgctgcc accgctgagc
+      601 aataactagc ataacccctt ggggcctcta aacgggtctt gaggggtttt ttg
 //

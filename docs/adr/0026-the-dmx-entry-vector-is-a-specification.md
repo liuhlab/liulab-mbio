@@ -25,8 +25,8 @@ empty vector.
 | Layer | What it is | What it fixes |
 | --- | --- | --- |
 | The principles | the checks above, as `check_entry_vector` | what any entry vector must do |
-| The DMX entry region | 711 bases, everything both well primers read | the cut sites, promoter and windows, as DNA to order |
-| The default plasmid | `entry-vector.gb`, 5,789 bases, KanR | one region in a BbsI-free backbone |
+| The DMX entry region | 653 bases, everything both well primers read | the cut sites, promoter and windows, as DNA to order |
+| The default plasmid | `entry-vector.gb`, 3,163 bases, KanR | one region in a BbsI-free backbone |
 
 `entry-region.gb` ships the region, drawn element by element. Check the whole plasmid after
 putting it in a backbone. It is not `vector.entry_cassette`, 378 synthetic bases with no

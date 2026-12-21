@@ -1,6 +1,6 @@
 {
   "title": "AP-1 DESynR: 72 fragments to synthesise",
-  "key": "9f5e4d874bdac510",
+  "key": "4e0f4bbfc7eefb4e",
   "summary": "Order 72 synthesised blocks across 3 part lists and close each one into DMX-entry vector with BsmBI, over 5 protocols. What comes out is one clonal stock a design, which the library this lab builds next is assembled from.",
   "background": [
     {
@@ -2391,7 +2391,7 @@
     },
     {
       "title": "Fragment assembly",
-      "key": "0bbe0095865f8baa",
+      "key": "ebb26b2e4a13446f",
       "summary": "Pull every block out of the ordered pool and close each one's cargo into the DMX entry vector, one archived well a design.",
       "overview": {},
       "highlights": [],
@@ -3336,7 +3336,7 @@
           "section": "Close each cargo into its vector",
           "instructions": [
             "Open DMX-entry (entry-vector.dna) with BsmBI in CutSmart buffer using the enzyme manual.",
-            "Gel-isolate the 5,359 bp backbone and recover it with Zymoclean Gel DNA Recovery Kit.",
+            "Gel-isolate the 2,770 bp backbone and recover it with Zymoclean Gel DNA Recovery Kit.",
             "Clean each PCR2 mixture separately with DNA Clean & Concentrator-5.",
             "Measure the cleaned backbone and each insert input with a dsDNA fluorometer.",
             "Set up one assembly per design with its own cleaned PCR2 mixture and the opened entry vector.",
@@ -3382,14 +3382,14 @@
                   "name": "DMX-entry, opened",
                   "volume_ul": 1.0,
                   "stock": "",
-                  "final": "0.05 pmol (165.04 ng)",
+                  "final": "0.05 pmol (85.31 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
                     "locator": "dsDNA molecular weight"
                   },
                   "calculator": {
-                    "nanograms": 165.04,
+                    "nanograms": 85.31,
                     "made_up_by": "Nuclease-free water",
                     "too_dilute": "Too dilute to fit in the reaction",
                     "least_ul": null,
@@ -3458,14 +3458,14 @@
                   "name": "DMX-entry, opened",
                   "volume_ul": 1.0,
                   "stock": "",
-                  "final": "0.05 pmol (165.04 ng)",
+                  "final": "0.05 pmol (85.31 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
                     "locator": "dsDNA molecular weight"
                   },
                   "calculator": {
-                    "nanograms": 165.04,
+                    "nanograms": 85.31,
                     "made_up_by": "Nuclease-free water",
                     "too_dilute": "Too dilute to fit in the reaction",
                     "least_ul": null,
@@ -3534,14 +3534,14 @@
                   "name": "DMX-entry, opened",
                   "volume_ul": 1.0,
                   "stock": "",
-                  "final": "0.05 pmol (165.04 ng)",
+                  "final": "0.05 pmol (85.31 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
                     "locator": "dsDNA molecular weight"
                   },
                   "calculator": {
-                    "nanograms": 165.04,
+                    "nanograms": 85.31,
                     "made_up_by": "Nuclease-free water",
                     "too_dilute": "Too dilute to fit in the reaction",
                     "least_ul": null,
@@ -3610,14 +3610,14 @@
                   "name": "DMX-entry, opened",
                   "volume_ul": 1.0,
                   "stock": "",
-                  "final": "0.05 pmol (165.04 ng)",
+                  "final": "0.05 pmol (85.31 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
                     "locator": "dsDNA molecular weight"
                   },
                   "calculator": {
-                    "nanograms": 165.04,
+                    "nanograms": 85.31,
                     "made_up_by": "Nuclease-free water",
                     "too_dilute": "Too dilute to fit in the reaction",
                     "least_ul": null,
@@ -3686,14 +3686,14 @@
                   "name": "DMX-entry, opened",
                   "volume_ul": 1.0,
                   "stock": "",
-                  "final": "0.05 pmol (165.04 ng)",
+                  "final": "0.05 pmol (85.31 ng)",
                   "master_mix": false,
                   "citation": {
                     "source": "NEBioCalculator",
                     "locator": "dsDNA molecular weight"
                   },
                   "calculator": {
-                    "nanograms": 165.04,
+                    "nanograms": 85.31,
                     "made_up_by": "Nuclease-free water",
                     "too_dilute": "Too dilute to fit in the reaction",
                     "least_ul": null,
@@ -3815,8 +3815,8 @@
               ],
               "caption": "The cassette BsmBI cuts out of DMX-entry, which a cargo replaces. The cargo enters on the four bases its position spells here.",
               "span": [
-                346,
-                824
+                494,
+                935
               ],
               "linear": true,
               "sequence_view": true,
@@ -12947,12 +12947,12 @@
     {
       "name": "entry cassette",
       "status": "pass",
-      "detail": "BsmBI gives up 371 .. 800 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
+      "detail": "BsmBI gives up 519 .. 911 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
     },
     {
       "name": "donor release",
       "status": "pass",
-      "detail": "BsaI frees 371 .. 800 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
+      "detail": "BsaI frees 519 .. 911 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
     },
     {
       "name": "barcode chain",
@@ -12967,7 +12967,7 @@
     {
       "name": "blunt sites",
       "status": "pass",
-      "detail": "2 blunt sites beside the DMX entry vector's cassette, each between a BsaI site and the primer that reads a well, in 277 .. 363 or 812 .. 899"
+      "detail": "2 blunt sites beside the DMX entry vector's cassette, each between a BsaI site and the primer that reads a well, in 433 .. 511 or 923 .. 997"
     },
     {
       "name": "barcode spacing",
@@ -12997,7 +12997,7 @@
     {
       "name": "read-back products",
       "status": "pass",
-      "detail": "72 of 288 judged, worst: the forward well primer with the reverse well primer makes one product on N_JUN, 1051 bp on N_JUN at 246 .. 1296, which reads across the design"
+      "detail": "72 of 288 judged, worst: the forward well primer with the reverse well primer makes one product on N_JUN, 1030 bp on N_JUN at 402 .. 1431, which reads across the design"
     },
     {
       "name": "unintended amplicons",
