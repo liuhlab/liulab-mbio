@@ -1,10 +1,12 @@
 """Dressing a split cargo as an orderable oligo pool."""
 
+import re
 from decimal import Decimal
 
 import pytest
 
 from mbio.bench.pools import (
+    MAX_HOMOPOLYMER,
     OligoLayout,
     Pool,
     PrimerSite,
@@ -91,6 +93,15 @@ def test_the_filler_spells_no_forbidden_site_in_the_context_it_sits_in():
     whole = "GAGACG" + filler + "TTTTTTTT"
     assert len(filler) == 80
     assert not find_sites(SequenceRecord(whole[6:]), ["BsaI", "BsmBI"])
+
+
+def test_the_filler_carries_no_homopolymer_run_longer_than_the_cap():
+    """Every draw, not a lucky one: a uniform draw spells a run of six every few hundred bases."""
+    tail = "ACGTTGCAAGCTTCGAGGAT"
+    run = re.compile(r"(.)\1{" + str(MAX_HOMOPOLYMER) + "}")
+    for seed in range(10):
+        whole = "GAGACG" + pad_bases("GAGACG", tail, 190, avoid=["BsmBI"], seed=seed) + tail
+        assert not run.search(whole)
 
 
 def test_the_filler_is_the_same_bases_on_a_second_run():

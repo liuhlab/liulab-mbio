@@ -45,7 +45,7 @@ from mbio.enzymes import get_enzyme
 from mbio.sequence import SequenceRecord, reverse_complement
 from mbio.split import CargoSplit, Fragment, fewest_pieces, split_cargo
 from synbio.igga.method import ORTHOGONAL_SPLIT, SYNTHESIS_ENZYME
-from synbio.igga.parts import Part
+from synbio.igga.parts import Part, block_enzymes
 from synbio.igga.project import Build
 
 #: How long one primer of the orthogonal set is.
@@ -246,7 +246,7 @@ def design_pool(
     ValueError
         If the batch is wider than the plate of inner primers, or the primer set is short of
         what the method allots. Also if a block is empty, the split refuses it, or its oligo
-        spells a reserved site -- each of those naming the block.
+        spells a site this method cuts with -- each of those naming the block.
     """
     _check_batch(build.batch_size)
     scheme = build.scheme
@@ -257,7 +257,11 @@ def design_pool(
         primer_length=PRIMER_LENGTH,
     )
     overhang = scheme.external.overhang_length
-    avoid = tuple(one.name for one in build.reserved_enzymes)
+    reserved = tuple(one.name for one in build.reserved_enzymes)
+    # The split is held clear of what is reserved, the cargo enzyme included. The oligo round it
+    # is held clear of every enzyme this method cuts with: the filler and the joins it makes are
+    # drawn here and sit in the pool until each of those tubes has had it.
+    avoid = tuple(one.name for one in block_enzymes(scheme, reserved))
     batches = _batches(len(parts), build.batch_size)
     inner, forward, outer = _allot(primers)
     oligos: list[Oligo] = []
@@ -278,7 +282,7 @@ def design_pool(
                 layout.cutter,
                 budget=layout.budget,
                 reserved=(cargo[:overhang], cargo[-overhang:]),
-                avoid=avoid,
+                avoid=reserved,
             )
         except ValueError as refusal:
             raise ValueError(f"block {part.name!r}: {refusal}") from refusal
@@ -402,8 +406,8 @@ def _oligo(
     """Dress one fragment as an oligo, naming the block and the draw where it is refused.
 
     A refusal and not a fresh draw: `mbio.bench.pools.pad_bases` already screens the
-    filler against the reserved sites in the context it sits in, so a site reaching the oligo's
-    own check is one the block carries on a strand, which no redraw clears.
+    filler against every one of those sites in the context it sits in, so a site reaching the
+    oligo's own check is one the block carries on a strand, which no redraw clears.
 
     Raises
     ------
