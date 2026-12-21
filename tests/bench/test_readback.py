@@ -28,3 +28,6 @@ def test_the_clean_colony_curve_returns_its_measured_anchors():
     assert clean_colony_chance(1) == 1.0
     assert clean_colony_chance(20) == 0.0
     assert 0.846 < clean_colony_chance(4) < 0.938
+    # The figure `docs/research/ap1-demo-project.md` prints for six fragments, so the page
+    # cannot drift from the curve it quotes.
+    assert f"{clean_colony_chance(6):.1%}" == "78.6%"
