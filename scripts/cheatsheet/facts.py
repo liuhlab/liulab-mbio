@@ -46,6 +46,7 @@ from synbio.igga.bench import (
     TRANSFORMATION_NG,
 )
 from synbio.igga.method import IGGA, INTERFACE_OVERHANGS
+from synbio.igga.parts import block_enzymes
 from synbio.igga.project import BARCODE_LENGTH
 from synbio.igga.protocols.creation import pool_cycles
 from synbio.igga.vector import cargo_candidates
@@ -343,16 +344,10 @@ ROUTES = (
 
 # ---------------------------------------------------------------- iGGA
 
-#: Every enzyme a synthesised block is domesticated against, in the order `synbio.igga.parts`
-#: holds a block clear of them: the method's three roles, then what it reserves. A build adds
-#: its working vector's own cargo enzyme to the list and never replaces it, which is why the
-#: sheet names the list and then says a build lengthens it.
-DOMESTICATED: tuple[str, ...] = (
-    IGGA.internal.name,
-    IGGA.external.name,
-    *(one.name for one in IGGA.blunt),
-    *(one.name for one in IGGA.reserved_enzymes),
-)
+#: Every enzyme a synthesised block is domesticated against, named by the module that holds a
+#: block clear of them. A build adds its working vector's own cargo enzyme to the list and never
+#: replaces it, which is why the sheet names the list and then says a build lengthens it.
+DOMESTICATED: tuple[str, ...] = tuple(one.name for one in block_enzymes(IGGA))
 
 #: What each step of one round runs at, read off `synbio.igga.bench` and the programs
 #: `synbio.igga.protocols.assembly` gives those steps. No number below is typed.

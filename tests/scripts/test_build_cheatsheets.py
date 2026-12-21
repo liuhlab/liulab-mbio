@@ -281,10 +281,10 @@ def test_a_dmx_row_only_one_route_runs_names_that_route(layout: ModuleType) -> N
 def test_the_recode_row_names_every_enzyme_a_block_is_held_clear_of(layout: ModuleType) -> None:
     """A block recoded against two enzymes is still refused for carrying any of the others.
 
-    `synbio.igga.parts` holds a block clear of the method's three roles and of what is reserved,
-    so the row reads off that tuple instead of naming the two enzymes a round itself runs.
+    `parts.block_enzymes` holds a block clear of the method's three roles and of what is
+    reserved, so the row reads off that tuple instead of naming the two enzymes a round runs.
     """
-    held = tuple(one.name for one in parts._enzymes(IGGA))
+    held = tuple(one.name for one in parts.block_enzymes(IGGA))
     assert len(held) > 2
     row = next(one for one in layout.igga_rows() if not isinstance(one, str) and "Recode" in one[0])
     for name in held:
