@@ -12,7 +12,10 @@ protocols cite.
 from mbio.bench.gels import SOURCES as GEL_SOURCES
 from mbio.bench.pcr import SOURCES as PCR_SOURCES
 from mbio.bench.pcr import polymerase_name
+from mbio.bench.pools import GC_CEILING, GC_CITATION
+from mbio.bench.pools import SOURCES as POOL_GC_SOURCES
 from mbio.bench.steps import catalogued, listed
+from mbio.checks import counted
 from mbio.primers.polymerase import Q5, Polymerase
 from mbio.protocol.model import Citation, Material, Note, Source, Step, Troubleshooting, sectioned
 from mbio.protocol.model import Item as Handed
@@ -55,6 +58,7 @@ POOL_UNIFORMITY_CITATION = Citation(POOL_STOCK_SOURCE_KEY, "Appendix B")
 POOL_SOURCES: dict[str, Source] = {
     **PCR_SOURCES,
     **GEL_SOURCES,
+    **POOL_GC_SOURCES,
     POOL_STOCK_SOURCE_KEY: Source(
         "Twist Bioscience, Twist Oligo Pools Amplification Protocol",
         edition="DOC-4060 REV 1.0",
@@ -236,6 +240,7 @@ def _pool_order_step(pool: PoolPlan, pool_sheet: str, primer_sheet: str, plated:
             f"{pool_sheet} names each oligo's block, which piece of it that is, and the primers "
             "that pull it out, so an oligo is traceable to its protein.",
             spent,
+            _composition_note(pool, pool_sheet),
         ),
         troubleshooting=(
             Troubleshooting(
@@ -245,6 +250,29 @@ def _pool_order_step(pool: PoolPlan, pool_sheet: str, primer_sheet: str, plated:
                 "design run again.",
             ),
         ),
+    )
+
+
+def _composition_note(pool: PoolPlan, sheet: str) -> Note:
+    """Say what the pool's whole-oligo GC comes to, and what crossing the ceiling costs.
+
+    The order is where composition is decidable: nothing after this step moves a base, so the
+    reader placing it is the one who weighs an under-represented member against reordering.
+    """
+    low, high = pool.pool.gc_range
+    over = pool.pool.over_gc_ceiling
+    spread = (
+        f"{sheet} carries each oligo's whole-molecule GC; the pool spans {low:.1f}% to {high:.1f}%."
+    )
+    if not over:
+        return Note(f"{spread} None is over {GC_CEILING:g}%.", citation=GC_CITATION)
+    sit = "sits" if len(over) == 1 else "sit"
+    return Note(
+        f"{spread} {counted(len(over), 'oligo')} of {pool.pool.count} {sit} over "
+        f"{GC_CEILING:g}%, where ten cycles of a standard library amplification depleted a "
+        "locus to about a hundredth of a mid-GC one; expect those members under-represented "
+        "in the amplified pool.",
+        citation=GC_CITATION,
     )
 
 

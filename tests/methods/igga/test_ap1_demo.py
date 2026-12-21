@@ -32,7 +32,7 @@ from synbio.dmx.plan import prepare_barcode_sheets, write_barcode_sheets
 from synbio.igga import plan_igga
 from synbio.igga.bench import CUTSMART, LIGASE, SPRI_BEADS, STRAIN
 from synbio.igga.cargo import cargo_record, carrier_part
-from synbio.igga.gate import check_pool
+from synbio.igga.gate import check_pool, check_pool_composition
 from synbio.igga.method import IGGA
 from synbio.igga.plan import WORKING_VECTOR_FILE, pool_primer_order
 from synbio.igga.protocols import ASSEMBLY, CREATION, FINAL, ORDERING, PRIMER_PLATES, VALIDATION
@@ -84,7 +84,8 @@ def test_the_demo_plans_every_part_and_the_whole_library(plan):
     assert len(plan.parts) == 72
     assert plan.constructs == 24**3 == 13824
     assert [one.position for one in plan.rounds] == ["N", "DBD", "C"]
-    assert plan.status == "pass"
+    # Not a pass: the pool's own composition warns, and the test below pins what on.
+    assert plan.status == "warn"
 
 
 def test_no_reserved_enzyme_reads_a_part_outside_its_stuffers(plan):
@@ -141,6 +142,23 @@ def test_the_design_lands_on_the_arithmetic_floor_of_131(plan):
     assert plan.pool.floor == 131
     assert plan.pool.pool.count == 131
     assert plan.pool.over_floor == ()
+
+
+def test_twenty_of_the_demos_oligos_cross_the_sourced_gc_ceiling_and_still_export(plan):
+    """The check firing on the shipped design is the measurement, not a defect in the design.
+
+    What sets these figures is the codon table and the split, and neither is downstream of this
+    check, so the verdict warns and the order sheet is still written:
+    ``docs/adr/0043-whole-oligo-gc-warns.md``.
+    """
+    pool = plan.pool.pool
+    judged = check_pool_composition(pool)
+    assert judged.status == "warn"
+    assert [round(one, 1) for one in pool.gc_range] == [49.7, 72.9]
+    rich = pool.over_gc_ceiling
+    assert len(rich) == 20
+    assert [one.name for one in rich[:2]] == ["N_MAF_f3", "N_JUND_f3"]
+    assert "N_MAF_f3 72.9%" in judged.check.detail
 
 
 def test_every_amplification_of_the_demos_pool_reads_only_what_it_is_poured_for(plan):
