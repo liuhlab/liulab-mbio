@@ -48,6 +48,8 @@ def test_every_copied_volume_follows_the_one_the_reaction_is_built_from(facts: M
     assert facts.MASTER_MIX_VOLUMES == goldengate._MASTER_MIX_VOLUMES
     assert facts.KIT_VOLUME_UL == goldengate._KIT_VOLUME_UL
     assert facts.KIT_BUFFER_UL == goldengate._KIT_BUFFER_UL
+    assert facts.ACTIVATOR_UL == goldengate._ACTIVATOR_UL
+    assert set(facts.NEEDS_ACTIVATOR) == goldengate._NEEDS_ACTIVATOR
 
 
 def test_each_route_prints_the_depth_it_calls_a_well_at(facts: ModuleType) -> None:
