@@ -415,8 +415,9 @@ MADE_HERE = frozenset(one for generator in GENERATORS for one in owned(generator
 
 
 def main() -> int:
-    """Check every generator, print all of them, and fail if any example has drifted."""
+    """Check every generator and the PDFs, print all of them, and fail if anything drifted."""
     failing = 0
+    # One line a generator, and one more for the cheatsheet PDFs, which no generator writes.
     checks = len(GENERATORS) + 1
     fresh: set[str] = set()
     for generator in GENERATORS:
@@ -448,7 +449,7 @@ def main() -> int:
         print("ok         the cheatsheet PDFs came from the pages beside them")
     if failing:
         print(
-            f"\n{failing} of {checks} generators no longer stand on what is committed. "
+            f"\n{failing} of {checks} checks no longer stand on what is committed. "
             "Run each one's own command, in the order this file lists them, and commit what it "
             "writes.",
             file=sys.stderr,
