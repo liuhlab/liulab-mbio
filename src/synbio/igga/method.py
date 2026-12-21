@@ -112,12 +112,13 @@ class Scheme:
     internal_stuffer_core
         The bases every internal stuffer shares, following the prefix.
     external_stuffer_5
-        The 5' flank of the synthesised block, 5' to 3' as it is ordered, up to and including the
+        The 5' flank a part carries as its donor presents it, 5' to 3', up to and including the
         bases the external enzyme's cut leaves single-stranded. Those bases are the entry
-        overhang, which the method reads rather than states.
+        overhang, which the method reads rather than states. The donor vector spells the flank;
+        a synthesised block carries the overhang alone.
     external_stuffer_3
-        The 3' flank, from the bases that cut leaves single-stranded — the cloning scar — to the
-        end of the block.
+        The 3' flank, from the bases that cut leaves single-stranded — the cloning scar — to its
+        end, supplied on the same terms.
     cloning_scar
         The bases every part's 3' end leaves at its junction.
     source
@@ -382,6 +383,9 @@ IGGA = Scheme(
     blunt_enzymes=("SrfI", "PmeI"),
     internal_stuffer_prefix=_STUFFER_PREFIX,
     internal_stuffer_core=_STUFFER_CORE,
+    # A reference shape for the flanks the donor vector supplies, not bases to match: what binds
+    # is PmeI, the BsaI site at the offset its own cut asks for, and the overhang, and a
+    # conforming vector spells its own bases between them. ADR 0026 holds the three layers.
     external_stuffer_5="GTTTAAACACATTCAGCGGGTCTCAAGGA",
     external_stuffer_3="TTCCTGAGACCCGCTGAATGTGTTTAAAC",
     cloning_scar="TTCC",
