@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from mbio.checks import Status, worst
+from mbio.protocol.render import NO_VERDICT
 
 #: What one overview file is written as, so a reader knows what it is holding.
 OVERVIEW_FORMAT = "liulab-mbio/project-overview/2"
@@ -28,9 +29,6 @@ OVERVIEW_FORMAT = "liulab-mbio/project-overview/2"
 #: What the overview is called in a project directory, as data and as the page beside it.
 OVERVIEW_DATA = "overview.json"
 OVERVIEW_PAGE = "overview.html"
-
-#: What the page prints where a check carries no verdict, so it is never taken for a pass.
-NOT_EVALUATED = "NOT EVALUATED"
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,13 +156,15 @@ def _verdict(status: object, unevaluated: object = 0) -> str:
     """One verdict as the page prints it, an absent one never reading as a pass.
 
     A verdict stands beside the count of checks nothing judged, where there are any, so a
-    reader of a passing row sees what the row rests on.
+    reader of a passing row sees what the row rests on. Both are upper-cased, as the stage's
+    own check report writes them.
     """
+    unjudged = NO_VERDICT.upper()
     if not status:
-        return NOT_EVALUATED
+        return unjudged
     judged = escape(str(status).upper())
     held = unevaluated if isinstance(unevaluated, int) else 0
-    return f"{judged}, {held} {NOT_EVALUATED}" if held else judged
+    return f"{judged}, {held} {unjudged}" if held else judged
 
 
 def _links(stage: Mapping[str, Any]) -> str:
