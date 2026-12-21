@@ -31,7 +31,14 @@ from mbio.bench.pcr import (
     pcr_reaction,
 )
 from mbio.bench.phenotype import Phenotype
-from mbio.bench.plates import PrimerPlates, compact, primer_plates, wells_of, working_well_ul
+from mbio.bench.plates import (
+    PrimerPlates,
+    compact,
+    primer_plates,
+    well_capacity,
+    wells_of,
+    working_well_ul,
+)
 from mbio.bench.validation import ColonyCheck, SangerRead
 from mbio.enzymes import Enzyme
 from mbio.primers.polymerase import ONETAQ, Polymerase
@@ -1021,6 +1028,9 @@ def primer_plate_steps(
                 f"Each working plate holds {spread(held.values())} µL at {number(working_um)} µM "
                 f"in {count} wells.",
             ),
+            # The step that pours the wells is where a reader meets the volume, so it is where
+            # the plate's own working volume is held open.
+            holes=(well_capacity(max(held.values()), wells=stock.wells),),
         ),
         Step(
             "Label the plates and store them",

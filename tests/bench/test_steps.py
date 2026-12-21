@@ -155,7 +155,8 @@ def test_a_working_plate_carries_the_rule_that_it_is_never_put_back() -> None:
         "primer working plate 2",
     ]
     assert {rule.kind for _, rule in one.rules_for(stored)} == {"forbids"}
-    assert [check.status for check in one.audit()] == ["pass", "pass", "pass", "pass"]
+    # The last is the holes check, which the plate format's own capacity leaves open.
+    assert [check.status for check in one.audit()] == ["pass", "pass", "pass", None]
 
     # The item carries it, so it travels to whichever protocol is handed the plate. Not a
     # material row, which would have a reader order what this protocol makes, and not the
@@ -235,6 +236,28 @@ def test_a_working_well_is_made_up_to_what_its_own_reactions_draw() -> None:
     assert held["A1"] == held["A2"] == "10 µL"
     assert carried["A3"] > carried["A1"] == carried["A2"]
     assert one.produces[1].spec == ("10 µM", "10 to 201 µL per well")
+
+
+def test_the_split_step_holds_the_plate_format_s_capacity_open() -> None:
+    """Nothing here knows what one well holds, so the busiest volume stands beside the step."""
+    one = primer_plate_protocol(
+        _index_oligos(),
+        wells=96,
+        copies=1,
+        nanomoles=25.0,
+        stock_um=100.0,
+        working_um=10.0,
+        draws={"IDX1": 2.5, "IDX2": 2.5, "IDX3": 182.5},
+    )
+    (split,) = [step for step in one.steps if step.transfers]
+    (hole,) = split.holes
+
+    assert hole.id == "PLT1"
+    assert hole.kind == "lab"
+    # The largest the run asks for, which is what a reader compares against the plate they hold.
+    assert "201 µL" in hole.missing
+    assert "96-well" in hole.missing
+    assert [check.status for check in one.audit()] == ["pass", "pass", "pass", None]
 
 
 def test_a_primer_plate_protocol_refuses_a_primer_nothing_draws_on() -> None:

@@ -18,11 +18,13 @@ from mbio.protocol.model import (
     FORMATS,
     MIX_OVERAGE,
     Citation,
+    Hole,
     Move,
     Plate,
     Transfer,
     Vessel,
     Well,
+    number,
     row_label,
 )
 
@@ -41,6 +43,7 @@ __all__ = [
     "primer_plates",
     "row_label",
     "seat",
+    "well_capacity",
     "wells_of",
     "working_well_ul",
 ]
@@ -87,6 +90,38 @@ def working_well_ul(drawn_ul: float, *, dilution: float, overage: float = MIX_OV
     if overage < 0:
         raise ValueError(f"an overage is not negative, and this one is {overage}")
     return round(max(drawn_ul * (1 + overage), LEAST_PIPETTED_UL * dilution), 2)
+
+
+def well_capacity(largest_ul: float, *, wells: int) -> Hole:
+    """Return the hole standing where a `wells` format's working volume would be.
+
+    A well is made up to what the run draws out of it, and nothing bounds that above: the bound
+    is the plate's, and a PCR plate, a deep-well block and a 384 differ by severalfold at the
+    same well count. `FORMATS` knows how a format is laid out and not what one of its wells
+    holds, so the plan says so rather than pouring a volume nobody can. The hole carries the
+    largest volume the run asks of any well, which is the one number to read against the plate
+    on the bench.
+
+    Raises
+    ------
+    ValueError
+        If the largest volume is not positive.
+
+    Examples
+    --------
+    >>> well_capacity(201.0, wells=96).missing
+    'no working volume for a 96-well plate, whose fullest well is made up to 201 µL'
+    """
+    if largest_ul <= 0:
+        raise ValueError(f"a well is made up to a positive volume, not {largest_ul}")
+    return Hole(
+        "PLT1",
+        f"no working volume for a {wells}-well plate, whose fullest well is made up to "
+        f"{number(largest_ul)} µL",
+        "lab",
+        where="the working plates, what one well holds",
+        filled_by="the plate the run is poured into, which carries its own working volume",
+    )
 
 
 def plate(

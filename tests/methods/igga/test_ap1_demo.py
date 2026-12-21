@@ -423,6 +423,8 @@ def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
     ligation = whole(alone)
     assert "Amplify each well with its own pair" in [one.title for one in index_pcr.steps]
     assert "Barcode each well in lysate" in [one.title for one in ligation.steps]
+    # The primer plates come first, and what one well of the format holds is the lab's own.
+    plates = ["PLT1"]
     # Both cycle counts stay open: this build states neither, because nobody ran the pilot.
     pcrs = ["H29", "H30"]
     # Block assembly holds nothing open: every position has a destination presenting its own
@@ -433,6 +435,7 @@ def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
     linkage: list[str] = []
     final: list[str] = []
     assert [hole.id for step in index_pcr.steps for hole in step.holes] == [
+        *plates,
         *pcrs,
         *blocks,
         "IDX1",
@@ -440,6 +443,7 @@ def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
         *final,
     ]
     assert [hole.id for step in ligation.steps for hole in step.holes] == [
+        *plates,
         *pcrs,
         *blocks,
         *linkage,
@@ -449,7 +453,7 @@ def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
         assert [check.status for check in one.audit()] == ["pass", "pass", "pass", None]
 
 
-def test_the_demo_is_left_with_the_four_numbers_no_input_of_its_own_can_give(plan):
+def test_the_demo_is_left_with_the_five_numbers_no_input_of_its_own_can_give(plan):
     """The demo's floor, counted as the run page counts it: the bill's holes and each
     protocol's, one entry an id. Anything else here is a build field that stopped being read.
     """
@@ -459,13 +463,19 @@ def test_the_demo_is_left_with_the_four_numbers_no_input_of_its_own_can_give(pla
         for hole in protocol.all_holes:
             found.setdefault(hole.id, hole)
 
-    # A price hole waits on a tariff the user holds, so it is not one of the bench's four.
+    # A price hole waits on a tariff the user holds, so it is not one of the bench's five.
     assert {one: hole.kind for one, hole in found.items() if hole.kind != "price"} == {
+        "PLT1": "lab",
         "H29": "unpublished",
         "H30": "unpublished",
         "IDX1": "lab",
         "H23": "unpublished",
     }
+    # The batch forward primer serves its own PCR1 and every PCR2 of its batch, so the demo's
+    # busiest well is poured far past the rest. Whoever reads this compares it to their plate.
+    assert found["PLT1"].missing.endswith(
+        "a 96-well plate, whose fullest well is made up to 201 µL"
+    )
     assert {hole.id for hole in found.values() if hole.kind == "price"} == {
         row.hole.id for row in (chain.bill.rows if chain.bill else ()) if row.hole
     }
