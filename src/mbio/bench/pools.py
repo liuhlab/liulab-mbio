@@ -8,7 +8,8 @@ that oligo, keeps what it came from on it, and writes the sheet an order is plac
 The filler is screened rather than trusted. It sits outboard of the 3' cut, so it never enters
 the product, but a recognition site inside it is still cut in the tube and an oligo spelling an
 amplification primer still mis-primes. So the padding is drawn base by base against both, and
-the finished oligo is read once more as a whole, which is what catches a motif the join spells.
+against a homopolymer run, which is the one thing a vendor's synthesiser slips on. The finished
+oligo is then read once more as a whole, which is what catches a motif the join spells.
 
 **Price steers nothing here.** The pool reports its count, the band each quantity falls in and
 the headroom to that band's top edge, and `mbio.bench.prices` prices it where the user
@@ -56,6 +57,12 @@ PRIMER_COLUMNS = ("name", "role", "sequence", "length", "oligos")
 #: How far apart a pool's longest and shortest oligo may stand, as a share of the longest, before
 #: a vendor bins it. Padding to one length leaves this at zero, which is the point of padding.
 LENGTH_TOLERANCE = 0.15
+
+#: The longest run of one base filler may spell. A run is where a synthesiser slips, and nothing
+#: else on the oligo is drawn rather than chosen, so the one stretch nobody designed is the one
+#: stretch worth holding. The package caps a run everywhere it draws bases:
+#: `mbio.barcodes.MAX_HOMOPOLYMER` at five and the primer tails of `mbio.sites` at four.
+MAX_HOMOPOLYMER = 5
 
 
 @dataclass(frozen=True, slots=True)
@@ -253,12 +260,20 @@ def pad_bases(
     *,
     avoid: Iterable[EnzymeLike] = (),
     avoid_bases: Iterable[str] = (),
+    max_homopolymer: int | None = MAX_HOMOPOLYMER,
     seed: int = 0,
 ) -> str:
     """Draw `count` filler bases that spell nothing forbidden, in the context they sit in.
 
     The bases either side are given, so a motif the join creates is refused as surely as one
-    inside the filler. The draw is seeded, so the same inputs give the same padding.
+    inside the filler. A homopolymer run is refused the same way, the joins included, so a run
+    the filler finishes against its flanks is caught too. The draw is seeded, so the same inputs
+    give the same padding.
+
+    Parameters
+    ----------
+    max_homopolymer
+        The longest run of one base to allow, or ``None`` to allow any.
 
     Raises
     ------
@@ -272,7 +287,7 @@ def pad_bases(
     """
     if count <= 0:
         return ""
-    motifs = _motifs(avoid, avoid_bases)
+    motifs = _motifs(avoid, (*avoid_bases, *_runs(max_homopolymer)))
     reach = max((len(one) for one in motifs), default=1)
     draw = random.Random(seed)
     filler = ""
@@ -534,6 +549,21 @@ def pool_item(
         units=pool.count,
         headroom=found,
     )
+
+
+def _runs(cap: int | None) -> tuple[str, ...]:
+    """Return the shortest run of each base that is over `cap`, which the draw refuses.
+
+    Raises
+    ------
+    ValueError
+        If the cap is shorter than one base, which no filler could meet.
+    """
+    if cap is None:
+        return ()
+    if cap < 1:
+        raise ValueError(f"a homopolymer cap is at least one base, got {cap}")
+    return tuple(base * (cap + 1) for base in "ACGT")
 
 
 def _motifs(avoid: Iterable[EnzymeLike], avoid_bases: Iterable[str]) -> tuple[str, ...]:

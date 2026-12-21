@@ -23,6 +23,7 @@ two differing is a fact about a block, not a defect, and the report names which 
 """
 
 import os
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import KW_ONLY, dataclass
 from decimal import Decimal
@@ -44,7 +45,7 @@ from mbio.enzymes import get_enzyme
 from mbio.sequence import SequenceRecord, reverse_complement
 from mbio.split import CargoSplit, Fragment, fewest_pieces, split_cargo
 from synbio.igga.method import ORTHOGONAL_SPLIT, SYNTHESIS_ENZYME
-from synbio.igga.parts import Part
+from synbio.igga.parts import Part, block_enzymes
 from synbio.igga.project import Build
 
 #: How long one primer of the orthogonal set is.
@@ -135,6 +136,22 @@ class PoolPlan:
         return tuple(
             dict.fromkeys((oligo.primers[0], oligo.primers[1]) for oligo in self.pool.oligos)
         )
+
+    @property
+    def primer_reactions(self) -> dict[str, int]:
+        """How many reactions of the run draw on each primer, named as the inventory names it.
+
+        One PCR1 a batch and one PCR2 a block, so a batch forward is counted once for its own
+        PCR1 and again for every block of its batch, while an outer or an inner primer serves
+        the one reaction it is in. It is what sizes that primer's working-plate well.
+        """
+        counted: Counter[str] = Counter()
+        for batch in self.batches:
+            counted[batch.forward] += 1 + len(batch.blocks)
+            counted[batch.outer] += 1
+        for _forward, inner in self.inner_pairs:
+            counted[inner] += 1
+        return dict(counted)
 
     def against_lund(self) -> tuple[tuple[int, int, float | None], ...]:
         """How many blocks take each fragment count, beside the share Lund saw clone perfectly.
@@ -229,7 +246,7 @@ def design_pool(
     ValueError
         If the batch is wider than the plate of inner primers, or the primer set is short of
         what the method allots. Also if a block is empty, the split refuses it, or its oligo
-        spells a reserved site -- each of those naming the block.
+        spells a site this method cuts with -- each of those naming the block.
     """
     _check_batch(build.batch_size)
     scheme = build.scheme
@@ -240,7 +257,11 @@ def design_pool(
         primer_length=PRIMER_LENGTH,
     )
     overhang = scheme.external.overhang_length
-    avoid = tuple(one.name for one in build.reserved_enzymes)
+    reserved = tuple(one.name for one in build.reserved_enzymes)
+    # The split is held clear of what is reserved, the cargo enzyme included. The oligo round it
+    # is held clear of every enzyme this method cuts with: the filler and the joins it makes are
+    # drawn here and sit in the pool until each of those tubes has had it.
+    avoid = tuple(one.name for one in block_enzymes(scheme, reserved))
     batches = _batches(len(parts), build.batch_size)
     inner, forward, outer = _allot(primers)
     oligos: list[Oligo] = []
@@ -261,7 +282,7 @@ def design_pool(
                 layout.cutter,
                 budget=layout.budget,
                 reserved=(cargo[:overhang], cargo[-overhang:]),
-                avoid=avoid,
+                avoid=reserved,
             )
         except ValueError as refusal:
             raise ValueError(f"block {part.name!r}: {refusal}") from refusal
@@ -385,8 +406,8 @@ def _oligo(
     """Dress one fragment as an oligo, naming the block and the draw where it is refused.
 
     A refusal and not a fresh draw: `mbio.bench.pools.pad_bases` already screens the
-    filler against the reserved sites in the context it sits in, so a site reaching the oligo's
-    own check is one the block carries on a strand, which no redraw clears.
+    filler against every one of those sites in the context it sits in, so a site reaching the
+    oligo's own check is one the block carries on a strand, which no redraw clears.
 
     Raises
     ------

@@ -16,6 +16,7 @@ from dataclasses import dataclass
 
 from mbio.protocol.model import (
     FORMATS,
+    MIX_OVERAGE,
     Citation,
     Move,
     Plate,
@@ -27,6 +28,7 @@ from mbio.protocol.model import (
 
 __all__ = [
     "FORMATS",
+    "LEAST_PIPETTED_UL",
     "Plate",
     "PrimerPlates",
     "Transfer",
@@ -40,7 +42,51 @@ __all__ = [
     "row_label",
     "seat",
     "wells_of",
+    "working_well_ul",
 ]
+
+#: The least anyone measures out well by well, µL. It floors what a diluted well is made up to:
+#: under it the carry from the stock the well is diluted from is a fraction nobody can pipette.
+LEAST_PIPETTED_UL = 1.0
+
+
+def working_well_ul(drawn_ul: float, *, dilution: float, overage: float = MIX_OVERAGE) -> float:
+    """Return what one well of a diluted plate is made up to, to give up `drawn_ul` over a run.
+
+    A well holds what the reactions it feeds take out of it, at the excess a shared volume is
+    already made at, so a primer every reaction of a batch draws on takes a well many times the
+    one a single reaction draws on. One number for every well would have to cover the busiest,
+    and the plate would then pour away what the rest never touch.
+
+    Parameters
+    ----------
+    drawn_ul
+        What the whole run takes out of the well.
+    dilution
+        How many fold the well is diluted from the stock it is split from, which is the stock
+        concentration over the working one.
+    overage
+        The excess, `mbio.protocol.model.MIX_OVERAGE` by default.
+
+    Raises
+    ------
+    ValueError
+        If the draw is not positive, the dilution is under one, or the overage is negative.
+
+    Examples
+    --------
+    >>> working_well_ul(182.5, dilution=10)
+    200.75
+    >>> working_well_ul(2.5, dilution=10)
+    10.0
+    """
+    if drawn_ul <= 0:
+        raise ValueError(f"a well gives up a positive volume, not {drawn_ul}")
+    if dilution < 1:
+        raise ValueError(f"a dilution is one fold or more, not {dilution}")
+    if overage < 0:
+        raise ValueError(f"an overage is not negative, and this one is {overage}")
+    return round(max(drawn_ul * (1 + overage), LEAST_PIPETTED_UL * dilution), 2)
 
 
 def plate(
@@ -221,7 +267,7 @@ def interleave(wells: int, into: int) -> tuple[tuple[str, ...], ...]:
 def compact(
     sources: Sequence[Well],
     destination: Plate,
-    volume_ul: float,
+    volume_ul: float | Sequence[float],
     *,
     title: str,
     instrument: str = "",
@@ -235,16 +281,23 @@ def compact(
     absent and the destination is dense. Hand it a whole plate's wells in order and it is a
     plain or an acoustic transfer; hand it four plates' good wells and it is a compaction.
 
+    `volume_ul` is one volume for every move, or one per source where the wells are not all
+    filled alike. The shape is the same either way, so a page draws a stamp for the first and
+    a move a row for the second.
+
     Raises
     ------
     ValueError
-        If there are no sources, or they run past the destination's last well.
+        If there are no sources, they run past the destination's last well, or the volumes
+        given are not one per source.
 
     Examples
     --------
     >>> big, small = plate("picked", 384), plate("pooled", 96)
     >>> compact(wells_of(big, count=2), small, 2.0, title="Compact").moves[1].destination
     Well(plate='pooled', well='A2')
+    >>> compact(wells_of(big, count=2), small, (2.0, 5.0), title="Compact").moves[1].volume_ul
+    5.0
     """
     if not sources:
         raise ValueError(f"{title}: a transfer needs at least one source well")
@@ -254,9 +307,17 @@ def compact(
             f"{title}: {len(sources)} wells do not fit a {destination.wells}-well plate "
             f"from well {start + 1}"
         )
+    amounts = (
+        [float(volume_ul)] * len(sources) if isinstance(volume_ul, float | int) else list(volume_ul)
+    )
+    if len(amounts) != len(sources):
+        raise ValueError(
+            f"{title}: {len(amounts)} volumes for {len(sources)} source wells, and a move "
+            "takes one each"
+        )
     moves = tuple(
-        Move(source, Well(destination.name, place), volume_ul)
-        for source, place in zip(sources, places, strict=False)
+        Move(source, Well(destination.name, place), amount)
+        for source, place, amount in zip(sources, places, amounts, strict=False)
     )
     return Transfer(title, moves, instrument=instrument, note=note, citation=citation)
 

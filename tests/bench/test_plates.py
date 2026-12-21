@@ -110,3 +110,16 @@ def test_primer_plates_refuse_a_run_with_no_primer_and_one_with_no_working_plate
         plates.primer_plates([], wells=96, copies=1)
     with pytest.raises(ValueError, match="at least one working plate"):
         plates.primer_plates(["IDX1"], wells=96, copies=0)
+
+
+def test_a_working_well_holds_what_its_own_reactions_draw() -> None:
+    """A primer in every reaction of a batch takes a well many times a single reaction's."""
+    batch = plates.working_well_ul(182.5, dilution=10.0)
+    one = plates.working_well_ul(2.5, dilution=10.0)
+
+    assert batch > one
+    assert batch >= 182.5
+    assert one >= 2.5
+    # Below a microlitre of stock the dilution cannot be pipetted, so the small well is made
+    # up to where its carry can be: the surplus is diluent.
+    assert one == 10.0

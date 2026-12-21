@@ -1,6 +1,6 @@
 {
   "title": "Gateway BP then LR: attB-GFP into pDEST-demo",
-  "key": "76aa0fe526427748",
+  "key": "528981b2abf869d3",
   "summary": "Recombine the 751 bp between attB-GFP's attB sites into pDONR-demo, giving the entry clone pDONR-demo-attB-GFP; grow that up and recombine it into pDEST-demo. Two staged reactions, each with its own incubation, stop, transformation and plate.",
   "overview": {
     "attB PCR": "775 bp product, 29 and 29 bp tails",
@@ -27,7 +27,7 @@
     {
       "name": "primers",
       "status": "warn",
-      "detail": "6 designed, 2 with a warning, 0 failing: GC on 2, hairpin on 1, longest run on 1; not judged: full-primer Tm, 3' end stability"
+      "detail": "6 designed, 2 with a warning, 0 failing: GC on 2, hairpin on 1, longest run on 1; no verdict on: full-primer Tm, 3' end stability"
     },
     {
       "name": "BP junctions",
