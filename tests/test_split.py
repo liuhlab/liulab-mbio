@@ -111,3 +111,31 @@ def test_a_circular_record_has_no_first_fragment():
         split_cargo(
             SequenceRecord("ACGT" * 200, topology="circular"), "BsaI", budget=Budget(350, 74)
         )
+
+
+def test_the_overhang_set_is_the_junctions_and_the_cargos_own_two_ends():
+    """What the assembly holds, which is one more overhang than it has fragments.
+
+    The ends are in the tube: the fragments close into something cut to present them, so a set
+    without them is not the set that ligates.
+    """
+    split = split_cargo(CARGO, "BsaI", budget=Budget(350, 74))
+    bases = str(CARGO.sequence)
+
+    assert split.overhang_set == (bases[:4], *split.overhangs, bases[-4:])
+    assert len(split.overhang_set) == split.pieces + 1
+
+
+def test_a_cargo_fitting_one_oligo_is_scored_on_its_two_ends_and_not_on_nothing():
+    """It has no junction to choose, and it still ligates at both ends.
+
+    Scored on the junctions alone it would come back as the fidelity of an empty set, which is
+    1.0 for every cargo and says nothing about any of them.
+    """
+    short = SequenceRecord(str(CARGO.sequence)[:200])
+    split = split_cargo(short, "BsaI", budget=Budget(350, 74))
+
+    assert split.overhangs == ()
+    assert split.overhang_set == (str(short.sequence)[:4], str(short.sequence)[-4:])
+    assert split.fidelity.measured
+    assert 0.0 < split.fidelity.value < 1.0
