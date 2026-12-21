@@ -130,8 +130,8 @@ READ_PASS_MARK = Hole(
 #: ``docs/adr/0045-the-method-states-what-a-read-must-carry-and-the-instrument-is-the-labs.md``
 READ_LIBRARY_PREP = Hole(
     "H35",
-    "no library prep is named for any read of the finished library: the amplicon is stated, and "
-    "what makes it sequenceable follows from the machine that reads it",
+    "no library prep is named: the amplicon is stated, and what makes it sequenceable follows "
+    "from the machine that reads it",
     "lab",
     where="every read of the finished library",
     filled_by="the sequencer the lab owns, and the prep that machine's own workflow takes",

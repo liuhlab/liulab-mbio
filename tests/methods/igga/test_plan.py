@@ -22,7 +22,6 @@ from mbio.sequence import Feature, Segment, SequenceRecord
 from mbio.sites import digest, find_sites
 from mbio.snapgene import write_dna
 from mbio.translate import reverse_translate
-from synbio.igga import stages
 from synbio.igga.bench import (
     DIGEST_NG,
     DIGEST_VOLUME_UL,
@@ -300,7 +299,7 @@ def test_each_page_states_the_span_its_own_reads_need_and_names_no_instrument(pl
         listed = [one for one in page.equipment if "Sequencer" in one]
         assert len(listed) == len(pairs), page.title
         for one in pairs:
-            wanted = f"{one.amplicon_length:,} bp {one.name} amplicon"
+            wanted = f"{one.amplicon_length} bp {one.name} amplicon"
             assert any(wanted in item for item in listed), (page.title, one.name)
 
     # No page buys a machine: the span is stated, and the reader checks their own against it.
@@ -308,8 +307,11 @@ def test_each_page_states_the_span_its_own_reads_need_and_names_no_instrument(pl
     assert not [one for one in named if "read sequencer" in one.lower()]
 
 
-def test_every_step_that_sequences_a_designed_read_reads_alike_and_holds_the_prep_open(plan):
-    """All three state the amplicon, none states a machine, and each carries the unnamed prep."""
+def test_every_step_that_sequences_a_designed_read_reads_the_same_way(plan):
+    """All three state the amplicon and none states a machine: none is silent where others speak.
+
+    Which holes they carry is pinned where each step's holes are, not here.
+    """
     keys = {"read-linkage", "read-representation", "read-final-representation"}
     steps = [one for page in plan.chain().protocols for one in page.steps if one.key in keys]
 
@@ -318,7 +320,6 @@ def test_every_step_that_sequences_a_designed_read_reads_alike_and_holds_the_pre
         said = " ".join(one.instructions).lower()
         assert "sequence the amplicon" in said, one.key
         assert not [word for word in ("long read", "short read", "nanopore") if word in said]
-        assert stages.READ_LIBRARY_PREP in one.holes, one.key
 
 
 def test_one_call_plans_every_round_and_every_part(plan):

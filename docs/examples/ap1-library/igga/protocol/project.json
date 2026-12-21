@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "8b1456a3914d5406",
+  "key": "bca4193157a93389",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 2 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -55,7 +55,7 @@
   "protocols": [
     {
       "title": "iGGA",
-      "key": "1515b35fa8b3fe52",
+      "key": "ab86d2055f37ac6b",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -359,7 +359,7 @@
         "Electroporator and cuvettes",
         "Shaking incubator at 30 °C",
         "Spectrophotometer (NanoDrop) or fluorometer (Qubit)",
-        "Sequencer reading the 1,197 bp linkage amplicon of the finished library in one read",
+        "Sequencer reading the 1197 bp linkage amplicon of the finished library in one read",
         "Sequencer reading the 134 bp representation amplicon of the finished library in one read"
       ],
       "vessels": [],
@@ -2277,7 +2277,7 @@
           "holes": [
             {
               "id": "H35",
-              "missing": "no library prep is named for any read of the finished library: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
+              "missing": "no library prep is named: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
               "kind": "lab",
               "where": "every read of the finished library",
               "filled_by": "the sequencer the lab owns, and the prep that machine's own workflow takes"
@@ -2349,7 +2349,7 @@
           "holes": [
             {
               "id": "H35",
-              "missing": "no library prep is named for any read of the finished library: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
+              "missing": "no library prep is named: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
               "kind": "lab",
               "where": "every read of the finished library",
               "filled_by": "the sequencer the lab owns, and the prep that machine's own workflow takes"
@@ -2484,7 +2484,7 @@
     },
     {
       "title": "Final cargo ligation",
-      "key": "96c657e4251c9dee",
+      "key": "c5d021480d659dbd",
       "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
       "overview": {},
       "highlights": [],
@@ -3160,7 +3160,7 @@
           "holes": [
             {
               "id": "H35",
-              "missing": "no library prep is named for any read of the finished library: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
+              "missing": "no library prep is named: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
               "kind": "lab",
               "where": "every read of the finished library",
               "filled_by": "the sequencer the lab owns, and the prep that machine's own workflow takes"

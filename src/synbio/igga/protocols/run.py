@@ -585,7 +585,7 @@ def round_equipment(*reads: ReadPair | None) -> tuple[str, ...]:
 def _sequencers(reads: Sequence[ReadPair]) -> tuple[str, ...]:
     """Return what each read asks of the sequencing: the span it has to cover in one read."""
     return tuple(
-        f"Sequencer reading the {one.amplicon_length:,} bp {one.name} amplicon of the finished "
+        f"Sequencer reading the {one.amplicon_length} bp {one.name} amplicon of the finished "
         "library in one read"
         for one in reads
     )

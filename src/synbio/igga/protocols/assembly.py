@@ -684,6 +684,7 @@ def _linkage_step(run: Run, pair: ReadPair | None) -> Step:
     order = listed([one.position for one in reversed(rounds)])
     fidelity = run.linkage_fidelity
     barcodes = run.barcodes
+    mark = () if fidelity is not None else (stages.READ_PASS_MARK,)
     return Step(
         "Read linkage",
         key="read-linkage",
@@ -734,11 +735,7 @@ def _linkage_step(run: Run, pair: ReadPair | None) -> Step:
                 "forward; no later round repairs it.",
             ),
         ),
-        holes=(
-            (stages.READ_LIBRARY_PREP,)
-            if fidelity is not None
-            else (stages.READ_PASS_MARK, stages.READ_LIBRARY_PREP)
-        ),
+        holes=(*mark, stages.READ_LIBRARY_PREP),
     )
 
 
