@@ -173,9 +173,9 @@
     {
       "scope": "Primer plates",
       "name": "holes",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "no number is missing"
+      "status": null,
+      "state": "NO VERDICT",
+      "detail": "1 number has no source: PLT1"
     },
     {
       "scope": "Cargo ordering and pool preparation",

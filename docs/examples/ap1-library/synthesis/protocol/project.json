@@ -1,6 +1,6 @@
 {
   "title": "AP-1 DESynR: 72 fragments to synthesise",
-  "key": "aeff8e633c931900",
+  "key": "f8af0ea16c7eeab5",
   "summary": "Order 72 synthesised blocks across 3 part lists and close each one into DMX-entry vector with BsmBI, over 5 protocols. What comes out is one clonal stock a design, which the library this lab builds next is assembled from.",
   "background": [
     {
@@ -281,7 +281,7 @@
     },
     {
       "title": "Primer plates",
-      "key": "d7860ce601b28eff",
+      "key": "af0b36330c2f1828",
       "summary": "Order 74 primers as one 96-well plate, resuspend them to 100 µM, and split 1 working plate at 10 µM, one of them thawed for each run that needs these primers.",
       "overview": {
         "Primers": "74 in a 96-well plate",
@@ -2289,7 +2289,15 @@
           ],
           "calculator": null,
           "troubleshooting": [],
-          "holes": []
+          "holes": [
+            {
+              "id": "PLT1",
+              "missing": "no working volume for a 96-well plate, whose fullest well is made up to 201 µL",
+              "kind": "lab",
+              "where": "the working plates, what one well holds",
+              "filled_by": "the plate the run is poured into, which carries its own working volume"
+            }
+          ]
         },
         {
           "title": "Label the plates and store them",
