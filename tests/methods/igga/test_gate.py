@@ -743,7 +743,7 @@ def test_every_ap1_read_back_predicts_its_product_and_nothing_else(build, blocks
     on all four reactions a design is read by. A gate that fires on correct work is evidence
     against the gate, and this one was shown not to before it was committed: ADR 0035.
 
-    With no kit the barcode ligation route's three reads a design are NOT EVALUATED and name
+    With no kit the barcode ligation route's three reads a design carry no verdict and name
     the input they lacked; the index PCR is judged either way, since the marks a lab buys are
     5' tails that move no binding site.
     """

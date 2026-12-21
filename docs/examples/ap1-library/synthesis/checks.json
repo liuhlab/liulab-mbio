@@ -223,7 +223,7 @@
       "scope": "Fragment assembly",
       "name": "holes",
       "status": null,
-      "state": "NOT EVALUATED",
+      "state": "NO VERDICT",
       "detail": "2 numbers have no source: H29, H30"
     },
     {
@@ -279,7 +279,7 @@
       "scope": "DMX validation: index PCR",
       "name": "holes",
       "status": null,
-      "state": "NOT EVALUATED",
+      "state": "NO VERDICT",
       "detail": "1 number has no source: IDX1"
     }
   ],

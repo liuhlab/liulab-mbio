@@ -6,6 +6,7 @@ from html import escape
 from pathlib import Path
 
 from mbio.protocol.model import Check, Project
+from mbio.protocol.render import NO_VERDICT
 
 
 def reported_checks(project: Project) -> tuple[tuple[str, Check], ...]:
@@ -23,6 +24,13 @@ def reported_checks(project: Project) -> tuple[tuple[str, Check], ...]:
 
 
 def _row(scope: str, check: Check) -> dict[str, str | None]:
+    """Return one check as the report's own row.
+
+    `state` is the label a reader sees, upper-cased: a verdict beside `PASS`, `WARN` and
+    `FAIL` in lower case would read as a different kind of thing. A check nothing judged
+    carries `mbio.protocol.render.NO_VERDICT` in that same case, so the page and the badge
+    say one word for one state.
+    """
     detail = check.detail
     if check.status is None and not detail.strip():
         detail = "No verdict or reason was supplied."
@@ -30,7 +38,7 @@ def _row(scope: str, check: Check) -> dict[str, str | None]:
         "scope": scope,
         "name": check.name,
         "status": check.status,
-        "state": check.status.upper() if check.status else "NOT EVALUATED",
+        "state": (check.status or NO_VERDICT).upper(),
         "detail": detail,
     }
 

@@ -68,7 +68,7 @@ A check nothing sourced measures says so instead of passing. Here that is whethe
 can share one tube. Their supplier sells each in a named buffer, so the same buffer for both is
 an answer; where they differ, judging the pair needs figures for how much activity each keeps in
 the other's buffer, and nothing this package may ship states them. The page shows the check as
-`not judged` and names the supplier table to look the pair up in. Read it as unmeasured, never
+`no verdict` and names the supplier table to look the pair up in. Read it as unmeasured, never
 as fine.
 
 The page's title names the method. The materials and every reaction table name each enzyme by

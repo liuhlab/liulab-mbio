@@ -213,7 +213,7 @@ Read each stage's check report
 ([fragment synthesis](../examples/ap1-library/synthesis/checks.html),
 [the rounds](../examples/ap1-library/igga/checks.html)), or
 [the overview](../examples/ap1-library/overview.html), which carries the worse of the two. Each
-`NOT EVALUATED` row explains what the plan could not check. Every report is written on a clean
+`NO VERDICT` row explains what the plan could not check. Every report is written on a clean
 run too. If a check fails, the command writes that stage's report and its JSON data, then stops
 before any order. Order files left in that folder belong to a previous run.
 
