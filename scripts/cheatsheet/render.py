@@ -164,7 +164,7 @@ table.enz td:first-child{white-space:nowrap}
 .ledger tr.grp td b{color:#fff;font-weight:800}
 .ledger tr.grp td em{font-style:normal;color:#aebec6;letter-spacing:.02em;text-transform:none;
   font-weight:600}
-.ledger .in{font-size:7.5px;color:var(--mid)}
+.ledger .in{font-size:6.4px;color:var(--mid)}
 
 /* ---------------- tube / parallelism markers ---------------- */
 .tube{display:inline-block;font:800 6.5px/1.5 var(--sans);letter-spacing:.05em;text-transform:uppercase;
@@ -209,7 +209,7 @@ ul.t li b{font-weight:700}
 .tight td{padding:.55mm .6mm}
 .tight .ledger td{padding:.47mm .62mm}
 .ledger.sm{font-size:7.05px;line-height:1.24}
-.tight .ledger.sm td{padding:.3mm .55mm}
+.tight .ledger.sm td{padding:.18mm .55mm}
 .tight .ledger.sm th{font-size:6.4px;padding:.5mm .55mm}
 .tight .note{font-size:7.1px;line-height:1.35}
 .tight ul.t{font-size:7.5px;padding-left:2.8mm}
@@ -246,6 +246,13 @@ ul.t li b{font-weight:700}
 def esc(text: str) -> str:
     """One string, safe to put in the markup."""
     return html.escape(text)
+
+
+def listed(names: Sequence[str]) -> str:
+    """Spell a short list the way a sentence takes it, so a cell can hold one inline."""
+    if len(names) < 2:
+        return esc("".join(names))
+    return esc(f"{', '.join(names[:-1])} and {names[-1]}")
 
 
 # --------------------------------------------------------------- sequence bits
@@ -459,10 +466,15 @@ def enzyme_table(
             cells.append(esc(", ".join(enzyme.isoschizomers) or "\u2014"))
         if dose:
             units = facts.enzyme_units(name)
-            cells.append(" / ".join(units) if units else "\u2014")
+            activator = facts.activator_dose(name)
+            printed = " / ".join(units) if units else "\u2014"
+            cells.append(f"{printed}<br><b>{esc(activator)}</b>" if activator else printed)
         if role:
-            # USED_FOR is this page's own prose and carries its own mark-up
-            text = use if use else f'<span class="unused">{esc(facts.UNUSED_NOTE)}</span>'
+            # USED_FOR and the two notes below are this page's own prose, with their own mark-up
+            unused = (
+                facts.CANDIDATE_NOTE if name in facts.CARGO_CANDIDATES else esc(facts.UNUSED_NOTE)
+            )
+            text = use if use else f'<span class="unused">{unused}</span>'
             kit = facts.kit_number(name)
             if kit:
                 text += f' <span class="note" style="display:inline">kit #{kit}</span>'

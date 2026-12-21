@@ -17,6 +17,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from mbio.bench.goldengate import (
+    ACTIVATOR_UM,
     assembly_program,
     enzyme_component,
     golden_gate_temperature,
@@ -46,6 +47,8 @@ from synbio.igga.bench import (
 )
 from synbio.igga.method import IGGA, INTERFACE_OVERHANGS
 from synbio.igga.project import BARCODE_LENGTH
+from synbio.igga.protocols.creation import pool_cycles
+from synbio.igga.vector import cargo_candidates
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -128,6 +131,24 @@ MASTER_MIX_VOLUMES = ((15.0, 5.0), (30.0, 10.0))
 KIT_VOLUME_UL = 20.0
 KIT_BUFFER_UL = 2.0
 
+#: The activator duplex NEB supplies with PaqCI, µL a reaction by fragment-count tier. Copied
+#: the same way and for the same reason as the volumes above. It is not optional: the enzyme is
+#: a tetramer, so a dose row printing the units alone sets up a reaction that will not cut.
+ACTIVATOR_UL = (0.5, 0.5, 1.25)
+
+#: Which enzymes take one. Spelled here so a second enzyme gaining an activator shows up as a
+#: missing row rather than as silence.
+NEEDS_ACTIVATOR = ("PaqCI",)
+
+
+def activator_dose(name: str) -> str:
+    """Say what activator one reaction takes, or nothing where the enzyme needs none."""
+    if name not in NEEDS_ACTIVATOR:
+        return ""
+    volumes = " / ".join(f"{one:g}" for one in ACTIVATOR_UL)
+    return f"+ {volumes} µL of {ACTIVATOR_UM:g} µM activator"
+
+
 #: What `assembly_program` returns with the #M1100 master mix, by fragment count, the vector
 #: counted. Each cycle alternates the digest temperature with 16 °C.
 GG_CYCLING = (
@@ -181,7 +202,18 @@ USED_FOR = {
 }
 
 #: Why an enzyme nobody here runs is on the page at all.
-UNUSED_NOTE = "Not used here \u2014 listed so nobody reaches for it thinking it is untried."
+UNUSED_NOTE = "No role here \u2014 listed so nobody reaches for it thinking it is untried."
+
+#: The enzymes `synbio.igga.vector.cargo_candidates` searches for the working vector's own cargo
+#: enzyme, which runs the transfer after the last round. None has a role inside a round, so each
+#: would otherwise read as untried on this table.
+CARGO_CANDIDATES: tuple[str, ...] = cargo_candidates()
+
+#: What that table says instead, for one of them.
+CANDIDATE_NOTE = (
+    "<b>No role in a round.</b> The final transfer's cargo enzyme is searched among these, so a "
+    "build may pick it for you."
+)
 
 #: Which of the two ligases a reaction takes. NEB #M0318's product page says T7 does not join a
 #: blunt end under the conditions these reactions run in, and `docs/research/bench-numbers.md`
@@ -222,10 +254,6 @@ DESIGN_RULES = (
         "Keep coding junctions in frame",
         "an overhang spends a codon: one base closing the last, plus a whole one.",
     ),
-    (
-        "End on the 60 °C soak",
-        "it digests destination that never cut or re-ligated. It is not heat inactivation.",
-    ),
 )
 
 #: What no matrix captures.
@@ -250,6 +278,10 @@ CAVEATS = (
 #: length, and 350 nt is the top of the vendor's own range, which the page prints as a ceiling.
 OLIGO = OligoLayout(350, enzyme=IGGA.entry_enzyme)
 OLIGO_OVERHEAD = OLIGO.overhead
+
+#: The cycles Twist publishes for a pool of this length, banded by the length itself. It is
+#: PCR1's count and PCR1's only: PCR2 amplifies PCR1's product, which no source covers.
+POOL_CYCLES = pool_cycles(OLIGO.length)
 
 #: What the chain's four-base joins join, on the strand the cargo reads on. The overhangs are
 #: the kit's own; what each joins to what is this page's reading of them.
@@ -285,7 +317,9 @@ def _warn_band(route: Route) -> str:
 #: The two marking routes: how a well is marked, how much address space that reaches, and how
 #: deeply it has to be read. The depths and the address space are `synbio.dmx.method`'s own; the
 #: wording of how a well is marked and what it costs is this page's, from
-#: `docs/research/dmx-readback.md`.
+#: `docs/research/dmx-readback.md`. The cost column says what each route is known to cost and
+#: not which is cheaper: `docs/research/route-choice.md` searched both papers and found no
+#: comparison between them.
 ROUTES = (
     (
         "Barcode ligation",
@@ -301,11 +335,24 @@ ROUTES = (
         _address_space(ROUTE_INDEX_PCR),
         f"called above {ROUTE_INDEX_PCR.wanted_reads} reads",
         _warn_band(ROUTE_INDEX_PCR),
-        "one barcoded primer pair a well, so the oligo set grows with the plate format",
+        f"one thermocycled reaction a well, on the "
+        f"{ROUTE_INDEX_PCR.well_axes[0] + ROUTE_INDEX_PCR.plate_axis} primers a plate set "
+        "already holds. Nobody has priced it",
     ),
 )
 
 # ---------------------------------------------------------------- iGGA
+
+#: Every enzyme a synthesised block is domesticated against, in the order `synbio.igga.parts`
+#: holds a block clear of them: the method's three roles, then what it reserves. A build adds
+#: its working vector's own cargo enzyme to the list and never replaces it, which is why the
+#: sheet names the list and then says a build lengthens it.
+DOMESTICATED: tuple[str, ...] = (
+    IGGA.internal.name,
+    IGGA.external.name,
+    *(one.name for one in IGGA.blunt),
+    *(one.name for one in IGGA.reserved_enzymes),
+)
 
 #: What each step of one round runs at, read off `synbio.igga.bench` and the programs
 #: `synbio.igga.protocols.assembly` gives those steps. No number below is typed.

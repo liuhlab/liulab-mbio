@@ -74,6 +74,14 @@ def _marks(
     ]
 
 
+#: What joins the three stages, said the same way on the two sheets that take part in it.
+#: Both run one way, which is the half a reader of either sheet cannot see from that sheet.
+HAND_OFFS = (
+    " <b>Both hand-offs between the stages run one way:</b> DMX's part carrier is the step an "
+    "iGGA chain opens with, and a loaded DMX entry vector is iGGA's donor."
+)
+
+
 def bar(cells: Sequence[tuple[str, str, float]], *, height: str = "5.2mm") -> str:
     """Draw a part as one labelled chip a component, widths by weight."""
     out = [
@@ -130,7 +138,9 @@ def gg_reaction() -> str:
         f"Type IIS enzyme</div></div>"
         f'<div class="kv w"><b>End soak</b><div>{END_SOAK_CELSIUS:.0f} °C for '
         f"{END_SOAK_SECONDS // 60} min — a background digest of anything still closed, "
-        f"<b>not</b> heat inactivation</div></div>"
+        f"<b>not</b> heat inactivation. It comes off where the tube's ligase must not be "
+        f"heated: T7 in PEG is one, so an iGGA round and the final transfer run without it"
+        f"</div></div>"
         f'<div class="kv w"><b>Amplicon insert</b><div>the fewest cycles that work; NEB prints '
         f"{GOLDEN_GATE_PCR_CYCLES}</div></div>"
         f'<div class="kv w"><b>Order of addition</b><div>DNA and water first, then master '
@@ -159,8 +169,8 @@ def gg_tag() -> str:
 # ================================================================== PAGE 2
 
 DMX_SUB = (
-    "Fragment assembly loads the DMX entry vector. DMX validation checks the clones by sequencing. "
-    "The three-primer scheme is the Baker lab's and is unpublished."
+    "Fragment assembly loads the DMX entry vector. DMX validation checks the clones by sequencing."
+    + HAND_OFFS
 )
 
 
@@ -271,8 +281,8 @@ def dmx_entry_bases(size: float = 8.6) -> str:
         f'<div class="kv"><b>ccdB</b><div>'
         f"{seq([('T7 promoter · RBS · ccdB — counter-selection, with SrfI inside it', 'kill')], 8.2)}"
         '<div class="note">The promoter and the binding site sit here, inside the stuffer, so '
-        "entry carries them off with ccdB and a loaded vector transcribes no cargo. A sensitive "
-        "host that expresses ccdB selects against empty clones.</div></div></div>"
+        "entry carries them off with ccdB. The plasmid carries the toxin and a "
+        "<b>ccdB-sensitive host</b> selects against empty clones.</div></div></div>"
         f'<div class="kv"><b>3\u2032 side</b><div>{three}</div></div>'
         '<div class="note">The <b>BsmBI</b> sites leave with ccdB. <b>BsaI</b> sites stay on the '
         "clone for barcoding or cargo release. When added to a release digest, <b>PmeI</b> cuts "
@@ -298,6 +308,9 @@ def dmx_routes() -> str:
         "reads after a 10-cycle amplification of a pooled plate; 20 is a line on a human QC "
         "checklist, counted as alignments from a 35-cycle reaction in each well, and its lower "
         "mark is simulated. Nothing says how 150 was arrived at.</div>"
+        '<div class="note"><b>The cost column does not rank the two.</b> Only the ligation '
+        "route has a published cost table, and its authors wrote it. Both papers were searched "
+        "and neither compares the routes on price.</div>"
     )
 
 
@@ -350,6 +363,8 @@ def igga_stuffers(size: float = 8.6) -> str:
         f'<div class="kv w"><b>3\u2032 external</b><div>{annotated(_triples(ext3, three), size)}'
         f'<div class="note">{len(ext3)} bp, opening on the {facts.SCAR} scar, PmeI again '
         f"outboard.</div></div></div>"
+        '<div class="note"><b>The method\u2019s own bases, not one vector\u2019s</b> \u2014 a '
+        "part picks up whatever its donor carries.</div>"
     )
 
 
@@ -419,19 +434,26 @@ def igga_entry_rule() -> str:
 
 
 def igga_barcodes(size: float = 8.6, wrap: int = 0) -> str:
-    """Draw the barcode block, which reads in the reverse of the order the rounds ran."""
-    entry, scar = facts.INTERFACE["cargo"]
+    """Draw the barcode block the product keeps, in the order the finished molecule carries it.
+
+    The last round's internal stuffer is never excised, so it stands **5' of** the block and is
+    where the forward read anchors. The barcodes behind it are joined to each other by the
+    cloning scar, and one more scar joins the oldest of them to the vector.
+    """
+    scar = facts.SCAR
     rounds = 3
-    parts = [(entry, "oh", "entry")]
+    parts = [("stuffer", "stuff", "last round's, kept")]
     for which in range(rounds, 0, -1):
         parts.append((f"barcode {which}", "bc", f"round {which}"))
-    parts.append(("internal stuffer", "stuff", "internal stuffer"))
-    parts.append((scar, "oh", "scar"))
+        if which > 1:
+            parts.append((scar, "oh", "scar"))
+    parts.append((scar, "oh", "vector"))
     return (
         annotated(parts, size, wrap=wrap)
         + f'<div class="note">{esc(facts.BARCODE_RULE)} Drawn at three positions; a build names its '
-        "own. One forward sequencing primer reads the whole block, and the block stays in frame."
-        "</div>"
+        "own. The last round's <b>internal stuffer</b> is never excised, so it stands 5' of the "
+        "block and anchors the read \u2014 a <b>pair</b>, forward there and back from the vector "
+        f"past the final {scar}. The block stays in frame.</div>"
     )
 
 
