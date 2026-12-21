@@ -22,6 +22,7 @@ from mbio.sequence import Feature, Segment, SequenceRecord
 from mbio.sites import digest, find_sites
 from mbio.snapgene import write_dna
 from mbio.translate import reverse_translate
+from synbio.igga import stages
 from synbio.igga.bench import (
     DIGEST_NG,
     DIGEST_VOLUME_UL,
@@ -279,8 +280,12 @@ def test_each_protocol_of_the_chain_answers_for_its_own_page(plan):
     assert assembly.equipment[: len(ROUND_EQUIPMENT)] == ROUND_EQUIPMENT
 
 
-def test_each_page_names_the_sequencer_its_own_reads_ask_for(plan):
-    """The instruments follow from the reads a page runs, never from a sentence beside them."""
+def test_each_page_states_the_span_its_own_reads_need_and_names_no_instrument(plan):
+    """A page states what each of its reads must cover and leaves the machine to the lab.
+
+    ``docs/adr/0045-the-method-states-what-a-read-must-carry-and-the-instrument-is-the-labs.md``
+    is the decision: one row a designed read, carrying that read's amplicon.
+    """
     chain = plan.chain()
     assembly, final = chain.protocols[2], chain.protocols[3]
     reads = plan.reads
@@ -292,14 +297,28 @@ def test_each_page_names_the_sequencer_its_own_reads_ask_for(plan):
     }
     for page, pairs in taken.items():
         pairs = tuple(one for one in pairs if one is not None)
-        listed = [one for one in page.equipment if "sequencer" in one]
-        assert len(listed) == len({one.platform for one in pairs}), page.title
+        listed = [one for one in page.equipment if "Sequencer" in one]
+        assert len(listed) == len(pairs), page.title
         for one in pairs:
-            wanted = f"{one.platform.replace(' ', '-').capitalize()} sequencer"
-            assert one.name in next(item for item in listed if item.startswith(wanted))
+            wanted = f"{one.amplicon_length:,} bp {one.name} amplicon"
+            assert any(wanted in item for item in listed), (page.title, one.name)
 
-    # The page that never runs the linkage read does not ask for a long-read instrument.
-    assert not [one for one in final.equipment if one.startswith("Long-read")]
+    # No page buys a machine: the span is stated, and the reader checks their own against it.
+    named = [one for page in chain.protocols for one in page.equipment]
+    assert not [one for one in named if "read sequencer" in one.lower()]
+
+
+def test_every_step_that_sequences_a_designed_read_reads_alike_and_holds_the_prep_open(plan):
+    """All three state the amplicon, none states a machine, and each carries the unnamed prep."""
+    keys = {"read-linkage", "read-representation", "read-final-representation"}
+    steps = [one for page in plan.chain().protocols for one in page.steps if one.key in keys]
+
+    assert len(steps) == 3
+    for one in steps:
+        said = " ".join(one.instructions).lower()
+        assert "sequence the amplicon" in said, one.key
+        assert not [word for word in ("long read", "short read", "nanopore") if word in said]
+        assert stages.READ_LIBRARY_PREP in one.holes, one.key
 
 
 def test_one_call_plans_every_round_and_every_part(plan):
@@ -419,9 +438,10 @@ def test_the_finished_library_is_read_for_linkage_and_for_representation(protoco
 
     assert [linkage.title, representation.title] == ["Read linkage", "Read representation"]
     # Linkage keeps H28 because this build states no mark of its own: no source sets one for
-    # barcode-to-part fidelity. Representation is held to Joung's bar, so it carries none.
-    assert [hole.id for hole in linkage.holes] == ["H28"]
-    assert representation.holes == ()
+    # barcode-to-part fidelity. Representation is held to Joung's bar, so it carries no mark of
+    # its own. Both hold H35 open: neither names the prep that makes its amplicon sequenceable.
+    assert [hole.id for hole in linkage.holes] == ["H28", "H35"]
+    assert [hole.id for hole in representation.holes] == ["H35"]
     said = " ".join(n.text for step in protocol.steps for n in step.noted)
     assert said.count("after every later bottleneck") == 1
 
@@ -453,14 +473,24 @@ def test_a_build_may_state_the_four_numbers_the_method_leaves_open(pooled):
         "H29",
         "H30",
         "H28",
+        "H35",
+        "H35",
         "H31",
         "H32",
         "H31",
         "H24",
+        "H35",
     ]
-    # What is left is what no number closes: this build names no working vector, and the
-    # carrier it ran in presents no cut that frees the cargo.
-    assert [hole.id for step in after.steps for hole in step.holes] == ["H31", "H32", "H31"]
+    # What is left is what no number closes: this build names no working vector, the carrier it
+    # ran in presents no cut that frees the cargo, and no read names the prep it is made into.
+    assert [hole.id for step in after.steps for hole in step.holes] == [
+        "H35",
+        "H35",
+        "H31",
+        "H32",
+        "H31",
+        "H35",
+    ]
     assert "16 cycles is what this run measured for its own polymerase" in said
     assert "18 cycles is what this run measured" in said
     assert "75 ng of working vector" in said
@@ -482,7 +512,6 @@ def test_both_read_steps_name_their_pair_and_its_amplicon(plan, protocol):
         assert f"{pair.amplicon_length} bp amplicon" in said
         # And where to find the pair, which is the sheet the plan wrote it to.
         assert "library-read-primers.tsv" in said
-    assert "long read" in " ".join(linkage.instructions)
 
 
 def test_every_sheet_the_run_writes_is_one_its_pages_can_link(plan, pooled):

@@ -620,10 +620,17 @@ sets one.
 - An amplicon found across a circular genome's origin reads round it: `pUC19:2677..481`,
   rather than an end counted past the sequence's length.
 - The library run's pages no longer state a figure the package already computes. The equipment
-  list names a sequencer per platform the designed reads ask for, rather than one long-read
-  instrument for all three; the pool's concentration floor and the digest table that uses it are
-  one number; the stuffer's two lengths are named as the whole and the excised core they are; and
-  no page cites a kit the run never buys.
+  list carries one row per designed read, naming the span that read must cover in one read;
+  the pool's concentration floor and the digest table that uses it are one number; the
+  stuffer's two lengths are named as the whole and the excised core they are; and no page
+  cites a kit the run never buys.
+
+- A library read states what it must carry and names no instrument. The designed reads no
+  longer class their amplicons as a long or a short read, the primer sheet loses that column,
+  and every step that sequences one reads alike. No library prep is named for any of the three
+  reads: which one a lab runs follows from the sequencer it owns, so the run ends with that
+  held open and its holes check reads `no verdict`. The reasoning is in
+  `docs/adr/0045-the-method-states-what-a-read-must-carry-and-the-instrument-is-the-labs.md`.
 - A PDF page of the sequence view is now as tall as the rows on it. A short view used to be
   padded to A4's proportions, leaving two-thirds of the page blank.
 - The library run's last page is one the bench can work. It names the record the plan now writes

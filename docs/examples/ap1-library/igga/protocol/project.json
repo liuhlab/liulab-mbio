@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "6ea005b4885022d1",
+  "key": "8b1456a3914d5406",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 2 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -55,7 +55,7 @@
   "protocols": [
     {
       "title": "iGGA",
-      "key": "6bc230d2375abccb",
+      "key": "1515b35fa8b3fe52",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -359,8 +359,8 @@
         "Electroporator and cuvettes",
         "Shaking incubator at 30 °C",
         "Spectrophotometer (NanoDrop) or fluorometer (Qubit)",
-        "Long-read sequencer, for the linkage read of the finished library",
-        "Short-read sequencer, for the representation read of the finished library"
+        "Sequencer reading the 1,197 bp linkage amplicon of the finished library in one read",
+        "Sequencer reading the 134 bp representation amplicon of the finished library in one read"
       ],
       "vessels": [],
       "plates": [],
@@ -2240,7 +2240,7 @@
           "section": "Read the library back",
           "instructions": [
             "Amplify the whole cargo out of the library the rounds built, from the vector before the first AGGA to the vector past the final TTCC, so one read carries a member's parts and its barcode block together, on Linkage read forward and Linkage read reverse from library-read-primers.tsv, which give a 1197 bp amplicon.",
-            "Sequence the amplicon as a long read.",
+            "Sequence the amplicon.",
             "Decode each read's block against barcodes.tsv, then read the coding bases beside it against the member that block names."
           ],
           "cautions": [],
@@ -2274,7 +2274,15 @@
               "citation": null
             }
           ],
-          "holes": []
+          "holes": [
+            {
+              "id": "H35",
+              "missing": "no library prep is named for any read of the finished library: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
+              "kind": "lab",
+              "where": "every read of the finished library",
+              "filled_by": "the sequencer the lab owns, and the prep that machine's own workflow takes"
+            }
+          ]
         },
         {
           "title": "Read representation",
@@ -2282,7 +2290,7 @@
           "section": "Read the library back",
           "instructions": [
             "Amplify across the 41 bp barcode block alone, forward from the 30 bp internal stuffer every member keeps and back from the vector past the final TTCC, on Representation read forward and Representation read reverse from library-read-primers.tsv, which give a 134 bp amplicon.",
-            "Sequence the amplicon as a short read, decode each read against barcodes.tsv, and count the reads each barcode combination gets."
+            "Sequence the amplicon, decode each read against barcodes.tsv, and count the reads each barcode combination gets."
           ],
           "cautions": [],
           "notes": [
@@ -2338,7 +2346,15 @@
               }
             }
           ],
-          "holes": []
+          "holes": [
+            {
+              "id": "H35",
+              "missing": "no library prep is named for any read of the finished library: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
+              "kind": "lab",
+              "where": "every read of the finished library",
+              "filled_by": "the sequencer the lab owns, and the prep that machine's own workflow takes"
+            }
+          ]
         }
       ],
       "sources": {
@@ -2468,7 +2484,7 @@
     },
     {
       "title": "Final cargo ligation",
-      "key": "c8f396f4873f0a16",
+      "key": "96c657e4251c9dee",
       "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
       "overview": {},
       "highlights": [],
@@ -2695,7 +2711,7 @@
         "Electroporator and cuvettes",
         "Shaking incubator at 30 °C",
         "Spectrophotometer (NanoDrop) or fluorometer (Qubit)",
-        "Short-read sequencer, for the final representation read of the finished library"
+        "Sequencer reading the 149 bp final representation amplicon of the finished library in one read"
       ],
       "vessels": [],
       "plates": [],
@@ -3108,7 +3124,7 @@
           "section": "Read the library back",
           "instructions": [
             "Amplify across the barcode block again, on Final representation read forward and Final representation read reverse from library-read-primers.tsv, which give a 149 bp amplicon.",
-            "Sequence, decode each read against barcodes.tsv, and compare the counts with the read taken in the library backbone."
+            "Sequence the amplicon, decode each read against barcodes.tsv, and compare the counts with the read taken in the library backbone."
           ],
           "cautions": [],
           "notes": [
@@ -3141,7 +3157,15 @@
               "citation": null
             }
           ],
-          "holes": []
+          "holes": [
+            {
+              "id": "H35",
+              "missing": "no library prep is named for any read of the finished library: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
+              "kind": "lab",
+              "where": "every read of the finished library",
+              "filled_by": "the sequencer the lab owns, and the prep that machine's own workflow takes"
+            }
+          ]
         }
       ],
       "sources": {

@@ -51,7 +51,7 @@ from synbio.igga.figures import OLIGO_FILE
 from synbio.igga.method import Scheme
 from synbio.igga.parts import Part
 from synbio.igga.project import FinalAssembly, PrimerPlates
-from synbio.igga.reads import Platform, ReadPair, ReadPairs
+from synbio.igga.reads import ReadPair, ReadPairs
 from synbio.igga.rounds import Round
 from synbio.igga.standard import PartList, Standard
 from synbio.igga.vector import Destination, Working
@@ -70,8 +70,8 @@ FINAL_SELECTIVE = "Selective plates for the final transfer"
 PREP_KIT = "Plasmid prep kit"
 CUVETTES = "Electroporation cuvettes"
 
-#: The hardware a round needs whatever it reads back, which no reagent table covers. What it
-#: sequences on is not here: that follows from the reads themselves, through `round_equipment`.
+#: The hardware a round needs whatever it reads back, which no reagent table covers. The span
+#: each read must cover is not here: that follows from the reads, through `round_equipment`.
 ROUND_EQUIPMENT: tuple[str, ...] = (
     f"Incubator or heat block at {DIGEST_CELSIUS:g} °C",
     "Magnetic rack for the bead clean-ups",
@@ -574,23 +574,20 @@ def enzyme_amount(enzyme: Enzyme, note: str) -> Material:
 def round_equipment(*reads: ReadPair | None) -> tuple[str, ...]:
     """Return the hardware a round needs, the sequencing following from the reads it takes.
 
-    A read says what it has to carry in one molecule and `synbio.igga.reads` reads that
-    as its platform, so the instruments follow from the reads rather than being stated beside
-    them. Each protocol passes the reads its own steps run, so no page asks for an instrument
-    it never loads; a build designing none lists no sequencer at all.
+    A read states the span it must cover in one read and names no machine, which
+    ``docs/adr/0045-the-method-states-what-a-read-must-carry-and-the-instrument-is-the-labs.md``
+    decides. Each protocol passes the reads its own steps run, so no page states a span it
+    never reads; a build designing none lists no sequencing at all.
     """
     return (*ROUND_EQUIPMENT, *_sequencers([one for one in reads if one is not None]))
 
 
 def _sequencers(reads: Sequence[ReadPair]) -> tuple[str, ...]:
-    """Return one instrument per platform these reads ask for, naming its own reads."""
-    taken: dict[Platform, list[str]] = {}
-    for one in reads:
-        taken.setdefault(one.platform, []).append(one.name)
+    """Return what each read asks of the sequencing: the span it has to cover in one read."""
     return tuple(
-        f"{platform.replace(' ', '-').capitalize()} sequencer, for the {listed(names)} "
-        f"{'read' if len(names) == 1 else 'reads'} of the finished library"
-        for platform, names in taken.items()
+        f"Sequencer reading the {one.amplicon_length:,} bp {one.name} amplicon of the finished "
+        "library in one read"
+        for one in reads
     )
 
 
@@ -612,11 +609,6 @@ def with_pair(pair: ReadPair | None, sheet: str) -> str:
         f", on {pair.forward.name} and {pair.reverse.name}{from_sheet}, which give a "
         f"{pair.amplicon_length} bp amplicon"
     )
-
-
-def as_platform(pair: ReadPair | None) -> str:
-    """Say what the amplicon asks of the sequencing, which follows from what it has to carry."""
-    return "" if pair is None else f" as a {pair.platform}"
 
 
 def marks_sentence(constructs: int, marks: RepresentationMarks, what: str) -> Expectation:

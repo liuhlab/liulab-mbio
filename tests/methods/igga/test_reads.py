@@ -26,10 +26,8 @@ def pairs(plan):
 
 
 def test_linkage_spans_the_whole_cargo_and_representation_spans_the_block(pairs, plan):
-    """The two reads differ in what they have to carry, which is what sets each one's platform."""
+    """The two reads differ in what they have to carry, and the amplicon is what says so."""
     assert pairs.linkage.amplicon_length > pairs.representation.amplicon_length
-    assert pairs.linkage.platform == "long read"
-    assert pairs.representation.platform == "short read"
     block = plan.build.barcode_block_length
     assert pairs.representation.amplicon_length > block
 
@@ -69,11 +67,15 @@ def test_the_final_pair_keeps_the_forward_anchor_and_moves_the_reverse_one(plan)
     assert moved.forward.sequence in retained
     assert before.forward.sequence in retained
     assert moved.reverse.sequence != before.reverse.sequence
-    assert moved.platform == "short read"
 
 
 def test_the_sheet_carries_every_designed_primer_with_its_amplicon(pairs):
-    """What the plan writes beside the other sheets, one primer a row."""
+    """What the plan writes beside the other sheets, one primer a row.
+
+    No column says what to sequence the amplicon on: the span is what the sheet states, and
+    ``docs/adr/0045-the-method-states-what-a-read-must-carry-and-the-instrument-is-the-labs.md``
+    is why.
+    """
     rows = read_sheet(pairs).splitlines()
 
     assert rows[0].split("\t") == [
@@ -82,7 +84,6 @@ def test_the_sheet_carries_every_designed_primer_with_its_amplicon(pairs):
         "sequence",
         "length",
         "amplicon_bp",
-        "platform",
     ]
     assert len(rows) == 1 + 2 * len(pairs.designed)
     assert rows[1].split("\t")[2] == pairs.linkage.forward.sequence

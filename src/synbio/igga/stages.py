@@ -123,6 +123,20 @@ READ_PASS_MARK = Hole(
     filled_by="this run, or a source that sets a mark rather than reporting what it reached",
 )
 
+#: What no designed read of the library names: the prep that turns its amplicon into something
+#: a machine takes. Which prep a lab runs follows from the sequencer it owns, and the method
+#: states the span rather than the instrument, so it cannot see it. Carried by every step that
+#: sequences a designed read.
+#: ``docs/adr/0045-the-method-states-what-a-read-must-carry-and-the-instrument-is-the-labs.md``
+READ_LIBRARY_PREP = Hole(
+    "H35",
+    "no library prep is named for any read of the finished library: the amplicon is stated, and "
+    "what makes it sequenceable follows from the machine that reads it",
+    "lab",
+    where="every read of the finished library",
+    filled_by="the sequencer the lab owns, and the prep that machine's own workflow takes",
+)
+
 #: What a build that names no working vector cannot say. The working vector is the user's own
 #: stock, chosen per application, and the cargo enzyme, the assembly's cycling and the final
 #: vector's length all follow from it. Carried by the step that picks it.

@@ -2,7 +2,7 @@
   "format": "liulab-mbio/project-overview/2",
   "name": "AP-1 DESynR",
   "status": "warn",
-  "unevaluated": 6,
+  "unevaluated": 7,
   "positions": [
     "N",
     "DBD",
@@ -31,7 +31,7 @@
       "directory": "igga",
       "summary": "13,824 constructs from 3 rounds, 6435 bp each",
       "status": "pass",
-      "unevaluated": 3,
+      "unevaluated": 4,
       "links": {
         "protocol": "igga/protocol/index.html",
         "checks": "igga/checks.html"

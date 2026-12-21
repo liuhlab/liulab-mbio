@@ -434,26 +434,35 @@ def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
     # own pass mark, its own working vector, and its own mass and ratio for the one-pot tube.
     linkage: list[str] = []
     final: list[str] = []
+    # Every read of the finished library holds the same thing open: no library prep is named,
+    # because which one a lab runs follows from the sequencer it owns.
+    prep = ["H35"]
     assert [hole.id for step in index_pcr.steps for hole in step.holes] == [
         *plates,
         *pcrs,
         *blocks,
         "IDX1",
         *linkage,
+        *prep,
+        *prep,
         *final,
+        *prep,
     ]
     assert [hole.id for step in ligation.steps for hole in step.holes] == [
         *plates,
         *pcrs,
         *blocks,
         *linkage,
+        *prep,
+        *prep,
         *final,
+        *prep,
     ]
     for one in (ligation, index_pcr):
         assert [check.status for check in one.audit()] == ["pass", "pass", "pass", None]
 
 
-def test_the_demo_is_left_with_the_five_numbers_no_input_of_its_own_can_give(plan):
+def test_the_demo_is_left_with_the_six_numbers_no_input_of_its_own_can_give(plan):
     """The demo's floor, counted as the run page counts it: the bill's holes and each
     protocol's, one entry an id. Anything else here is a build field that stopped being read.
     """
@@ -463,13 +472,14 @@ def test_the_demo_is_left_with_the_five_numbers_no_input_of_its_own_can_give(pla
         for hole in protocol.all_holes:
             found.setdefault(hole.id, hole)
 
-    # A price hole waits on a tariff the user holds, so it is not one of the bench's five.
+    # A price hole waits on a tariff the user holds, so it is not one of the bench's six.
     assert {one: hole.kind for one, hole in found.items() if hole.kind != "price"} == {
         "PLT1": "lab",
         "H29": "unpublished",
         "H30": "unpublished",
         "IDX1": "lab",
         "H23": "unpublished",
+        "H35": "lab",
     }
     # The batch forward primer serves its own PCR1 and every PCR2 of its batch, so the demo's
     # busiest well is poured far past the rest. Whoever reads this compares it to their plate.
@@ -689,7 +699,8 @@ def test_the_final_assembly_is_written_out_from_what_the_build_states(protocol):
         "The release delivers the cargo at 20.5:1 over the vector, which is what the digest "
         "frees and not a ratio anyone sets.",
     ]
-    assert not [hole.id for step in steps for hole in step.holes]
+    # Only the read at the end holds anything open, and what it holds open is the prep.
+    assert [hole.id for step in steps for hole in step.holes] == ["H35"]
 
 
 def test_the_demo_puts_its_cassette_at_the_first_of_two_egfp_annotations(plan):
@@ -715,7 +726,7 @@ def test_a_build_naming_no_working_vector_carries_the_hole_one_fills(plan):
     assert steps[0].title == "Pick the working vector"
     assert steps[2].title == "Assemble the cargo into the working vector"
     assert not steps[2].programs
-    assert [hole.id for step in steps for hole in step.holes] == ["H31", "H31"]
+    assert [hole.id for step in steps for hole in step.holes] == ["H31", "H31", "H35"]
 
 
 def test_the_read_backs_plates_are_declared_and_every_well_resolves(protocol):

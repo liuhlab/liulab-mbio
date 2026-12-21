@@ -502,8 +502,8 @@ def _representation_step(
         key="read-final-representation",
         instructions=(
             f"Amplify across the barcode block again{with_pair(pair, read_sheet)}.",
-            f"Sequence, decode each read against {barcodes}, and compare the counts with the "
-            "read taken in the library backbone.",
+            f"Sequence the amplicon, decode each read against {barcodes}, and compare the counts "
+            "with the read taken in the library backbone.",
         ),
         expected=(
             "The same combinations, at a similar evenness. A combination seen before the move "
@@ -524,4 +524,5 @@ def _representation_step(
                 "the step above before rebuilding anything.",
             ),
         ),
+        holes=(stages.READ_LIBRARY_PREP,),
     )

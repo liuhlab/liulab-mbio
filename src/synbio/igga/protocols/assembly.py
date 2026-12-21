@@ -76,7 +76,6 @@ from synbio.igga.protocols.run import (
     SCHEME_SOURCE_KEY,
     SELECTIVE,
     Run,
-    as_platform,
     marks_sentence,
     round_equipment,
     with_pair,
@@ -693,7 +692,7 @@ def _linkage_step(run: Run, pair: ReadPair | None) -> Step:
             f"first {rounds[0].entry_overhang} to the vector past the final "
             f"{rounds[0].scar_overhang}, so one read carries a member's parts and its barcode "
             f"block together{with_pair(pair, run.read_sheet)}.",
-            f"Sequence the amplicon{as_platform(pair)}.",
+            "Sequence the amplicon.",
             f"Decode each read's block against {barcodes}, then read the coding bases beside it "
             "against the member that block names.",
         ),
@@ -735,7 +734,11 @@ def _linkage_step(run: Run, pair: ReadPair | None) -> Step:
                 "forward; no later round repairs it.",
             ),
         ),
-        holes=() if fidelity is not None else (stages.READ_PASS_MARK,),
+        holes=(
+            (stages.READ_LIBRARY_PREP,)
+            if fidelity is not None
+            else (stages.READ_PASS_MARK, stages.READ_LIBRARY_PREP)
+        ),
     )
 
 
@@ -759,7 +762,7 @@ def _representation_step(run: Run, pair: ReadPair | None) -> Step:
             f"{kept} bp internal stuffer every member keeps and back "
             f"from the vector past the final {rounds[0].scar_overhang}"
             f"{with_pair(pair, run.read_sheet)}.",
-            f"Sequence the amplicon{as_platform(pair)}, decode each read against {barcodes}, "
+            f"Sequence the amplicon, decode each read against {barcodes}, "
             "and count the reads each barcode combination gets.",
         ),
         expected=(
@@ -802,4 +805,5 @@ def _representation_step(run: Run, pair: ReadPair | None) -> Step:
                 citation=SKEW_COST_CITATION,
             ),
         ),
+        holes=(stages.READ_LIBRARY_PREP,),
     )
