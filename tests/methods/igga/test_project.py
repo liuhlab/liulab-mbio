@@ -157,15 +157,15 @@ REFUSED = [
     ),
     ({"primer_plates": 1}, "a build's primer_plates is int, not an object"),
     (
-        {"primers": "primers.tsv", "primer_plates": {"nanomoles": 10, "stock_um": 100}},
-        "a build's primer_plates is missing working_ul",
+        {"primers": "primers.tsv", "primer_plates": {"nanomoles": 10}},
+        "a build's primer_plates is missing stock_um",
     ),
     (
         {
             "primers": "primers.tsv",
-            "primer_plates": {"nanomoles": 10, "stock_um": 100, "working_ul": "5"},
+            "primer_plates": {"nanomoles": 10, "stock_um": 100, "working_ul": 5},
         },
-        "a build's primer_plates working_ul is str, not a number",
+        "a build's primer_plates carries unknown key(s) working_ul",
     ),
 ]
 

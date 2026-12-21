@@ -1223,7 +1223,9 @@ _Avoid_: master plate, mother plate, source plate
 ### Working plate
 
 A copy of a **stock plate** at the concentration a reaction takes, seated the same way, so a
-well's address names the same oligo on both. One is thawed for one run and thrown away, never
+well's address names the same oligo on both. Each well is made up to what the run draws out of
+it and not to one volume for the plate, so an oligo every reaction of a batch draws on holds
+many times one a single reaction draws on. One is thawed for one run and thrown away, never
 returned to the freezer; that is a **rule** on the plate as a material, not a field a protocol
 declares. A run splits as many as it has runs ahead of it.
 _Avoid_: daughter plate, aliquot plate, dilution plate
