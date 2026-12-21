@@ -172,8 +172,9 @@ class Build:
     oligo_length
         How long one synthesised oligo of the pool may be.
     primers
-        The orthogonal primer set the pool is amplified by, as a two-column sheet the user
-        holds. Without one no oligo can be written, because the sites are templated on it.
+        The orthogonal primer set the pool is amplified by, as a sheet of ``name``, ``role`` and
+        ``sequence`` the user holds, each row stating the role that primer takes. Without one no
+        oligo can be written, because the sites are templated on it.
     bands
         The vendor's bands for each quantity the pool is banded by, written ``low-high`` with an
         empty top for a tier with no top. They are what headroom is measured against, and they
