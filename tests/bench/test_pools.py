@@ -195,17 +195,27 @@ def test_a_filler_asked_for_a_composition_draws_that_many_g_and_c():
 
 
 def test_a_composition_the_screen_will_not_spell_is_an_aim_and_not_a_bound():
-    """A run of eight T beyond the filler shuts the lean pair out of its last few positions.
+    """Forbidding consecutive A/T bases shuts the lean pair out whenever the previous base is A/T.
 
     The draw takes the other pair rather than failing, so it lands over the aim. Which is the
     whole of what a target promises: `gc_check` is the only reader of the finished figure.
     """
     drawn = [
-        sum(base in "GC" for base in pad_bases("GAGACG", "TTTTTTTT", 40, gc_target=25.0, seed=one))
+        sum(
+            base in "GC"
+            for base in pad_bases(
+                "GAGACG",
+                NEUTRAL_TAIL,
+                40,
+                avoid_bases=("AA", "AT", "TA", "TT"),
+                gc_target=25.0,
+                seed=one,
+            )
+        )
         for one in range(5)
     ]
-    assert min(drawn) > 10
-    assert max(drawn) < 20
+    assert min(drawn) >= 19
+    assert max(drawn) < 40
 
 
 def test_a_biased_filler_is_screened_and_capped_like_an_unbiased_one():
@@ -230,6 +240,34 @@ def test_pad_bases_refuses_an_out_of_range_gc_target():
     for bad in (-1.0, 101.0):
         with pytest.raises(ValueError, match="between 0 and 100"):
             pad_bases("GAGACG", NEUTRAL_TAIL, 20, gc_target=bad)
+
+
+def test_the_3_prime_flank_screens_only_the_boundary_and_not_every_filler_position():
+    """A 3' flank starting with GTCTC forbids C (BsmBI) and G (BsaI) at the last base only.
+
+    Screening every earlier position against `after` banned both G and C across the whole filler,
+    turning a 178-base pad into pure A and T.
+    """
+    after = "GTCTCATGCTAGCCACGTAT"
+    filler = pad_bases(
+        "GAGACG", after, 178, avoid=["BsaI", "BsmBI", "BbsI", "PmeI", "SrfI"], seed=0
+    )
+    assert len(filler) == 178
+    # The interior draws normally (~50% GC), while the final base still refuses C and G.
+    assert 40.0 <= gc_percent(filler) <= 60.0
+    assert filler[-1] not in "CG"
+    whole = "GAGACG" + filler + after
+    assert not find_sites(SequenceRecord(whole[6:]), ["BsaI", "BsmBI", "BbsI", "PmeI", "SrfI"])
+
+
+def test_pad_bases_still_screens_a_motif_spanning_the_entire_short_filler_into_the_3_prime_flank():
+    """At count=1 the single filler base meets both flanks at once."""
+    # `GTTT` + base + `AAC` spells PmeI (GTTTAAAC) only if base == 'A',
+    # and `C` + `GTCTC` / `G` + `GTCTC` spell BsmBI / BsaI.
+    for seed in range(10):
+        one = pad_bases("GTTTA", "ACGTCTC", 1, avoid=["PmeI"], seed=seed)
+        assert one != "A"
+        assert not find_sites(SequenceRecord("GTTTA" + one + "ACGTCTC"), ["PmeI"])
 
 
 def padded(cargo: SequenceRecord) -> tuple[Oligo, str]:
