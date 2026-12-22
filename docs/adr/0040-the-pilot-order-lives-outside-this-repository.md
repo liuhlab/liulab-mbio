@@ -49,4 +49,6 @@ nothing about the rename, and no check here warns first.
 
 A reader cannot follow a link from the site into the order. The order is also built on the
 all-in-one `plan_igga` call, which no verb offers, so this package cannot retire that call without
-breaking a build it cannot see.
+breaking a build it cannot see. That constraint amends
+`docs/adr/0033-the-old-scope-stays-in-the-function-and-nowhere-else.md`, which had the branch
+deleted by whoever next rewrote the demo's tests.
