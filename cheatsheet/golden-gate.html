@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang='en'><head><meta charset='utf-8'><title>Golden Gate — bench cheatsheet</title><style>
+:root{
+  --ink:#16222b; --mid:#45565f; --soft:#74848d; --line:#c6d1d7; --hair:#e3eaed;
+  --paper:#fff; --wash:#f5f8f9; --deep:#eceff1;
+  --bsa:#f47230; --bsa-bg:#fdeadf; --bsa-ink:#7d3307;
+  --bsm:#257de0; --bsm-bg:#e2eefb; --bsm-ink:#10406f;
+  --bbs:#00b894; --bbs-bg:#d9f5ee; --bbs-ink:#055c4b;
+  --blunt:#56656e; --blunt-bg:#e7ecee;
+  --sans:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+}
+*{box-sizing:border-box}
+html{background:#dfe5e8}
+body{margin:0;color:var(--ink);
+  font:10.4px/1.32 "var(--sans)","Helvetica Neue",ui-sans-serif,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.page{width:297mm;height:210mm;padding:5.5mm 6.5mm 4mm;background:var(--paper);margin:10px auto;
+  position:relative;overflow:hidden;display:flex;flex-direction:column}
+@page{size:A4 landscape;margin:0}
+@media print{html{background:none}.page{margin:0;break-after:page}
+  .page:last-child{break-after:auto}}
+
+/* ---------------- page furniture ---------------- */
+.ph{display:flex;align-items:flex-end;gap:3mm;border-bottom:2.2px solid var(--ink);
+  padding-bottom:1.8mm;margin-bottom:2.2mm;flex:none}
+.ph .n{font:800 26px/0.78 var(--sans);letter-spacing:-.05em;color:var(--line);flex:none}
+.ph h1{margin:0;font:800 16.5px/1 var(--sans);letter-spacing:-.03em}
+.ph .sub{margin:1.4px 0 0;color:var(--mid);font-size:9.6px;line-height:1.3;max-width:168mm}
+.ph .tag{margin-left:auto;text-align:right;color:var(--soft);font-size:7.6px;line-height:1.38;
+  flex:none;max-width:62mm}
+.pf{margin-top:auto;padding-top:1.4mm;border-top:1px solid var(--hair);color:var(--soft);
+  font-size:7.1px;line-height:1.4;flex:none;display:flex;gap:4mm}
+.pf b{color:var(--mid);font-weight:700}
+.pf .r{margin-left:auto;text-align:right;flex:none;max-width:70mm}
+
+h2{margin:0 0 1.2mm;font:700 8.2px/1.1 var(--sans);letter-spacing:.09em;text-transform:uppercase;
+  color:var(--mid);border-bottom:1px solid var(--line);padding-bottom:.9mm}
+h2 em{font-style:normal;color:var(--soft);letter-spacing:.02em;text-transform:none;
+  font-weight:600;float:right;max-width:55%;text-align:right}
+p{margin:0 0 1.2mm}
+.card{border:1px solid var(--line);border-radius:2.5px;padding:1.8mm 2mm;background:var(--paper);flex:none;
+  min-width:0;overflow:hidden}
+.card.fill{display:flex;flex-direction:column}
+.card.fill>.fb{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.note{color:var(--soft);font-size:7.5px;line-height:1.38;margin-top:.8mm}
+.note b{color:var(--mid)}
+.warn{border-left:2.5px solid var(--ink);padding-left:1.6mm;color:var(--mid);font-size:7.7px;
+  line-height:1.4}
+.warn b{color:var(--ink)}
+
+/* ---------------- sequence ---------------- */
+.seq{font-family:var(--mono);white-space:nowrap;
+  letter-spacing:0}
+.s{font-weight:700;padding:.4px 0}
+.s.bsa{background:var(--bsa-bg);color:var(--bsa-ink);box-shadow:inset 0 -1.8px 0 var(--bsa)}
+.s.bsm{background:var(--bsm-bg);color:var(--bsm-ink);box-shadow:inset 0 -1.8px 0 var(--bsm)}
+.s.bbs{background:var(--bbs-bg);color:var(--bbs-ink);box-shadow:inset 0 -1.8px 0 var(--bbs)}
+.s.blunt{background:var(--blunt-bg);color:var(--blunt);box-shadow:inset 0 -1.8px 0 var(--blunt);
+  border-top:1.2px dashed var(--blunt)}
+.s.oh{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.2px var(--ink);font-weight:800}
+.s.cds{background:var(--deep);color:var(--mid)}
+.s.bc{background:repeating-linear-gradient(135deg,#eef2f4 0 2.5px,#dde5e9 2.5px 5px);
+  color:var(--mid)}
+.s.kill{background:var(--ink);color:#fff}
+.s.stuff{background:repeating-linear-gradient(90deg,#f1f4f6 0 1.5px,#e2e8ec 1.5px 3px);
+  color:var(--mid)}
+
+/* a labelled base-level strip: bases contiguous, labels on the same character grid.
+   `pre`, not `nowrap`: a label is placed at a width in `ch`, so a run of spaces in the
+   bases row has to survive. `nowrap` collapses it and every label after it slides left. */
+.ann{font-family:var(--mono);white-space:pre;line-height:1.25;padding-bottom:.7mm}
+.ann .bases{display:block}
+.ann .labs{display:block;height:2.7mm}
+.ann .labs:first-of-type{margin-top:.4mm}
+
+.ann .lab,.ann .gap{display:inline-block;vertical-align:top;white-space:nowrap;height:2.7mm}
+.ann .lab{overflow:visible;border-left:1px solid var(--soft)}
+.ann .cl{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:top}
+.ann .lab i{font:700 6.2px/2.7mm var(--sans);font-style:normal;letter-spacing:.01em;
+  color:var(--mid);text-transform:uppercase;padding-left:1.4px;white-space:nowrap}
+.strand{color:var(--soft);font-weight:400}
+
+.legend{display:flex;flex-wrap:wrap;gap:.9mm 2.6mm;font-size:7.4px;color:var(--mid);
+  margin-top:1mm}
+.legend i{font-style:normal;display:inline-flex;align-items:center;gap:2.5px;white-space:nowrap}
+.sw{width:8px;height:8px;border-radius:1.5px;display:inline-block;flex:none}
+.sw.oh{background:#fff;box-shadow:inset 0 0 0 1.2px var(--ink)}
+.sw.bc{background:repeating-linear-gradient(135deg,#eef2f4 0 2.5px,#dde5e9 2.5px 5px)}
+.sw.stuff{background:repeating-linear-gradient(90deg,#f1f4f6 0 1.5px,#e2e8ec 1.5px 3px)}
+.sw.kill{background:var(--ink)}
+.sw.blunt{background:var(--blunt-bg);box-shadow:inset 0 -2px 0 var(--blunt)}
+
+/* ---------------- tables ---------------- */
+table{border-collapse:collapse;width:100%;font-size:7.9px;line-height:1.28}
+th{text-align:left;font-weight:700;color:var(--soft);font-size:6.9px;text-transform:uppercase;
+  letter-spacing:.055em;border-bottom:1px solid var(--line);padding:.7mm .7mm;vertical-align:bottom}
+td{padding:.62mm .7mm;border-bottom:1px solid var(--hair);vertical-align:top}
+td.mono,th.mono{font-family:var(--mono);letter-spacing:-.015em}
+tr.use td{background:#f8fafb}
+tr.use td:first-child{box-shadow:inset 2px 0 0 var(--ink)}
+.dot{width:6.5px;height:6.5px;border-radius:50%;display:inline-block;margin-right:2.5px;
+  vertical-align:-.5px}
+.dot.flat{border-radius:1px;background:var(--blunt-bg);box-shadow:inset 0 -2px 0 var(--blunt)}
+.unused{color:#97a4ab;font-style:italic}
+
+/* the cut drawn inside a table cell: two strands, tight, vertically centred */
+table.enz td{vertical-align:middle;padding-top:.3mm;padding-bottom:.3mm}
+table.enz td .seq{line-height:1.06;white-space:nowrap}
+.nn{color:#aab6bc;font-weight:400}
+.s.grey{background:var(--blunt-bg);color:var(--blunt)}
+.duplex{position:relative}
+.duplex .s{padding:.3px 0}
+.duplex .cr{position:absolute;top:-.4px;bottom:-.4px;width:1.5px;margin-left:-.75px;
+  background:#b8341f;box-shadow:0 0 0 .6px #fff;z-index:3;display:block}
+table.enz td:first-child{white-space:nowrap}
+
+/* a named primer binding site: a box, because the sequence is chosen, not random.
+   Still on the monospace grid: the labels below are placed in ch units, so anything
+   here that is not monospace drifts every label after it */
+.s.pr{background:#fff;color:var(--mid);box-shadow:inset 0 0 0 1.1px var(--soft);
+  font-weight:700;letter-spacing:0}
+.sw.pr{background:#fff;box-shadow:inset 0 0 0 1.2px var(--soft)}
+
+/* a card's standfirst: what the section is for, in a sentence */
+.lede{color:var(--mid);font-size:7.9px;line-height:1.36;margin:0 0 1.3mm}
+.lede b{color:var(--ink)}
+
+/* codon framing */
+.frame{font-family:var(--mono);white-space:nowrap;font-size:9.2px;line-height:1.5}
+.frame .cod{display:inline-block;padding:0 1.5px;margin-right:2.6px;border-bottom:1.6px solid var(--line)}
+.frame .cod.j{border-bottom-color:var(--ink)}
+.frame .aa{display:block;font:700 6.4px/1.5 var(--sans);text-align:center;color:var(--soft);
+  text-transform:uppercase;letter-spacing:.04em}
+.frame .cod.j .aa{color:var(--ink)}
+
+/* ---------------- the reaction ledger ---------------- */
+.ledger td{border-bottom:1px solid var(--line);padding:.95mm .75mm}
+.ledger th{background:var(--wash)}
+.ledger td:first-child{width:4.6mm;color:var(--soft);font-weight:800;text-align:right;
+  padding-right:1mm}
+.ledger tr.grp td{background:var(--ink);color:#fff;font:800 6.9px/1.4 var(--sans);
+  text-transform:uppercase;letter-spacing:.08em;padding:.65mm .8mm;border-bottom:none}
+.ledger tr.grp td b{color:#fff;font-weight:800}
+.ledger tr.grp td em{font-style:normal;color:#aebec6;letter-spacing:.02em;text-transform:none;
+  font-weight:600}
+.ledger .in{font-size:6.4px;color:var(--mid)}
+
+/* ---------------- tube / parallelism markers ---------------- */
+.tube{display:inline-block;font:800 6.5px/1.5 var(--sans);letter-spacing:.05em;text-transform:uppercase;
+  padding:0 2.5px;border-radius:1.5px;white-space:nowrap;border:1px solid var(--ink);
+  color:var(--ink);background:#fff}
+.tube.same{background:var(--ink);color:#fff}
+.tube.calc{border-style:dotted;color:var(--soft);border-color:var(--soft)}
+.tube+.tube{margin-left:1.5px}
+
+/* ---------------- part diagrams ---------------- */
+.bar{display:flex;align-items:stretch;border:1px solid var(--mid);border-radius:2px;
+  overflow:hidden;background:#fff}
+.bar .c{display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border-right:1px solid var(--line);min-width:0;padding:0 1px}
+.bar .c:last-child{border-right:none}
+.bar .c span{font:700 7.1px/1.1 var(--sans);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;color:var(--mid);text-align:center}
+.bar .c.cds{background:var(--deep)}
+.bar .c.cds span{color:var(--ink)}
+.bar .c.stuff{background:repeating-linear-gradient(90deg,#f2f5f7 0 2px,#e3e9ed 2px 4px)}
+.bar .c.bc{background:repeating-linear-gradient(135deg,#eef2f4 0 3px,#dde5e9 3px 6px)}
+.bar .c.oh{background:#fff;box-shadow:inset 0 0 0 1.4px var(--ink)}
+.bar .c.oh span{color:var(--ink);font-weight:800}
+.bar .c.bsa{background:var(--bsa-bg)}.bar .c.bsa span{color:var(--bsa-ink)}
+.bar .c.bsm{background:var(--bsm-bg)}.bar .c.bsm span{color:var(--bsm-ink)}
+
+/* ---------------- grids ---------------- */
+.body{flex:1;min-height:0;display:grid;gap:2.4mm}
+.body>*{min-height:0}
+.kv{display:flex;gap:1.6mm;font-size:7.9px;line-height:1.3;margin-bottom:.7mm}
+.kv b{flex:none;width:19mm;color:var(--mid);font-weight:700}
+.kv.w b{width:26mm}
+.kv>div{min-width:0}
+ul.t{margin:0;padding-left:3mm;font-size:7.9px;line-height:1.32}
+ul.t li{margin-bottom:.55mm}
+ul.t li b{font-weight:700}
+.rowlab{font:800 7px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+
+/* the ledger pages take a half step down */
+.tight table{font-size:7.6px;line-height:1.26}
+.tight th{font-size:6.8px}
+.tight td{padding:.55mm .6mm}
+.tight .ledger td{padding:.47mm .62mm}
+.ledger.sm{font-size:7.05px;line-height:1.24}
+.tight .ledger.sm td{padding:.18mm .55mm}
+.tight .ledger.sm th{font-size:6.4px;padding:.5mm .55mm}
+.tight .note{font-size:7.1px;line-height:1.35}
+.tight ul.t{font-size:7.5px;padding-left:2.8mm}
+.tight .kv{font-size:7.5px}
+.tight .kv b{width:17mm}
+.tight .kv.w b{width:22mm}
+.tight .warn{font-size:7.3px}
+.tight p{font-size:7.6px}
+.tight .card{padding:1.6mm 1.7mm}
+.tight .legend{font-size:7px}
+.tight .body{gap:2mm}
+
+/* the enzyme page packs harder, so it drops a step in type size */
+.dense table{font-size:7.3px;line-height:1.24}
+.dense th{font-size:6.6px}
+.dense td{padding:.5mm .55mm}
+.dense .note{font-size:6.9px;line-height:1.34}
+.dense ul.t{font-size:7.3px;padding-left:2.7mm}
+.dense .kv{font-size:7.3px}
+.dense .kv b{width:17mm}
+.dense .kv.w b{width:22mm}
+.dense .warn{font-size:7.2px}
+.dense p{font-size:7.5px}
+.dense h2{font-size:7.6px;margin-bottom:.9mm}
+.dense .card{padding:1.5mm 1.6mm}
+.dense .legend{font-size:6.9px}
+.dense .ann .labs{height:2.4mm}
+.dense .ann .lab,.dense .ann .gap{height:2.4mm}
+.dense .ann .lab i{font:700 6px/2.4mm var(--sans)}
+.dense .body{gap:1.9mm}
+</style></head><body><div class="page dense"><div class="ph"><div class="n">1</div><div><h1>Golden Gate</h1><p class="sub">The enzymes, how each one cuts, how to run the reaction, and what a four-base overhang set has to satisfy. Hue marks the three enzymes that form junctions in this lab.</p></div><div class="tag">Enzyme records: REBASE 609, built 2026-09-18<br>5′→3′ unless marked · ▼▲ cut positions</div></div><div class="body" style="grid-template-rows:auto 1fr;gap:2.4mm"><div class="card "><h2>Every enzyme this lab can reach for<em>a ruled left edge marks the ones this lab runs</em></h2><div class="lede">A Type IIS enzyme cuts <b>outside</b> its own recognition site, so the four bases it leaves are yours to choose and its site departs with the flank you discard. That is what lets many fragments join in one tube with no scar. In every diagram below, the <b>boxed bases are the four you design</b>; N is any base.</div><table class='enz'><tr><th>Enzyme</th><th>Recognition site, and where it cuts</th><th>Overhang it leaves</th><th>Golden Gate °C</th><th>Heat inactivation</th><th>Also sold as</th><th>Units per reaction</th><th>Role in this lab</th></tr><tr class="use"><td><span class="dot" style="background:var(--bsa)"></span><b>BsaI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s bsa">GGTCTC</span><span class="s nn">N</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:10ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s bsa">CCAGAG</span><span class="s nn">N</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:14ch"></i><span class="strand"> 5′</span></div></td><td>4 bases, 5&#x27;</td><td>37</td><td>80 °C, 20 min</td><td>Eco31I, Bso31I, Pse31I</td><td>20 / 20 / 20</td><td><b>The iGGA external cut.</b> Releases a finished part from the DMX entry vector it was validated on. Also runs in the barcode ligation route. <span class="note" style="display:inline">kit #E1601</span></td></tr><tr class="use"><td><span class="dot" style="background:var(--bbs)"></span><b>BbsI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s bbs">GAAGAC</span><span class="s nn">NN</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:11ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s bbs">CTTCTG</span><span class="s nn">NN</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:15ch"></i><span class="strand"> 5′</span></div></td><td>4 bases, 5&#x27;</td><td>37</td><td>65 °C, 20 min</td><td>BpiI, BstV2I</td><td>20 / 20 / 50</td><td><b>The iGGA internal cut.</b> Opens the growing library by excising its internal stuffer core.</td></tr><tr class="use"><td><span class="dot" style="background:var(--bsm)"></span><b>BsmBI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s bsm">CGTCTC</span><span class="s nn">N</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:10ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s bsm">GCAGAG</span><span class="s nn">N</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:14ch"></i><span class="strand"> 5′</span></div></td><td>4 bases, 5&#x27;</td><td>42</td><td>80 °C, 20 min</td><td>Esp3I</td><td>30 / 30 / 60</td><td><b>Cargo entry, in DMX.</b> Cuts each fragment out of its synthesised oligo, and puts the assembled gene into the DMX entry vector. Never used in an iGGA round. <span class="note" style="display:inline">kit #E1602</span></td></tr><tr><td><span class="dot flat"></span><b>Esp3I</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s grey">CGTCTC</span><span class="s nn">N</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:10ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s grey">GCAGAG</span><span class="s nn">N</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:14ch"></i><span class="strand"> 5′</span></div></td><td>4 bases, 5&#x27;</td><td>37</td><td>65 °C, 20 min</td><td>BsmBI</td><td>20 / 30 / 40</td><td><span class="unused">No role here — listed so nobody reaches for it thinking it is untried.</span></td></tr><tr><td><span class="dot flat"></span><b>PaqCI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s grey">CACCTGC</span><span class="s nn">NNNN</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:14ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s grey">GTGGACG</span><span class="s nn">NNNN</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:18ch"></i><span class="strand"> 5′</span></div></td><td>4 bases, 5&#x27;</td><td>37</td><td>65 °C, 20 min</td><td>AarI</td><td>10 / 10 / 25<br><b>+ 0.5 / 0.5 / 1.25 µL of 20 µM activator</b></td><td><span class="unused"><b>No role in a round.</b> The final transfer's cargo enzyme is searched among these, so a build may pick it for you.</span></td></tr><tr><td><span class="dot flat"></span><b>SapI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s grey">GCTCTTC</span><span class="s nn">N</span><span class="s oh">NNN</span><span class="s nn">NN</span><i class="cr" style="left:11ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s grey">CGAGAAG</span><span class="s nn">N</span><span class="s oh">NNN</span><span class="s nn">NN</span><i class="cr" style="left:14ch"></i><span class="strand"> 5′</span></div></td><td>3 bases, 5&#x27;</td><td>37</td><td>65 °C, 20 min</td><td>BspQI, LguI, PciSI</td><td>10 / 10 / 20</td><td><span class="unused">No role here — listed so nobody reaches for it thinking it is untried.</span></td></tr><tr><td><span class="dot flat"></span><b>BspQI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s grey">GCTCTTC</span><span class="s nn">N</span><span class="s oh">NNN</span><span class="s nn">NN</span><i class="cr" style="left:11ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s grey">CGAGAAG</span><span class="s nn">N</span><span class="s oh">NNN</span><span class="s nn">NN</span><i class="cr" style="left:14ch"></i><span class="strand"> 5′</span></div></td><td>3 bases, 5&#x27;</td><td>42</td><td>80 °C, 20 min</td><td>SapI, LguI, PciSI</td><td>10 / 10 / 20</td><td><span class="unused">No role here — listed so nobody reaches for it thinking it is untried.</span></td></tr><tr><td><span class="dot flat"></span><b>AarI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s grey">CACCTGC</span><span class="s nn">NNNN</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:14ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s grey">GTGGACG</span><span class="s nn">NNNN</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:18ch"></i><span class="strand"> 5′</span></div></td><td>4 bases, 5&#x27;</td><td>—</td><td>none published</td><td>PaqCI</td><td>—</td><td><span class="unused">No role here — listed so nobody reaches for it thinking it is untried.</span></td></tr><tr><td><span class="dot flat"></span><b>BpiI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s grey">GAAGAC</span><span class="s nn">NN</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:11ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s grey">CTTCTG</span><span class="s nn">NN</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:15ch"></i><span class="strand"> 5′</span></div></td><td>4 bases, 5&#x27;</td><td>—</td><td>none published</td><td>BbsI, BstV2I</td><td>—</td><td><span class="unused">No role here — listed so nobody reaches for it thinking it is untried.</span></td></tr><tr><td><span class="dot flat"></span><b>BtgZI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s grey">GCGATG</span><span class="s nn">NNNNNNNNNN</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:19ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s grey">CGCTAC</span><span class="s nn">NNNNNNNNNN</span><span class="s oh">NNNN</span><span class="s nn">NN</span><i class="cr" style="left:23ch"></i><span class="strand"> 5′</span></div></td><td>4 bases, 5&#x27;</td><td>last resort</td><td>80 °C, 20 min</td><td>—</td><td>—</td><td><span class="unused">No role here — listed so nobody reaches for it thinking it is untried.</span></td></tr></table><div class="rowlab" style="margin:1.7mm 0 .7mm">Blunt choppers — no overhang at all, so nothing they cut can ligate to a designed end. In iGGA they destroy the pieces a round throws away, which is what makes the round select itself.</div><table class='enz'><tr><th>Enzyme</th><th>Recognition site, and where it cuts</th><th>Overhang it leaves</th><th>Golden Gate °C</th><th>Heat inactivation</th><th>Also sold as</th><th>Role in this lab</th></tr><tr class="use"><td><span class="dot flat"></span><b>PmeI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s blunt">GTTT</span><span class="s blunt">AAAC</span><span class="s nn">NN</span><i class="cr" style="left:7ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s blunt">CAAA</span><span class="s blunt">TTTG</span><span class="s nn">NN</span><i class="cr" style="left:7ch"></i><span class="strand"> 5′</span></div></td><td>none — blunt</td><td>—</td><td>65 °C, 20 min</td><td>MssI</td><td><b>Blunt.</b> Chops the donor backbone either side of the released part, so it cannot re-ligate and reach a colony.</td></tr><tr class="use"><td><span class="dot flat"></span><b>SrfI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s blunt">GCCC</span><span class="s blunt">GGGC</span><span class="s nn">NN</span><i class="cr" style="left:7ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s blunt">CGGG</span><span class="s blunt">CCCG</span><span class="s nn">NN</span><i class="cr" style="left:7ch"></i><span class="strand"> 5′</span></div></td><td>none — blunt</td><td>—</td><td>65 °C, 20 min</td><td>—</td><td><b>Blunt.</b> Chops the internal stuffer core BbsI excised, so it cannot drop back in.</td></tr><tr><td><span class="dot flat"></span><b>SmaI</b></td><td><div class="seq duplex" style="font-size:7.0px"><span class="strand">5′ </span><span class="s blunt">CCC</span><span class="s blunt">GGG</span><span class="s nn">NN</span><i class="cr" style="left:6ch"></i><span class="strand"> 3′</span></div><div class="seq duplex" style="font-size:7.0px"><span class="strand">3′ </span><span class="s blunt">GGG</span><span class="s blunt">CCC</span><span class="s nn">NN</span><i class="cr" style="left:6ch"></i><span class="strand"> 5′</span></div></td><td>none — blunt</td><td>—</td><td>65 °C, 20 min</td><td>—</td><td><span class="unused">No role here — listed so nobody reaches for it thinking it is untried.</span></td></tr></table></div><div style="display:grid;grid-template-columns:0.92fr 0.78fr 1.36fr;gap:2.4mm"><div class="card "><h2>Cycling</h2><div class="lede"><b>A cycle is two holds, not one temperature.</b> The enzyme digests at its own temperature, then the ligase ligates at 16 °C. The two optima differ, so alternating gives each enzyme its turn, and each further pass re-cuts a wrong join and seals a right one again. <b>Two fragments at 37 °C is one hold and no cycling at all</b>, which is the case most people arrive with. The 42 °C row cycles because that enzyme sits far from the ligase. More pieces means more cycles, not more enzyme.</div><table><tr><th>Master mix, fragments</th><th>Cycling, against 16 °C</th></tr><tr><td>2 fragments, one insert, at 37 °C</td><td>a single 15 min hold — 60 min for a library</td></tr><tr><td>2 fragments at 42 °C</td><td>15 cycles of 60 s — 30 for a library</td></tr><tr><td>3 to 6</td><td>30 cycles of 60 s</td></tr><tr><td>7 to 13</td><td>30 cycles of 5 min</td></tr><tr><td>14 and up</td><td>60 cycles of 5 min</td></tr></table><table style="margin-top:1mm"><tr><th>Kit, inserts</th><th>Cycling</th></tr><tr><td>1 insert</td><td>a single 5 min hold — 60 min for a library</td></tr><tr><td>2 to 10 inserts</td><td>30 cycles of 60 s</td></tr><tr><td>11 and up</td><td>30 cycles of 5 min</td></tr></table><div class="note">The kit counts inserts and the master mix counts fragments, so the two tables do not line up. Both end on the 60 °C soak, which comes off wherever the tube's ligase must not be heated.</div></div><div class="card "><h2>One reaction</h2><div class="lede">The amounts and volumes for one assembly, whatever method it serves. <b>One tube, start to finish.</b> Everything goes in together, the program beside this cycles it with nothing purified between, and the next vessel is the transformation. A method that splits the digest off from the ligation says so on its own sheet, as the iGGA round does.</div><div class="kv w"><b>Per fragment</b><div>0.05 pmol, insert : vector 1 : 1</div></div><div class="kv w"><b>Kit reaction</b><div>20 µL with 2 µL 10× T4 ligase buffer. The kit mix already holds T4 ligase</div></div><div class="kv w"><b>Master mix #M1100</b><div>15 µL with 5 µL 3× mix to six fragments, 30 / 10 µL from seven. Bring your own Type IIS enzyme</div></div><div class="kv w"><b>End soak</b><div>60 °C for 5 min — a background digest of anything still closed, <b>not</b> heat inactivation. It comes off where the tube's ligase must not be heated: T7 in PEG is one, so an iGGA round and the final transfer run without it</div></div><div class="kv w"><b>Amplicon insert</b><div>the fewest cycles that work; NEB prints 20</div></div><div class="kv w"><b>Order of addition</b><div>DNA and water first, then master mix</div></div><div class="rowlab" style="margin:1.7mm 0 .7mm">Which ligase closes the junction</div><ul class="t"><li><b>T4 ligase</b> — the default for every reaction here, and what the kit and the master mix above already hold.</li><li><b>T7 ligase</b> — only where blunt ends must not join. T7 joins none, which is what keeps the blunt fragments an iGGA round discards from re-ligating. NEB #M0318.</li></ul></div><div class="card "><h2>Designing the four bases</h2><div class="lede">What a set of four-base overhangs has to satisfy before you order DNA carrying it.</div><ul class="t"><li><b>No site in any part</b> — a surviving recognition site is cut again; domesticate it out by synonymous codon.</li><li><b>Distinct, non-palindromic</b> — a palindrome anneals to itself, so the fragment goes in either way round.</li><li><b>No two of them one base apart</b> — every overhang is four bases, so distance is just mismatches: a pair differing at one position still anneals, and that is most of what a matrix counts as a wrong join.</li><li><b>Score the whole set</b> — fidelity is a property of the set, not of one overhang. Read the enzyme&#x27;s own matrix.</li><li><b>Keep coding junctions in frame</b> — an overhang spends a codon: one base closing the last, plus a whole one.</li></ul><div class="rowlab" style="margin:1.7mm 0 .7mm">Ligation fidelity, measured — how often each pair joins the <i>right</i> partner. Read it while choosing an overhang set, before anything is ordered.</div><table><tr><th>Shipped matrix</th><th>OH</th><th>Cycled at</th><th>Observations</th><th>Source</th></tr><tr><td><span class="dot" style="background:var(--bsa)"></span><b>BsaI-HFv2</b></td><td>4 nt</td><td>37 / 16 °C</td><td class="mono">203,364</td><td>S1 Table</td></tr><tr><td><span class="dot" style="background:var(--bbs)"></span><b>BbsI-HF</b></td><td>4 nt</td><td>37 / 16 °C</td><td class="mono">189,282</td><td>S4 Table</td></tr><tr><td><span class="dot" style="background:var(--bsm)"></span><b>BsmBI-v2</b></td><td>4 nt</td><td>42 / 16 °C</td><td class="mono">219,378</td><td>S2 Table</td></tr><tr><td><span class="dot" style="background:var(--blunt)"></span><b>Esp3I</b></td><td>4 nt</td><td>37 / 16 °C</td><td class="mono">224,222</td><td>S3 Table</td></tr><tr><td><span class="dot" style="background:var(--blunt)"></span><b>SapI</b></td><td>3 nt</td><td>37 / 16 °C</td><td class="mono">172,332</td><td>S5 Table</td></tr></table><div class="note">All five from one paper and one assay — Pryor 2020, 10.1371/journal.pone.0238592, CC BY 4.0.</div><div class="rowlab" style="margin:1.7mm 0 .7mm">What no matrix catches</div><ul class="t"><li><b>Buffer is a condition, not a detail</b> — every matrix here was read in one buffer. Another buffer gives other numbers.</li><li><b>Duplex strength drives efficiency</b> — not mismatch fidelity alone (Strzelecki 2024). No shipped matrix captures it.</li><li><b>A ligase matrix does not replace the enzyme&#x27;s own</b> — a pure ligation, run without the enzyme and without cycling, reads optimistic.</li></ul></div></div></div><div class="pf"><div><b>Sources</b> Pryor et al. 2020 PLoS One 15(9):e0238592 (CC BY 4.0) · Strzelecki et al. 2024 NAR 52:e95 · NEB #E1601/#E1602/#M1100 manuals, cited not redistributed · REBASE 609</div><div class="r"><div class="legend"><i><span class="sw" style="background:var(--bsa)"></span>BsaI</i><i><span class="sw" style="background:var(--bsm)"></span>BsmBI</i><i><span class="sw" style="background:var(--bbs)"></span>BbsI</i><i><span class="sw blunt"></span>blunt cutter, no hue</i><i><span class="sw oh"></span>the four designed bases</i><i><span class="sw bc"></span>barcode</i><i><span class="sw stuff"></span>stuffer</i><i><span class="sw kill"></span>counter-selection</i><i><span class="sw pr"></span>named primer site</i></div></div></div></div></body></html>

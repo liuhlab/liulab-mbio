@@ -1,0 +1,72 @@
+LOCUS       DMX-entry-region         653 bp    DNA     linear   UNK 01-JAN-1980
+DEFINITION  The DMX entry region: the span that makes a plasmid a DMX entry
+            vector, as a lab orders it. Everything both well primers read,
+            whole, and so wider than the two blunt sites: it carries the
+            promoter that transcribes the counter-selection, both blunt sites,
+            and the two windows the primers that read a well anneal to. A
+            backbone supplies none of those, and a region ordered without them
+            builds a vector whose ccdB is never transcribed and whose blunt
+            sites nothing can judge. Order this span, not a shorter reading of
+            it: between the blunt cuts it is 8 bases shorter and between the
+            blunt sites 16, and a plasmid built from either carries no blunt
+            site at all. The promoter and the ribosome binding site lie inside
+            the stuffer, between the two entry sites, so entry takes them away
+            with ccdB and a loaded vector reads no cargo. Both ends of the span
+            are load-bearing for sequencing rather than for expression and
+            neither is spare: the first 31 bases are the forward well primer's
+            footprint, kept whole while the promoter behind it is replaced by
+            inert filler, and the last 114 carry the reverse well primer's
+            footprint across the 5' end of the T7 terminator. This region is not
+            the 378-base entry cassette synbio.igga.vector.entry_cassette
+            composes, which carries neither promoter nor binding site and is not
+            a thing to order. Built by scripts/build_dmx_vector.py.
+ACCESSION   DMX-entry-region
+VERSION     DMX-entry-region
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+     protein_bind    93..100
+                     /label="PmeI"
+     protein_bind    532..539
+                     /label="PmeI"
+     promoter        137..156
+                     /label="T7 promoter"
+     RBS             166..195
+                     /label="RBS"
+     CDS             196..501
+                     /label="ccdB"
+     terminator      606..653
+                     /label="T7 terminator"
+     protein_bind    111..116
+                     /label="BsaI"
+     protein_bind    complement(516..521)
+                     /label="BsaI"
+     protein_bind    complement(123..128)
+                     /label="BsmBI"
+     protein_bind    504..509
+                     /label="BsmBI"
+     protein_bind    276..283
+                     /label="SrfI"
+     misc_feature    118..121
+                     /label="entry overhang"
+     misc_feature    511..514
+                     /label="cloning scar"
+     primer_bind     1..31
+                     /label="fwd well primer pad"
+     primer_bind     complement(597..625)
+                     /label="rev well primer pad"
+ORIGIN
+        1 atctcgatcc cgcgaaatta atacgactca cggtgttaag tgtcgagcta catcacttct
+       61 catgtagcca gaaggctgca actcatcgac tcgtttaaac aaagcggcac ggtctcaagg
+      121 aggagacgcc gtaatgtaat acgactcact atagggagtc cctgatttgt ttaactttaa
+      181 gaaggagata tacatatgca gtttaaggtt tacacctata aaagagagag ccgttatcgt
+      241 ctgtttgtgg atgtacagag tgatattatt gacacgcccg ggcgacggat ggtgatcccc
+      301 ctggccagtg cacgtctgct gtcagataaa gtctcccgtg aactttaccc ggtggtgcat
+      361 atcggggatg aaagctggcg catgatgacc accgatatgg ccagtgtgcc ggtttccgtt
+      421 atcggggaag aagtggctga tctcagccac cgcgaaaatg acatcaaaaa cgccattaac
+      481 ctgatgttct ggggaatatg aaccgtctcg ttccggagac cggatcacag tgtttaaact
+      541 gagatccggc tgctaacaaa gcccgaaagg aagctgagtt ggctgctgcc accgctgagc
+      601 aataactagc ataacccctt ggggcctcta aacgggtctt gaggggtttt ttg
+//

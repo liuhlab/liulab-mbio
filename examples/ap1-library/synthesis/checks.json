@@ -1,0 +1,305 @@
+{
+  "title": "AP-1 DESynR: 72 fragments to synthesise",
+  "orders_blocked": false,
+  "checks": [
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "entry cassette",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "BsmBI gives up 519 .. 911 of the DMX entry vector on AGGA and TTCC, the pair a cargo carries"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "donor release",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "BsaI frees 519 .. 911 of the DMX entry vector on the same pair, so a loaded one is a donor a round releases a part from"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "barcode chain",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "BsaI frees the design of the DMX entry vector on AGGA and TTCC, the pair the kit's barcode chain closes on"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "BbsI sites",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "the DMX entry vector carries no BbsI recognition sites"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "blunt sites",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "2 blunt sites beside the DMX entry vector's cassette, each between a BsaI site and the primer that reads a well, in 433 .. 511 or 923 .. 997"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "barcode spacing",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "3 judged, worst: the closest two barcodes of N stand 3 apart, at the 3 two parts of one list need to be told apart"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "barcode reading",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "3 judged, worst: every barcode of N reads as the method needs it to"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "cargo sites",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "72 judged, worst: the N cargo 1 carries no site of BsmBI"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "cargo frame",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "72 judged, worst: the N cargo 1 is 798 bases from its entry overhang, 0 past a whole number of codons, which is what a cargo another part follows is"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "well primers",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "72 judged, worst: no primer that reads a well binds the N cargo 1"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "read-back products",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "72 of 288 judged, worst: the forward well primer with the reverse well primer makes one product on N_JUN, 1030 bp on N_JUN at 402 .. 1431, which reads across the design"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "oligo GC",
+      "status": "warn",
+      "state": "WARN",
+      "detail": "6 oligos of 131 over 65% GC, the pool spanning 51.1% to 68.0%: N_MAF_f3 68.0%, N_JUND_f3 67.7%, N_MAFA_f1 66.6%, N_JUN_f2 66.3%, N_MAFA_f2 66.3%, N_ATF7_f2 65.4%. Aird et al. 2011 measured ten cycles of a standard library amplification depleting a locus over 65% GC to about a hundredth of a mid-GC one; no step of this plan moves those bases, so the figure is for whoever places the order"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "unintended amplicons",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "73 judged, worst: OP107 with OP146 amplifies nothing on the 131 templates of PCR1 of batch 1 but the 131 amplicons it is there for, where every site matched exactly, so a near match was not looked for"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "intended amplicons",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "73 judged, worst: OP107 with OP146 makes every one of the 131 amplicons PCR1 of batch 1 is there for"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "handoffs",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "8 consumed items resolve"
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "choices",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "2 ways to run DMX validation, each leaving the same 2 things."
+    },
+    {
+      "scope": "AP-1 DESynR: 72 fragments to synthesise",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "1 of 1 citations resolve"
+    },
+    {
+      "scope": "Part carrier",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "1 of 1 citations resolve"
+    },
+    {
+      "scope": "Part carrier",
+      "name": "wells",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 seated wells resolve"
+    },
+    {
+      "scope": "Part carrier",
+      "name": "rules",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 rules hold where their carrier is used"
+    },
+    {
+      "scope": "Part carrier",
+      "name": "holes",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "no number is missing"
+    },
+    {
+      "scope": "Primer plates",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 of 0 citations resolve"
+    },
+    {
+      "scope": "Primer plates",
+      "name": "wells",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "148 seated wells resolve"
+    },
+    {
+      "scope": "Primer plates",
+      "name": "rules",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "2 rules hold where their carrier is used"
+    },
+    {
+      "scope": "Primer plates",
+      "name": "holes",
+      "status": null,
+      "state": "NO VERDICT",
+      "detail": "1 number has no source: PLT1"
+    },
+    {
+      "scope": "Cargo ordering and pool preparation",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "2 of 2 citations resolve"
+    },
+    {
+      "scope": "Cargo ordering and pool preparation",
+      "name": "wells",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 seated wells resolve"
+    },
+    {
+      "scope": "Cargo ordering and pool preparation",
+      "name": "rules",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 rules hold where their carrier is used"
+    },
+    {
+      "scope": "Cargo ordering and pool preparation",
+      "name": "holes",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "no number is missing"
+    },
+    {
+      "scope": "Fragment assembly",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "12 of 12 citations resolve"
+    },
+    {
+      "scope": "Fragment assembly",
+      "name": "wells",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 seated wells resolve"
+    },
+    {
+      "scope": "Fragment assembly",
+      "name": "rules",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 rules hold where their carrier is used"
+    },
+    {
+      "scope": "Fragment assembly",
+      "name": "holes",
+      "status": null,
+      "state": "NO VERDICT",
+      "detail": "2 numbers have no source: H29, H30"
+    },
+    {
+      "scope": "DMX validation: barcode ligation",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "5 of 5 citations resolve"
+    },
+    {
+      "scope": "DMX validation: barcode ligation",
+      "name": "wells",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 seated wells resolve"
+    },
+    {
+      "scope": "DMX validation: barcode ligation",
+      "name": "rules",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 rules hold where their carrier is used"
+    },
+    {
+      "scope": "DMX validation: barcode ligation",
+      "name": "holes",
+      "status": null,
+      "state": "NO VERDICT",
+      "detail": "1 number has no source: SEQ1"
+    },
+    {
+      "scope": "DMX validation: index PCR",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "4 of 4 citations resolve"
+    },
+    {
+      "scope": "DMX validation: index PCR",
+      "name": "wells",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 seated wells resolve"
+    },
+    {
+      "scope": "DMX validation: index PCR",
+      "name": "rules",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 rules hold where their carrier is used"
+    },
+    {
+      "scope": "DMX validation: index PCR",
+      "name": "holes",
+      "status": null,
+      "state": "NO VERDICT",
+      "detail": "2 numbers have no source: IDX1, SEQ1"
+    }
+  ],
+  "references": {
+    "Barcode kit": "Stock names only",
+    "Barcode kit source": "Qian et al. 2026, Supplementary Information",
+    "Barcode kit version": "Nat. Commun. 10.1038/s41467-026-76740-9",
+    "Barcode kit scope": "96 barcodes in 4 groups of 24",
+    "Barcode kit origin": "Method default",
+    "Index primers": "Unavailable",
+    "Index primers source": "Unknown",
+    "Index primers version": "Unknown",
+    "Index primers scope": "96 forward and 96 reverse marks, 192 primers",
+    "Index primers origin": "Method default"
+  }
+}
