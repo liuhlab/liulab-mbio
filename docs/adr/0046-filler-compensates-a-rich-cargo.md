@@ -52,8 +52,8 @@ base of 6. Rounding that end up would hold the floor exactly and cost an oligo: 
 would carry 2 and cross, taking six over the ceiling to seven.
 
 The aim is not a bound: where the screen shuts the preferred pair out of a position the draw
-takes the other, so a pad can land a base either side of its aim. One pad of 131 sits above
-half at 51.9%, against 54 of 131 under the uniform draw.
+takes the other, so a pad can land a base either side of its aim. None of the 131 AP-1 pads sits
+above half, against 54 of 131 under the uniform draw.
 
 Every filler moves, here and again where the per-block draw key was repaired, so an earlier
 sheet's order is not reproduced. A block's fragments mostly stop sharing one filler, the aim

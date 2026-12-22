@@ -382,8 +382,11 @@ def pad_bases(
     reach = max((len(one) for one in motifs), default=1)
     filler = ""
     for place, choices in enumerate(_preferences(random.Random(seed), count, gc_target)):
+        # `after` meets the filler only at the final base; screening against it earlier treats
+        # every intermediate position as adjacent to the 3' flank.
+        tail = after if place == count - 1 else ""
         for base in choices:
-            if not _spells(before + filler + base, after, motifs, reach):
+            if not _spells(before + filler + base, tail, motifs, reach):
                 filler += base
                 break
         else:
