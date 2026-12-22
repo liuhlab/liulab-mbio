@@ -77,7 +77,7 @@ Two read-outs, one of which is chosen.
 | BsaI, ligase | barcoding runs in cell lysate |
 | Acoustic dispenser | required for the 1536-well barcoding reaction |
 | DMX1–DMX6 primers | three pairs, run separately and pooled |
-| Nanopore sequencing | long read across design and barcodes |
+| Sequencing | one read across the design and its four barcodes |
 
 | Primer | Sequence |
 | --- | --- |
@@ -93,7 +93,7 @@ Two read-outs, one of which is chosen.
 | Item | Note |
 | --- | --- |
 | Barcoded primer plate | Long et al., Supporting Information Table S3 (forward) and Table S4 (reverse), the full-length barcode-linked primers; Tables S5–S12 are the plate maps and S14 the plate-to-library pairing |
-| Nanopore sequencing | as above |
+| Sequencing | one read across the design and both index marks |
 
 Their primers are backbone-specific, annealing outside the insert, so they were designed against
 the paper's plasmid and not ours. Measured on 2026-10-06, both constant backbone tails match

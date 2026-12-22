@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from mbio.barcodes import deletion_ambiguity
 from mbio.bench.amounts import CONVERSION_CITATION, Amount, to_nanograms
 from mbio.bench.coverage import COMPLETENESS_CITATION, SKEW_COST_CITATION
-from mbio.bench.steps import card, listed
+from mbio.bench.steps import card, library_prep, listed
 from mbio.checks import counted
 from mbio.enzymes import Enzyme
 from mbio.protocol.figures import SOURCE as FIGURE_SOURCE
@@ -735,7 +735,7 @@ def _linkage_step(run: Run, pair: ReadPair | None) -> Step:
                 "forward; no later round repairs it.",
             ),
         ),
-        holes=(*mark, stages.READ_LIBRARY_PREP),
+        holes=(*mark, library_prep(where="every read of the finished library")),
     )
 
 
@@ -802,5 +802,5 @@ def _representation_step(run: Run, pair: ReadPair | None) -> Step:
                 citation=SKEW_COST_CITATION,
             ),
         ),
-        holes=(stages.READ_LIBRARY_PREP,),
+        holes=(library_prep(where="every read of the finished library"),),
     )

@@ -1,6 +1,6 @@
 {
   "title": "DMX-iGGA: 3 part lists in 3 rounds",
-  "key": "bca4193157a93389",
+  "key": "266628c18584f6d8",
   "summary": "Join 72 synthesised parts into 13,824 distinct constructs in 3 rounds, over 2 protocols. Each round opens the library with BbsI, releases one part list with BsaI, ligates the two, and transforms, grows and preps the result for the round after it.",
   "background": [
     {
@@ -55,7 +55,7 @@
   "protocols": [
     {
       "title": "iGGA",
-      "key": "ab86d2055f37ac6b",
+      "key": "13761d555050d857",
       "summary": "Join 3 part lists into 13,824 distinct constructs in 3 rounds, each round opening the library with BbsI and ligating one part list into it, then read the finished library back.",
       "overview": {
         "Method": "iGGA",
@@ -2276,7 +2276,7 @@
           ],
           "holes": [
             {
-              "id": "H35",
+              "id": "SEQ1",
               "missing": "no library prep is named: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
               "kind": "lab",
               "where": "every read of the finished library",
@@ -2348,7 +2348,7 @@
           ],
           "holes": [
             {
-              "id": "H35",
+              "id": "SEQ1",
               "missing": "no library prep is named: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
               "kind": "lab",
               "where": "every read of the finished library",
@@ -2484,7 +2484,7 @@
     },
     {
       "title": "Final cargo ligation",
-      "key": "c5d021480d659dbd",
+      "key": "e2755eafa19a52f8",
       "summary": "Release the finished cargo from DMX-iGGA and move it into the vector the application asks for.",
       "overview": {},
       "highlights": [],
@@ -3159,7 +3159,7 @@
           ],
           "holes": [
             {
-              "id": "H35",
+              "id": "SEQ1",
               "missing": "no library prep is named: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
               "kind": "lab",
               "where": "every read of the finished library",

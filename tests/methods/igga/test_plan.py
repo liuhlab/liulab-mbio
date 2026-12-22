@@ -440,9 +440,9 @@ def test_the_finished_library_is_read_for_linkage_and_for_representation(protoco
     assert [linkage.title, representation.title] == ["Read linkage", "Read representation"]
     # Linkage keeps H28 because this build states no mark of its own: no source sets one for
     # barcode-to-part fidelity. Representation is held to Joung's bar, so it carries no mark of
-    # its own. Both hold H35 open: neither names the prep that makes its amplicon sequenceable.
-    assert [hole.id for hole in linkage.holes] == ["H28", "H35"]
-    assert [hole.id for hole in representation.holes] == ["H35"]
+    # its own. Both hold SEQ1 open: neither names the prep that makes its amplicon sequenceable.
+    assert [hole.id for hole in linkage.holes] == ["H28", "SEQ1"]
+    assert [hole.id for hole in representation.holes] == ["SEQ1"]
     said = " ".join(n.text for step in protocol.steps for n in step.noted)
     assert said.count("after every later bottleneck") == 1
 
@@ -474,23 +474,23 @@ def test_a_build_may_state_the_four_numbers_the_method_leaves_open(pooled):
         "H29",
         "H30",
         "H28",
-        "H35",
-        "H35",
+        "SEQ1",
+        "SEQ1",
         "H31",
         "H32",
         "H31",
         "H24",
-        "H35",
+        "SEQ1",
     ]
     # What is left is what no number closes: this build names no working vector, the carrier it
     # ran in presents no cut that frees the cargo, and no read names the prep it is made into.
     assert [hole.id for step in after.steps for hole in step.holes] == [
-        "H35",
-        "H35",
+        "SEQ1",
+        "SEQ1",
         "H31",
         "H32",
         "H31",
-        "H35",
+        "SEQ1",
     ]
     assert "16 cycles is what this run measured for its own polymerase" in said
     assert "18 cycles is what this run measured" in said

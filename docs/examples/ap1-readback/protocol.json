@@ -1,6 +1,6 @@
 {
   "title": "AP-1 DMX validation",
-  "key": "4c434310c1a3a424",
+  "key": "e908dc78bd2895ac",
   "summary": "Take 32 archived designs to 128 clonal wells, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
   "overview": {
     "Designs": "32 of 72 on the sheet",
@@ -2313,7 +2313,15 @@
       ],
       "calculator": null,
       "troubleshooting": [],
-      "holes": []
+      "holes": [
+        {
+          "id": "SEQ1",
+          "missing": "no library prep is named: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
+          "kind": "lab",
+          "where": "the pooled read-back amplicons",
+          "filled_by": "the sequencer the lab owns, and the prep that machine's own workflow takes"
+        }
+      ]
     },
     {
       "title": "Call every well",

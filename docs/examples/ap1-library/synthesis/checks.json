@@ -257,9 +257,9 @@
     {
       "scope": "DMX validation: barcode ligation",
       "name": "holes",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "no number is missing"
+      "status": null,
+      "state": "NO VERDICT",
+      "detail": "1 number has no source: SEQ1"
     },
     {
       "scope": "DMX validation: index PCR",
@@ -287,7 +287,7 @@
       "name": "holes",
       "status": null,
       "state": "NO VERDICT",
-      "detail": "1 number has no source: IDX1"
+      "detail": "2 numbers have no source: IDX1, SEQ1"
     }
   ],
   "references": {

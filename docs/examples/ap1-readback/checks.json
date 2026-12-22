@@ -47,9 +47,9 @@
     {
       "scope": "DMX validation: index PCR",
       "name": "holes",
-      "status": "pass",
-      "state": "PASS",
-      "detail": "no number is missing"
+      "status": null,
+      "state": "NO VERDICT",
+      "detail": "1 number has no source: SEQ1"
     }
   ],
   "references": {

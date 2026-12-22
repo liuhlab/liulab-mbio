@@ -90,7 +90,7 @@ class ReadBack(Protocol):
             (
                 *page.highlights,
                 f"Expected barcoded PCR products span {min(lengths):,} to {max(lengths):,} bp. "
-                "Set Nanopore read length filters for that range.",
+                "Set read length filters for that range.",
             )
             if lengths
             else page.highlights

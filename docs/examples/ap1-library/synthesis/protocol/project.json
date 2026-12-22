@@ -1,6 +1,6 @@
 {
   "title": "AP-1 DESynR: 72 fragments to synthesise",
-  "key": "912b412bcdfdd7c9",
+  "key": "8c3a2158c37ce872",
   "summary": "Order 72 synthesised blocks across 3 part lists and close each one into DMX-entry vector with BsmBI, over 5 protocols. What comes out is one clonal stock a design, which the library this lab builds next is assembled from.",
   "background": [
     {
@@ -4052,11 +4052,11 @@
     },
     {
       "title": "DMX validation: barcode ligation",
-      "key": "165846d19e99a606",
+      "key": "f5c06fc007598269",
       "summary": "Pick colonies from the original selective plates, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [
-        "Expected barcoded PCR products span 391 to 1,407 bp. Set Nanopore read length filters for that range."
+        "Expected barcoded PCR products span 391 to 1,407 bp. Set read length filters for that range."
       ],
       "background": [],
       "checks": [],
@@ -4269,21 +4269,6 @@
           "citation": {
             "source": "Qian SI",
             "locator": "Day 4.1"
-          }
-        },
-        {
-          "name": "Ligation Sequencing Kit V14",
-          "supplier": "Oxford Nanopore Technologies",
-          "catalog": "SQK-LSK114",
-          "storage": "",
-          "amount": "",
-          "note": "",
-          "contains": [],
-          "rules": [],
-          "cautions": [],
-          "citation": {
-            "source": "Qian SI",
-            "locator": "Day 4.2"
           }
         },
         {
@@ -8167,7 +8152,7 @@
             "Amplify each cleaned pool in three separate PCRs using the pairs below.",
             "Separate each product on a 1% agarose gel and extract each band with Zymoclean. Elute in 9 µL.",
             "Combine the three purified amplicons and quantify with Qubit dsDNA HS.",
-            "Prepare 200 fmol of pooled amplicons with ONT Ligation Sequencing Kit V14 (SQK-LSK114) following the kit protocol, then load the MinION R10.4.1 flow cell (FLO-MIN114)."
+            "Sequence the pool."
           ],
           "cautions": [],
           "notes": [
@@ -8178,7 +8163,7 @@
                 "locator": "Day 4.1 and 4.2, Table 4"
               }
             },
-            "This read pools 1 plate. The plate mark can tell 24 plates apart."
+            "This read pools 1 plate. One axis of the address is the plate, so the marks tell 24 plates apart on one flow cell."
           ],
           "tables": [
             {
@@ -8489,7 +8474,15 @@
           ],
           "calculator": null,
           "troubleshooting": [],
-          "holes": []
+          "holes": [
+            {
+              "id": "SEQ1",
+              "missing": "no library prep is named: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
+              "kind": "lab",
+              "where": "the pooled read-back amplicons",
+              "filled_by": "the sequencer the lab owns, and the prep that machine's own workflow takes"
+            }
+          ]
         },
         {
           "title": "Call every well",
@@ -8576,7 +8569,7 @@
     },
     {
       "title": "DMX validation: index PCR",
-      "key": "aec297b3246bd46c",
+      "key": "5c81f7361caedf7b",
       "summary": "Pick colonies from the original selective plates, mark each well so sequencing says which well it came from, and call a pass or a fail per well.",
       "overview": {},
       "highlights": [],
@@ -12963,7 +12956,15 @@
           ],
           "calculator": null,
           "troubleshooting": [],
-          "holes": []
+          "holes": [
+            {
+              "id": "SEQ1",
+              "missing": "no library prep is named: the amplicon is stated, and what makes it sequenceable follows from the machine that reads it",
+              "kind": "lab",
+              "where": "the pooled read-back amplicons",
+              "filled_by": "the sequencer the lab owns, and the prep that machine's own workflow takes"
+            }
+          ]
         },
         {
           "title": "Call every well",
@@ -13616,22 +13617,6 @@
         }
       },
       {
-        "item": "Ligation Sequencing Kit V14",
-        "quantity": null,
-        "unit": "",
-        "key": "SQK-LSK114",
-        "charge": "",
-        "headroom": "",
-        "citation": null,
-        "hole": {
-          "id": "P32",
-          "missing": "nothing prices this item",
-          "kind": "price",
-          "where": "Ligation Sequencing Kit V14, money",
-          "filled_by": "a quantity the design sizes, and a price record holding a row for this item"
-        }
-      },
-      {
         "item": "Barcoding master mix",
         "quantity": null,
         "unit": "0.51 µL a well",
@@ -13640,7 +13625,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P33",
+          "id": "P32",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoding master mix, money",
@@ -13656,7 +13641,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P34",
+          "id": "P33",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "96-well half-skirted PCR plate, money",
@@ -13672,7 +13657,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P35",
+          "id": "P34",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Barcoded index primer plate, money",
@@ -13688,7 +13673,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P36",
+          "id": "P35",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "ThermoPol Reaction Buffer, money",
@@ -13704,7 +13689,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P37",
+          "id": "P36",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "Taq DNA Polymerase, money",
@@ -13720,7 +13705,7 @@
         "headroom": "",
         "citation": null,
         "hole": {
-          "id": "P38",
+          "id": "P37",
           "missing": "nothing prices this item",
           "kind": "price",
           "where": "DMSO, molecular biology grade, money",

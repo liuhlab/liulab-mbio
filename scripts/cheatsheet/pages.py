@@ -247,9 +247,9 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
         ),
         (
             row_label("Sequence"),
-            "200 fmol of the pooled amplicons",
+            "the pooled amplicons",
             "—",
-            "one nanopore flow cell; the address space is the route's, "
+            "one flow cell; the address space is the route's, "
             f"{ROUTE_LIGATION.plate_axis} plates by ligation and "
             f"{ROUTE_INDEX_PCR.plate_axis} by index PCR",
             "reads, each naming its own well",

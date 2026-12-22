@@ -49,6 +49,7 @@ from mbio.protocol.model import (
     Citation,
     Expectation,
     Gel,
+    Hole,
     Incubation,
     Item,
     Lane,
@@ -864,6 +865,37 @@ def sequencing_step(
                 citation=Citation("genewiz-sanger", "sequencing primer design"),
             ),
         ),
+    )
+
+
+def library_prep(*, where: str) -> Hole:
+    """Return the hole standing where a sequencing library prep would be.
+
+    A method states the amplicon a read must cover, and which prep turns that amplicon into a
+    sequenceable library follows from the sequencer the lab owns. No method sees that machine,
+    so the prep stays open as a `lab` hole rather than naming a vendor kit or primer tail.
+
+    ``docs/adr/0045-the-method-states-what-a-read-must-carry-and-the-instrument-is-the-labs.md``
+
+    Raises
+    ------
+    ValueError
+        If `where` is empty or whitespace.
+
+    Examples
+    --------
+    >>> library_prep(where="the pooled amplicons").id
+    'SEQ1'
+    """
+    if not where.strip():
+        raise ValueError("where must name which read waits on a library prep")
+    return Hole(
+        "SEQ1",
+        "no library prep is named: the amplicon is stated, and what makes it sequenceable "
+        "follows from the machine that reads it",
+        "lab",
+        where=where,
+        filled_by="the sequencer the lab owns, and the prep that machine's own workflow takes",
     )
 
 

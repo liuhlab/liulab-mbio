@@ -175,7 +175,7 @@
       "name": "holes",
       "status": null,
       "state": "NO VERDICT",
-      "detail": "2 numbers have no source: H23, H35"
+      "detail": "2 numbers have no source: H23, SEQ1"
     },
     {
       "scope": "Final cargo ligation",
@@ -203,7 +203,7 @@
       "name": "holes",
       "status": null,
       "state": "NO VERDICT",
-      "detail": "1 number has no source: H35"
+      "detail": "1 number has no source: SEQ1"
     }
   ]
 }

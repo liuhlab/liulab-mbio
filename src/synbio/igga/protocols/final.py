@@ -15,7 +15,7 @@ from mbio.bench.coverage import (
 from mbio.bench.goldengate import SOURCES as GOLDEN_GATE_SOURCES
 from mbio.bench.goldengate import assembly_program
 from mbio.bench.inactivation import heat_inactivations
-from mbio.bench.steps import listed
+from mbio.bench.steps import library_prep, listed
 from mbio.cloning.plan import PRODUCT_FILE
 from mbio.enzymes import Enzyme
 from mbio.protocol.figures import LIGATION_CITATION, ligation_figure
@@ -524,5 +524,5 @@ def _representation_step(
                 "the step above before rebuilding anything.",
             ),
         ),
-        holes=(stages.READ_LIBRARY_PREP,),
+        holes=(library_prep(where="every read of the finished library"),),
     )
