@@ -54,6 +54,6 @@ without `--collection` plans nothing at all.
 
 One thing does stay, out of reach of the command line. `plan_igga`, the Python function the verb
 calls, still does the whole old job when it is called with no part collection: it designs the
-parts from proteins, orders them and builds the library. It stays because the tests for the
-published example are written against that call. Nothing you can type reaches it, and new work
+parts from proteins, orders them and builds the library. It stays because the published example's
+tests and the lab's pilot order still call it. Nothing you can type reaches it, and new work
 belongs at one of the four verbs above.

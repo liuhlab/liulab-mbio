@@ -10,7 +10,8 @@ search:
 the parts FASTA, designs every block, orders it, reads the designs back and builds the library.
 No verb, option or environment variable reaches that branch.
 
-It stays for one reason. `tests/methods/igga/test_ap1_demo.py` is written against one
+It stays for two reasons: the published example's tests, and the out-of-repo pilot order below.
+`tests/methods/igga/test_ap1_demo.py` is written against one
 module-scoped plan of the published AP-1 example, and that plan is this call. Deleting the branch
 deletes the coverage of every page, sheet, figure and badge the example ships, and moving those
 tests to `plan_project` would rewrite every one of them against a planner whose own tests cover
