@@ -18,6 +18,8 @@ import pytest
 
 from mbio.bench import goldengate
 from synbio.dmx.method import ROUTE_INDEX_PCR, ROUTE_LIGATION
+from synbio.igga.method import IGGA
+from synbio.igga.vector import cargo_enzyme
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -64,3 +66,17 @@ def test_each_route_prints_the_address_space_it_reaches(facts: ModuleType) -> No
     printed = {row[0]: row for row in facts.ROUTES}
     assert printed["Barcode ligation"][2].endswith(f"= {ROUTE_LIGATION.capacity:,}")
     assert printed["Index PCR"][2].endswith(f"= {ROUTE_INDEX_PCR.capacity:,}")
+
+
+def test_cargo_candidates_are_only_enzymes_the_transfer_can_actually_pick(
+    facts: ModuleType,
+) -> None:
+    """Only enzymes `cargo_enzyme` can pick on an empty pot may be labelled as transfer candidates.
+
+    `cargo_candidates` includes 3-base cutters such as SapI and BspQI that `cargo_enzyme` always
+    rejects against the 4-base interface overhangs.
+    """
+    eligible = tuple(one.name for one in cargo_enzyme((), scheme=IGGA).search.free)
+    assert eligible == facts.CARGO_CANDIDATES
+    assert "SapI" not in facts.CARGO_CANDIDATES
+    assert "BspQI" not in facts.CARGO_CANDIDATES

@@ -194,7 +194,7 @@ def dmx_rows() -> list[str | tuple[str, ...]]:
             row_label("Pick"),
             "4 colonies a design into 60 µL low-salt LB",
             "—",
-            "overnight at 37 °C, 1,000 rpm",
+            "overnight at 37 °C (1,000 rpm for ligation)",
             "384-well culture plates — <b>these stay the stock</b>",
             f"{NEW} {PAR} {SEQ}",
         ),
@@ -343,7 +343,6 @@ def round_rows() -> dict[str, tuple[str, ...]]:
 def igga_rows() -> list[str | tuple[str, ...]]:
     """One iGGA round, reaction by reaction, with what is made and validated before it."""
     entry, scar = facts.INTERFACE["cargo"]
-    work5, work3 = facts.INTERFACE["working cassette"]
     return [
         "Before iGGA <em>— the chain in order: <b>part carrier</b> → recode → "
         "<b>primer plating</b> → synthesise → <b>pool order</b> → fragment assembly → DMX "
@@ -407,7 +406,7 @@ def igga_rows() -> list[str | tuple[str, ...]]:
             "the finished library, and the user's own working vector",
             "<b>BsaI + PmeI</b>, heat-killed, then <b>the vector's own cargo enzyme</b> + T7",
             "37 °C to release, heat-kill, 37 °C to assemble, then straight to the clean-up",
-            f"the whole cassette on {work5} and {work3} — a step outside the rounds, and the "
+            f"the whole cargo on {entry} and {scar} — a step outside the rounds, and the "
             "reason a block is domesticated against the reserved enzymes as well as the "
             "round's own",
             f"{NEW} {SEQ}",
@@ -448,7 +447,7 @@ L2_LEDGER = (
 L2_OLIGO = (
     "What you order from the vendor. The three <b>named primer sites</b> are drawn as boxes, not "
     "as runs of N: each is one sequence out of a fixed set someone already holds. Only the "
-    "filler is genuinely random, and even that is seeded so the same build reproduces it."
+    "filler is drawn \u2014 seeded, screened against sites and runs, and GC-aimed for rich cargo."
 )
 L2_ENTRY = (
     "Where the cargo lands. The vector carries two nested pairs of sites: BsmBI brings the cargo "

@@ -49,7 +49,7 @@ from synbio.igga.method import IGGA, INTERFACE_OVERHANGS
 from synbio.igga.parts import block_enzymes
 from synbio.igga.project import BARCODE_LENGTH
 from synbio.igga.protocols.creation import pool_cycles
-from synbio.igga.vector import cargo_candidates
+from synbio.igga.vector import cargo_enzyme
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -205,10 +205,12 @@ USED_FOR = {
 #: Why an enzyme nobody here runs is on the page at all.
 UNUSED_NOTE = "No role here \u2014 listed so nobody reaches for it thinking it is untried."
 
-#: The enzymes `synbio.igga.vector.cargo_candidates` searches for the working vector's own cargo
-#: enzyme, which runs the transfer after the last round. None has a role inside a round, so each
-#: would otherwise read as untried on this table.
-CARGO_CANDIDATES: tuple[str, ...] = cargo_candidates()
+#: The enzymes `synbio.igga.vector.cargo_enzyme` can actually pick for the working vector's
+#: cargo transfer: 4-base 5' cutters free of the method's reserved enzymes. None outside the
+#: round's own has a role inside a round, so each would otherwise read as untried on this table.
+CARGO_CANDIDATES: tuple[str, ...] = tuple(
+    one.name for one in cargo_enzyme((), scheme=IGGA).search.free
+)
 
 #: What that table says instead, for one of them.
 CANDIDATE_NOTE = (
