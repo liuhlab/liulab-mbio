@@ -148,7 +148,7 @@ def test_naming_the_index_plate_closes_its_hole_and_leaves_it_open_otherwise(tmp
     assert INDEX_MARKS in planned.protocol().all_holes
     run = plan_dmx(written(tmp_path, index_plate="index plate IDX-1"))
     named = run.protocol()
-    assert named.all_holes == ()
+    assert [hole.id for hole in named.all_holes] == ["SEQ1"]
     assert any(
         "index plate IDX-1" in instruction
         for step in named.steps
@@ -266,13 +266,13 @@ def test_the_verb_writes_the_page_and_turns_a_refusal_into_an_error_line(tmp_pat
 
 
 def test_the_published_demo_plans_what_its_page_says():
-    """The committed build and sheet still plan: 32 of 72 read back, and no hole left open."""
+    """The committed build and sheet still plan: 32 of 72 read back, with only library prep open."""
     made = plan_dmx(DEMO / "build.json")
     assert len(made.designs) == 72
     assert len(made.validation.designs) == 32
     assert made.validation.wells == 128
     assert [plate.wells for plate in made.validation.plates] == [384, 96, 96]
-    assert made.protocol().all_holes == ()
+    assert [hole.id for hole in made.protocol().all_holes] == ["SEQ1"]
 
 
 def test_the_standalone_verb_plans_either_route_from_names_and_fragment_counts(

@@ -2,7 +2,7 @@
   "format": "liulab-mbio/project-overview/2",
   "name": "AP-1 DESynR",
   "status": "warn",
-  "unevaluated": 7,
+  "unevaluated": 8,
   "positions": [
     "N",
     "DBD",
@@ -19,7 +19,7 @@
       "directory": "synthesis",
       "summary": "72 blocks to order in 3 lists, barcode ligation, index PCR read-back",
       "status": "warn",
-      "unevaluated": 3,
+      "unevaluated": 4,
       "links": {
         "protocol": "synthesis/protocol/index.html",
         "checks": "synthesis/checks.html",

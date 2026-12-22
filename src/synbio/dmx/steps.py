@@ -12,12 +12,15 @@ from collections import Counter
 from collections.abc import Sequence
 
 from mbio.bench.readback import clean_colony_chance
+from mbio.bench.steps import library_prep
 from mbio.checks import counted
 from mbio.protocol.model import (
     Citation,
     Note,
     Plate,
+    ReactionTable,
     Step,
+    ThermocyclerProgram,
     Timer,
     Transfer,
     Troubleshooting,
@@ -281,9 +284,8 @@ def _ligation_steps(one: Validation) -> tuple[Step, ...]:
                 ),
             ),
         ),
-        Step(
-            "Pool and sequence",
-            key="pool-and-sequence",
+        _sequencing_step(
+            one,
             instructions=(
                 "Invert each barcoding plate over its own reservoir and spin at 200 × g.",
                 f"Clean up each pool across {counted(POOL_COLUMNS, 'Zyppy miniprep column')} "
@@ -292,8 +294,6 @@ def _ligation_steps(one: Validation) -> tuple[Step, ...]:
                 "Separate each product on a 1% agarose gel and extract each band with Zymoclean. "
                 "Elute in 9 µL.",
                 "Combine the three purified amplicons and quantify with Qubit dsDNA HS.",
-                "Prepare 200 fmol of pooled amplicons with ONT Ligation Sequencing Kit V14 "
-                "(SQK-LSK114) following the kit protocol, then load the MinION R10.4.1 flow cell (FLO-MIN114).",
             ),
             tables=readback_reactions(one),
             programs=(readback_pcr_program(),),
@@ -306,8 +306,6 @@ def _ligation_steps(one: Validation) -> tuple[Step, ...]:
                     "Set read length filters from the amplicon sizes.",
                     citation=Citation("Qian SI", "Day 4.1 and 4.2, Table 4"),
                 ),
-                f"This read pools {counted(len(one.compressed), 'plate')}. The plate mark "
-                f"can tell {counted(one.route.plate_axis, 'plate')} apart.",
             ),
         ),
     )
@@ -389,7 +387,13 @@ def _index_pcr_steps(one: Validation) -> tuple[Step, ...]:
 
 
 def _sequencing_step(
-    one: Validation, *, instructions: tuple[str, ...], notes: tuple[str, ...] = ()
+    one: Validation,
+    *,
+    instructions: tuple[str, ...],
+    tables: tuple[ReactionTable, ...] = (),
+    programs: tuple[ThermocyclerProgram, ...] = (),
+    expected: tuple[str, ...] = (),
+    notes: tuple[Note | str, ...] = (),
 ) -> Step:
     """Pool the marked wells and sequence them, which both routes end their own stretch on.
 
@@ -401,7 +405,10 @@ def _sequencing_step(
         "Pool and sequence",
         key="pool-and-sequence",
         instructions=(*instructions, "Sequence the pool."),
-        expected=(
+        tables=tables,
+        programs=programs,
+        expected=expected
+        or (
             f"Reads for {one.wells} wells, every well told from the rest by the marks it carries.",
         ),
         notes=(
@@ -410,6 +417,7 @@ def _sequencing_step(
             f"plate, so the marks tell {counted(one.route.plate_axis, 'plate')} apart on one "
             "flow cell.",
         ),
+        holes=(library_prep(where="the pooled read-back amplicons"),),
     )
 
 

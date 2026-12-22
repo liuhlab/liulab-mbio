@@ -624,12 +624,11 @@ sets one.
   the pool's concentration floor and the digest table that uses it are one number; the
   stuffer's two lengths are named as the whole and the excised core they are; and no page
   cites a kit the run never buys.
-
-- A library read states what it must carry and names no instrument. The designed reads no
-  longer class their amplicons as a long or a short read, the primer sheet loses that column,
-  and every step that sequences one reads alike. No library prep is named for any of the three
-  reads: which one a lab runs follows from the sequencer it owns, so the run ends with that
-  held open and its holes check reads `no verdict`. The reasoning is in
+- Every amplicon read — iGGA's library reads and DMX's two read-back routes — states what it
+  must carry and names no instrument or kit. The designed reads no longer class their amplicons
+  as a long or a short read, and the primer sheet loses that column. DMX barcode ligation drops
+  its hard-coded ONT kit, and every sequencing step carries one shared `lab` prep hole (`SEQ1`)
+  so its holes check reads `no verdict`. The reasoning is in
   `docs/adr/0045-the-method-states-what-a-read-must-carry-and-the-instrument-is-the-labs.md`.
 - A PDF page of the sequence view is now as tall as the rows on it. A short view used to be
   padded to A4's proportions, leaving two-thirds of the page blank.

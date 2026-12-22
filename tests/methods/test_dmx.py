@@ -447,7 +447,12 @@ def test_each_barcode_pool_gets_three_separate_pcrs_before_sequencing():
     assert all(sum(c.volume_ul for c in table.components) == 25 for table in said.tables)
     assert [stage.cycles for stage in said.programs[0].stages] == [1, 10, 1]
     assert "200 × g" in said.instructions[0]
-    assert "SQK-LSK114" in said.instructions[-1]
+    assert said.instructions[-1] == "Sequence the pool."
+    joined = " ".join(said.instructions)
+    assert "SQK-LSK114" not in joined
+    assert "FLO-MIN114" not in joined
+    assert "200 fmol" not in joined
+    assert all(m.catalog != "SQK-LSK114" for m in method.validation_materials(one))
 
 
 def test_the_flow_cell_note_counts_the_plates_this_read_pools():
@@ -462,13 +467,13 @@ def test_the_flow_cell_note_counts_the_plates_this_read_pools():
     assert "This read pools 3 plates." in " ".join(n.text for n in pooling(many).noted)
 
 
-def test_index_pcr_carries_a_hole_at_the_marks_and_ligation_carries_none():
-    """The 192 index sequences are lab stock, which only the lab's own plate fills."""
+def test_both_routes_hold_library_prep_open_and_index_pcr_holds_the_marks():
+    """Neither route names a sequencing kit, and only index PCR waits on the lab's primer plate."""
     some = (method.Design("one", 2),)
     index_pcr = steps.validation_steps(sized(method.ROUTE_INDEX_PCR, some, 0))
-    assert [hole.id for step in index_pcr for hole in step.holes] == ["IDX1"]
+    assert [hole.id for step in index_pcr for hole in step.holes] == ["IDX1", "SEQ1"]
     ligation = steps.validation_steps(sized(method.ROUTE_LIGATION, some, 0))
-    assert [hole.id for step in ligation for hole in step.holes] == []
+    assert [hole.id for step in ligation for hole in step.holes] == ["SEQ1"]
 
 
 def test_validation_equipment_matches_each_route():

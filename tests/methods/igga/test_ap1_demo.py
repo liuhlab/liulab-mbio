@@ -437,14 +437,17 @@ def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
     # own pass mark, its own working vector, and its own mass and ratio for the one-pot tube.
     linkage: list[str] = []
     final: list[str] = []
-    # Every read of the finished library holds the same thing open: no library prep is named,
-    # because which one a lab runs follows from the sequencer it owns.
-    prep = ["H35"]
+    # Every amplicon sequencing step — DMX read-back and the finished library's reads — holds
+    # the same thing open: no library prep is named, because which one a lab runs follows from
+    # the sequencer it owns.
+    prep = ["SEQ1"]
     assert [hole.id for step in index_pcr.steps for hole in step.holes] == [
         *plates,
         *pcrs,
         *blocks,
+        *prep,
         "IDX1",
+        *prep,
         *linkage,
         *prep,
         *prep,
@@ -455,6 +458,7 @@ def test_the_demo_emits_a_protocol_on_each_route(plan, protocol):
         *plates,
         *pcrs,
         *blocks,
+        *prep,
         *linkage,
         *prep,
         *prep,
@@ -482,7 +486,7 @@ def test_the_demo_is_left_with_the_six_numbers_no_input_of_its_own_can_give(plan
         "H30": "unpublished",
         "IDX1": "lab",
         "H23": "unpublished",
-        "H35": "lab",
+        "SEQ1": "lab",
     }
     # The batch forward primer serves its own PCR1 and every PCR2 of its batch, so the demo's
     # busiest well is poured far past the rest. Whoever reads this compares it to their plate.
@@ -703,7 +707,7 @@ def test_the_final_assembly_is_written_out_from_what_the_build_states(protocol):
         "frees and not a ratio anyone sets.",
     ]
     # Only the read at the end holds anything open, and what it holds open is the prep.
-    assert [hole.id for step in steps for hole in step.holes] == ["H35"]
+    assert [hole.id for step in steps for hole in step.holes] == ["SEQ1"]
 
 
 def test_the_demo_puts_its_cassette_at_the_first_of_two_egfp_annotations(plan):
@@ -729,7 +733,7 @@ def test_a_build_naming_no_working_vector_carries_the_hole_one_fills(plan):
     assert steps[0].title == "Pick the working vector"
     assert steps[2].title == "Assemble the cargo into the working vector"
     assert not steps[2].programs
-    assert [hole.id for step in steps for hole in step.holes] == ["H31", "H31", "H35"]
+    assert [hole.id for step in steps for hole in step.holes] == ["H31", "H31", "SEQ1"]
 
 
 def test_the_read_backs_plates_are_declared_and_every_well_resolves(protocol):

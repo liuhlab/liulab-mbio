@@ -1606,12 +1606,6 @@ def validation_materials(one: Validation) -> tuple[Material, ...]:
             ),
             Material("Qubit dsDNA HS", catalog="Q32851", citation=Citation("Qian SI", "Day 4.1")),
             Material(
-                "Ligation Sequencing Kit V14",
-                supplier="Oxford Nanopore Technologies",
-                catalog="SQK-LSK114",
-                citation=Citation("Qian SI", "Day 4.2"),
-            ),
-            Material(
                 "Barcoding master mix",
                 storage="-20 °C",
                 amount=f"{MASTERMIX_UL:g} µL a well",

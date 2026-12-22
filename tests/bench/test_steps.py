@@ -8,6 +8,7 @@ from mbio.bench.plates import primer_plates
 from mbio.bench.steps import (
     WORKING_PLATE_SINGLE_USE,
     dpni_step,
+    library_prep,
     pcr_step,
     phenotype_sentences,
     primer_plate_protocol,
@@ -271,3 +272,13 @@ def test_a_primer_plate_protocol_refuses_a_primer_nothing_draws_on() -> None:
             working_um=10.0,
             draws={"IDX1": 2.5, "IDX2": 2.5},
         )
+
+
+def test_library_prep_hole_is_a_shared_lab_hole() -> None:
+    """No method sees the lab's sequencer, so library prep stays open under one shared id."""
+    hole = library_prep(where="the pooled read-back amplicons")
+    assert hole.id == "SEQ1"
+    assert hole.kind == "lab"
+    assert hole.where == "the pooled read-back amplicons"
+    with pytest.raises(ValueError, match="where"):
+        library_prep(where="   ")
