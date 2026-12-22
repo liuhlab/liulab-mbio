@@ -5,6 +5,8 @@ search:
 
 # A rich oligo warns, and the order still exports
 
+**Amended by `docs/adr/0046-filler-compensates-a-rich-cargo.md`.** The compensating draw called uncosted below was since designed and measured: six oligos cross the ceiling, not twenty. The verdict stands, and the counts here are what was measured when this was decided.
+
 `mbio.bench.pools` reports a pool's count, its length band, the headroom to that band and its
 uniformity spread, and reported no composition at all. Aird et al. 2011 measured ten cycles of a
 standard library amplification depleting a locus over 65% GC to about a hundredth of a mid-GC

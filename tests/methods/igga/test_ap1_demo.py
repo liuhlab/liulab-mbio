@@ -142,21 +142,24 @@ def test_the_design_lands_on_the_arithmetic_floor_of_131(plan):
     assert plan.pool.over_floor == ()
 
 
-def test_twenty_of_the_demos_oligos_cross_the_sourced_gc_ceiling_and_still_export(plan):
+def test_six_of_the_demos_oligos_cross_the_sourced_gc_ceiling_and_still_export(plan):
     """The check firing on the shipped design is the measurement, not a defect in the design.
 
-    What sets these figures is the codon table and the split, and neither is downstream of this
-    check, so the verdict warns and the order sheet is still written:
-    ``docs/adr/0043-whole-oligo-gc-warns.md``.
+    Six are what the filler cannot reach once it is aimed at the ceiling: two carry pads of 6
+    and 12 bases, too few to balance their cargo at any composition, and four run out at the
+    floor the pad's own GC is held to. What sets the rest is the codon table and the split,
+    and neither is downstream of this check, so the verdict warns and the order sheet is still
+    written: ``docs/adr/0046-filler-compensates-a-rich-cargo.md`` aims the draw and
+    ``docs/adr/0043-whole-oligo-gc-warns.md`` says why what is left over warns.
     """
     pool = plan.pool.pool
     judged = check_pool_composition(pool)
     assert judged.status == "warn"
-    assert [round(one, 1) for one in pool.gc_range] == [49.7, 72.9]
+    assert [round(one, 1) for one in pool.gc_range] == [51.1, 68.0]
     rich = pool.over_gc_ceiling
-    assert len(rich) == 20
+    assert len(rich) == 6
     assert [one.name for one in rich[:2]] == ["N_MAF_f3", "N_JUND_f3"]
-    assert "N_MAF_f3 72.9%" in judged.check.detail
+    assert "N_MAF_f3 68.0%" in judged.check.detail
 
 
 def test_every_amplification_of_the_demos_pool_reads_only_what_it_is_poured_for(plan):

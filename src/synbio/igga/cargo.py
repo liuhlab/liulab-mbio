@@ -301,7 +301,10 @@ def design_pool(
                     forward=head,
                     reverse=tail,
                     avoid=avoid,
-                    seed=seed + index,
+                    # Keyed rather than added: adding a seed to a block's place is not
+                    # injective, and two pairs sharing a stream make one changed seed return
+                    # another block's draw instead of an independent one.
+                    seed=f"{seed}:{index}",
                 )
             )
     pool = Pool(
@@ -401,7 +404,7 @@ def _oligo(
     forward: Sequence[PrimerSite],
     reverse: Sequence[PrimerSite],
     avoid: Sequence[str],
-    seed: int,
+    seed: int | str,
 ) -> Oligo:
     """Dress one fragment as an oligo, naming the block and the draw where it is refused.
 
@@ -429,7 +432,7 @@ def _oligo(
     except ValueError as refusal:
         raise ValueError(
             f"block {source!r} fragment {fragment.index + 1} of {split.pieces}, filler drawn "
-            f"from seed {seed}: {refusal}"
+            f"from key {seed}: {refusal}"
         ) from refusal
 
 

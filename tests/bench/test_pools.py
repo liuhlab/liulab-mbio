@@ -22,7 +22,7 @@ from mbio.bench.pools import (
     primer_inventory,
 )
 from mbio.bench.prices import Band
-from mbio.sequence import Segment, SequenceRecord, Strand, reverse_complement
+from mbio.sequence import Segment, SequenceRecord, Strand, gc_percent, reverse_complement
 from mbio.sites import find_sites
 from mbio.split import split_cargo
 
@@ -32,6 +32,24 @@ CARGO = SequenceRecord(
     ),
     name="demo",
 )
+#: A cargo rich enough that an unbiased pad would leave the oligo at 68% GC, and lean enough
+#: that a pad can still bring it to the ceiling. One fragment, so the pad is the whole balance.
+RICH_CARGO = SequenceRecord(
+    "CCCGTGGCCAGTGCCCGTAGCTCCTGGGCCGGGCCTGGGCGCCTCGCGAGTCGGCACGGGCCGCGATAGGGCTGCGGCTCGGGCTGCGCGCG"
+    "ACACCTTCGGCCGCCTCGGTGCGGCGGAGCAGCCCGTCCGGCCCTCTGCCGCCTACTCCGTCGGCGCGGTGCGCGGCCCTCCCGACGGGCGC"
+    "CACCCGACCCGTCCTGGGCGGCACAACTTCCAGTGG",
+    name="rich",
+)
+
+#: Richer again, and 20 bases longer, so the pad it leaves cannot reach the ceiling at any
+#: composition. What a pool carries when the cargo alone puts it over.
+TOO_RICH_CARGO = SequenceRecord(
+    "TCGTCGCGACTCCCTGGGCCCGCCTGCCTGCCGGCGATGCTCCCAGCGGGACCCGGCGACCGGCCGCTGCAGTCCGGTGGGCGGCGGGCCGC"
+    "GGGCGCATCGCGTTCGACTGGGCCACGGCCATCCAGGCCGGGCGCCCGCGTCCCGGCCCGGCGTCGGACGGCGGTCCCGGGTCCGGGCGCTA"
+    "CCGCTCAGGGCTGGGCGGCGCCGGGCCCGCCGGTCCGCCAGAGCGACGGGCCCGGC",
+    name="too rich",
+)
+
 FORWARD = (PrimerSite("P1 batch forward", "OP1", "AAACACGTGGCAAACATTCC"),)
 REVERSE = (
     PrimerSite("P2 gene reverse", "OP2", "AAACCGGAGCCATACAGTAC"),
@@ -85,6 +103,10 @@ def composed(*members: tuple[str, str]) -> Pool:
 #: Three 20-mers counted by hand: 11, 12 and 14 of 20 bases are G or C.
 MIXED = (("low", "GGCGGCGGCGGATATATATA"), ("mid", "GGCGGCGGCGGCATATATAT"))
 RICH = ("rich", "GGCGGCGGCGGCGGATATAT")
+
+#: Bases to pad against that end in no run, so the screen shuts no base out of the last
+#: positions and a draw lands on the composition it was asked for.
+NEUTRAL_TAIL = "ACGTTGCAAGCTTCGAGGAT"
 
 
 def test_the_layout_leaves_the_span_the_split_is_budgeted_by():
@@ -162,6 +184,104 @@ def test_the_filler_is_the_same_bases_on_a_second_run():
     assert pad_bases("AAAA", "TTTT", 40, avoid=["BsaI"], seed=7) == pad_bases(
         "AAAA", "TTTT", 40, avoid=["BsaI"], seed=7
     )
+
+
+def test_a_filler_asked_for_a_composition_draws_that_many_g_and_c():
+    """A quarter of 40 bases is ten, which is the count whatever the seed."""
+    for seed in range(5):
+        filler = pad_bases("GAGACG", NEUTRAL_TAIL, 40, avoid=["BsaI"], gc_target=25.0, seed=seed)
+        assert len(filler) == 40
+        assert sum(base in "GC" for base in filler) == 10
+
+
+def test_a_composition_the_screen_will_not_spell_is_an_aim_and_not_a_bound():
+    """A run of eight T beyond the filler shuts the lean pair out of its last few positions.
+
+    The draw takes the other pair rather than failing, so it lands over the aim. Which is the
+    whole of what a target promises: `gc_check` is the only reader of the finished figure.
+    """
+    drawn = [
+        sum(base in "GC" for base in pad_bases("GAGACG", "TTTTTTTT", 40, gc_target=25.0, seed=one))
+        for one in range(5)
+    ]
+    assert min(drawn) > 10
+    assert max(drawn) < 20
+
+
+def test_a_biased_filler_is_screened_and_capped_like_an_unbiased_one():
+    """The lean draw is where the run cap bites hardest: two bases carry three quarters of it."""
+    run = re.compile(r"(.)\1{" + str(MAX_HOMOPOLYMER) + "}")
+    for seed in range(10):
+        filler = pad_bases("GAGACG", NEUTRAL_TAIL, 190, avoid=["BsmBI"], gc_target=25.0, seed=seed)
+        whole = "GAGACG" + filler + NEUTRAL_TAIL
+        assert not run.search(whole)
+        assert not find_sites(SequenceRecord(whole[6:]), ["BsmBI"])
+
+
+def test_a_biased_filler_is_reproducible_from_its_seed_and_differs_on_another():
+    def drawn(seed: int) -> str:
+        return pad_bases("GAGACG", NEUTRAL_TAIL, 60, avoid=["BsaI"], gc_target=30.0, seed=seed)
+
+    assert drawn(7) == drawn(7)
+    assert drawn(7) != drawn(8)
+
+
+def test_pad_bases_refuses_an_out_of_range_gc_target():
+    for bad in (-1.0, 101.0):
+        with pytest.raises(ValueError, match="between 0 and 100"):
+            pad_bases("GAGACG", NEUTRAL_TAIL, 20, gc_target=bad)
+
+
+def padded(cargo: SequenceRecord) -> tuple[Oligo, str]:
+    """One oligo built from the first fragment of `cargo`, and the filler it carries."""
+    layout = OligoLayout(350, enzyme="BsmBI")
+    split = split_cargo(cargo, layout.cutter, budget=layout.budget)
+    oligo = build_oligo(
+        split,
+        split.fragments[0],
+        name="demo_f1",
+        source="demo",
+        layout=layout,
+        forward=FORWARD,
+        reverse=REVERSE,
+        avoid=["BsaI", "BbsI"],
+    )
+    record = oligo_record(oligo, layout=layout, primers=(*FORWARD, *REVERSE))
+    [found] = [one for one in record.features if one.name == "filler"]
+    place = found.segments[0]
+    return oligo, str(record.sequence)[place.start : place.end]
+
+
+def test_the_filler_cools_a_rich_cargo_to_the_ceiling_the_pool_is_read_against():
+    """The target is the cargo's, not a figure of the filler's own: a leaner cargo is left be.
+
+    The rich cargo here would carry a 71% oligo on an unbiased pad. The filler brings it to the
+    ceiling and no lower, which is what makes this a target rather than the band ADR 0042
+    refused.
+    """
+    oligo, filler = padded(RICH_CARGO)
+    assert gc_percent(oligo.sequence) <= GC_CEILING
+    assert gc_percent(filler) < 50
+
+
+def test_a_cargo_the_ceiling_does_not_bind_on_draws_its_filler_unbiased():
+    """Compensation only ever cools. Reaching 65% here would mean enriching the pad past half,
+    and the clamp at an unbiased draw is what stops the mechanism heating a balanced molecule.
+    """
+    oligo, filler = padded(CARGO)
+    assert gc_percent(oligo.sequence) < GC_CEILING
+    # 20 of this cargo's 40 pad bases, which is half of them, counted off the oligo by hand.
+    assert (len(filler), sum(base in "GC" for base in filler)) == (40, 20)
+
+
+def test_a_cargo_too_rich_for_its_pad_draws_at_the_floor_and_raises_nothing():
+    """No composition clears the ceiling here, so the draw stops at the floor rather than
+    chasing it to nothing. The oligo is written, over the ceiling, for `gc_check` to report.
+    """
+    oligo, filler = padded(TOO_RICH_CARGO)
+    assert gc_percent(oligo.sequence) > GC_CEILING
+    # 9 of this cargo's 36 pad bases, which is the quarter the spacer floor spells, by hand.
+    assert (len(filler), sum(base in "GC" for base in filler)) == (36, 9)
 
 
 def test_a_quantity_at_the_top_of_its_band_says_it_has_no_slack():

@@ -50,6 +50,13 @@ DAM_SITE = "GATC"
 #: How many candidate spacers or fillers to try before giving up on an overhang.
 _TRIES = 4096
 
+#: The composition a drawn primer-tail spacer is held between, as percentages of its own
+#: length. Neither end is sourced on a spacer: they are what keeps a tail a vendor will
+#: synthesise and a primer that anneals, and a spacer is four bases or more before either
+#: binds.
+SPACER_GC_FLOOR = 25.0
+SPACER_GC_ROOF = 75.0
+
 #: How much identical sequence either side of a site puts it past every oligo placed there —
 #: mutagenic primer, assembly overlap or Type IIS overhang — because none is unique to one copy.
 #: `docs/research/domestication-methods.md`, the rule and section 3.
@@ -633,7 +640,12 @@ def _candidates(length: int) -> Iterable[str]:
         candidate
         for choice in product("ACGT", repeat=length)
         if not _RUN.search(candidate := "".join(choice))
-        and (length < 4 or 0.25 <= sum(base in "GC" for base in candidate) / length <= 0.75)
+        and (
+            length < 4
+            or SPACER_GC_FLOOR
+            <= sum(base in "GC" for base in candidate) / length * 100
+            <= SPACER_GC_ROOF
+        )
     )
 
 
