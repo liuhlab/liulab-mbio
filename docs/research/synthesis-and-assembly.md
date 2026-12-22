@@ -1418,11 +1418,11 @@ extra day. How many colonies a round needs is set by the build, not here: it fol
 well the work downstream has to see each member. The source plates nothing at all, and
 Section 6.9 says why this specification does.
 
-**Step 8.** The amplicon spans the whole cargo, so linkage is a long read: a barcode and the
-coding bases it names have to arrive in one molecule. The plan designs the pair.
+**Step 8.** The amplicon spans the whole cargo, because a barcode and the coding bases it names
+have to arrive in one read. The plan designs the pair.
 
 **Step 9.** Representation is read again after every later bottleneck. The amplicon spans the
-barcode block alone, so it is a short read and cheap to repeat; the plan designs that pair too.
+barcode block alone, so it is small and cheap to repeat; the plan designs that pair too.
 
 #### Final assembly
 
