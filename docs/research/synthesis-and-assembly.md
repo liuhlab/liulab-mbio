@@ -234,9 +234,9 @@ Three further departures the review established and the departures note does not
   three part lists already stands 3 apart under the indel-aware metric, and the cap rejects one
   of its 72 barcodes. `docs/research/barcode-design.md` holds every measurement, and the
   method page carries the rules.
-- **Both library reads move to nanopore.** The paper ran linkage on PacBio HiFi and
-  representation on Illumina. Our equipment list has one nanopore sequencer. The reason is
-  equipment, not biology, and the move is undocumented in the departures note.
+- **No instrument is named for any library read.** The paper ran linkage on PacBio HiFi and
+  representation on Illumina. This method states the span each read must cover in one read and
+  leaves the machine, and the library prep that follows from it, to the lab.
 - **The source contradicts itself on which molecule each digest opens.** Its Methods put
   BsaI with SrfI on the donor; its own supplementary figure legend puts BsaI on the
   destination. The design follows the figure, which is the assignment that simulates. The
@@ -1418,11 +1418,11 @@ extra day. How many colonies a round needs is set by the build, not here: it fol
 well the work downstream has to see each member. The source plates nothing at all, and
 Section 6.9 says why this specification does.
 
-**Step 8.** The amplicon spans the whole cargo, so linkage is a long read: a barcode and the
-coding bases it names have to arrive in one molecule. The plan designs the pair.
+**Step 8.** The amplicon spans the whole cargo, because a barcode and the coding bases it names
+have to arrive in one read. The plan designs the pair.
 
 **Step 9.** Representation is read again after every later bottleneck. The amplicon spans the
-barcode block alone, so it is a short read and cheap to repeat; the plan designs that pair too.
+barcode block alone, so it is small and cheap to repeat; the plan designs that pair too.
 
 #### Final assembly
 

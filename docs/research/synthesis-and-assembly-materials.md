@@ -131,10 +131,10 @@ is KanR on an Amp plate, and released ccdB kills anything that takes it.
 
 ## Library reads
 
-| Read | Platform | Where it runs |
+| Read | What it must carry in one read | Where it runs |
 | --- | --- | --- |
-| Linkage, design to barcodes | long read | once, on the finished iGGA library |
-| Representation | short amplicon across the barcodes | after every bottleneck |
+| Linkage, design to barcodes | a member's coding bases and its barcode block together | once, on the finished iGGA library |
+| Representation | the barcode block alone | after every bottleneck |
 
 ## Looking something up by kind
 

@@ -8,14 +8,14 @@ the reverse anchor moved with the vector, so the pair is designed again rather t
 
 Each span is read off the record — the cargo is what the external enzyme frees, the stuffer is
 what the terminal round keeps — so nothing here states a coordinate the design did not already
-carry. The amplicon length follows from the two binding sites. The platform follows from what
-the read has to carry in one molecule and not from a length anyone published: linkage has to
-put coding bases and barcodes in one read, representation never does.
+carry. The amplicon length follows from the two binding sites, and it is the whole of what a
+read asks of the sequencing: no instrument is named, which
+``docs/adr/0045-the-method-states-what-a-read-must-carry-and-the-instrument-is-the-labs.md``
+decides.
 """
 
 from collections.abc import Sequence
 from dataclasses import KW_ONLY, dataclass
-from typing import Literal
 
 from mbio.edits import replace
 from mbio.primers.design import design_pair
@@ -25,11 +25,6 @@ from mbio.sequence import Primer, Segment, SequenceRecord
 from synbio.igga.method import Scheme
 from synbio.igga.rounds import Round
 from synbio.igga.vector import Working
-
-#: Which sequencing a read's amplicon asks for. A read that has to carry a member's coding bases
-#: and its barcode block in one molecule is a long read; one spanning the block alone is a short
-#: one. ``docs/research/synthesis-and-assembly-materials.md`` reads the two apart the same way.
-type Platform = Literal["long read", "short read"]
 
 #: How far either side of the anchor a read primer may sit, bases. The same allowance a colony
 #: PCR primer is given in `mbio.bench.validation`, for the same reason: a placement wider
@@ -43,7 +38,7 @@ FLANK = 60
 
 @dataclass(frozen=True, slots=True)
 class ReadPair:
-    """One designed read of the finished library: the pair, how long it runs, and on what.
+    """One designed read of the finished library: the pair, and how long it runs.
 
     Parameters
     ----------
@@ -52,9 +47,8 @@ class ReadPair:
     forward, reverse
         The pair, designed against `template`.
     amplicon_length
-        Bases the pair amplifies, tails included, read off the two binding sites.
-    platform
-        What that amplicon asks of the sequencing.
+        Bases the pair amplifies, tails included, read off the two binding sites. This is the
+        whole of what the read asks of the sequencing: the machine that covers it is the lab's.
     """
 
     name: str
@@ -62,7 +56,6 @@ class ReadPair:
     forward: Primer
     reverse: Primer
     amplicon_length: int
-    platform: Platform
 
     @property
     def primers(self) -> tuple[Primer, Primer]:
@@ -109,8 +102,8 @@ def read_pairs(
 
     Examples
     --------
-    >>> read_pairs(scheme, rounds).linkage.platform  # doctest: +SKIP
-    'long read'
+    >>> read_pairs(scheme, rounds).linkage.amplicon_length  # doctest: +SKIP
+    1197
     """
     if not rounds:
         raise ValueError("a library is read on the rounds that built it, and there are none")
@@ -175,7 +168,7 @@ def _linkage(product: SequenceRecord, cargo: Segment) -> ReadPair:
         forward_name="Linkage read forward",
         reverse_name="Linkage read reverse",
     )
-    return _pair("linkage", forward, reverse, product, "long read")
+    return _pair("linkage", forward, reverse, product)
 
 
 def _representation(product: SequenceRecord, cargo: Segment, stuffer: Segment) -> ReadPair:
@@ -190,7 +183,7 @@ def _representation(product: SequenceRecord, cargo: Segment, stuffer: Segment) -
         forward_name="Representation read forward",
         reverse_name="Representation read reverse",
     )
-    return _pair("representation", forward, reverse, product, "short read")
+    return _pair("representation", forward, reverse, product)
 
 
 def _final_representation(
@@ -214,7 +207,7 @@ def _final_representation(
         forward_name="Final representation read forward",
         reverse_name="Final representation read reverse",
     )
-    return _pair("final representation", forward, reverse, moved, "short read")
+    return _pair("final representation", forward, reverse, moved)
 
 
 def _in_working(
@@ -233,9 +226,7 @@ def _in_working(
     return moved, len(moved) - len(bases) if across else hole.start
 
 
-def _pair(
-    name: str, forward: Primer, reverse: Primer, template: SequenceRecord, platform: Platform
-) -> ReadPair:
+def _pair(name: str, forward: Primer, reverse: Primer, template: SequenceRecord) -> ReadPair:
     """Measure a designed pair's amplicon and carry it with the pair.
 
     Raises
@@ -250,13 +241,7 @@ def _pair(
         if not sizes:
             raise ValueError(f"the {name} pair amplifies nothing on the record it was designed on")
         length = max(sizes)
-    return ReadPair(
-        name,
-        forward=forward,
-        reverse=reverse,
-        amplicon_length=length,
-        platform=platform,
-    )
+    return ReadPair(name, forward=forward, reverse=reverse, amplicon_length=length)
 
 
 def _near(position: int, record: SequenceRecord) -> Segment:
@@ -278,7 +263,7 @@ def _inside(span: Segment) -> Placement:
 
 def read_sheet(pairs: ReadPairs) -> str:
     """Return the designed read pairs as a tab-separated sheet, one primer a row."""
-    rows = ["\t".join(("read", "name", "sequence", "length", "amplicon_bp", "platform"))]
+    rows = ["\t".join(("read", "name", "sequence", "length", "amplicon_bp"))]
     for one in pairs.designed:
         for primer in one.primers:
             rows.append(
@@ -289,7 +274,6 @@ def read_sheet(pairs: ReadPairs) -> str:
                         primer.sequence,
                         str(len(primer.sequence)),
                         str(one.amplicon_length),
-                        one.platform,
                     )
                 )
             )
