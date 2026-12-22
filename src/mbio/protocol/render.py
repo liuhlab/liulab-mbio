@@ -2091,16 +2091,19 @@ def _hole_count(holes: tuple[Hole, ...], subject: str = "this protocol") -> str:
     )
 
 
-def _hole(hole: Hole, found: str = "") -> str:
+def _hole(hole: Hole, found: str = "", *, anchor: bool = True) -> str:
     """One hole, which reads as a hole and never as a value.
 
     Four statements, each ended: what is missing, what it waits on, what would fill it and where
     it stands. Run together they are re-parsed halfway through.
 
     `found` is markup naming where the hole stands, for a page that is not the one holding it.
+    `anchor` puts ``id="hole-<id>"`` on the entry; inline step copies pass ``False`` so the
+    page's hole list remains the one element carrying that anchor.
     """
+    attr = f' id="hole-{escape(hole.id)}"' if anchor else ""
     return (
-        f'<li class="hole" id="hole-{escape(hole.id)}">{_missing(hole)} '
+        f'<li class="hole"{attr}>{_missing(hole)} '
         f'<span class="hole-kind">{escape(HOLE_KINDS[hole.kind])}</span>'
         f"{_filled_by(hole)}{found}</li>"
     )
@@ -2421,7 +2424,7 @@ def _step(
     parts += [_program(_program_key(anchor, i), p) for i, p in enumerate(step.programs, 1)]
     parts += [_transfer(t, protocol.plates) for t in step.transfers]
     if step.holes:
-        items = "".join(_hole(hole) for hole in step.holes)
+        items = "".join(_hole(hole, anchor=False) for hole in step.holes)
         parts.append(f'<ul class="holes-here" aria-label="Holes">{items}</ul>\n')
     if step.timers:
         timers = "".join(_timer(_timer_key(anchor, i), t) for i, t in enumerate(step.timers, 1))

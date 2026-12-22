@@ -16,6 +16,7 @@ from mbio.protocol import (
     Expectation,
     Figure,
     Folder,
+    Hole,
     Incubation,
     Item,
     Material,
@@ -1083,3 +1084,57 @@ def test_a_warned_row_is_seen_without_opening_the_summarised_sheet() -> None:
     toggles = section.find_all("section", cls="oligos")[0].find_all("details")
 
     assert [t.attrs.get("class") for t in toggles] == ["listing", "oligo-checks"]
+
+
+def test_a_step_attached_hole_claims_its_anchor_once_in_the_hole_list() -> None:
+    """Inline holes on steps keep their wording and leave `id="hole-<id>"` to the hole list."""
+    shared = Hole("H1", "no library prep is named", "lab", filled_by="the lab's sequencer")
+    single = Hole("H2", "no cycle count is published", "unpublished", where="PCR2")
+    protocol = Protocol(
+        "Amplify",
+        steps=(
+            Step("First read", holes=(shared,)),
+            Step("Second read", holes=(shared, single)),
+        ),
+    )
+    page = parse(render_html(protocol))
+
+    for hole in (shared, single):
+        anchored = [
+            node
+            for node in page.find_all("li", cls="hole")
+            if node.attrs.get("id") == f"hole-{hole.id}"
+        ]
+        assert len(anchored) == 1
+
+    [hole_list] = page.find_all("section", id="holes")
+    list_ids = [node.attrs.get("id") for node in hole_list.find_all("li", cls="hole")]
+    assert list_ids == ["hole-H1", "hole-H2"]
+
+    inline = [
+        item
+        for ul in page.find_all("ul", cls="holes-here")
+        for item in ul.find_all("li", cls="hole")
+    ]
+    assert len(inline) == 3
+    assert all("id" not in item.attrs for item in inline)
+    assert inline[0].text == hole_list.find_all("li", cls="hole")[0].text
+    assert inline[2].text == hole_list.find_all("li", cls="hole")[1].text
+
+
+def test_every_shipped_protocol_page_has_unique_hole_anchors() -> None:
+    """Every `#hole-<id>` link lands on one element in the hole list, never an inline copy."""
+    examples = Path(__file__).resolve().parents[2] / "docs" / "examples"
+    pages = sorted(examples.rglob("*.html"))
+    assert pages
+    for path in pages:
+        text = path.read_text(encoding="utf-8")
+        ids = re.findall(r'\bid="(hole-[^"]+)"', text)
+        assert len(ids) == len(set(ids)), f"{path} repeats hole id(s): {ids}"
+        if path.name == "index.html":
+            for href, anchor in re.findall(r'href="([^"#]+)#(hole-[^"]+)"', text):
+                target = parse((path.parent / href).read_text(encoding="utf-8"))
+                [hole_list] = target.find_all("section", id="holes")
+                assert any(
+                    node.attrs.get("id") == anchor for node in hole_list.find_all("li", cls="hole")
+                ), f"{path} links {href}#{anchor}, missing from its hole list"
