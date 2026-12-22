@@ -366,13 +366,16 @@ def pad_bases(
     Raises
     ------
     ValueError
-        If no base is left at some position, which names how far it got.
+        If `gc_target` sits outside 0 to 100, or if no base is left at some position, which names
+        how far it got.
 
     Examples
     --------
     >>> len(pad_bases("AAAA", "TTTT", 20, avoid=["BsaI"], seed=1))
     20
     """
+    if gc_target is not None and not 0 <= gc_target <= 100:
+        raise ValueError(f"gc_target must sit between 0 and 100, got {gc_target}")
     if count <= 0:
         return ""
     motifs = _motifs(avoid, (*avoid_bases, *_runs(max_homopolymer)))

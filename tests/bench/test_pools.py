@@ -226,6 +226,12 @@ def test_a_biased_filler_is_reproducible_from_its_seed_and_differs_on_another():
     assert drawn(7) != drawn(8)
 
 
+def test_pad_bases_refuses_an_out_of_range_gc_target():
+    for bad in (-1.0, 101.0):
+        with pytest.raises(ValueError, match="between 0 and 100"):
+            pad_bases("GAGACG", NEUTRAL_TAIL, 20, gc_target=bad)
+
+
 def padded(cargo: SequenceRecord) -> tuple[Oligo, str]:
     """One oligo built from the first fragment of `cargo`, and the filler it carries."""
     layout = OligoLayout(350, enzyme="BsmBI")
