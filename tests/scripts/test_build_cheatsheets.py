@@ -323,3 +323,26 @@ def test_the_pool_pcr_rows_carry_the_band_that_is_published_and_no_other(
     assert "nobody" not in first.lower()
     assert f"{fewest} to {most}" not in second
     assert "nobody" in second.lower()
+
+
+def test_the_transfer_row_uses_the_cargos_overhangs(layout: ModuleType) -> None:
+    """The final transfer frees and joins the cargo on its own overhangs, not the outer cassette."""
+    row = next(
+        one for one in layout.igga_rows() if not isinstance(one, str) and "Transfer" in one[0]
+    )
+    outcome = row[4]
+    assert IGGA.entry_overhang in outcome
+    assert IGGA.scar_overhang in outcome
+    for outer in INTERFACE_OVERHANGS["working cassette"]:
+        assert outer not in outcome
+
+
+def test_the_dmx_oligo_filler_reflects_screening_and_gc_compensation(
+    trees: dict[str, Node],
+) -> None:
+    """The oligo filler is screened and GC-aimed, never described as genuinely random."""
+    text = trees["dmx.html"].text.lower()
+    assert "genuinely random" not in text
+    assert "random but seeded" not in text
+    assert "gc-aimed" in text
+    assert "screened" in text

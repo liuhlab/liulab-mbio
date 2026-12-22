@@ -201,7 +201,7 @@ def dmx_oligo_strip(size: float = 8.6, wrap: int = 0) -> str:
         (scar, "oh", "scar"),
         (reverse_complement(layout.spacer), "", ""),
         (reverse_complement(site), "bsm", "◂ BsmBI"),
-        ("N" * 12, "stuff", "filler, random but seeded"),
+        ("N" * 12, "stuff", "filler, screened & GC-aimed"),
         (pbox("P2 site, rev comp"), "pr", "P2 reverse, 1 of 96"),
         (pbox("P3 site, rev comp"), "pr", "P3 outer, 1 of 34"),
     ]
@@ -363,8 +363,8 @@ def igga_stuffers(size: float = 8.6) -> str:
         f'<div class="kv w"><b>3\u2032 external</b><div>{annotated(_triples(ext3, three), size)}'
         f'<div class="note">{len(ext3)} bp, opening on the {facts.SCAR} scar, PmeI again '
         f"outboard.</div></div></div>"
-        '<div class="note"><b>The method\u2019s own bases, not one vector\u2019s</b> \u2014 a '
-        "part picks up whatever its donor carries.</div>"
+        '<div class="note"><b>Reference shape for the flanks</b> \u2014 only PmeI, BsaI and the '
+        "overhang bind; each donor supplies its own middle.</div>"
     )
 
 
@@ -415,7 +415,7 @@ def igga_entry_rule() -> str:
             [
                 ("destination so far", "", 11),
                 (entry, "oh", 6),
-                ("part n, just released", "cds", 13),
+                ("released part n", "cds", 13),
                 (scar, "oh", 6),
                 ("destination", "", 9),
             ],
@@ -442,7 +442,7 @@ def igga_barcodes(size: float = 8.6, wrap: int = 0) -> str:
     """
     scar = facts.SCAR
     rounds = 3
-    parts = [("stuffer", "stuff", "last round's, kept")]
+    parts = [("stuffer", "stuff", "stuffer, kept")]
     for which in range(rounds, 0, -1):
         parts.append((f"barcode {which}", "bc", f"round {which}"))
         if which > 1:
