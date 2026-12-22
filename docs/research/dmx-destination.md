@@ -198,7 +198,7 @@ same two places and give up the same **324 bp** piece on AGGA/TTCC, which is the
 DMX0001 already carries: BsmBI is spent on entry, BsaI survives it.
 
 The arms are the method's own external stuffers, unchanged — `GTTTAAACACATTCAGCGGGTCTCAAGGA`
-and `TTCCTGAGACCCGCTGAATGTGTTTAAAC`. That is the whole of change 3: those two 29-base stuffers
+and `TTCCTGAGACCTTAGTTGTGCGTTTAAAC`. That is the whole of change 3: those two 29-base stuffers
 are what the vector spells, so a part is ordered without them. A row of the sheet drops 50 bases
 and not 58, because the entry overhang `AGGA` and the scar `TTCC` stay on the cargo. §7.1 measures
 it.

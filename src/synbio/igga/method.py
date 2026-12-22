@@ -386,8 +386,13 @@ IGGA = Scheme(
     # A reference shape for the flanks the donor vector supplies, not bases to match: what binds
     # is PmeI, the BsaI site at the offset its own cut asks for, and the overhang, and a
     # conforming vector spells its own bases between them. ADR 0026 holds the three layers.
+    # The 5' flank's ten free bases are the published stuffer's own, which is where that flank
+    # comes from. The 3' flank has no published counterpart to read, and a lab may build the two
+    # into one plasmid, so its ten are drawn rather than typed, by the same helper that draws
+    # the shipped record's spacing: `_filler` in scripts/build_dmx_vector.py, 10 bases from
+    # seed 0, against the elements either side of them.
     external_stuffer_5="GTTTAAACACATTCAGCGGGTCTCAAGGA",
-    external_stuffer_3="TTCCTGAGACCCGCTGAATGTGTTTAAAC",
+    external_stuffer_3="TTCCTGAGACCTTAGTTGTGCGTTTAAAC",
     cloning_scar="TTCC",
     reserved=("BsmBI",),
     source=(
