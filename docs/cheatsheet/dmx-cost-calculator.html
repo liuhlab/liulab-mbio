@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DMX DNA 合成全流程成本计算器</title>
+<title>DMX DNA 合成全流程成本计算器（人民币）</title>
 <style>
 :root {
   --ink: #16222b;
@@ -16,25 +16,25 @@
   --deep: #e8eef2;
 
   --syn: #257de0;
-  --syn-bg: #e5f0fc;
+  --syn-bg: #e8f2fd;
   --syn-ink: #10406f;
 
   --pcr: #0b8f74;
-  --pcr-bg: #daf4ee;
+  --pcr-bg: #dcf4ee;
   --pcr-ink: #065746;
 
   --dmx: #e86a27;
-  --dmx-bg: #fdebe0;
+  --dmx-bg: #fdece2;
   --dmx-ink: #7e330a;
 
-  --cap: #5e5ce6;
-  --cap-bg: #ededfc;
-  --cap-ink: #32308f;
+  --hot: #c2410c;
+  --hot-bg: #ffedd5;
+  --hot-line: #fdba74;
 
-  --warn: #b45309;
-  --warn-bg: #fef3c7;
   --good: #0f766e;
   --good-bg: #ccfbf1;
+  --bad: #b91c1c;
+  --bad-bg: #fee2e2;
 
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Inter", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
@@ -54,18 +54,18 @@ body {
 .topbar {
   background: var(--paper);
   border-bottom: 2px solid var(--ink);
-  padding: 14px 24px;
+  padding: 13px 22px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
+  gap: 10px 18px;
   position: sticky;
   top: 0;
   z-index: 30;
 }
 .brand h1 {
   margin: 0;
-  font-size: 18px;
+  font-size: 17.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -79,8 +79,9 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
+
 .btn {
   appearance: none;
   border: 1px solid var(--line);
@@ -93,48 +94,25 @@ body {
   transition: background .12s, border-color .12s, color .12s;
 }
 .btn:hover { background: var(--wash); border-color: var(--mid); }
-.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
-.btn.primary:hover { background: #263845; }
-.btn.sm { padding: 4px 8px; font-size: 11.5px; }
+.btn.sm { padding: 5px 8px; font-size: 11.5px; }
+.btn.active-btn { background: var(--ink); color: #fff; border-color: var(--ink); }
 .btn.danger { color: #b91c1c; border-color: #fecaca; }
 .btn.danger:hover { background: #fef2f2; border-color: #f87171; }
-
-.seg {
-  display: inline-flex;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--wash);
-}
-.seg button {
-  border: none;
-  background: transparent;
-  padding: 6px 10px;
-  font: 600 12px/1 var(--sans);
-  color: var(--mid);
-  cursor: pointer;
-}
-.seg button.active {
-  background: var(--ink);
-  color: #fff;
-}
 
 /* Presets bar */
 .presets-bar {
   background: var(--wash);
   border-bottom: 1px solid var(--line);
-  padding: 9px 24px;
+  padding: 8px 22px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 .presets-label {
   font-size: 11.5px;
   font-weight: 700;
   color: var(--soft);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   margin-right: 4px;
 }
 .preset-pill {
@@ -156,33 +134,33 @@ body {
 
 /* Main Layout */
 .layout {
-  max-width: 1480px;
+  max-width: 1520px;
   margin: 0 auto;
-  padding: 18px 20px 48px;
+  padding: 16px 18px 48px;
   display: grid;
-  grid-template-columns: 370px minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: 374px minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
 }
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .layout { grid-template-columns: 1fr; }
 }
 
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 13px;
   position: sticky;
-  top: 76px;
+  top: 72px;
 }
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .sidebar { position: static; }
 }
 
 .main {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 15px;
   min-width: 0;
 }
 
@@ -191,7 +169,7 @@ body {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 15px 16px;
+  padding: 14px 16px;
 }
 .card-head {
   display: flex;
@@ -200,17 +178,18 @@ body {
   gap: 8px;
   border-bottom: 1px solid var(--hair);
   padding-bottom: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
+  flex-wrap: wrap;
 }
 .card-head h2 {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 800;
-  letter-spacing: 0.03em;
   color: var(--ink);
   display: flex;
   align-items: center;
   gap: 7px;
+  white-space: nowrap;
 }
 .card-head .sub {
   font-size: 11.5px;
@@ -228,16 +207,15 @@ body {
 .dot.syn { background: var(--syn); }
 .dot.pcr { background: var(--pcr); }
 .dot.dmx { background: var(--dmx); }
-.dot.cap { background: var(--cap); }
 
-/* Form fields */
-.field { margin-bottom: 11px; }
+/* Sidebar Form fields */
+.field { margin-bottom: 10px; }
 .field:last-child { margin-bottom: 0; }
 .field-top {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
   margin-bottom: 4px;
 }
 .field label {
@@ -248,112 +226,147 @@ body {
 .field .hint {
   font-size: 11px;
   color: var(--soft);
+  line-height: 1.45;
+  display: block;
 }
 .field-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-input[type="number"], input[type="text"], select {
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 5px 8px;
-  font: 600 13px/1.2 var(--mono);
-  color: var(--ink);
-  background: var(--paper);
-  width: 100%;
-  transition: border-color .12s, box-shadow .12s;
-}
-select { font-family: var(--sans); font-weight: 600; }
-input[type="number"]:focus, input[type="text"]:focus, select:focus {
-  outline: none;
-  border-color: var(--syn);
-  box-shadow: 0 0 0 2px rgba(37, 125, 224, 0.16);
-}
-input[type="range"] {
-  width: 100%;
-  accent-color: var(--ink);
-  margin: 4px 0 0;
-}
-.num-short { width: 92px !important; flex: none; text-align: right; }
-.num-med { width: 110px !important; flex: none; text-align: right; }
-
-.derived-box {
-  background: var(--wash);
-  border: 1px solid var(--hair);
-  border-radius: 6px;
-  padding: 8px 10px;
-  margin-top: 8px;
-  font-size: 11.8px;
-  color: var(--mid);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px 10px;
+  gap: 9px;
 }
-.derived-box b { color: var(--ink); font-family: var(--mono); }
-.derived-box .full { grid-column: 1 / -1; }
-
-.toggle-line {
+.input-inline {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  color: var(--mid);
-  margin-top: 6px;
-  cursor: pointer;
-}
-.toggle-line input { margin: 0; accent-color: var(--ink); }
-
-.radio-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
-}
-.radio-card {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 7px 9px;
-  cursor: pointer;
-  background: var(--paper);
-  transition: all .12s;
-}
-.radio-card:hover { border-color: var(--mid); }
-.radio-card.active {
-  border-color: var(--ink);
-  background: var(--wash);
-  box-shadow: inset 0 0 0 1px var(--ink);
-}
-.radio-card .rc-title {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.radio-card .rc-sub {
-  font-size: 10.8px;
-  color: var(--soft);
-  margin-top: 2px;
-  line-height: 1.3;
-}
-
-.scale-pills {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
-.scale-pill {
+.num-input, select {
+  width: 100%;
   border: 1px solid var(--line);
-  background: var(--paper);
   border-radius: 6px;
-  padding: 6px 6px;
-  text-align: center;
-  cursor: pointer;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--mid);
+  padding: 6px 8px;
+  font: 600 13px/1.25 var(--mono);
+  color: var(--ink);
+  background: var(--paper);
 }
-.scale-pill small { display: block; font-size: 10px; font-weight: 500; color: var(--soft); margin-top: 2px; }
-.scale-pill.active { border-color: var(--pcr); background: var(--pcr-bg); color: var(--pcr-ink); }
-.scale-pill.active small { color: var(--pcr-ink); opacity: 0.85; }
+select.tier-select {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 8px;
+}
+.num-input:focus, select:focus {
+  outline: none;
+  border-color: var(--syn);
+  box-shadow: 0 0 0 2px rgba(37, 125, 224, 0.14);
+}
+.unit-tag {
+  font-size: 11.5px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.seg-3, .seg-4 {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--wash);
+}
+.seg-3 { grid-template-columns: repeat(3, 1fr); }
+.seg-4 { grid-template-columns: repeat(4, 1fr); }
+.seg-3 button, .seg-4 button {
+  border: none;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  padding: 6px 4px;
+  font: 600 11.5px/1.25 var(--sans);
+  color: var(--mid);
+  cursor: pointer;
+}
+.seg-3 button:last-child, .seg-4 button:last-child { border-right: none; }
+.seg-3 button.active, .seg-4 button.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+.check-row input { width: 15px; height: 15px; accent-color: var(--ink); cursor: pointer; }
+
+.inline-tip {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1.45;
+  background: var(--wash);
+  color: var(--mid);
+  border: 1px solid var(--hair);
+}
+.inline-tip.warn {
+  background: #fffbeb;
+  color: #78350f;
+  border-color: #fde68a;
+}
+
+/* Read-only assembled genes highlight box in sidebar */
+.assembled-hero {
+  margin-top: 10px;
+  border-radius: 7px;
+  padding: 10px 12px;
+  background: var(--ink);
+  color: #fff;
+}
+.assembled-hero .ah-label {
+  font-size: 11px;
+  color: #cbd5e1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.assembled-hero .ah-lock {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+}
+.assembled-hero .ah-val {
+  font: 800 22px/1.2 var(--mono);
+  margin: 4px 0 3px;
+  color: #ffffff;
+}
+.assembled-hero .ah-sub {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+/* Derived summary boxes in sidebar */
+.derived-box {
+  margin-top: 9px;
+  border-radius: 6px;
+  padding: 9px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.derived-box.syn { background: var(--syn-bg); color: var(--syn-ink); border: 1px solid #bfdbfe; }
+.derived-box.pcr { background: var(--pcr-bg); color: var(--pcr-ink); border: 1px solid #99f6e4; }
+.derived-box.dmx { background: var(--dmx-bg); color: var(--dmx-ink); border: 1px solid #fed7aa; }
+.derived-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.derived-row span { white-space: nowrap; }
+.derived-row strong { font-family: var(--mono); font-weight: 700; text-align: right; }
 
 /* KPI Grid */
 .kpi-grid {
@@ -361,45 +374,64 @@ input[type="range"] {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
-@media (max-width: 900px) {
+@media (max-width: 880px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .kpi {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 13px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  padding: 12px 14px;
 }
-.kpi.primary {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+.kpi.featured {
+  background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%);
+  border: 2px solid var(--syn);
 }
-.kpi .k-label {
+.kpi .label {
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--soft);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
-.kpi.primary .k-label { color: #b5c4cd; }
-.kpi .k-val {
-  font: 800 24px/1.15 var(--mono);
+.kpi.featured .label { color: var(--syn-ink); }
+.kpi .ro-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--syn-bg);
+  color: var(--syn-ink);
+  white-space: nowrap;
+}
+.kpi .val {
+  font: 800 22px/1.15 var(--mono);
+  color: var(--ink);
   letter-spacing: -0.02em;
 }
-.kpi .k-sub {
+.kpi.featured .val { color: var(--syn-ink); }
+.kpi .meta {
+  margin-top: 5px;
   font-size: 11.5px;
   color: var(--mid);
-  margin-top: 2px;
 }
-.kpi.primary .k-sub { color: #d3dfe6; }
-.kpi .k-good { color: var(--good); font-weight: 700; }
-.kpi .k-warn { color: var(--warn); font-weight: 700; }
+.kpi .save-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--good-bg);
+  color: var(--good);
+  font-size: 11px;
+  font-weight: 700;
+}
 
-/* Breakdown Strip */
+/* Stacked Bar + 3 Block Summary */
 .stack-bar {
-  height: 22px;
+  height: 18px;
   border-radius: 6px;
   overflow: hidden;
   display: flex;
@@ -408,71 +440,107 @@ input[type="range"] {
 }
 .stack-seg {
   height: 100%;
-  transition: width .2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: 700 11px/1 var(--mono);
-  color: #fff;
-  overflow: hidden;
-  white-space: nowrap;
+  transition: width .18s;
 }
 .stack-seg.syn { background: var(--syn); }
 .stack-seg.pcr { background: var(--pcr); }
 .stack-seg.dmx { background: var(--dmx); }
-.stack-seg.cap { background: var(--cap); }
 
-.block-summary-grid {
+.block-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 11px;
 }
 @media (max-width: 780px) {
-  .block-summary-grid { grid-template-columns: 1fr; }
+  .block-grid { grid-template-columns: 1fr; }
 }
-.bs-card {
-  border-radius: 6px;
-  padding: 10px 12px;
-  border: 1px solid var(--hair);
-  border-left: 4px solid var(--line);
+.block-card {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 11px 13px;
   background: var(--wash);
 }
-.bs-card.syn { border-left-color: var(--syn); background: #f6faff; }
-.bs-card.pcr { border-left-color: var(--pcr); background: #f4fcf9; }
-.bs-card.dmx { border-left-color: var(--dmx); background: #fff9f5; }
-.bs-head {
+.block-card.syn { border-left: 4px solid var(--syn); }
+.block-card.pcr { border-left: 4px solid var(--pcr); }
+.block-card.dmx { border-left: 4px solid var(--dmx); }
+.block-card .b-top {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 12px;
-  font-weight: 700;
+  gap: 8px;
 }
-.bs-val {
-  font: 800 18px/1.3 var(--mono);
-  margin-top: 2px;
+.block-card .b-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
 }
-.bs-meta {
+.block-card .b-pct {
+  font: 700 12px/1 var(--mono);
+  color: var(--mid);
+}
+.block-card .b-total {
+  font: 800 18px/1.25 var(--mono);
+  margin: 4px 0 3px;
+}
+.block-card .b-sub {
   font-size: 11.5px;
   color: var(--mid);
-  margin-top: 2px;
 }
 
-.callout {
-  margin-top: 12px;
-  padding: 9px 12px;
-  border-radius: 6px;
-  background: var(--wash);
-  border-left: 3px solid var(--ink);
-  font-size: 12.2px;
+/* OMEGA Trade-off Banner */
+.cmp-card {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--pcr);
+  border-radius: 7px;
+  padding: 10px 14px;
+  background: var(--paper);
+}
+.cmp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.cmp-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.delta-pill {
+  font: 700 11.5px/1.2 var(--mono);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.delta-pill.save { background: var(--good-bg); color: var(--good); }
+.delta-pill.cost { background: var(--bad-bg); color: var(--bad); }
+.delta-pill.flat { background: var(--deep); color: var(--mid); }
+.cmp-body {
+  font-size: 12px;
   color: var(--mid);
   line-height: 1.5;
 }
-.callout b { color: var(--ink); }
-.callout.warn { background: var(--warn-bg); border-left-color: var(--warn); color: #78350f; }
-.callout.warn b { color: #78350f; }
+.cmp-body strong { color: var(--ink); }
+
+/* Negotiation Callout */
+.callout {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-left: 4px solid #d97706;
+  border-radius: 7px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: #78350f;
+}
+.callout strong { color: #92400e; }
 
 /* Tables */
-.table-wrap { overflow-x: auto; }
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 -2px;
+}
 table.cost-table {
   width: 100%;
   border-collapse: collapse;
@@ -483,184 +551,220 @@ table.cost-table th {
   font-size: 11px;
   font-weight: 700;
   color: var(--soft);
+  padding: 6px 7px;
   border-bottom: 1.5px solid var(--line);
-  padding: 6px 8px;
   white-space: nowrap;
 }
-table.cost-table th.r, table.cost-table td.r { text-align: right; }
+table.cost-table th.num,
+table.cost-table td.num {
+  text-align: right;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
 table.cost-table td {
-  padding: 7px 8px;
+  padding: 7px 7px;
   border-bottom: 1px solid var(--hair);
   vertical-align: middle;
 }
-table.cost-table tr.muted td { opacity: 0.45; }
-table.cost-table tr.subtotal-row td {
+table.cost-table tr.hot-row {
+  background: #fffaf5;
+}
+table.cost-table tr.subhead td {
   background: var(--wash);
-  font-weight: 800;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--mid);
+  padding: 5px 7px;
+}
+table.cost-table tfoot td {
   border-top: 1.5px solid var(--line);
   border-bottom: none;
+  font-weight: 700;
+  padding-top: 9px;
+  background: var(--paper);
 }
-.item-name { font-weight: 700; color: var(--ink); }
-.item-desc { font-size: 11.2px; color: var(--soft); margin-top: 1px; line-height: 1.35; }
-.mono { font-family: var(--mono); }
 
-.price-edit {
-  display: inline-flex;
+.item-name {
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
   align-items: center;
-  gap: 4px;
-  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: wrap;
 }
-.price-edit .cur { color: var(--soft); font-size: 11.5px; font-family: var(--mono); }
-.price-edit input {
-  width: 82px;
-  text-align: right;
-  padding: 4px 6px;
-  font-size: 12.5px;
-  background: #fffdf5;
-  border-color: #d6c99b;
-}
-.price-edit input:focus {
-  background: #fff;
-  border-color: var(--syn);
-}
-.price-edit input.modified {
-  background: #eef6ff;
-  border-color: var(--syn);
+.item-cite {
+  font-size: 11px;
+  color: var(--soft);
+  margin-top: 1px;
 }
 
 .badge {
   display: inline-block;
   font-size: 10px;
   font-weight: 700;
-  padding: 1.5px 5.5px;
+  padding: 1px 5px;
   border-radius: 4px;
+  line-height: 1.35;
   white-space: nowrap;
-  vertical-align: middle;
-  margin-left: 4px;
 }
-.badge.repo { background: var(--syn-bg); color: var(--syn-ink); }
-.badge.vendor { background: var(--pcr-bg); color: var(--pcr-ink); }
-.badge.est { background: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; }
-.badge.cap { background: var(--cap-bg); color: var(--cap-ink); }
+.badge.quote { background: var(--syn-bg); color: var(--syn-ink); }
+.badge.catalog { background: var(--pcr-bg); color: var(--pcr-ink); }
+.badge.inhouse { background: #ede9fe; color: #5b21b6; }
+.badge.est { background: var(--deep); color: var(--mid); }
+.badge.hot {
+  background: var(--hot-bg);
+  color: var(--hot);
+  border: 1px solid var(--hot-line);
+}
 
-/* Tier editor collapsible */
-details.tier-box {
+.tbl-input {
+  width: 82px;
+  text-align: right;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 4px 6px;
+  font: 600 12px/1.2 var(--mono);
+  color: var(--ink);
+  background: #fff;
+}
+.tbl-input.narrow { width: 64px; }
+.tbl-input.wide { width: 96px; }
+.tbl-input.text-in {
+  width: 150px;
+  text-align: left;
+  font-family: var(--sans);
+}
+.tbl-input:focus {
+  outline: none;
+  border-color: var(--syn);
+  box-shadow: 0 0 0 2px rgba(37, 125, 224, 0.14);
+}
+.tbl-input.discounted {
+  border-color: #14b8a6;
+  background: #f0fdfa;
+  color: #0f766e;
+}
+
+.note-line {
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: var(--mid);
+  background: var(--wash);
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+
+/* Twist Tier Drawer */
+details.drawer {
   margin-top: 10px;
   border: 1px solid var(--hair);
   border-radius: 6px;
   background: var(--wash);
-  padding: 8px 10px;
 }
-details.tier-box summary {
+details.drawer summary {
   cursor: pointer;
+  padding: 8px 11px;
   font-size: 12px;
   font-weight: 700;
   color: var(--ink);
   user-select: none;
 }
+details.drawer .drawer-body {
+  padding: 0 10px 10px;
+  max-height: 360px;
+  overflow-y: auto;
+}
 table.tier-table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 8px;
   font-size: 12px;
   background: var(--paper);
 }
-table.tier-table th, table.tier-table td {
-  border: 1px solid var(--hair);
+table.tier-table th {
+  position: sticky;
+  top: 0;
+  background: var(--wash);
+  text-align: left;
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--soft);
+}
+table.tier-table th.num,
+table.tier-table td.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+table.tier-table td {
   padding: 4px 7px;
-  text-align: right;
+  border-bottom: 1px solid var(--hair);
 }
-table.tier-table th:first-child, table.tier-table td:first-child { text-align: left; }
-table.tier-table tr.active-tier td { background: var(--syn-bg); font-weight: 700; }
-table.tier-table input { width: 84px; text-align: right; padding: 3px 5px; font-size: 12px; }
+table.tier-table tr.active-tier {
+  background: var(--syn-bg);
+  font-weight: 700;
+}
 
-/* Charts & Benchmark */
-.two-col {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 16px;
+/* Chart */
+.chart-box {
+  width: 100%;
+  overflow-x: auto;
 }
-@media (max-width: 980px) {
-  .two-col { grid-template-columns: 1fr; }
-}
-.chart-wrap { width: 100%; overflow: hidden; }
 .chart-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
   font-size: 11.5px;
   color: var(--mid);
-  margin-top: 6px;
+  margin-bottom: 8px;
 }
-.chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-
-.bench-row {
-  display: flex;
-  justify-content: space-between;
+.legend-item {
+  display: inline-flex;
   align-items: center;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--hair);
-  gap: 8px;
-}
-.bench-row:last-child { border-bottom: none; }
-.bench-bar-bg {
-  height: 8px;
-  background: var(--deep);
-  border-radius: 99px;
-  overflow: hidden;
-  margin-top: 4px;
-}
-.bench-bar-fill {
-  height: 100%;
-  border-radius: 99px;
-  transition: width .2s;
-}
-
-.custom-add {
-  display: grid;
-  grid-template-columns: 125px 1.3fr 80px 95px auto;
   gap: 6px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line);
-  align-items: center;
 }
-@media (max-width: 720px) {
-  .custom-add { grid-template-columns: 1fr 1fr; }
+.legend-swatch {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
 }
 
+/* Source table */
+table.src-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+table.src-table th, table.src-table td {
+  text-align: left;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--hair);
+}
+table.src-table th {
+  font-size: 11px;
+  color: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Toast */
 .toast {
   position: fixed;
   bottom: 20px;
   right: 20px;
   background: var(--ink);
   color: #fff;
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-radius: 6px;
   font-size: 12.5px;
   font-weight: 600;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(8px);
-  transition: all .2s;
+  transition: opacity .2s;
   z-index: 99;
 }
-.toast.show { opacity: 1; transform: translateY(0); }
-
-.foot-notes {
-  font-size: 11.8px;
-  color: var(--mid);
-  line-height: 1.6;
-}
-.foot-notes ul { margin: 6px 0 0; padding-left: 18px; }
-.foot-notes li { margin-bottom: 4px; }
+.toast.show { opacity: 1; }
 
 @media print {
-  .topbar-actions, .presets-bar, .custom-add, .btn { display: none !important; }
-  .layout { grid-template-columns: 1fr; padding: 0; }
+  .topbar-actions, .presets-bar, .btn { display: none !important; }
+  .layout { grid-template-columns: 1fr; }
   .sidebar { position: static; }
-  body { background: #fff; }
 }
 </style>
 </head>
@@ -668,475 +772,583 @@ table.tier-table input { width: 84px; text-align: right; padding: 3px 5px; font-
 
 <header class="topbar">
   <div class="brand">
-    <h1>DMX DNA 合成全流程成本计算器</h1>
-    <p>拆解「DNA 合成」「PCR + GGA 克隆」「DMX 三代测序验证」三大成本板块，所有单价与参数可在页内直接修改</p>
+    <h1>DMX DNA 合成全流程成本计算器（人民币）</h1>
+    <p>标准 DMX 流程（含 OMEGA 多基因合管连接）· Twist 档位合成 → PCR + BsmBI GGA → 1536 孔条形码连接 + 齐碳三代测序</p>
   </div>
   <div class="topbar-actions">
-    <div class="seg" role="group" aria-label="显示币种">
-      <button type="button" id="cur-usd" class="active">USD ($)</button>
-      <button type="button" id="cur-cny">CNY (¥)</button>
-    </div>
-    <div id="fx-wrap" style="display:none; align-items:center; gap:5px; font-size:12px; color:var(--mid);">
-      <span>汇率</span>
-      <input type="number" id="fx-rate" step="0.05" min="0.1" value="7.25" style="width:66px; text-align:right; padding:4px 6px; font-size:12px;">
-    </div>
-    <button type="button" class="btn" id="btn-copy-md">复制 Markdown 预算</button>
+    <button type="button" class="btn" id="btn-export-md">导出 Markdown</button>
     <button type="button" class="btn" id="btn-export-csv">导出 CSV</button>
-    <button type="button" class="btn" id="btn-export-json">保存配置</button>
+    <button type="button" class="btn" id="btn-export-json">导出配置</button>
     <button type="button" class="btn" id="btn-import-json">导入配置</button>
     <input type="file" id="file-import" accept=".json" style="display:none">
-    <button type="button" class="btn danger" id="btn-reset">恢复默认</button>
+    <button type="button" class="btn danger" id="btn-reset">重置默认</button>
   </div>
 </header>
 
 <div class="presets-bar">
-  <span class="presets-label">快速场景</span>
-  <button type="button" class="preset-pill" data-preset="ap1">AP-1 示范（72 基因 · 424 bp）</button>
-  <button type="button" class="preset-pill active" data-preset="mid500">中型设计（500 基因 · 800 bp）</button>
-  <button type="button" class="preset-pill" data-preset="large2000">大规模建库（2,000 基因 · 600 bp）</button>
-  <button type="button" class="preset-pill" data-preset="qian1000">Qian 2026 短片段池化（1,000 基因 · 270 bp）</button>
-  <button type="button" class="preset-pill" data-preset="levseq96">小规模 LevSeq（96 基因 · 800 bp · Flongle）</button>
+  <span class="presets-label">快捷 Twist 合成档位（合成片段条数）</span>
+  <button type="button" class="preset-pill" data-tier="1">500 片段档（¥6,489）</button>
+  <button type="button" class="preset-pill active" data-tier="3">2,000 片段档（¥12,983）</button>
+  <button type="button" class="preset-pill" data-tier="4">6,000 片段档（¥19,472）</button>
+  <button type="button" class="preset-pill" data-tier="5">12,000 片段档（¥24,237）</button>
+  <button type="button" class="preset-pill" data-tier="9">36,000 片段档（¥54,681）</button>
 </div>
 
 <div class="layout">
-  <!-- LEFT SIDEBAR: KEY PARAMETERS -->
+  <!-- LEFT SIDEBAR: 3 CORE PARAMETER BLOCKS -->
   <aside class="sidebar">
-    <!-- 1. Library & Synthesis params -->
+    <!-- 1. 文库规模与合成参数 -->
     <section class="card">
       <div class="card-head">
-        <h2><span class="dot syn"></span>1. 文库规模与合成参数</h2>
-        <span class="sub">决定 Oligo 总数与阶梯档位</span>
+        <h2><span class="dot syn"></span>1. 合成档位与长度参数</h2>
+        <span class="sub">Twist 301–350 nt</span>
       </div>
 
       <div class="field">
         <div class="field-top">
-          <label for="in-genes">目标基因 / 设计数</label>
-          <span class="hint">个独立序列</span>
+          <label for="in-tier-select">Twist 合成条数（Oligo 片段数，非连接基因数）</label>
         </div>
-        <div class="field-row">
-          <input type="range" id="rg-genes" min="24" max="3000" step="12" value="500">
-          <input type="number" id="in-genes" class="num-short" min="1" max="50000" step="1" value="500">
+        <select id="in-tier-select" class="tier-select"></select>
+        <span class="hint" style="margin-top:4px">直接选 Twist 离散档位并用满该档合成能力；下方自动推算最终连接基因数。</span>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <div class="field-top"><label for="in-avg-bp">预期连接长度</label></div>
+          <div class="input-inline">
+            <input type="number" id="in-avg-bp" class="num-input" min="100" max="10000" step="10">
+            <span class="unit-tag">bp</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="in-oligo-limit">单条合成上限</label></div>
+          <div class="input-inline">
+            <input type="number" id="in-oligo-limit" class="num-input" min="120" max="500" step="10">
+            <span class="unit-tag">bp</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <div class="field-top"><label for="in-withhold">引物预留 (withhold)</label></div>
+          <div class="input-inline">
+            <input type="number" id="in-withhold" class="num-input" min="0" max="150" step="1">
+            <span class="unit-tag">bp</span>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="in-twist-disc">Twist 折扣率</label></div>
+          <div class="input-inline">
+            <input type="number" id="in-twist-disc" class="num-input" min="1" max="100" step="1">
+            <span class="unit-tag">%</span>
+          </div>
         </div>
       </div>
 
       <div class="field">
         <div class="field-top">
-          <label for="in-length">平均基因长度（含条形码/scar）</label>
-          <span class="hint">bp</span>
+          <label for="in-success-rate">端到端成功概率（最终有效交付率）</label>
+          <span class="hint">默认 90%</span>
         </div>
-        <div class="field-row">
-          <input type="range" id="rg-length" min="100" max="2400" step="20" value="800">
-          <input type="number" id="in-length" class="num-short" min="30" max="10000" step="10" value="800">
+        <div class="input-inline">
+          <input type="number" id="in-success-rate" class="num-input" min="10" max="100" step="1">
+          <span class="unit-tag">%</span>
         </div>
+        <span class="hint" style="margin-top:3px">所有反应仍按计划连接条数执行，每条/每 kb 实际单价严格只以成功产出作分母。</span>
+      </div>
+      <div class="field" style="margin-top:-4px">
+        <span class="hint">默认预留 60 bp 引物 + 相邻片段 4 bp 粘性末端共享；如需计入两端 BsmBI 位点与 spacer（14 bp），可将 withhold 改为 74 bp。</span>
+      </div>
+
+      <!-- Read-only assembled gene count hero -->
+      <div class="assembled-hero">
+        <div class="ah-label">
+          <span>最终连接条数 → 预计成功交付</span>
+          <span class="ah-lock">自动推算 · 不可改</span>
+        </div>
+        <div class="ah-val" id="s-assembled-genes">—</div>
+        <div class="ah-sub" id="s-assembled-formula">—</div>
+      </div>
+
+      <div class="derived-box syn">
+        <div class="derived-row"><span>单片有效净负载</span><strong id="d-net-span">—</strong></div>
+        <div class="derived-row"><span>每条连接基因需片段</span><strong id="d-frags-per-gene">—</strong></div>
+        <div class="derived-row"><span>Twist 合成片段总量</span><strong id="d-syn-oligos">—</strong></div>
+        <div class="derived-row"><span>该档折后池价</span><strong id="d-tier-price">—</strong></div>
+        <div class="derived-row"><span>纯合成有效单价</span><strong id="d-syn-per-kb">—</strong></div>
+      </div>
+    </section>
+
+    <!-- 2. PCR + GGA 参数 -->
+    <section class="card">
+      <div class="card-head">
+        <h2><span class="dot pcr"></span>2. PCR + GGA 组装参数</h2>
+        <span class="sub">默认 4 合管 · NEB 5 折</span>
+      </div>
+
+      <!-- OMEGA Multiplexing K -->
+      <div class="field">
+        <div class="field-top">
+          <label for="in-genes-per-rxn">单管 PCR2+GGA 合并基因数 K（OMEGA）</label>
+          <span class="hint">Sci. Adv. 2026</span>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 78px; gap:6px; align-items:center;">
+          <div class="seg-4" id="mux-seg">
+            <button type="button" data-mux="1">1 基因</button>
+            <button type="button" data-mux="4" class="active">4 合管</button>
+            <button type="button" data-mux="8">8 合管</button>
+            <button type="button" data-mux="16">16 合管</button>
+          </div>
+          <div class="input-inline">
+            <input type="number" id="in-genes-per-rxn" class="num-input" min="1" max="32" step="1" style="padding:5px 6px;font-size:12.5px;">
+          </div>
+        </div>
+        <div class="inline-tip" id="mux-tip" style="display:none"></div>
       </div>
 
       <div class="field">
         <div class="field-top">
-          <label for="in-oligo-len">Oligo Pool 合成长度</label>
-          <span class="hint">每条固定 74 nt 开销</span>
+          <label>单管 PCR2 + GGA 反应体系</label>
+          <span class="hint">联动更新单管用量</span>
         </div>
-        <select id="in-oligo-len">
-          <option value="350" selected>350 nt（301–350 nt 档，可用 span 276 nt，有效贡献 272 nt/条）</option>
-          <option value="300">300 nt（251–300 nt 档，可用 span 226 nt，有效贡献 222 nt/条）</option>
-        </select>
-        <label class="toggle-line">
-          <input type="checkbox" id="chk-override-oligos">
-          <span>手动指定 Oligo 总条数（长度分布不均时使用）</span>
+        <div class="seg-3" id="vol-seg">
+          <button type="button" data-vol="std20">标准 20 µL</button>
+          <button type="button" data-vol="mini5" class="active">微缩 5 µL</button>
+          <button type="button" data-vol="echo2">自动化 2 µL</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="check-row">
+          <input type="checkbox" id="in-use-spri" checked>
+          <span>PCR2 后做自产 SPRI 磁珠纯化（¥5/mL）</span>
         </label>
-        <div id="wrap-override-oligos" style="display:none; margin-top:6px;" class="field-row">
-          <label for="in-override-oligos" style="font-size:12px; color:var(--mid); flex:1;">实际 Oligo 总条数</label>
-          <input type="number" id="in-override-oligos" class="num-med" min="1" step="1" value="1500">
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label>NEB 酶谈价快捷试算</label>
+          <span class="hint">同步调 6 项 NEB 酶折扣</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn sm" id="btn-neb-100">目录价 100%</button>
+          <button type="button" class="btn sm" id="btn-neb-70">7 折</button>
+          <button type="button" class="btn sm active-btn" id="btn-neb-50">默认 5 折</button>
         </div>
       </div>
 
-      <div class="derived-box" id="derived-synthesis">
-        <!-- Populated by JS -->
+      <div class="derived-box pcr">
+        <div class="derived-row"><span>PCR1 批次（96 管/批）</span><strong id="d-pcr1-batches">—</strong></div>
+        <div class="derived-row"><span>PCR2 / BsmBI GGA / 转化</span><strong id="d-pcr2-rxns">—</strong></div>
+        <div class="derived-row"><span>PCR+GGA 均摊（成功基因）</span><strong id="d-pcr-per-gene">—</strong></div>
       </div>
     </section>
 
-    <!-- 2. PCR + GGA params -->
+    <!-- 3. DMX 验证与齐碳测序参数 -->
     <section class="card">
       <div class="card-head">
-        <h2><span class="dot pcr"></span>2. PCR + GGA 克隆参数</h2>
-        <span class="sub">决定扩增与组装反应数</span>
+        <h2><span class="dot dmx"></span>3. DMX 挑斑与齐碳测序</h2>
+        <span class="sub">1536 孔 + 纳米孔</span>
       </div>
 
       <div class="field">
-        <div class="field-top"><label>组装模式</label></div>
-        <div class="radio-cards">
-          <div class="radio-card active" data-assembly="nested">
-            <div class="rc-title">3-Primer 逐基因组装</div>
-            <div class="rc-sub">PCR1 分批 + PCR2 逐基因 + 逐基因 BsmBI GGA（多片段通用）</div>
+        <div class="field-top">
+          <label>齐碳测序平台</label>
+          <span class="hint">放大可切换大芯片</span>
+        </div>
+        <div class="seg-3" id="qitan-seg">
+          <button type="button" data-qitan="q3841">QNome-3841<br><span style="font-weight:500;font-size:10px">5 Gb 芯片</span></button>
+          <button type="button" data-qitan="q6k" class="active">QPursue-6k<br><span style="font-weight:500;font-size:10px">60 Gb 芯片</span></button>
+          <button type="button" data-qitan="custom">自定义<br><span style="font-weight:500;font-size:10px">手动参数</span></button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <div class="field-top"><label for="in-colonies">每连接基因挑斑数</label></div>
+          <div class="input-inline">
+            <input type="number" id="in-colonies" class="num-input" min="1" max="32" step="1">
+            <span class="unit-tag">克隆</span>
           </div>
-          <div class="radio-card" data-assembly="pooled">
-            <div class="rc-title">单片段池化组装</div>
-            <div class="rc-sub">Qian 2026 原版：1 次池化 PCR + 池化 GGA，无 PCR2</div>
-          </div>
         </div>
-      </div>
-
-      <div class="field" id="field-batch-size">
-        <div class="field-top">
-          <label for="in-batch-size">PCR1 每批基因数上限</label>
-          <span class="hint">默认 96（1 块 PCR2 板）</span>
-        </div>
-        <div class="field-row">
-          <input type="number" id="in-batch-size" class="num-short" min="1" max="96" step="1" value="96">
-          <span class="hint" id="txt-batches-info">共 6 批 PCR1</span>
-        </div>
-      </div>
-
-      <div class="field" id="field-pcr-scale">
-        <div class="field-top">
-          <label>PCR + GGA 体系规模预设</label>
-          <span class="hint">一键联动右侧单价</span>
-        </div>
-        <div class="scale-pills">
-          <button type="button" class="scale-pill" data-scale="standard">标准体系<small>20 µL GGA / 柱纯化</small></button>
-          <button type="button" class="scale-pill active" data-scale="mini">微量化高通量<small>5 µL GGA / 磁珠</small></button>
-          <button type="button" class="scale-pill" data-scale="echo">Echo 超微量<small>1 µL GGA / 免柱</small></button>
-        </div>
-      </div>
-
-      <div class="derived-box" id="derived-pcr"></div>
-    </section>
-
-    <!-- 3. DMX ONT Validation params -->
-    <section class="card">
-      <div class="card-head">
-        <h2><span class="dot dmx"></span>3. DMX 三代测序验证参数</h2>
-        <span class="sub">挑菌、标记与芯片</span>
-      </div>
-
-      <div class="field">
-        <div class="field-top">
-          <label for="in-val-pct">进入测序验证的基因比例</label>
-          <span class="hint">0% = 跳过验证（多克隆）</span>
-        </div>
-        <div class="field-row">
-          <input type="range" id="rg-val-pct" min="0" max="100" step="5" value="100">
-          <input type="number" id="in-val-pct" class="num-short" min="0" max="100" step="1" value="100">
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="field-top">
-          <label for="in-colonies">每基因挑取单克隆数</label>
-          <span class="hint">Lund 2024 锚定 4 个</span>
-        </div>
-        <div class="field-row">
-          <input type="range" id="rg-colonies" min="1" max="16" step="1" value="4">
-          <input type="number" id="in-colonies" class="num-short" min="1" max="48" step="1" value="4">
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="field-top"><label>孔标记路线（Route）</label></div>
-        <div class="radio-cards">
-          <div class="radio-card active" data-route="ligation">
-            <div class="rc-title">路线 A：裂解液条形码连接</div>
-            <div class="rc-sub">Qian 2026 · 1536 孔板 · Echo · 需 >150 reads/孔</div>
-          </div>
-          <div class="radio-card" data-route="index_pcr">
-            <div class="rc-title">路线 B：LevSeq 索引 PCR</div>
-            <div class="rc-sub">Long 2025 · 96 孔板 · Taq 35 循环 · 需 >20 reads/孔</div>
+        <div class="field">
+          <div class="field-top"><label for="in-chip-gb">单芯片有效产出</label></div>
+          <div class="input-inline">
+            <input type="number" id="in-chip-gb" class="num-input" min="0.5" max="500" step="0.5">
+            <span class="unit-tag">Gb</span>
           </div>
         </div>
       </div>
 
-      <div class="field">
-        <div class="field-top">
-          <label for="in-flowcell">ONT 测序芯片型号</label>
-          <span class="hint">R10.4.1 / Kit V14</span>
+      <div class="field-row">
+        <div class="field">
+          <div class="field-top"><label for="in-reads-well">单孔目标深度</label></div>
+          <div class="input-inline">
+            <input type="number" id="in-reads-well" class="num-input" min="20" max="2000" step="10">
+            <span class="unit-tag">reads</span>
+          </div>
         </div>
-        <select id="in-flowcell">
-          <option value="minion" selected>MinION R10.4.1 (FLO-MIN114)</option>
-          <option value="flongle">Flongle R10.4.1 (FLO-FLG114)</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <div class="field-top">
-          <label for="in-reads-per-fc">单芯片预计有效读数（条）</label>
-          <span class="hint">ONT 无官方保证值，可改</span>
-        </div>
-        <div class="field-row">
-          <input type="number" id="in-reads-per-fc" min="10000" step="50000" value="5000000">
-          <input type="number" id="in-skew" class="num-short" min="1" max="10" step="0.5" value="2.5" title="均一性冗余倍数">
-        </div>
-        <div class="hint" style="margin-top:3px;">左侧：单芯片有效读数；右侧：扩增不均一冗余倍数（如 2.5×）</div>
-        <label class="toggle-line">
-          <input type="checkbox" id="chk-override-fc">
-          <span>手动指定芯片张数</span>
-        </label>
-        <div id="wrap-override-fc" style="display:none; margin-top:6px;" class="field-row">
-          <label for="in-override-fc" style="font-size:12px; color:var(--mid); flex:1;">使用芯片张数</label>
-          <input type="number" id="in-override-fc" class="num-short" min="0" step="1" value="1">
+        <div class="field">
+          <div class="field-top"><label for="in-redundancy">不均/质控冗余</label></div>
+          <div class="input-inline">
+            <input type="number" id="in-redundancy" class="num-input" min="1" max="10" step="0.1">
+            <span class="unit-tag">×</span>
+          </div>
         </div>
       </div>
 
-      <div class="derived-box" id="derived-dmx"></div>
-    </section>
-
-    <!-- 4. One-time Amortization -->
-    <section class="card">
-      <div class="card-head">
-        <h2><span class="dot cap"></span>4. 一次性平台引物/试剂摊销</h2>
-        <span class="sub">可选是否计入单次预算</span>
-      </div>
-      <div class="field">
-        <select id="in-amortize-mode">
-          <option value="exclude" selected>不计入（实验室已有库存，仅看单次边际成本）</option>
-          <option value="amortize">按使用批次数摊销到本次运行</option>
-          <option value="full">全额计入本次（首次搭建 DMX 平台）</option>
-        </select>
-      </div>
-      <div class="field" id="wrap-amortize-runs" style="display:none;">
-        <div class="field-top">
-          <label for="in-amortize-runs">预计摊销实验次数</label>
-          <span class="hint">次运行</span>
-        </div>
-        <input type="number" id="in-amortize-runs" min="1" max="500" step="1" value="10">
+      <div class="derived-box dmx">
+        <div class="derived-row"><span>总挑斑孔数</span><strong id="d-total-wells">—</strong></div>
+        <div class="derived-row"><span>384 孔挑斑板 / 1536 孔条码板</span><strong id="d-plate-counts">—</strong></div>
+        <div class="derived-row"><span>需有效测序数据量</span><strong id="d-gb-needed">—</strong></div>
+        <div class="derived-row"><span>所需齐碳芯片（利用率）</span><strong id="d-chips-needed">—</strong></div>
       </div>
     </section>
   </aside>
 
-  <!-- RIGHT MAIN PANEL: SUMMARY, EDITABLE COST TABLES, CHARTS -->
+  <!-- RIGHT MAIN PANEL -->
   <main class="main">
-    <!-- KPI Cards -->
-    <section class="kpi-grid" id="kpi-grid">
-      <div class="kpi primary">
-        <div class="k-label">DMX 全流程总成本</div>
-        <div class="k-val" id="kpi-total">$0</div>
-        <div class="k-sub" id="kpi-total-sub">—</div>
+    <!-- Top KPIs: Assembled Gene Count FIRST & FEATURED -->
+    <section class="kpi-grid">
+      <div class="kpi featured">
+        <div class="label">
+          <span style="white-space:nowrap">最终连接条数</span>
+          <span class="ro-pill">自动推算 · 只读</span>
+        </div>
+        <div class="val" id="kpi-assembled">—</div>
+        <div class="meta" id="kpi-assembled-meta">—</div>
       </div>
       <div class="kpi">
-        <div class="k-label">单基因全流程成本</div>
-        <div class="k-val" id="kpi-per-gene">$0</div>
-        <div class="k-sub" id="kpi-per-gene-sub">—</div>
+        <div class="label">全流程总成本（RMB）</div>
+        <div class="val" id="kpi-total">—</div>
+        <div class="meta" id="kpi-total-meta">—</div>
+        <div class="save-tag" id="kpi-save-tag" style="display:none"></div>
       </div>
       <div class="kpi">
-        <div class="k-label">每 kb 成本（含克隆与验证）</div>
-        <div class="k-val" id="kpi-per-kb">$0</div>
-        <div class="k-sub" id="kpi-per-kb-sub">—</div>
+        <div class="label">单条成功基因成本（有效）</div>
+        <div class="val" id="kpi-per-gene">—</div>
+        <div class="meta" id="kpi-per-gene-meta">—</div>
       </div>
       <div class="kpi">
-        <div class="k-label">对比商业克隆基因合成</div>
-        <div class="k-val" id="kpi-savings">0×</div>
-        <div class="k-sub" id="kpi-savings-sub">—</div>
+        <div class="label">有效单位长度成本</div>
+        <div class="val" id="kpi-per-kb">—</div>
+        <div class="meta" id="kpi-per-kb-meta">—</div>
       </div>
     </section>
 
     <!-- 3-Block Breakdown -->
     <section class="card">
       <div class="card-head">
-        <h2>三大板块成本构成</h2>
-        <span class="sub">直接修改下方表格中的黄色单价框，所有图表实时刷新</span>
+        <h2>三大核心成本板块构成</h2>
+        <span class="sub" id="summary-scale-line">—</span>
       </div>
-      <div class="stack-bar" id="stack-bar"></div>
-      <div class="block-summary-grid" id="block-summary-grid"></div>
-      <div class="callout" id="limiter-callout"></div>
+      <div class="stack-bar">
+        <div class="stack-seg syn" id="bar-syn" style="width:33%"></div>
+        <div class="stack-seg pcr" id="bar-pcr" style="width:33%"></div>
+        <div class="stack-seg dmx" id="bar-dmx" style="width:34%"></div>
+      </div>
+      <div class="block-grid">
+        <div class="block-card syn">
+          <div class="b-top">
+            <span class="b-name">① DNA 合成（Twist Pool）</span>
+            <span class="b-pct" id="pct-syn">—</span>
+          </div>
+          <div class="b-total" id="tot-syn">—</div>
+          <div class="b-sub" id="sub-syn">—</div>
+        </div>
+        <div class="block-card pcr">
+          <div class="b-top">
+            <span class="b-name" id="blk-pcr-title">② PCR + BsmBI GGA 组装</span>
+            <span class="b-pct" id="pct-pcr">—</span>
+          </div>
+          <div class="b-total" id="tot-pcr">—</div>
+          <div class="b-sub" id="sub-pcr">—</div>
+        </div>
+        <div class="block-card dmx">
+          <div class="b-top">
+            <span class="b-name">③ DMX 验证 + 齐碳测序</span>
+            <span class="b-pct" id="pct-dmx">—</span>
+          </div>
+          <div class="b-total" id="tot-dmx">—</div>
+          <div class="b-sub" id="sub-dmx">—</div>
+        </div>
+      </div>
     </section>
 
-    <!-- BLOCK 1: SYNTHESIS -->
+    <!-- OMEGA Multiplexing Trade-off Card -->
+    <section class="cmp-card">
+      <div class="cmp-top">
+        <span class="cmp-title" id="cmp-mux-title">OMEGA 合管连接（K 基因/管）对比</span>
+        <span class="delta-pill" id="cmp-mux-pill">—</span>
+      </div>
+      <div class="cmp-body" id="cmp-mux-body">—</div>
+    </section>
+
+    <!-- Negotiation Hotspot Callout -->
+    <section class="callout" id="nego-callout">
+      <div id="nego-text">—</div>
+    </section>
+
+    <!-- TABLE 1: SYNTHESIS -->
     <section class="card">
       <div class="card-head">
-        <h2><span class="dot syn"></span>板块一：DNA 合成成本（Synthesis）</h2>
-        <span class="sub" id="syn-head-sub"></span>
+        <h2><span class="dot syn"></span>模块一：DNA 合成明细（Twist Oligo Pool · 301–350 nt）</h2>
+        <span class="sub">按 Twist 离散档位买满，所有单价分母仅计成功产出</span>
       </div>
-
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px; font-size:12px;">
-        <span style="font-weight:700; color:var(--mid);">Oligo Pool 计价方式：</span>
-        <div class="seg">
-          <button type="button" class="pool-mode-btn active" data-pmode="tier">按 Twist 阶梯价表</button>
-          <button type="button" class="pool-mode-btn" data-pmode="flat">直接填 Pool 总价</button>
-          <button type="button" class="pool-mode-btn" data-pmode="per_oligo">按单条 Oligo 单价</button>
-        </div>
-        <span id="pool-headroom-tag" style="margin-left:auto; font-size:11.5px; color:var(--syn-ink); font-weight:600;"></span>
-      </div>
-
       <div class="table-wrap">
-        <table class="cost-table" id="tbl-syn">
+        <table class="cost-table">
           <thead>
             <tr>
-              <th style="width:42%">成本因子与说明</th>
-              <th class="r">数量 / 规格</th>
-              <th class="r">可改单价</th>
-              <th class="r">小计</th>
-              <th class="r">单基因</th>
+              <th>所选 Twist 合成档位与拆解</th>
+              <th class="num">合成片段 → 成功基因</th>
+              <th class="num">原始目录价 (¥)</th>
+              <th class="num">折扣 (%)</th>
+              <th class="num">实付池价 (¥)</th>
+              <th class="num">折合有效合成单价</th>
             </tr>
           </thead>
-          <tbody></tbody>
+          <tbody>
+            <tr>
+              <td>
+                <div class="item-name">
+                  <span id="syn-row-title">—</span>
+                  <span class="badge quote">报价图 3 折</span>
+                </div>
+                <div class="item-cite" id="syn-row-cite">—</div>
+              </td>
+              <td class="num" id="syn-row-cap">—</td>
+              <td class="num" id="syn-row-list">—</td>
+              <td class="num">
+                <input type="number" id="tbl-twist-disc" class="tbl-input narrow" min="1" max="100" step="1">
+              </td>
+              <td class="num">
+                <input type="number" id="tbl-twist-price" class="tbl-input wide" min="0" step="10">
+              </td>
+              <td class="num" id="syn-row-kb">—</td>
+            </tr>
+          </tbody>
         </table>
       </div>
+      <div class="note-line" id="syn-headroom-note">—</div>
 
-      <details class="tier-box" id="tier-details">
-        <summary>展开编辑 Twist Oligo Pool 阶梯价表（高亮行为当前命中档位）</summary>
-        <div style="font-size:11.2px; color:var(--soft); margin-top:5px;">
-          标有「实录」的价格来自本仓库记录的 2026-09-17 实验室账户价（`ap1-library/prices.csv`）或 Qian 2026 附表 5；301–350 nt 其余档位按仓库实测的 1.25× 换算关系推算。实际下单请替换为当日厂商报价。
+      <details class="drawer">
+        <summary>展开 / 编辑完整 Twist 301–350 nt 价格体系（全部 28 档，目录价与折后价）</summary>
+        <div class="drawer-body">
+          <table class="tier-table">
+            <thead>
+              <tr>
+                <th>合成片段档位</th>
+                <th class="num">预计成功基因</th>
+                <th class="num">目录价 (¥)</th>
+                <th class="num">折后价 (¥)</th>
+                <th class="num">单成功片段 (¥/条)</th>
+                <th class="num">纯合成 (¥/有效 kb)</th>
+              </tr>
+            </thead>
+            <tbody id="tier-tbody"></tbody>
+          </table>
         </div>
-        <table class="tier-table" id="tbl-tiers">
-          <thead>
-            <tr>
-              <th>Oligo 条数区间</th>
-              <th>251–300 nt 整池价 (USD)</th>
-              <th>301–350 nt 整池价 (USD)</th>
-              <th>来源备注</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
       </details>
     </section>
 
-    <!-- BLOCK 2: PCR + GGA -->
+    <!-- TABLE 2: PCR + GGA -->
     <section class="card">
       <div class="card-head">
-        <h2><span class="dot pcr"></span>板块二：PCR + GGA 克隆成本</h2>
-        <span class="sub" id="pcr-head-sub"></span>
+        <h2><span class="dot pcr"></span><span id="tbl2-head-title">模块二：PCR + BsmBI GGA 组装明细</span></h2>
+        <span class="sub">单管均摊价 = 目录/成本价 ÷ 包装总量 × 单管用量 × 折扣%</span>
       </div>
       <div class="table-wrap">
-        <table class="cost-table" id="tbl-pcr">
+        <table class="cost-table">
           <thead>
             <tr>
-              <th style="width:42%">成本因子与说明</th>
-              <th class="r">数量 / 反应数</th>
-              <th class="r">可改单价</th>
-              <th class="r">小计</th>
-              <th class="r">单基因</th>
+              <th>试剂 / 耗材（含货号与价格来源）</th>
+              <th class="num">包装总量</th>
+              <th class="num">目录/成本价 (¥)</th>
+              <th class="num">单管用量</th>
+              <th class="num">谈价折扣 (%)</th>
+              <th class="num">单管均摊 (¥)</th>
+              <th class="num">反应数</th>
+              <th class="num">小计 (¥)</th>
             </tr>
           </thead>
-          <tbody></tbody>
+          <tbody id="pcr-tbody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5">PCR + GGA 合计（<span id="pcr-list-compare">—</span>）</td>
+              <td class="num" id="pcr-foot-per-gene">—</td>
+              <td class="num" id="pcr-foot-genes">—</td>
+              <td class="num" id="pcr-foot-total">—</td>
+            </tr>
+          </tfoot>
         </table>
+      </div>
+      <div class="note-line">
+        说明：NEB 试剂保留中国官网原始目录价，默认按 <strong>5 折（50%）</strong> 核算；SPRI 磁珠按自产 <strong>¥5 / mL</strong>、化学感受态按自产估算 <strong>¥0.50 / 管</strong> 核算。OMEGA 合管数 <strong>K</strong>（默认 4 合管）将 PCR2、GGA、磁珠、转化与塑料耗材管数按 <code>⌈连接基因数 / K⌉</code> 压缩。
       </div>
     </section>
 
-    <!-- BLOCK 3: DMX ONT VALIDATION -->
+    <!-- TABLE 3: DMX VALIDATION + QITAN -->
     <section class="card">
       <div class="card-head">
-        <h2><span class="dot dmx"></span>板块三：DMX 三代测序验证成本</h2>
-        <span class="sub" id="dmx-head-sub"></span>
+        <h2><span class="dot dmx"></span>模块三：DMX 1536 孔条形码连接 + 齐碳三代测序明细</h2>
+        <span class="sub">严格按 Qian 2026 Day 3–4 流程 + 齐碳含税报价单（NEB 酶默认 5 折）</span>
       </div>
       <div class="table-wrap">
-        <table class="cost-table" id="tbl-dmx">
+        <table class="cost-table">
           <thead>
             <tr>
-              <th style="width:42%">成本因子与说明</th>
-              <th class="r">数量 / 孔或板数</th>
-              <th class="r">可改单价</th>
-              <th class="r">小计</th>
-              <th class="r">单基因</th>
+              <th>试剂 / 芯片 / 耗材（含货号与报价来源）</th>
+              <th class="num">包装总量</th>
+              <th class="num">目录/报价 (¥)</th>
+              <th class="num">单次用量</th>
+              <th class="num">谈价折扣 (%)</th>
+              <th class="num">单次均摊 (¥)</th>
+              <th class="num">次数 / 数量</th>
+              <th class="num">小计 (¥)</th>
             </tr>
           </thead>
-          <tbody></tbody>
+          <tbody id="dmx-tbody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5">DMX 验证 + 齐碳测序合计（<span id="dmx-list-compare">—</span>）</td>
+              <td class="num" id="dmx-foot-per-gene">—</td>
+              <td class="num" id="dmx-foot-wells">—</td>
+              <td class="num" id="dmx-foot-total">—</td>
+            </tr>
+          </tfoot>
         </table>
       </div>
+      <div class="note-line" id="qitan-scale-note">—</div>
     </section>
 
-    <!-- CUSTOM ITEMS -->
+    <!-- OPTIONAL EXTRA ITEMS -->
     <section class="card">
       <div class="card-head">
-        <h2>自定义附加项（可选：如机时费、外包费、耗材损耗）</h2>
-        <span class="sub">添加后自动计入对应板块与总价</span>
+        <h2>附加自定义费用（可选）</h2>
+        <button type="button" class="btn sm" id="btn-add-extra">+ 添加一行</button>
       </div>
-      <div class="table-wrap" id="custom-list-wrap" style="display:none; margin-bottom:8px;">
-        <table class="cost-table" id="tbl-custom">
+      <div id="extra-empty" style="font-size:12px;color:var(--soft);">当前无附加费用。如需把人工、引物补订、外包运费等并入核算，可点击右上角添加并归类到对应板块。</div>
+      <div class="table-wrap" id="extra-wrap" style="display:none">
+        <table class="cost-table">
           <thead>
             <tr>
+              <th>费用名称</th>
               <th>归属板块</th>
-              <th>项目名称</th>
-              <th class="r">数量</th>
-              <th class="r">单价</th>
-              <th class="r">小计</th>
-              <th class="r">操作</th>
+              <th class="num">单价 (¥)</th>
+              <th class="num">数量</th>
+              <th class="num">小计 (¥)</th>
+              <th></th>
             </tr>
           </thead>
-          <tbody></tbody>
+          <tbody id="extra-tbody"></tbody>
         </table>
       </div>
-      <div class="custom-add">
-        <select id="cust-block">
-          <option value="syn">板块一：合成</option>
-          <option value="pcr">板块二：PCR+GGA</option>
-          <option value="dmx" selected>板块三：DMX测序</option>
-        </select>
-        <input type="text" id="cust-name" placeholder="例如：Echo / QPix 仪器机时费、加急运费">
-        <input type="number" id="cust-qty" min="0" step="1" value="1" placeholder="数量">
-        <input type="number" id="cust-price" min="0" step="1" value="100" placeholder="单价">
-        <button type="button" class="btn primary" id="btn-add-custom">+ 添加</button>
-      </div>
     </section>
 
-    <!-- SCALE CURVE + BENCHMARK COMPARISON -->
-    <section class="two-col">
-      <div class="card">
-        <div class="card-head">
-          <h2>规模效应曲线：单基因成本 vs 基因数量</h2>
-          <span class="sub">固定当前长度与单价，扫 24 → 3,000 基因</span>
-        </div>
-        <div class="chart-wrap" id="scale-chart"></div>
-        <div class="chart-legend">
-          <span><i class="swatch" style="background:var(--ink)"></i>DMX 全流程单基因总价</span>
-          <span><i class="swatch" style="background:var(--syn)"></i>合成</span>
-          <span><i class="swatch" style="background:var(--pcr)"></i>PCR+GGA</span>
-          <span><i class="swatch" style="background:var(--dmx)"></i>DMX 测序</span>
-          <span><i class="swatch" style="background:#9ca3af; border:1px dashed #374151"></i>商业克隆基因基准</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h2>商业合成路线对照（可改单价）</h2>
-          <span class="sub">同规模基因直接外包购买</span>
-        </div>
-
-        <div class="field">
-          <div class="field-top">
-            <label for="in-bench-clonal-bp">商业克隆基因单价（如 Twist Clonal）</label>
-            <span class="hint">每 bp + 克隆载体费</span>
-          </div>
-          <div class="field-row">
-            <div class="price-edit" style="flex:1; justify-content:flex-start;">
-              <span class="cur cur-sym">$</span>
-              <input type="number" id="in-bench-clonal-bp" step="0.01" min="0" value="0.09" style="width:74px;">
-              <span class="hint">/ bp +</span>
-              <span class="cur cur-sym">$</span>
-              <input type="number" id="in-bench-clonal-fee" step="1" min="0" value="35" style="width:68px;">
-              <span class="hint">/ 基因</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <div class="field-top">
-            <label for="in-bench-frag-bp">商业线性基因片段单价（如 Gene Fragments）</label>
-            <span class="hint">不含克隆与验证</span>
-          </div>
-          <div class="price-edit" style="justify-content:flex-start;">
-            <span class="cur cur-sym">$</span>
-            <input type="number" id="in-bench-frag-bp" step="0.01" min="0" value="0.07" style="width:74px;">
-            <span class="hint">/ bp</span>
-          </div>
-        </div>
-
-        <div id="benchmark-bars" style="margin-top:12px;"></div>
-        <div class="callout" id="breakeven-note" style="margin-top:10px;"></div>
-      </div>
-    </section>
-
-    <!-- NOTES & PROVENANCE -->
-    <section class="card foot-notes">
+    <!-- SCALE CURVE ACROSS DISCRETE TWIST TIERS -->
+    <section class="card">
       <div class="card-head">
-        <h2>默认价格依据与口径说明</h2>
-        <span class="sub">所有默认价均标注证据等级</span>
+        <h2>各 Twist 档位单价折线图与关键档位价格表（500 → 120,000 合成片段）</h2>
+        <span class="sub">纵轴拉高显示细节，关键档位直接标出「全流程 ¥/成功基因」与「纯合成 ¥/有效 kb」</span>
       </div>
-      <ul>
-        <li><span class="badge repo">仓库/文献实录</span> <b>Twist Oligo Pool：</b>301–350 nt 的 101–500 条档位 $2,575 与 18,000 条档位 $12,505（及 251–300 nt 的 $10,004）来自本仓库 2026-09-17 账户记录；251–300 nt 的 100/500/1,000/2,000 条档位来自 Qian 等 2026 附表 5（$1,030 / $2,060 / $3,090 / $4,121）。两者在同规模下严格呈 1.25× 比例，其余中间档位据此推算，请按实际报价修改。</li>
-        <li><span class="badge repo">仓库/文献实录</span> <b>DMX 验证试剂与测序：</b>MinION 芯片 $600/张、SQK-LSK114 建库 $95/次、路线 A 裂解液连接酶（BsaI-HFv2 1.2 U + Salt-T4 40 U）约 $0.20/孔，均来自 Qian 等 2026 附表 5 及 NEB 目录价交叉验证（R3733S $83/1,000 U + M0467L $311/100,000 U）。</li>
-        <li><span class="badge vendor">厂商目录价</span> <b>PCR 与 GGA 核心酶：</b>NEBridge BsmBI-v2 试剂盒 E1602L $491/100 次（20 µL 标准反应 $4.91，微量化至 5 µL 为 $1.23，1 µL 为 $0.25）；Q5 聚合酶 M0491L $546/500 U；IDT 96 孔板 20 nt 正交引物 $0.25/nt = $5.00/条。</li>
-        <li><span class="badge est">估算默认</span> <b>感受态、纯化与塑料耗材：</b>高通量逐基因克隆通常使用自制感受态、96 孔磁珠纯化与微量化体系（若改用商业单管电转感受态如 Endura $23.68/管，请在板块二直接改价即可看到差异）。<b>ONT 单芯片读数</b>无官方保证值，默认按经验值估算（MinION 500 万条、Flongle 30 万条），可按本实验室实测修改或直接指定芯片张数。</li>
-        <li><b>片段拆分数公式（与 `liulab-mbio` 一致）：</b>3-primer 布局每条 oligo 固定占 74 nt（3×20 nt 引物位点 + 2×7 nt BsmBI 识别位点与间隔碱基），可用 span = Oligo 长度 − 74 nt；因内部 4 nt 黏性末端在相邻片段间共享，每条 oligo 净贡献 span − 4 nt（350 nt 时 272 nt，300 nt 时 222 nt），片段数 = ⌈(L − 4) / (span − 4)⌉。</li>
-      </ul>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--ink)"></span>单条成功基因全流程成本（¥/成功基因，线上方标价）</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--syn)"></span>纯 Twist 合成有效单价（¥/有效 kb，线下方标价）</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--dmx)"></span>DMX + 齐碳验证（¥/成功基因）</span>
+      </div>
+      <div class="chart-box" id="scale-chart"></div>
+      <div class="table-wrap" style="margin-top:12px;">
+        <table class="src-table">
+          <thead>
+            <tr>
+              <th>关键 Twist 档位</th>
+              <th class="num" style="text-align:right">预计成功基因</th>
+              <th class="num" style="text-align:right">Twist 池价 (¥)</th>
+              <th class="num" style="text-align:right">纯合成 (¥/有效 kb)</th>
+              <th class="num" style="text-align:right">全流程总价 (¥)</th>
+              <th class="num" style="text-align:right">全流程 (¥/成功基因)</th>
+            </tr>
+          </thead>
+          <tbody id="key-tiers-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CITATIONS -->
+    <section class="card">
+      <div class="card-head">
+        <h2>原始报价、目录价与文献依据核对</h2>
+        <span class="sub">所有默认数字均可直接在上方表格覆盖</span>
+      </div>
+      <div class="table-wrap">
+        <table class="src-table">
+          <thead>
+            <tr>
+              <th>条目</th>
+              <th>货号与规格</th>
+              <th>默认基准价与折扣（RMB）</th>
+              <th>来源类别</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Twist Oligo Pool (301–350 nt)</td>
+              <td>2–1,000,000 oligos 共 28 档</td>
+              <td>目录价 × 30%（500 档 ¥6,489；2,000 档 ¥12,983.04；6,000 档 ¥19,472.04）</td>
+              <td><span class="badge quote">Twist 人民币报价表（3 折）</span></td>
+            </tr>
+            <tr>
+              <td>Q5 High-Fidelity 2X Master Mix</td>
+              <td>NEB #M0492L（500×50 µL = 12.5 mL）</td>
+              <td>目录价 ¥7,899 / 盒，默认 5 折（¥0.316 / µL）</td>
+              <td><span class="badge catalog">NEB 中国官网目录价</span></td>
+            </tr>
+            <tr>
+              <td>BsmBI-v2 / BsaI-HFv2</td>
+              <td>NEB #R0739L（1,000 U）/ #R3733L（5,000 U）</td>
+              <td>目录价 ¥4,329 / ¥3,249，默认 5 折（¥2.165/U；¥0.325/U）</td>
+              <td><span class="badge catalog">NEB 中国官网目录价</span></td>
+            </tr>
+            <tr>
+              <td>T4 DNA Ligase / Salt-T4 Ligase</td>
+              <td>NEB #M0202L（100,000 U）/ #M0467L（100,000 U）</td>
+              <td>目录价 ¥3,369 / ¥3,729，默认 5 折（¥0.017/U；¥0.019/U）</td>
+              <td><span class="badge catalog">NEB 中国官网目录价</span></td>
+            </tr>
+            <tr>
+              <td>SPRI 纯化磁珠 / 化学感受态细胞</td>
+              <td>实验室自产（1 mL 磁珠；单管感受态）</td>
+              <td>磁珠 ¥5 / 1 mL（¥0.005 / µL）；自产感受态 ¥0.50 / 管（可改）</td>
+              <td><span class="badge inhouse">实验室自产成本</span></td>
+            </tr>
+            <tr>
+              <td>柱纯化与 KAPA HiFi 扩增</td>
+              <td>Zymo #D4036 (50次) / #D4008 (200次)；Roche #KK2602 (250次)</td>
+              <td>¥600 / ¥4,506 / ¥2,800（按 100% 目录价，可改折扣）</td>
+              <td><span class="badge catalog">国内公开参考目录价</span></td>
+            </tr>
+            <tr>
+              <td>齐碳 QNome-3841 测序耗材</td>
+              <td>QCell-384 (#Q-001-001-05)；建库 #C-001-0027 (24次)；测序 #C-002-0007 (24次)</td>
+              <td>芯片 ¥1,200/张；建库 ¥11,100/盒（¥462.50/次）；测序 ¥2,380/盒（¥99.17/次）</td>
+              <td><span class="badge quote">齐碳含 13% 税报价单</span></td>
+            </tr>
+            <tr>
+              <td>OMEGA 多基因合管连接策略</td>
+              <td>Freschlin, Yang &amp; Romero, <em>Sci. Adv.</em> 2026 (doi:10.1126/sciadv.ady2279)</td>
+              <td>默认 4 合管（上限约 60–70 个切点），可通过挑斑数平衡回收率</td>
+              <td><span class="badge quote">方法文献</span></td>
+            </tr>
+            <tr>
+              <td>常规板材与塑料耗材</td>
+              <td>96 孔板、ECHO 384 孔板 (#C74290)、1536 孔板 (#782270) 等</td>
+              <td>PCR/GGA ¥3/管；384 板 ¥80/板；1536 板 ¥120/板</td>
+              <td><span class="badge est">估算默认（按实际改）</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 </div>
@@ -1147,186 +1359,246 @@ table.tier-table input { width: 84px; text-align: right; padding: 3px 5px; font-
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'liulab_dmx_cost_calc_v1';
+  const STORAGE_KEY = 'dmx_cost_calc_rmb_v7';
 
-  // Lund 2024 measured curve: chance of ≥1 perfect clone among 4 colonies by fragment count
-  const LUND_CURVE = [
-    [1, 1.00], [2, 1.00], [3, 0.938], [5, 0.846], [8, 0.667], [12, 0.40], [16, 0.0]
+  // Exact 28 tiers from Twist 301-350 nt RMB pricing sheet (list price & 30% discounted price)
+  const DEFAULT_TWIST_TIERS = [
+    { min: 2,      max: 100,     list: 10819.20,   disc: 3245.76 },
+    { min: 101,    max: 500,     list: 21630.00,   disc: 6489.00 },
+    { min: 501,    max: 1000,    list: 32449.20,   disc: 9734.76 },
+    { min: 1001,   max: 2000,    list: 43276.80,   disc: 12983.04 },
+    { min: 2001,   max: 6000,    list: 64906.80,   disc: 19472.04 },
+    { min: 6001,   max: 12000,   list: 80791.20,   disc: 24237.36 },
+    { min: 12001,  max: 18000,   list: 105042.00,  disc: 31512.60 },
+    { min: 18001,  max: 24000,   list: 136567.20,  disc: 40970.16 },
+    { min: 24001,  max: 30000,   list: 177559.20,  disc: 53267.76 },
+    { min: 30001,  max: 36000,   list: 182271.60,  disc: 54681.48 },
+    { min: 36001,  max: 42000,   list: 200482.80,  disc: 60144.84 },
+    { min: 42001,  max: 48000,   list: 220500.00,  disc: 66150.00 },
+    { min: 48001,  max: 54000,   list: 242550.00,  disc: 72765.00 },
+    { min: 54001,  max: 60000,   list: 266817.60,  disc: 80045.28 },
+    { min: 60001,  max: 72000,   list: 280182.00,  disc: 84054.60 },
+    { min: 72001,  max: 84000,   list: 289951.20,  disc: 86985.36 },
+    { min: 84001,  max: 96000,   list: 297855.60,  disc: 89356.68 },
+    { min: 96001,  max: 120000,  list: 301140.00,  disc: 90342.00 },
+    { min: 120001, max: 150000,  list: 343963.20,  disc: 103188.96 },
+    { min: 150001, max: 180000,  list: 378369.60,  disc: 113510.88 },
+    { min: 180001, max: 210000,  list: 400806.00,  disc: 120241.80 },
+    { min: 210001, max: 240000,  list: 440890.80,  disc: 132267.24 },
+    { min: 240001, max: 300000,  list: 517860.00,  disc: 155358.00 },
+    { min: 300001, max: 360000,  list: 621432.00,  disc: 186429.60 },
+    { min: 360001, max: 420000,  list: 725004.00,  disc: 217501.20 },
+    { min: 420001, max: 480000,  list: 828576.00,  disc: 248572.80 },
+    { min: 480001, max: 600000,  list: 1015005.60, disc: 304501.68 },
+    { min: 600001, max: 1000000, list: 1201435.20, disc: 360430.56 }
   ];
 
-  function lundChance4(frags) {
-    if (frags <= 2) return 1.0;
-    if (frags >= 16) return 0.0;
-    for (let i = 0; i < LUND_CURVE.length - 1; i++) {
-      const [x0, y0] = LUND_CURVE[i];
-      const [x1, y1] = LUND_CURVE[i + 1];
-      if (frags >= x0 && frags <= x1) {
-        return y0 + (y1 - y0) * ((frags - x0) / (x1 - x0));
-      }
-    }
-    return 0.0;
-  }
+  const NEB_KEYS = ['q5_pcr1', 'q5_pcr2', 'bsmbi', 't4', 'bsai_dmx', 'saltt4_dmx'];
 
-  // Twist Oligo Pool default tiers (USD)
-  function defaultTiers() {
-    return [
-      { id: 't1', min: 1,     max: 100,   p300: 1030,  p350: 1288,  note: '300 nt: Qian表5实录；350 nt: 1.25×推算' },
-      { id: 't2', min: 101,   max: 500,   p300: 2060,  p350: 2575,  note: '300 nt: Qian表5；350 nt: 仓库账户实录' },
-      { id: 't3', min: 501,   max: 1000,  p300: 3090,  p350: 3863,  note: '300 nt: Qian表5实录；350 nt: 1.25×推算' },
-      { id: 't4', min: 1001,  max: 2000,  p300: 4121,  p350: 5151,  note: '300 nt: Qian表5实录；350 nt: 1.25×推算' },
-      { id: 't5', min: 2001,  max: 6000,  p300: 6180,  p350: 7725,  note: '估算档位（请按 Twist 当日报价修改）' },
-      { id: 't6', min: 6001,  max: 12000, p300: 8240,  p350: 10300, note: '估算档位（请按 Twist 当日报价修改）' },
-      { id: 't7', min: 12001, max: 18000, p300: 10004, p350: 12505, note: '两档均为仓库 2026-09-17 实录' },
-      { id: 't8', min: 18001, max: Infinity, p300: 14000, p350: 17500, note: '超大池估算（建议直接改总价或分池）' }
-    ];
-  }
+  const VOL_PRESETS = {
+    std20: { q5_pcr2: 10.0, bsmbi: 10.0, t4: 400, spri: 36.0 },
+    mini5: { q5_pcr2: 2.5,  bsmbi: 2.5,  t4: 100, spri: 9.0  },
+    echo2: { q5_pcr2: 1.0,  bsmbi: 1.0,  t4: 40,  spri: 3.6  }
+  };
 
-  // Scale presets for Block 2 (PCR + GGA) unit prices in USD
-  const PCR_SCALE_PRICES = {
-    standard: {
-      pcr1Rxn: 3.50,        // 50 uL Q5 + dNTP + cleanup
-      pcr2Rxn: 0.90,        // 25 uL Q5 + dNTP + PCR plate share
-      pcr2Cleanup: 2.00,    // Zymo DCC-5 column / rxn
-      ggaRxn: 4.91,         // NEB E1602L 20 uL standard rxn
-      ggaCleanup: 2.00,     // Zymo DCC-5 column / rxn
-      transformRxn: 1.20,   // 自制电转/化转 + 复苏液（商业单管请改 $10-$24）
-      plateConsumable: 0.35
+  const QITAN_PRESETS = {
+    q3841: {
+      chipName: 'QCell-384 测序芯片',
+      chipCite: '齐碳 #Q-001-001-05 · 名义 5 Gb · 报价单含 13% 税',
+      chipBadge: 'quote',
+      chipBadgeText: '报价单',
+      chipPrice: 1200,
+      chipUsableGb: 3.0
     },
-    mini: {
-      pcr1Rxn: 3.50,        // 50 uL Q5 + cleanup
-      pcr2Rxn: 0.45,        // 12.5 uL Q5 + dNTP + 96-well plate
-      pcr2Cleanup: 0.35,    // 96-well SPRI beads cleanup
-      ggaRxn: 1.25,         // 5 uL 1/4-scale BsmBI-v2 GGA
-      ggaCleanup: 0.35,     // 96-well SPRI or dilute
-      transformRxn: 0.55,   // 96-well 自制化转/微量化转化
-      plateConsumable: 0.25
-    },
-    echo: {
-      pcr1Rxn: 3.50,
-      pcr2Rxn: 0.35,        // 10 uL PCR2
-      pcr2Cleanup: 0.20,    // 稀释/微量磁珠
-      ggaRxn: 0.30,         // 1 uL Echo 声学移液 BsmBI GGA
-      ggaCleanup: 0.00,     // 免纯化直转
-      transformRxn: 0.40,   // 高通量微量化转化
-      plateConsumable: 0.20
+    q6k: {
+      chipName: 'QCell-6k 高通量测序芯片（QPursue-6k）',
+      chipCite: '齐碳 QCell-6k · 公开名义通量 60 Gb · 单价为估算占位，请按实际报价修改',
+      chipBadge: 'est',
+      chipBadgeText: '待填报价',
+      chipPrice: 4800,
+      chipUsableGb: 36.0
     }
   };
 
-  function defaultPrices() {
+  // Default reagent items: NEB at 50% list price, self-made SPRI beads (¥5/mL), self-made competent cells
+  function defaultItems() {
     return {
-      // Block 1: Synthesis
-      poolFlat: 5151,
-      poolPerOligo: 1.50,
-      orthPrimerEach: 5.00,       // IDT 96-well 20 nt @ $0.25/nt (repo prices.csv)
+      // Module 2: PCR + BsmBI GGA
+      q5_pcr1: {
+        group: 'pcr', isNeb: true,
+        name: 'Q5 2X Master Mix（PCR1 批次扩增）',
+        cite: 'NEB #M0492L · 500×50 µL (12.5 mL) · NEB 中国官网目录价，默认 5 折',
+        badge: 'catalog', badgeText: 'NEB 目录价',
+        packSize: 12500, unit: 'µL', packPrice: 7899, perRxn: 12.5, discPct: 50,
+        qtyMode: 'batches', qtyLabel: '批'
+      },
+      pcr1_clean: {
+        group: 'pcr', isNeb: false,
+        name: 'PCR1 批次胶回收 / 柱纯化',
+        cite: 'Zymo Zymoclean #D4008 · 200 次 · 国内参考目录价',
+        badge: 'catalog', badgeText: '参考目录价',
+        packSize: 200, unit: '柱', packPrice: 4506, perRxn: 1, discPct: 100,
+        qtyMode: 'batches', qtyLabel: '批'
+      },
+      q5_pcr2: {
+        group: 'pcr', isNeb: true,
+        name: 'Q5 2X Master Mix（PCR2 扩增）',
+        cite: 'NEB #M0492L · 12.5 mL · NEB 中国官网目录价，默认 5 折',
+        badge: 'catalog', badgeText: 'NEB 目录价',
+        packSize: 12500, unit: 'µL', packPrice: 7899, perRxn: 2.5, discPct: 50,
+        qtyMode: 'pcr2_rxns', qtyLabel: '管'
+      },
+      spri: {
+        group: 'pcr', isNeb: false,
+        name: 'SPRI 纯化磁珠（自产，PCR2 产物 1.8×）',
+        cite: '实验室自产磁珠 · 约 ¥5 / 1 mL（¥0.005 / µL）',
+        badge: 'inhouse', badgeText: '自产成本',
+        packSize: 1000, unit: 'µL', packPrice: 5.0, perRxn: 9.0, discPct: 100,
+        qtyMode: 'pcr2_spri', qtyLabel: '管'
+      },
+      bsmbi: {
+        group: 'pcr', isNeb: true,
+        name: 'BsmBI-v2 内切酶（GGA 组装）',
+        cite: 'NEB #R0739L · 1,000 U (10 U/µL) · NEB 中国官网目录价，默认 5 折',
+        badge: 'catalog', badgeText: 'NEB 目录价',
+        packSize: 1000, unit: 'U', packPrice: 4329, perRxn: 2.5, discPct: 50,
+        qtyMode: 'pcr2_rxns', qtyLabel: '管'
+      },
+      t4: {
+        group: 'pcr', isNeb: true,
+        name: 'T4 DNA Ligase（GGA 组装）',
+        cite: 'NEB #M0202L · 100,000 U (400 U/µL) · NEB 中国官网目录价，默认 5 折',
+        badge: 'catalog', badgeText: 'NEB 目录价',
+        packSize: 100000, unit: 'U', packPrice: 3369, perRxn: 100, discPct: 50,
+        qtyMode: 'pcr2_rxns', qtyLabel: '管'
+      },
+      comp: {
+        group: 'pcr', isNeb: false,
+        name: '化学感受态细胞（自产，转化）',
+        cite: '实验室自产化学感受态（培养基/试剂/分装管折算，默认 ¥50 / 100 管，可按实改）',
+        badge: 'inhouse', badgeText: '自产成本',
+        packSize: 100, unit: '管', packPrice: 50, perRxn: 1, discPct: 100,
+        qtyMode: 'pcr2_rxns', qtyLabel: '管'
+      },
+      pcr_plastic: {
+        group: 'pcr', isNeb: false,
+        name: 'PCR / GGA 常规塑料耗材与平板',
+        cite: '96 孔板、枪头、封膜、含抗琼脂平板等按反应管估算',
+        badge: 'est', badgeText: '估算默认',
+        packSize: 1, unit: '套', packPrice: 3.0, perRxn: 1, discPct: 100,
+        qtyMode: 'pcr2_rxns', qtyLabel: '管'
+      },
 
-      // Block 2: PCR + GGA (default: mini high-throughput)
-      ...PCR_SCALE_PRICES.mini,
-      vectorPrep: 30.00,          // DMX entry vector prep + BsmBI digest + gel extraction (per run)
+      // Module 3A: DMX 1536-well barcoding in lysate (Qian 2026 SI Day 4.1)
+      bsai_dmx: {
+        group: 'dmx', section: 'barcoding', isNeb: true,
+        name: 'BsaI-HFv2（1536 孔裂解液条码连接）',
+        cite: 'NEB #R3733L · 5,000 U (20 U/µL) · Qian SI 1.2 U/孔，默认 5 折',
+        badge: 'catalog', badgeText: 'NEB 目录价',
+        packSize: 5000, unit: 'U', packPrice: 3249, perRxn: 1.2, discPct: 50,
+        qtyMode: 'wells', qtyLabel: '孔'
+      },
+      saltt4_dmx: {
+        group: 'dmx', section: 'barcoding', isNeb: true,
+        name: 'Salt-T4 DNA Ligase（1536 孔裂解液连接）',
+        cite: 'NEB #M0467L · 100,000 U · Qian SI 40 U/孔，默认 5 折',
+        badge: 'catalog', badgeText: 'NEB 目录价',
+        packSize: 100000, unit: 'U', packPrice: 3729, perRxn: 40, discPct: 50,
+        qtyMode: 'wells', qtyLabel: '孔'
+      },
+      zyppy_dmx: {
+        group: 'dmx', section: 'barcoding', isNeb: false,
+        name: 'Zyppy 质粒纯化柱（1536 板混池纯化）',
+        cite: 'Zymo #D4036 · 50 次参考目录价 · Qian SI 每块 1536 板用 2 柱防饱和',
+        badge: 'catalog', badgeText: '参考目录价',
+        packSize: 50, unit: '柱', packPrice: 600, perRxn: 2, discPct: 100,
+        qtyMode: 'plates1536', qtyLabel: '块1536板'
+      },
+      kapa_dmx: {
+        group: 'dmx', section: 'barcoding', isNeb: false,
+        name: 'KAPA HiFi 2X ReadyMix（DMX1–6 扩增）',
+        cite: 'Roche #KK2602 · 250×25 µL 参考目录价 · 每块 1536 板 3 对引物各 1 管',
+        badge: 'catalog', badgeText: '参考目录价',
+        packSize: 250, unit: '管', packPrice: 2800, perRxn: 3, discPct: 100,
+        qtyMode: 'plates1536', qtyLabel: '块1536板'
+      },
+      zymoclean_dmx: {
+        group: 'dmx', section: 'barcoding', isNeb: false,
+        name: 'Zymoclean 胶回收柱（DMX1–6 产物回收）',
+        cite: 'Zymo #D4008 · 200 次参考目录价 · 每块 1536 板回收 3 条带',
+        badge: 'catalog', badgeText: '参考目录价',
+        packSize: 200, unit: '柱', packPrice: 4506, perRxn: 3, discPct: 100,
+        qtyMode: 'plates1536', qtyLabel: '块1536板'
+      },
+      plate384_dmx: {
+        group: 'dmx', section: 'barcoding', isNeb: false,
+        name: '384 孔挑斑培养板 + 透气膜 + 低盐 LB',
+        cite: 'ECHO 认证 384 孔板 (#C74290) 等耗材按板估算',
+        badge: 'est', badgeText: '估算默认',
+        packSize: 1, unit: '套', packPrice: 80, perRxn: 1, discPct: 100,
+        qtyMode: 'plates384', qtyLabel: '块384板'
+      },
+      plate1536_dmx: {
+        group: 'dmx', section: 'barcoding', isNeb: false,
+        name: '1536 孔条形码板 + 铝箔膜 + 真空袋',
+        cite: 'Greiner #782270 1536 孔板与热裂解封膜按板估算',
+        badge: 'est', badgeText: '估算默认',
+        packSize: 1, unit: '套', packPrice: 120, perRxn: 1, discPct: 100,
+        qtyMode: 'plates1536', qtyLabel: '块1536板'
+      },
 
-      // Block 3: DMX ONT Validation
-      pickCultureWell: 0.05,      // 384-well plate + low-salt LB + Breathe-Easier + BioAssay share (~Qian Table 5)
-      // Route A (barcode ligation)
-      ligEnzymeWell: 0.20,        // BsaI-HFv2 1.2 U + Salt-T4 40 U + T4 buffer (Qian Table 5: $0.191/well)
-      ligPlate1536: 35.00,        // Greiner 1536-well plate + foil seal + vacuum bag + Echo source plate
-      ligPoolPcrPlate: 28.00,     // 2x Zyppy columns + 3x KAPA HiFi PCR + 3x Zymoclean gel extraction + Qubit
-      // Route B (index PCR / LevSeq)
-      idxPcrWell: 0.08,           // 10 uL Taq 0.25 U + ThermoPol + dNTP + DMSO (1.5x overage)
-      idxPlate96: 9.00,           // 96-well PCR plate + tips + 1x Zymoclean gel extraction/plate
-      // ONT sequencing
-      ontKitPrep: 95.00,          // SQK-LSK114 library prep + AMPure XP + Qubit (Qian Table 5)
-      ontMinionFc: 600.00,        // FLO-MIN114 (Qian Table 5)
-      ontFlongleFc: 90.00,        // FLO-FLG114 list approx
-      // One-time DMX validation reagents
-      dmxKitPrep: 650.00,         // 96 barcode plasmids prep/miniprep + DMX1-6 primers (one-time stock)
-      levseqPrimers: 2160.00,     // 192 barcoded primers (~45 nt x $0.25/nt, one-time stock)
-
-      // Benchmark
-      benchClonalBp: 0.09,
-      benchClonalFee: 35.00,
-      benchFragBp: 0.07
+      // Module 3B: Qitan Nanopore Sequencing (default QPursue-6k / QCell-6k; switchable to QNome-3841 quote)
+      qitan_chip: {
+        group: 'dmx', section: 'qitan', isNeb: false,
+        name: 'QCell-6k 高通量测序芯片（QPursue-6k）',
+        cite: '齐碳 QCell-6k · 公开名义通量 60 Gb · 单价为估算占位，请按实际报价修改',
+        badge: 'est', badgeText: '待填报价',
+        packSize: 1, unit: '张', packPrice: 4800, perRxn: 1, discPct: 100,
+        qtyMode: 'chips', qtyLabel: '张芯片'
+      },
+      qitan_lib: {
+        group: 'dmx', section: 'qitan', isNeb: false,
+        name: '齐碳建库试剂盒',
+        cite: '齐碳 #C-001-0027 · 24 测试/盒 · 报价单含 13% 税（¥462.50/次）',
+        badge: 'quote', badgeText: '报价单',
+        packSize: 24, unit: '次', packPrice: 11100, perRxn: 1, discPct: 100,
+        qtyMode: 'chips', qtyLabel: '次建库'
+      },
+      qitan_seq: {
+        group: 'dmx', section: 'qitan', isNeb: false,
+        name: '齐碳测序试剂盒',
+        cite: '齐碳 #C-002-0007 · 24 测试/盒 · 报价单含 13% 税（¥99.17/次）',
+        badge: 'quote', badgeText: '报价单',
+        packSize: 24, unit: '次', packPrice: 2380, perRxn: 1, discPct: 100,
+        qtyMode: 'chips', qtyLabel: '次上机'
+      }
     };
   }
 
   function defaultState() {
     return {
-      currency: 'USD',
-      fxRate: 7.25,
-      preset: 'mid500',
-
-      // Core experiment parameters
-      genes: 500,
-      geneLength: 800,
-      oligoLength: 350,
-      overrideOligos: false,
-      oligosManual: 1500,
-
-      // Synthesis pricing mode
-      poolMode: 'tier', // 'tier' | 'flat' | 'per_oligo'
-      tiers: defaultTiers(),
-
-      // PCR + GGA
-      assemblyMode: 'nested', // 'nested' | 'pooled'
-      batchSize: 96,
-      pcrScale: 'mini', // 'standard' | 'mini' | 'echo' | 'custom'
-
-      // DMX Validation
-      valPercent: 100,
+      tierIndex: 3, // Default: 1,001–2,000 Oligos (¥12,983.04) -> 500 assembled genes -> 450 successful at 90%
+      avgGeneBp: 1000,
+      oligoLimitBp: 350,
+      primerWithholdBp: 60,
+      overhangBp: 4,
+      twistDiscPct: 30,
+      successRatePct: 90,
+      twistTiers: DEFAULT_TWIST_TIERS.map(t => ({ ...t })),
+      genesPerPcr2: 4, // Default: OMEGA 4-gene pooling per PCR2+GGA tube
+      volPreset: 'mini5',
+      useSpri: true,
       coloniesPerGene: 4,
-      route: 'ligation', // 'ligation' | 'index_pcr'
-      flowcell: 'minion', // 'minion' | 'flongle'
-      readsPerFcMinion: 5000000,
-      readsPerFcFlongle: 300000,
-      skewFactor: 2.5,
-      overrideFc: false,
-      fcManual: 1,
-
-      // One-time amortization
-      amortizeMode: 'exclude', // 'exclude' | 'amortize' | 'full'
-      amortizeRuns: 10,
-
-      // Editable unit prices (stored in USD internally)
-      prices: defaultPrices(),
-
-      // Custom extra rows [{id, block, name, qty, unitUsd}]
-      customItems: []
+      qitanModel: 'q6k',
+      chipUsableGb: 36.0,
+      targetReadsPerWell: 150,
+      redundancyFactor: 2.0,
+      items: defaultItems(),
+      extras: []
     };
   }
 
-  const PRESETS = {
-    ap1: {
-      genes: 72, geneLength: 424, oligoLength: 350, overrideOligos: true, oligosManual: 153,
-      assemblyMode: 'nested', batchSize: 96, pcrScale: 'mini',
-      valPercent: 100, coloniesPerGene: 4, route: 'index_pcr', flowcell: 'flongle',
-      overrideFc: false, poolMode: 'tier', amortizeMode: 'exclude'
-    },
-    mid500: {
-      genes: 500, geneLength: 800, oligoLength: 350, overrideOligos: false,
-      assemblyMode: 'nested', batchSize: 96, pcrScale: 'mini',
-      valPercent: 100, coloniesPerGene: 4, route: 'ligation', flowcell: 'minion',
-      overrideFc: false, poolMode: 'tier', amortizeMode: 'exclude'
-    },
-    large2000: {
-      genes: 2000, geneLength: 600, oligoLength: 350, overrideOligos: false,
-      assemblyMode: 'nested', batchSize: 96, pcrScale: 'echo',
-      valPercent: 100, coloniesPerGene: 4, route: 'ligation', flowcell: 'minion',
-      overrideFc: false, poolMode: 'tier', amortizeMode: 'exclude'
-    },
-    qian1000: {
-      genes: 1000, geneLength: 270, oligoLength: 300, overrideOligos: true, oligosManual: 1000,
-      assemblyMode: 'pooled', batchSize: 96, pcrScale: 'mini',
-      valPercent: 100, coloniesPerGene: 4, route: 'ligation', flowcell: 'minion',
-      overrideFc: false, poolMode: 'tier', amortizeMode: 'exclude'
-    },
-    levseq96: {
-      genes: 96, geneLength: 800, oligoLength: 350, overrideOligos: false,
-      assemblyMode: 'nested', batchSize: 96, pcrScale: 'mini',
-      valPercent: 100, coloniesPerGene: 4, route: 'index_pcr', flowcell: 'flongle',
-      overrideFc: false, poolMode: 'tier', amortizeMode: 'exclude'
-    }
-  };
-
   let state = loadState();
-  const BASE_PRICES = defaultPrices();
 
   function loadState() {
     try {
@@ -1334,1190 +1606,974 @@ table.tier-table input { width: 84px; text-align: right; padding: 3px 5px; font-
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
       const base = defaultState();
-      return {
-        ...base,
-        ...parsed,
-        prices: { ...base.prices, ...(parsed.prices || {}) },
-        tiers: Array.isArray(parsed.tiers) && parsed.tiers.length === base.tiers.length
-          ? parsed.tiers.map((t, i) => ({ ...base.tiers[i], ...t, max: base.tiers[i].max }))
-          : base.tiers,
-        customItems: Array.isArray(parsed.customItems) ? parsed.customItems : []
-      };
+      const merged = { ...base, ...parsed };
+      if (!Number.isInteger(merged.tierIndex) || merged.tierIndex < 0 || merged.tierIndex >= DEFAULT_TWIST_TIERS.length) {
+        merged.tierIndex = base.tierIndex;
+      }
+      merged.items = { ...base.items };
+      if (parsed.items && typeof parsed.items === 'object') {
+        for (const k of Object.keys(base.items)) {
+          if (parsed.items[k]) merged.items[k] = { ...base.items[k], ...parsed.items[k] };
+        }
+      }
+      if (!Array.isArray(parsed.twistTiers) || parsed.twistTiers.length !== DEFAULT_TWIST_TIERS.length) {
+        merged.twistTiers = base.twistTiers;
+      }
+      if (!Array.isArray(parsed.extras)) merged.extras = [];
+      return merged;
     } catch {
       return defaultState();
     }
   }
 
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
 
-  // Pure domain model computation — everything flows from here
-  function computeModel(s, overrideGenes = null) {
-    const genes = Math.max(1, Math.round(overrideGenes !== null ? overrideGenes : s.genes));
-    const geneLength = Math.max(30, Number(s.geneLength) || 30);
-    const oligoLength = Number(s.oligoLength) || 350;
-    const overhead = 74; // 3x20 nt primers + 2x(6+1) BsmBI + spacer
-    const span = Math.max(20, oligoLength - overhead);
-    const netPerOligo = Math.max(10, span - 4); // internal 4 nt overhang shared
+  function computeModel(st, opts = {}) {
+    const tierIndex = Math.max(0, Math.min(st.twistTiers.length - 1, Math.round(opts.tierIndex ?? st.tierIndex)));
+    const tier = st.twistTiers[tierIndex];
+    const synthOligos = tier.max;
+    const tierLabel = `${fmtInt(tier.min)}–${fmtInt(tier.max)} Oligos`;
 
-    const derivedFragsPerGene = Math.max(1, Math.ceil(Math.max(1, geneLength - 4) / netPerOligo));
-    const usingManualOligos = s.overrideOligos && overrideGenes === null;
-    const totalOligos = usingManualOligos
-      ? Math.max(1, Math.round(s.oligosManual))
-      : genes * derivedFragsPerGene;
-    const avgFragsPerGene = totalOligos / genes;
-    const totalKb = (genes * geneLength) / 1000;
+    const avgGeneBp = Math.max(50, Number(st.avgGeneBp) || 900);
+    const oligoLimitBp = Math.max(100, Number(st.oligoLimitBp) || 350);
+    const withhold = Math.max(0, Number(st.primerWithholdBp) || 0);
+    const overhang = Math.max(0, Number(st.overhangBp) || 4);
 
-    // 1. Oligo Pool tier lookup
-    const tier = s.tiers.find(t => totalOligos >= t.min && totalOligos <= t.max) || s.tiers[s.tiers.length - 1];
-    const tierPriceUsd = oligoLength <= 300 ? tier.p300 : tier.p350;
-    const headroom = Number.isFinite(tier.max) ? tier.max - totalOligos : null;
+    const usableSpan = Math.max(20, oligoLimitBp - withhold);
+    const netPerOligo = Math.max(10, usableSpan - overhang);
+    const fragsPerGene = avgGeneBp <= usableSpan
+      ? 1
+      : Math.max(1, Math.ceil((avgGeneBp - overhang) / netPerOligo));
 
-    let poolCostUsd = 0;
-    if (s.poolMode === 'tier') {
-      poolCostUsd = tierPriceUsd;
-    } else if (s.poolMode === 'flat') {
-      poolCostUsd = Number(s.prices.poolFlat) || 0;
-    } else {
-      poolCostUsd = totalOligos * (Number(s.prices.poolPerOligo) || 0);
+    // Read-only assembled genes & strictly-successful denominators
+    const assembledGenes = Math.max(1, Math.floor(synthOligos / fragsPerGene));
+    const usedOligos = assembledGenes * fragsPerGene;
+    const leftoverOligos = Math.max(0, synthOligos - usedOligos);
+    const totalKb = (assembledGenes * avgGeneBp) / 1000;
+
+    const successRatePct = Math.max(10, Math.min(100, Number(opts.successRatePct ?? st.successRatePct) || 90));
+    const successRate = successRatePct / 100;
+    const effectiveGenesExact = assembledGenes * successRate;
+    const effectiveGenesDisplay = Math.max(1, Math.round(effectiveGenesExact));
+    const effectiveOligosExact = effectiveGenesExact * fragsPerGene;
+    const effectiveOligosDisplay = Math.max(1, Math.round(effectiveOligosExact));
+    const effectiveKb = totalKb * successRate;
+
+    // OMEGA multiplexing K
+    const genesPerPcr2 = Math.max(1, Math.min(32, Math.round(opts.genesPerPcr2 ?? st.genesPerPcr2) || 1));
+    const pcr2Rxns = Math.ceil(assembledGenes / genesPerPcr2);
+    const batches = Math.ceil(pcr2Rxns / 96);
+    const junctionsPerTube = genesPerPcr2 * fragsPerGene + 1;
+
+    // 1. Twist synthesis (strictly divided by successful output only)
+    const synCost = tier.disc;
+    const synListCost = tier.list;
+    const synPerKb = effectiveKb > 0 ? synCost / effectiveKb : 0;
+    const synPerOligo = effectiveOligosExact > 0 ? synCost / effectiveOligosExact : 0;
+
+    // 3. DMX picking & Qitan sequencing
+    const coloniesPerGene = Math.max(1, Math.round(opts.coloniesPerGene ?? st.coloniesPerGene) || 4);
+    const totalWells = assembledGenes * coloniesPerGene;
+    const plates384 = Math.ceil(totalWells / 384);
+    const plates1536 = Math.ceil(totalWells / 1536);
+
+    const ampliconBp = avgGeneBp + 400;
+    const targetReads = Math.max(10, Number(st.targetReadsPerWell) || 150);
+    const redundancy = Math.max(1, Number(st.redundancyFactor) || 2.0);
+    const totalGbNeeded = (totalWells * ampliconBp * targetReads * redundancy) / 1e9;
+    const chipUsableGb = Math.max(0.1, Number(st.chipUsableGb) || 3.0);
+    const chipsNeeded = Math.max(1, Math.ceil(totalGbNeeded / chipUsableGb));
+    const chipUtilRatio = Math.min(1, totalGbNeeded / (chipsNeeded * chipUsableGb));
+
+    const qtyMap = {
+      batches,
+      pcr2_rxns: pcr2Rxns,
+      pcr2_spri: st.useSpri ? pcr2Rxns : 0,
+      wells: totalWells,
+      plates384,
+      plates1536,
+      chips: chipsNeeded
+    };
+
+    const computedItems = {};
+    let pcrCost = 0, pcrListCost = 0;
+    let dmxCost = 0, dmxListCost = 0;
+
+    for (const [key, item] of Object.entries(st.items)) {
+      const packSize = Math.max(1e-9, Number(item.packSize) || 1);
+      const packPrice = Math.max(0, Number(item.packPrice) || 0);
+      const perRxn = Math.max(0, Number(item.perRxn) || 0);
+      const discPct = Math.max(0, Math.min(100, Number(item.discPct) || 0));
+      const qty = qtyMap[item.qtyMode] ?? 0;
+
+      const unitList = (packPrice / packSize) * perRxn;
+      const unitNet = unitList * (discPct / 100);
+      const subList = unitList * qty;
+      const subNet = unitNet * qty;
+
+      computedItems[key] = { ...item, key, qty, unitList, unitNet, subList, subNet };
+
+      if (item.group === 'pcr') {
+        pcrCost += subNet;
+        pcrListCost += subList;
+      } else {
+        dmxCost += subNet;
+        dmxListCost += subList;
+      }
     }
 
-    // One-time amortization factor
-    const amortMult = s.amortizeMode === 'exclude'
-      ? 0
-      : (s.amortizeMode === 'full' ? 1 : 1 / Math.max(1, Number(s.amortizeRuns) || 1));
-
-    // Orthogonal primers: 165 primers (96 P2 + 35 P1 + 34 P3) for nested, 2 universal primers for pooled
-    const orthPrimerCount = s.assemblyMode === 'nested' ? 165 : 2;
-    const orthPrimerTotalUsd = orthPrimerCount * (Number(s.prices.orthPrimerEach) || 0) * amortMult;
-
-    // Block 1 rows
-    const synRows = [
-      {
-        key: s.poolMode === 'tier' ? '__active_tier__' : (s.poolMode === 'flat' ? 'poolFlat' : 'poolPerOligo'),
-        name: 'Twist Oligo Pool DNA 合成',
-        badge: s.poolMode === 'tier' ? 'repo' : 'est',
-        badgeText: s.poolMode === 'tier' ? '阶梯价表' : '自定义',
-        desc: s.poolMode === 'tier'
-          ? `${totalOligos.toLocaleString()} 条 × ${oligoLength} nt，命中 ${tier.min.toLocaleString()}–${Number.isFinite(tier.max) ? tier.max.toLocaleString() : '∞'} 条档位（直接改右侧价格即更新此档）`
-          : (s.poolMode === 'flat' ? `整池包干价（${totalOligos.toLocaleString()} 条 × ${oligoLength} nt）` : `按单条计价（${totalOligos.toLocaleString()} 条 × ${oligoLength} nt）`),
-        qtyText: s.poolMode === 'per_oligo' ? `${totalOligos.toLocaleString()} 条` : '1 池',
-        unitUsd: s.poolMode === 'tier' ? tierPriceUsd : (s.poolMode === 'flat' ? s.prices.poolFlat : s.prices.poolPerOligo),
-        editable: true,
-        costUsd: poolCostUsd
-      },
-      {
-        key: 'orthPrimerEach',
-        name: s.assemblyMode === 'nested' ? '正交扩增引物组（P1/P2/P3，165 条）' : '文库通用扩增引物（2 条）',
-        badge: 'cap',
-        badgeText: s.amortizeMode === 'exclude' ? '已有库存·未计入' : (s.amortizeMode === 'full' ? '一次性全额' : `按 ${s.amortizeRuns} 次摊销`),
-        desc: s.assemblyMode === 'nested'
-          ? 'Subramanian 2018 正交 20-mer（96 P2 + 35 P1 + 34 P3），IDT 96 孔板 $0.25/nt'
-          : 'Qian 2026 池化扩增引物（带 BsmBI 位点），可长期复用',
-        qtyText: s.amortizeMode === 'exclude' ? `${orthPrimerCount} 条 (×0)` : `${orthPrimerCount} 条` + (s.amortizeMode === 'amortize' ? ` ÷ ${s.amortizeRuns}` : ''),
-        unitUsd: s.prices.orthPrimerEach,
-        editable: true,
-        muted: s.amortizeMode === 'exclude',
-        costUsd: orthPrimerTotalUsd
-      }
-    ];
-
-    // 2. PCR + GGA counts
-    const isNested = s.assemblyMode === 'nested';
-    const batchSize = Math.max(1, Math.min(96, Math.round(s.batchSize) || 96));
-    const pcr1Count = isNested ? Math.ceil(genes / batchSize) : 1;
-    const pcr2Count = isNested ? genes : 0;
-    const ggaCount = isNested ? genes : 1;
-    const transformCount = isNested ? genes : 1;
-    const plateConsumableCount = isNested ? genes : Math.max(1, Math.ceil(genes / 200));
-
-    const pcrRows = [
-      {
-        key: 'pcr1Rxn',
-        name: isNested ? 'PCR1 亚池扩增（P1 + P3）' : '文库池化扩增 PCR（单管）',
-        badge: 'vendor',
-        badgeText: 'NEB Q5 参考',
-        desc: isNested
-          ? `每批最多 ${batchSize} 基因，50 µL Q5 高保真酶 + dNTP + 柱纯化（12–14 循环）`
-          : 'Qian SI Day 1.1：25 µL 高保真 PCR + 2% 琼脂糖切胶回收',
-        qtyText: `${pcr1Count} 批`,
-        unitUsd: s.prices.pcr1Rxn,
-        editable: true,
-        costUsd: pcr1Count * (Number(s.prices.pcr1Rxn) || 0)
-      },
-      {
-        key: 'pcr2Rxn',
-        name: 'PCR2 逐基因提取扩增（P1 + P2）',
-        badge: 'vendor',
-        badgeText: 'NEB Q5 参考',
-        desc: isNested
-          ? '每基因 1 孔，将单基因所需 1–8 条片段从亚池中分离（含高保真酶、dNTP、96 孔板）'
-          : '单片段池化模式无需 PCR2',
-        qtyText: `${pcr2Count.toLocaleString()} 孔`,
-        unitUsd: s.prices.pcr2Rxn,
-        editable: true,
-        muted: !isNested,
-        costUsd: pcr2Count * (Number(s.prices.pcr2Rxn) || 0)
-      },
-      {
-        key: 'pcr2Cleanup',
-        name: 'PCR2 产物纯化（磁珠 / 柱式）',
-        badge: 'est',
-        badgeText: '估算默认',
-        desc: isNested
-          ? '每基因 1 份，高通量常用 96 孔 SPRI 磁珠（~$0.35/孔）；柱式约 $2.00/孔'
-          : '单片段池化模式无需此步',
-        qtyText: `${pcr2Count.toLocaleString()} 孔`,
-        unitUsd: s.prices.pcr2Cleanup,
-        editable: true,
-        muted: !isNested,
-        costUsd: pcr2Count * (Number(s.prices.pcr2Cleanup) || 0)
-      },
-      {
-        key: 'ggaRxn',
-        name: 'BsmBI Golden Gate 组装进入 DMX 载体',
-        badge: 'vendor',
-        badgeText: 'NEB E1602L',
-        desc: isNested
-          ? '每基因 1 反应；20 µL 标准 $4.91，5 µL 微量化 $1.25，1 µL Echo 约 $0.30'
-          : 'Qian SI Day 1.2：单管 40 µL 池化 BsmBI-v2 组装反应',
-        qtyText: `${ggaCount.toLocaleString()} 反应`,
-        unitUsd: s.prices.ggaRxn,
-        editable: true,
-        costUsd: ggaCount * (Number(s.prices.ggaRxn) || 0)
-      },
-      {
-        key: 'vectorPrep',
-        name: 'DMX 空载体准备（中提/酶切/切胶回收）',
-        badge: 'est',
-        badgeText: '按批次计',
-        desc: 'DMX entry vector（KanR, ccdB 反筛）制备与切胶回收，全批次共用',
-        qtyText: '1 批',
-        unitUsd: s.prices.vectorPrep,
-        editable: true,
-        costUsd: Number(s.prices.vectorPrep) || 0
-      },
-      {
-        key: 'ggaCleanup',
-        name: 'GGA 产物纯化（转化前脱盐/纯化）',
-        badge: 'est',
-        badgeText: '估算默认',
-        desc: '柱式脱盐（DCC-5 ~$2/孔）或 96 孔磁珠（~$0.35/孔）；化转直转可设为 $0',
-        qtyText: `${ggaCount.toLocaleString()} 份`,
-        unitUsd: s.prices.ggaCleanup,
-        editable: true,
-        costUsd: ggaCount * (Number(s.prices.ggaCleanup) || 0)
-      },
-      {
-        key: 'transformRxn',
-        name: '感受态细胞与转化（电转 / 化转）',
-        badge: 'est',
-        badgeText: '估算默认',
-        desc: isNested
-          ? '按逐基因转化计；默认按自制化转/微量化估算，若用商业单管电转（如 Endura $23.68）请直接修改'
-          : 'Qian SI Day 1.2：单次电转 E. cloni BL21(DE3) + 复苏液（商业单管约 $10–$24）',
-        qtyText: `${transformCount.toLocaleString()} 次`,
-        unitUsd: s.prices.transformRxn,
-        editable: true,
-        costUsd: transformCount * (Number(s.prices.transformRxn) || 0)
-      },
-      {
-        key: 'plateConsumable',
-        name: '筛选平板、复苏液与甘油存档板耗材',
-        badge: 'est',
-        badgeText: '估算默认',
-        desc: isNested
-          ? '含每基因点板/分区筛选、甘油保种 96 孔板与吸头分摊'
-          : '含 25 cm BioAssay 涂布大板与梯度滴定平板',
-        qtyText: isNested ? `${plateConsumableCount.toLocaleString()} 基因` : `${plateConsumableCount} 组`,
-        unitUsd: s.prices.plateConsumable,
-        editable: true,
-        costUsd: plateConsumableCount * (Number(s.prices.plateConsumable) || 0)
-      }
-    ];
-
-    // 3. DMX ONT Validation counts
-    const valPct = Math.max(0, Math.min(100, Number(s.valPercent) || 0));
-    const valGenes = valPct === 0 ? 0 : Math.max(1, Math.round(genes * (valPct / 100)));
-    const colonies = Math.max(1, Math.round(s.coloniesPerGene) || 4);
-    const totalWells = valGenes * colonies;
-    const plates384 = totalWells === 0 ? 0 : Math.ceil(totalWells / 384);
-    const plates1536 = totalWells === 0 ? 0 : Math.ceil(totalWells / 1536);
-    const plates96 = totalWells === 0 ? 0 : Math.ceil(totalWells / 96);
-
-    const isLigation = s.route === 'ligation';
-    const readsTargetPerWell = isLigation ? 150 : 20;
-    const skew = Math.max(1, Number(s.skewFactor) || 2.5);
-    const totalReadsNeeded = totalWells * readsTargetPerWell * skew;
-    const readsPerFc = s.flowcell === 'minion'
-      ? Math.max(10000, Number(s.readsPerFcMinion) || 5000000)
-      : Math.max(10000, Number(s.readsPerFcFlongle) || 300000);
-
-    // Address space capacity per flowcell
-    const addressCap = isLigation ? 24 * 1536 : 9216;
-    const fcByReads = totalWells === 0 ? 0 : Math.ceil(totalReadsNeeded / readsPerFc);
-    const fcByAddr = totalWells === 0 ? 0 : Math.ceil(totalWells / addressCap);
-    const autoFlowcells = Math.max(fcByReads, fcByAddr);
-    const flowcells = (s.overrideFc && overrideGenes === null)
-      ? Math.max(0, Math.round(s.fcManual))
-      : autoFlowcells;
-    const ontPreps = flowcells; // 1 SQK-LSK114 prep per flowcell run
-
-    const fcUnitKey = s.flowcell === 'minion' ? 'ontMinionFc' : 'ontFlongleFc';
-    const fcUnitUsd = s.prices[fcUnitKey];
-
-    const dmxRows = [
-      {
-        key: 'pickCultureWell',
-        name: '挑单克隆与 384 孔板培养耗材',
-        badge: 'repo',
-        badgeText: 'Qian表5参考',
-        desc: `每验证基因挑 ${colonies} 克隆，共 ${totalWells.toLocaleString()} 孔 → ${plates384} 块 384 孔板（60 µL 低盐 LB + 透气膜 + BioAssay 大板）`,
-        qtyText: `${totalWells.toLocaleString()} 孔`,
-        unitUsd: s.prices.pickCultureWell,
-        editable: true,
-        muted: totalWells === 0,
-        costUsd: totalWells * (Number(s.prices.pickCultureWell) || 0)
-      }
-    ];
-
-    if (isLigation) {
-      dmxRows.push(
-        {
-          key: 'ligEnzymeWell',
-          name: '裂解液条形码连接酶（BsaI-HFv2 + Salt-T4）',
-          badge: 'repo',
-          badgeText: 'Qian表5实录',
-          desc: '3.5 µL/孔（2 µL 热裂解液 + 1.2 U BsaI-HFv2 + 40 U Salt-T4 + T4 Buffer）；Qian 附表 5 折合 $0.191/孔',
-          qtyText: `${totalWells.toLocaleString()} 孔`,
-          unitUsd: s.prices.ligEnzymeWell,
-          editable: true,
-          muted: totalWells === 0,
-          costUsd: totalWells * (Number(s.prices.ligEnzymeWell) || 0)
-        },
-        {
-          key: 'ligPlate1536',
-          name: '1536 孔压缩板、铝箔封膜与真空热裂解耗材',
-          badge: 'est',
-          badgeText: '估算默认',
-          desc: `4 块 384 孔板压缩为 1 块 1536 孔板（Greiner #782270 + 铝箔膜 + 真空袋 + Echo 源板分摊）`,
-          qtyText: `${plates1536} 块 1536 板`,
-          unitUsd: s.prices.ligPlate1536,
-          editable: true,
-          muted: totalWells === 0,
-          costUsd: plates1536 * (Number(s.prices.ligPlate1536) || 0)
-        },
-        {
-          key: 'ligPoolPcrPlate',
-          name: '整板合并纯化与 DMX1–6 三管扩增切胶',
-          badge: 'est',
-          badgeText: '按 1536 板计',
-          desc: '每块 1536 板：2 根 Zyppy miniprep 柱 + 3 管 25 µL KAPA HiFi PCR（10 循环）+ Zymoclean 切胶回收 + Qubit',
-          qtyText: `${plates1536} 块 1536 板`,
-          unitUsd: s.prices.ligPoolPcrPlate,
-          editable: true,
-          muted: totalWells === 0,
-          costUsd: plates1536 * (Number(s.prices.ligPoolPcrPlate) || 0)
-        }
-      );
-    } else {
-      dmxRows.push(
-        {
-          key: 'idxPcrWell',
-          name: '逐孔索引 PCR 试剂（LevSeq Taq 10 µL 体系）',
-          badge: 'vendor',
-          badgeText: 'NEB M0267 参考',
-          desc: '每孔 0.25 U Taq + ThermoPol Buffer + dNTP + DMSO（含 1.5× 配液余量），35 循环 touchdown PCR',
-          qtyText: `${totalWells.toLocaleString()} 孔`,
-          unitUsd: s.prices.idxPcrWell,
-          editable: true,
-          muted: totalWells === 0,
-          costUsd: totalWells * (Number(s.prices.idxPcrWell) || 0)
-        },
-        {
-          key: 'idxPlate96',
-          name: '96 孔索引 PCR 板与分板合并切胶回收',
-          badge: 'est',
-          badgeText: '按 96 孔板计',
-          desc: '每块 96 孔板：半裙边 PCR 板 + 封膜 + 合并后 1 根 Zymoclean 切胶回收柱 + 琼脂糖凝胶',
-          qtyText: `${plates96} 块 96 板`,
-          unitUsd: s.prices.idxPlate96,
-          editable: true,
-          muted: totalWells === 0,
-          costUsd: plates96 * (Number(s.prices.idxPlate96) || 0)
-        }
-      );
+    let extraSyn = 0, extraPcr = 0, extraDmx = 0;
+    for (const ex of st.extras) {
+      const sub = (Math.max(0, Number(ex.unitPrice) || 0)) * (Math.max(0, Number(ex.qty) || 0));
+      if (ex.group === 'syn') extraSyn += sub;
+      else if (ex.group === 'pcr') extraPcr += sub;
+      else extraDmx += sub;
     }
 
-    dmxRows.push(
-      {
-        key: 'ontKitPrep',
-        name: 'ONT 三代测序建库（SQK-LSK114 + 磁珠 + Qubit）',
-        badge: 'repo',
-        badgeText: 'Qian表5实录',
-        desc: '200 fmol 合并扩增子建库（无需 ONT 原生 barcode）；Qian 附表 5 记 $95/次',
-        qtyText: `${ontPreps} 次建库`,
-        unitUsd: s.prices.ontKitPrep,
-        editable: true,
-        muted: ontPreps === 0,
-        costUsd: ontPreps * (Number(s.prices.ontKitPrep) || 0)
-      },
-      {
-        key: fcUnitKey,
-        name: s.flowcell === 'minion'
-          ? 'ONT MinION R10.4.1 测序芯片（FLO-MIN114）'
-          : 'ONT Flongle R10.4.1 测序芯片（FLO-FLG114）',
-        badge: s.flowcell === 'minion' ? 'repo' : 'vendor',
-        badgeText: s.flowcell === 'minion' ? 'Qian表5实录' : '官方参考价',
-        desc: totalWells === 0
-          ? '当前验证比例为 0%'
-          : `目标 ${readsTargetPerWell} reads/孔 × ${skew}× 冗余 = ${(totalReadsNeeded / 1e6).toFixed(2)}M 读数；按 ${(readsPerFc / 1e6).toFixed(2)}M/张估算`,
-        qtyText: `${flowcells} 张`,
-        unitUsd: fcUnitUsd,
-        editable: true,
-        muted: flowcells === 0,
-        costUsd: flowcells * (Number(fcUnitUsd) || 0)
-      },
-      {
-        key: isLigation ? 'dmxKitPrep' : 'levseqPrimers',
-        name: isLigation
-          ? '一次性 DMX 96 质粒条形码库制备 + DMX1–6 引物'
-          : '一次性 LevSeq 192 条带条形码索引引物（96F + 96R）',
-        badge: 'cap',
-        badgeText: s.amortizeMode === 'exclude' ? '已有库存·未计入' : (s.amortizeMode === 'full' ? '一次性全额' : `按 ${s.amortizeRuns} 次摊销`),
-        desc: isLigation
-          ? 'Addgene 96 个条形码质粒扩增提纯（支持 33 万孔寻址）+ 6 条扩增引物'
-          : '192 条 ~45 nt 带 24 nt barcode 的引物，96 孔板 100 µM（支持 9,216 孔）',
-        qtyText: s.amortizeMode === 'exclude' ? '1 套 (×0)' : (s.amortizeMode === 'full' ? '1 套' : `1 套 ÷ ${s.amortizeRuns}`),
-        unitUsd: isLigation ? s.prices.dmxKitPrep : s.prices.levseqPrimers,
-        editable: true,
-        muted: s.amortizeMode === 'exclude' || totalWells === 0,
-        costUsd: (totalWells === 0 ? 0 : (Number(isLigation ? s.prices.dmxKitPrep : s.prices.levseqPrimers) || 0) * amortMult)
-      }
+    const blockSyn = synCost + extraSyn;
+    const blockPcr = pcrCost + extraPcr;
+    const blockDmx = dmxCost + extraDmx;
+    const totalCost = blockSyn + blockPcr + blockDmx;
+    const totalListBench = synCost + pcrListCost + dmxListCost + extraSyn + extraPcr + extraDmx;
+    const benchSavings = Math.max(0, totalListBench - totalCost);
+
+    const hotKeys = new Set(
+      Object.values(computedItems)
+        .filter(it => it.key !== 'pcr_plastic' && it.key !== 'plate384_dmx' && it.key !== 'plate1536_dmx')
+        .filter(it => it.subNet > 0)
+        .sort((a, b) => b.subNet - a.subNet)
+        .slice(0, 3)
+        .map(it => it.key)
     );
 
-    // Custom extra items
-    const customSyn = s.customItems.filter(c => c.block === 'syn').reduce((a, c) => a + c.qty * c.unitUsd, 0);
-    const customPcr = s.customItems.filter(c => c.block === 'pcr').reduce((a, c) => a + c.qty * c.unitUsd, 0);
-    const customDmx = s.customItems.filter(c => c.block === 'dmx').reduce((a, c) => a + c.qty * c.unitUsd, 0);
-
-    const synTotalUsd = synRows.reduce((a, r) => a + r.costUsd, 0) + customSyn;
-    const pcrTotalUsd = pcrRows.reduce((a, r) => a + r.costUsd, 0) + customPcr;
-    const dmxTotalUsd = dmxRows.reduce((a, r) => a + r.costUsd, 0) + customDmx;
-    const grandTotalUsd = synTotalUsd + pcrTotalUsd + dmxTotalUsd;
-
-    // Commercial benchmarks
-    const benchClonalPerGeneUsd = geneLength * (Number(s.prices.benchClonalBp) || 0) + (Number(s.prices.benchClonalFee) || 0);
-    const benchClonalTotalUsd = genes * benchClonalPerGeneUsd;
-    const benchFragPerGeneUsd = geneLength * (Number(s.prices.benchFragBp) || 0);
-    const benchFragTotalUsd = genes * benchFragPerGeneUsd;
-
     return {
-      genes, geneLength, oligoLength, span, netPerOligo,
-      derivedFragsPerGene, totalOligos, avgFragsPerGene, totalKb,
-      tier, tierPriceUsd, headroom,
-      pcr1Count, pcr2Count, ggaCount, transformCount,
-      valGenes, colonies, totalWells, plates384, plates1536, plates96,
-      readsTargetPerWell, totalReadsNeeded, readsPerFc, autoFlowcells, flowcells, fcByAddr,
-      synRows, pcrRows, dmxRows,
-      customSyn, customPcr, customDmx,
-      synTotalUsd, pcrTotalUsd, dmxTotalUsd, grandTotalUsd,
-      perGeneUsd: grandTotalUsd / genes,
-      perKbUsd: totalKb > 0 ? grandTotalUsd / totalKb : 0,
-      benchClonalPerGeneUsd, benchClonalTotalUsd,
-      benchFragPerGeneUsd, benchFragTotalUsd,
-      lund4: lundChance4(Math.round(avgFragsPerGene))
+      tierIndex, tier, tierLabel, synthOligos, usedOligos, leftoverOligos,
+      avgGeneBp, oligoLimitBp, withhold, overhang, usableSpan, netPerOligo,
+      fragsPerGene, assembledGenes, totalKb,
+      successRatePct, successRate, effectiveGenesExact, effectiveGenesDisplay,
+      effectiveOligosExact, effectiveOligosDisplay, effectiveKb,
+      genesPerPcr2, pcr2Rxns, batches, junctionsPerTube,
+      synCost, synListCost, synPerKb, synPerOligo,
+      coloniesPerGene, totalWells, plates384, plates1536,
+      ampliconBp, targetReads, redundancy, totalGbNeeded, chipUsableGb, chipsNeeded, chipUtilRatio,
+      computedItems, hotKeys,
+      blockSyn, blockPcr, blockDmx,
+      pcrListCost, dmxListCost,
+      totalCost, totalListBench, benchSavings,
+      perGeneTotal: totalCost / effectiveGenesExact,
+      perKbTotal: effectiveKb > 0 ? totalCost / effectiveKb : 0,
+      perGeneSyn: blockSyn / effectiveGenesExact,
+      perGenePcr: blockPcr / effectiveGenesExact,
+      perGeneDmx: blockDmx / effectiveGenesExact
     };
   }
 
-  // Currency helpers
-  function fx() {
-    return state.currency === 'CNY' ? (Number(state.fxRate) || 7.25) : 1;
+  function fmtInt(n) {
+    return Math.round(n).toLocaleString('zh-CN');
   }
-  function sym() {
-    return state.currency === 'CNY' ? '¥' : '$';
+  function fmtMoney(n, dec = 2) {
+    if (!Number.isFinite(n)) return '¥0';
+    return '¥' + n.toLocaleString('zh-CN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   }
-  function fmtMoney(usd, decimals = 2) {
-    const v = usd * fx();
-    if (!Number.isFinite(v)) return '—';
-    const abs = Math.abs(v);
-    const d = decimals === 'auto' ? (abs >= 1000 ? 0 : (abs >= 10 ? 2 : 2)) : decimals;
-    return (v < 0 ? '-' : '') + sym() + abs.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  function fmtMoneyAuto(n) {
+    if (!Number.isFinite(n)) return '¥0';
+    const dec = Math.abs(n) >= 1000 ? 0 : 2;
+    return fmtMoney(n, dec);
   }
-  function toDisplayNum(usd) {
-    const v = usd * fx();
-    return Number(v.toFixed(v < 1 ? 3 : 2));
+  function fmtSignedMoney(delta) {
+    if (Math.abs(delta) < 1) return '基本持平';
+    return (delta < 0 ? '省 ' : '多花 ') + fmtMoneyAuto(Math.abs(delta));
   }
-  function fromDisplayNum(val) {
-    return (Number(val) || 0) / fx();
+  function fmtPct(r) {
+    return (r * 100).toFixed(1) + '%';
   }
-
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  function setIfNotFocused(el, val) {
+    if (el && document.activeElement !== el) el.value = val;
   }
 
-  // Render functions — reuse existing rows & keep active <input> untouched while typing
-  function renderTable(tbodySelector, rows, customSum, blockTotalUsd, genes, blockLabel) {
-    const tbody = document.querySelector(tbodySelector);
-    const sig = rows.map(r => r.key || r.name).join('|') + (customSum > 0 ? '|__custom__' : '');
-    const needsRebuild = tbody.dataset.sig !== sig;
+  const PCR_KEYS = ['q5_pcr1', 'pcr1_clean', 'q5_pcr2', 'spri', 'bsmbi', 't4', 'comp', 'pcr_plastic'];
+  const DMX_BARCODING_KEYS = ['bsai_dmx', 'saltt4_dmx', 'zyppy_dmx', 'kapa_dmx', 'zymoclean_dmx', 'plate384_dmx', 'plate1536_dmx'];
+  const DMX_QITAN_KEYS = ['qitan_chip', 'qitan_lib', 'qitan_seq'];
 
-    if (needsRebuild) {
-      tbody.dataset.sig = sig;
-      tbody.innerHTML = '';
-      for (const r of rows) {
-        const tr = document.createElement('tr');
-        tr.dataset.rowKey = r.key || r.name;
-        const unitCell = r.editable && r.key
-          ? `<div class="price-edit">
-               <span class="cur"></span>
-               <input type="number" step="any" min="0" data-price-key="${r.key}">
-             </div>`
-          : `<span class="mono unit-plain" style="color:var(--mid);"></span>`;
-        tr.innerHTML = `
-          <td>
-            <div class="item-name"><span class="name-txt"></span><span class="badge"></span></div>
-            <div class="item-desc"></div>
-          </td>
-          <td class="r mono qty-cell"></td>
-          <td class="r">${unitCell}</td>
-          <td class="r mono cost-cell" style="font-weight:700;"></td>
-          <td class="r mono pergene-cell" style="color:var(--mid);"></td>
-        `;
-        tbody.appendChild(tr);
+  function makeItemRow(key) {
+    const tr = document.createElement('tr');
+    tr.dataset.itemKey = key;
+    tr.innerHTML = `
+      <td>
+        <div class="item-name">
+          <span class="r-name"></span>
+          <span class="badge r-badge"></span>
+          <span class="badge hot r-hot" style="display:none">重点谈价</span>
+        </div>
+        <div class="item-cite r-cite"></div>
+      </td>
+      <td class="num r-pack"></td>
+      <td class="num"><input type="number" class="tbl-input r-pack-price" min="0" step="0.5"></td>
+      <td class="num">
+        <span style="display:inline-flex;align-items:center;gap:4px;">
+          <input type="number" class="tbl-input narrow r-per-rxn" min="0" step="0.1">
+          <span class="unit-tag r-unit"></span>
+        </span>
+      </td>
+      <td class="num"><input type="number" class="tbl-input narrow r-disc" min="0" max="100" step="1"></td>
+      <td class="num r-unit-net"></td>
+      <td class="num r-qty"></td>
+      <td class="num"><strong class="r-sub"></strong></td>
+    `;
+
+    tr.querySelector('.r-pack-price').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      state.items[key].packPrice = Number.isFinite(v) ? Math.max(0, v) : 0;
+      if (key === 'qitan_chip') state.qitanModel = 'custom';
+      saveState();
+      render();
+    });
+    tr.querySelector('.r-per-rxn').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      state.items[key].perRxn = Number.isFinite(v) ? Math.max(0, v) : 0;
+      saveState();
+      render();
+    });
+    tr.querySelector('.r-disc').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      state.items[key].discPct = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+      saveState();
+      render();
+    });
+    return tr;
+  }
+
+  function populateTierSelect() {
+    const sel = document.getElementById('in-tier-select');
+    sel.innerHTML = '';
+    state.twistTiers.forEach((t, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = `${fmtInt(t.max)} 条合成片段（${fmtInt(t.min)}–${fmtInt(t.max)} 档 · ${fmtMoneyAuto(t.disc)}）`;
+      sel.appendChild(opt);
+    });
+    sel.value = String(state.tierIndex);
+  }
+
+  function updateTierSelectLabels() {
+    const sel = document.getElementById('in-tier-select');
+    state.twistTiers.forEach((t, idx) => {
+      const opt = sel.options[idx];
+      if (opt) {
+        opt.textContent = `${fmtInt(t.max)} 条合成片段（${fmtInt(t.min)}–${fmtInt(t.max)} 档 · ${fmtMoneyAuto(t.disc)}）`;
       }
-      if (customSum > 0) {
-        const tr = document.createElement('tr');
-        tr.dataset.rowKey = '__custom__';
-        tr.innerHTML = `
-          <td><div class="item-name">自定义附加项合计</div><div class="item-desc">来自下方自定义列表</div></td>
-          <td class="r mono">—</td>
-          <td class="r mono">—</td>
-          <td class="r mono cost-cell" style="font-weight:700;"></td>
-          <td class="r mono pergene-cell" style="color:var(--mid);"></td>
-        `;
-        tbody.appendChild(tr);
-      }
-      const sub = document.createElement('tr');
-      sub.className = 'subtotal-row';
-      sub.dataset.rowKey = '__subtotal__';
-      sub.innerHTML = `
-        <td colspan="3" class="sub-label"></td>
-        <td class="r mono cost-cell"></td>
-        <td class="r mono pergene-cell"></td>
+    });
+    if (document.activeElement !== sel) sel.value = String(state.tierIndex);
+  }
+
+  function initTables() {
+    populateTierSelect();
+
+    const pcrTbody = document.getElementById('pcr-tbody');
+    pcrTbody.innerHTML = '';
+    for (const k of PCR_KEYS) pcrTbody.appendChild(makeItemRow(k));
+
+    const dmxTbody = document.getElementById('dmx-tbody');
+    dmxTbody.innerHTML = '';
+    const subA = document.createElement('tr');
+    subA.className = 'subhead';
+    subA.innerHTML = '<td colspan="8">3A · 1536 孔板裂解液条形码连接与混池扩增（Qian 2026 Day 3–4）</td>';
+    dmxTbody.appendChild(subA);
+    for (const k of DMX_BARCODING_KEYS) dmxTbody.appendChild(makeItemRow(k));
+
+    const subB = document.createElement('tr');
+    subB.className = 'subhead';
+    subB.innerHTML = '<td colspan="8">3B · 齐碳纳米孔三代建库与上机测序（可随时修改芯片报价模拟扩产）</td>';
+    dmxTbody.appendChild(subB);
+    for (const k of DMX_QITAN_KEYS) dmxTbody.appendChild(makeItemRow(k));
+
+    const tierTbody = document.getElementById('tier-tbody');
+    tierTbody.innerHTML = '';
+    state.twistTiers.forEach((t, idx) => {
+      const tr = document.createElement('tr');
+      tr.dataset.tierIdx = idx;
+      tr.innerHTML = `
+        <td>${fmtInt(t.min)}–${fmtInt(t.max)} Oligos</td>
+        <td class="num t-genes"></td>
+        <td class="num"><input type="number" class="tbl-input wide t-list" min="0" step="10"></td>
+        <td class="num"><input type="number" class="tbl-input wide t-disc" min="0" step="10"></td>
+        <td class="num t-per-oligo"></td>
+        <td class="num t-per-kb"></td>
       `;
-      tbody.appendChild(sub);
-    }
-
-    const activeEl = document.activeElement;
-    for (const r of rows) {
-      const tr = tbody.querySelector(`tr[data-row-key="${CSS.escape(r.key || r.name)}"]`);
-      if (!tr) continue;
-      tr.className = r.muted ? 'muted' : '';
-      tr.querySelector('.name-txt').textContent = r.name;
-      const badge = tr.querySelector('.badge');
-      badge.className = `badge ${r.badge}`;
-      badge.textContent = r.badgeText;
-      tr.querySelector('.item-desc').textContent = r.desc;
-      tr.querySelector('.qty-cell').textContent = r.qtyText;
-      tr.querySelector('.cost-cell').textContent = fmtMoney(r.costUsd);
-      tr.querySelector('.pergene-cell').textContent = fmtMoney(r.costUsd / genes);
-
-      const inp = tr.querySelector('input[data-price-key]');
-      if (inp) {
-        tr.querySelector('.cur').textContent = sym();
-        const isModified = r.key !== '__active_tier__' && BASE_PRICES[r.key] !== undefined && Math.abs(state.prices[r.key] - BASE_PRICES[r.key]) > 1e-6;
-        inp.classList.toggle('modified', isModified);
-        if (activeEl !== inp) {
-          inp.value = toDisplayNum(r.unitUsd);
-        }
-      } else {
-        const plain = tr.querySelector('.unit-plain');
-        if (plain) plain.textContent = fmtMoney(r.unitUsd, 0);
-      }
-    }
-
-    if (customSum > 0) {
-      const tr = tbody.querySelector('tr[data-row-key="__custom__"]');
-      if (tr) {
-        tr.querySelector('.cost-cell').textContent = fmtMoney(customSum);
-        tr.querySelector('.pergene-cell').textContent = fmtMoney(customSum / genes);
-      }
-    }
-    const sub = tbody.querySelector('tr[data-row-key="__subtotal__"]');
-    if (sub) {
-      sub.querySelector('.sub-label').textContent = `${blockLabel}小计`;
-      sub.querySelector('.cost-cell').textContent = fmtMoney(blockTotalUsd);
-      sub.querySelector('.pergene-cell').textContent = fmtMoney(blockTotalUsd / genes);
-    }
-  }
-
-  function renderTiers(m) {
-    const tbody = document.querySelector('#tbl-tiers tbody');
-    const activeEl = document.activeElement;
-    if (tbody.children.length !== state.tiers.length) {
-      tbody.innerHTML = '';
-      state.tiers.forEach((t, idx) => {
-        const tr = document.createElement('tr');
-        const rangeText = Number.isFinite(t.max)
-          ? `${t.min.toLocaleString()} – ${t.max.toLocaleString()}`
-          : `≥ ${t.min.toLocaleString()}`;
-        tr.innerHTML = `
-          <td class="mono">${rangeText}</td>
-          <td><input type="number" min="0" step="10" data-tier-idx="${idx}" data-tier-col="p300"></td>
-          <td><input type="number" min="0" step="10" data-tier-idx="${idx}" data-tier-col="p350"></td>
-          <td style="text-align:left; font-size:11px; color:var(--mid);">${escapeHtml(t.note)}</td>
-        `;
-        tbody.appendChild(tr);
+      tr.querySelector('.t-list').addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        state.twistTiers[idx].list = Number.isFinite(v) ? Math.max(0, v) : 0;
+        state.twistTiers[idx].disc = +(state.twistTiers[idx].list * (state.twistDiscPct / 100)).toFixed(2);
+        saveState();
+        render();
       });
-    }
-    state.tiers.forEach((t, idx) => {
-      const tr = tbody.children[idx];
-      tr.className = (state.poolMode === 'tier' && t.id === m.tier.id) ? 'active-tier' : '';
-      const i300 = tr.querySelector('input[data-tier-col="p300"]');
-      const i350 = tr.querySelector('input[data-tier-col="p350"]');
-      if (activeEl !== i300) i300.value = t.p300;
-      if (activeEl !== i350) i350.value = t.p350;
+      tr.querySelector('.t-disc').addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        state.twistTiers[idx].disc = Number.isFinite(v) ? Math.max(0, v) : 0;
+        saveState();
+        render();
+      });
+      tierTbody.appendChild(tr);
     });
   }
 
-  function renderCustomItems() {
-    const wrap = document.getElementById('custom-list-wrap');
-    const tbody = document.querySelector('#tbl-custom tbody');
-    if (state.customItems.length === 0) {
+  function renderExtras() {
+    const empty = document.getElementById('extra-empty');
+    const wrap = document.getElementById('extra-wrap');
+    const tbody = document.getElementById('extra-tbody');
+    if (state.extras.length === 0) {
+      empty.style.display = 'block';
       wrap.style.display = 'none';
+      tbody.innerHTML = '';
       return;
     }
+    empty.style.display = 'none';
     wrap.style.display = 'block';
-    const names = { syn: '板块一：合成', pcr: '板块二：PCR+GGA', dmx: '板块三：DMX测序' };
-    tbody.innerHTML = '';
-    state.customItems.forEach((c, idx) => {
+
+    while (tbody.children.length > state.extras.length) tbody.lastChild.remove();
+    while (tbody.children.length < state.extras.length) {
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td>${names[c.block] || c.block}</td>
-        <td style="font-weight:600;">${escapeHtml(c.name)}</td>
-        <td class="r mono">${c.qty}</td>
-        <td class="r mono">${fmtMoney(c.unitUsd)}</td>
-        <td class="r mono" style="font-weight:700;">${fmtMoney(c.qty * c.unitUsd)}</td>
-        <td class="r"><button type="button" class="btn sm danger" data-del-custom="${idx}">删除</button></td>
+        <td><input type="text" class="tbl-input text-in ex-name" placeholder="例如：外包运费/人工"></td>
+        <td>
+          <select class="ex-group" style="width:128px;padding:4px 6px;font-size:12px;">
+            <option value="syn">① DNA 合成</option>
+            <option value="pcr">② PCR + GGA</option>
+            <option value="dmx">③ DMX + 齐碳</option>
+          </select>
+        </td>
+        <td class="num"><input type="number" class="tbl-input ex-price" min="0" step="10"></td>
+        <td class="num"><input type="number" class="tbl-input narrow ex-qty" min="0" step="1"></td>
+        <td class="num"><strong class="ex-sub"></strong></td>
+        <td class="num"><button type="button" class="btn sm danger ex-del">删除</button></td>
       `;
+      tr.querySelector('.ex-name').addEventListener('input', e => {
+        const i = Array.from(tbody.children).indexOf(tr);
+        if (i >= 0) { state.extras[i].name = e.target.value; saveState(); }
+      });
+      tr.querySelector('.ex-group').addEventListener('change', e => {
+        const i = Array.from(tbody.children).indexOf(tr);
+        if (i >= 0) { state.extras[i].group = e.target.value; saveState(); render(); }
+      });
+      tr.querySelector('.ex-price').addEventListener('input', e => {
+        const i = Array.from(tbody.children).indexOf(tr);
+        if (i >= 0) { state.extras[i].unitPrice = parseFloat(e.target.value) || 0; saveState(); render(); }
+      });
+      tr.querySelector('.ex-qty').addEventListener('input', e => {
+        const i = Array.from(tbody.children).indexOf(tr);
+        if (i >= 0) { state.extras[i].qty = parseFloat(e.target.value) || 0; saveState(); render(); }
+      });
+      tr.querySelector('.ex-del').addEventListener('click', () => {
+        const i = Array.from(tbody.children).indexOf(tr);
+        if (i >= 0) { state.extras.splice(i, 1); saveState(); render(); }
+      });
       tbody.appendChild(tr);
+    }
+
+    state.extras.forEach((ex, i) => {
+      const tr = tbody.children[i];
+      setIfNotFocused(tr.querySelector('.ex-name'), ex.name);
+      setIfNotFocused(tr.querySelector('.ex-group'), ex.group);
+      setIfNotFocused(tr.querySelector('.ex-price'), ex.unitPrice);
+      setIfNotFocused(tr.querySelector('.ex-qty'), ex.qty);
+      const sub = (Number(ex.unitPrice) || 0) * (Number(ex.qty) || 0);
+      tr.querySelector('.ex-sub').textContent = fmtMoney(sub, 2);
     });
   }
 
   function renderScaleChart(m) {
     const container = document.getElementById('scale-chart');
-    const points = [24, 48, 72, 96, 150, 250, 384, 500, 750, 1000, 1500, 2000, 3000];
-    if (!points.includes(m.genes) && m.genes >= 24 && m.genes <= 3000) {
-      points.push(m.genes);
-      points.sort((a, b) => a - b);
-    }
-    const series = points.map(n => {
-      const r = computeModel(state, n);
-      return {
-        n,
-        total: r.perGeneUsd * fx(),
-        syn: (r.synTotalUsd / n) * fx(),
-        pcr: (r.pcrTotalUsd / n) * fx(),
-        dmx: (r.dmxTotalUsd / n) * fx(),
-        bench: r.benchClonalPerGeneUsd * fx()
-      };
-    });
-
-    const W = 540, H = 250;
-    const pad = { l: 54, r: 16, t: 16, b: 34 };
-    const pw = W - pad.l - pad.r;
-    const ph = H - pad.t - pad.b;
-
-    const benchVal = series[0].bench;
-    // Clamp yMax cleanly so small N spikes don't crush the curve
-    const midMax = Math.max(...series.filter(d => d.n >= 96).map(d => d.total), benchVal * 1.12, 10);
-    const yMax = Math.min(Math.max(midMax * 1.15, series[series.length - 1].total * 2), Math.max(...series.map(d => d.total), benchVal) * 1.05);
-
-    const logMin = Math.log10(24), logMax = Math.log10(3000);
-    const xPos = n => pad.l + ((Math.log10(Math.max(24, Math.min(3000, n))) - logMin) / (logMax - logMin)) * pw;
-    const yPos = v => pad.t + ph - (Math.min(v, yMax) / yMax) * ph;
-
-    const pathOf = getter => series.map((d, i) => `${i === 0 ? 'M' : 'L'}${xPos(d.n).toFixed(1)},${yPos(getter(d)).toFixed(1)}`).join(' ');
-
-    const yTicks = [0, 0.25, 0.5, 0.75, 1].map(f => yMax * f);
-    const xTicks = [24, 96, 250, 500, 1000, 2000, 3000];
-
-    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block; font-family:var(--mono);">`;
-
-    // Grid lines
-    for (const yv of yTicks) {
-      const y = yPos(yv);
-      svg += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="#e5ecef" stroke-width="1"/>`;
-      svg += `<text x="${pad.l - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#6e7f89">${sym()}${yv >= 100 ? Math.round(yv) : yv.toFixed(1)}</text>`;
-    }
-    for (const xv of xTicks) {
-      const x = xPos(xv);
-      svg += `<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" stroke="#f0f4f6" stroke-width="1"/>`;
-      svg += `<text x="${x.toFixed(1)}" y="${H - pad.b + 14}" text-anchor="middle" font-size="10" fill="#6e7f89">${xv}</text>`;
-    }
-    svg += `<text x="${pad.l + pw / 2}" y="${H - 4}" text-anchor="middle" font-size="10.5" fill="#45565f" font-family="var(--sans)">基因数量（对数坐标）</text>`;
-
-    // Benchmark dashed line
-    const by = yPos(benchVal);
-    svg += `<line x1="${pad.l}" y1="${by.toFixed(1)}" x2="${W - pad.r}" y2="${by.toFixed(1)}" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5,4"/>`;
-    svg += `<text x="${W - pad.r - 2}" y="${Math.max(pad.t + 11, by - 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#4b5563" font-family="var(--sans)">商业克隆 ${fmtMoney(m.benchClonalPerGeneUsd)}/基因</text>`;
-
-    // Component lines
-    svg += `<path d="${pathOf(d => d.syn)}" fill="none" stroke="var(--syn)" stroke-width="1.6" opacity="0.85"/>`;
-    svg += `<path d="${pathOf(d => d.pcr)}" fill="none" stroke="var(--pcr)" stroke-width="1.6" opacity="0.85"/>`;
-    svg += `<path d="${pathOf(d => d.dmx)}" fill="none" stroke="var(--dmx)" stroke-width="1.6" opacity="0.85"/>`;
-    // Total line
-    svg += `<path d="${pathOf(d => d.total)}" fill="none" stroke="var(--ink)" stroke-width="2.6"/>`;
-
-    // Current N marker
-    if (m.genes >= 24 && m.genes <= 3000) {
-      const cx = xPos(m.genes);
-      const cy = yPos(m.perGeneUsd * fx());
-      svg += `<line x1="${cx.toFixed(1)}" y1="${pad.t}" x2="${cx.toFixed(1)}" y2="${H - pad.b}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2,2" opacity="0.55"/>`;
-      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>`;
-      const labelAnchor = cx > W - 120 ? 'end' : 'start';
-      const labelDx = cx > W - 120 ? -8 : 8;
-      svg += `<text x="${(cx + labelDx).toFixed(1)}" y="${Math.max(pad.t + 12, cy - 6).toFixed(1)}" text-anchor="${labelAnchor}" font-size="10.5" font-weight="800" fill="var(--ink)">当前 ${m.genes}: ${fmtMoney(m.perGeneUsd)}</text>`;
+    // Plot discrete Twist tiers from 500 oligos (idx 1) to 120,000 oligos (idx 17) so Y-axis detail is sharp
+    const minTierPlot = 1;
+    const maxTierPlot = 17;
+    const pts = [];
+    for (let i = minTierPlot; i <= maxTierPlot; i++) {
+      const r = computeModel(state, { tierIndex: i });
+      pts.push({
+        idx: i,
+        oligos: r.synthOligos,
+        genes: r.effectiveGenesDisplay,
+        synCost: r.synCost,
+        totalCost: r.totalCost,
+        totalPerGene: r.perGeneTotal,
+        synPerKb: r.synPerKb,
+        dmxPerGene: r.perGeneDmx
+      });
     }
 
-    svg += `</svg>`;
-    container.innerHTML = svg;
+    const W = 860, H = 420;
+    const pad = { top: 28, right: 36, bottom: 48, left: 62 };
+    const cw = W - pad.left - pad.right;
+    const ch = H - pad.top - pad.bottom;
 
-    // Breakeven calculation against commercial clonal genes
-    let breakN = null;
-    for (let n = 1; n <= 3000; n += (n < 100 ? 1 : 5)) {
-      const r = computeModel(state, n);
-      if (r.perGeneUsd <= r.benchClonalPerGeneUsd) {
-        breakN = n;
-        break;
-      }
-    }
-    const beEl = document.getElementById('breakeven-note');
-    if (breakN === null) {
-      beEl.className = 'callout warn';
-      beEl.innerHTML = `<b>盈亏平衡提示：</b>在当前单价下，即使到 3,000 个基因，DMX 仍高于商业克隆基因单价（${fmtMoney(m.benchClonalPerGeneUsd)}/基因）。可检查板块二单孔克隆费用或调低芯片/池价。`;
-    } else if (breakN <= 10) {
-      beEl.className = 'callout';
-      beEl.innerHTML = `<b>规模门槛极低：</b>约 <b>${breakN} 个基因</b> 起即低于商业克隆基因基准（${fmtMoney(m.benchClonalPerGeneUsd)}/基因）。`;
-    } else {
-      beEl.className = 'callout';
-      beEl.innerHTML = `<b>盈亏平衡点：</b>当前参数下，目标数达到约 <b>${breakN} 个基因</b> 时，DMX 全流程单基因成本低于商业克隆基因（${fmtMoney(m.benchClonalPerGeneUsd)}/基因）。`;
+    const minX = Math.log10(pts[0].oligos);
+    const maxX = Math.log10(pts[pts.length - 1].oligos);
+    const xPos = oligos => pad.left + ((Math.log10(Math.max(pts[0].oligos, Math.min(pts[pts.length - 1].oligos, oligos))) - minX) / (maxX - minX)) * cw;
+
+    const maxYRaw = Math.max(
+      ...pts.map(p => Math.max(p.totalPerGene, p.synPerKb, p.dmxPerGene)),
+      40
+    );
+    const step = maxYRaw <= 80 ? 10 : (maxYRaw <= 180 ? 20 : (maxYRaw <= 400 ? 50 : 100));
+    const yCeiling = Math.ceil((maxYRaw * 1.12) / step) * step;
+    const yPos = v => pad.top + ch - (Math.min(yCeiling, v) / yCeiling) * ch;
+
+    const yTicks = [];
+    for (let v = 0; v <= yCeiling; v += step) yTicks.push(v);
+
+    const pathOf = fn => pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xPos(p.oligos).toFixed(1)},${yPos(fn(p)).toFixed(1)}`).join(' ');
+
+    // Key Twist tiers to label directly on the chart & in the summary table
+    const keyTierIndices = [1, 2, 3, 4, 5, 9, 13, 17]; // 500, 1k, 2k, 6k, 12k, 36k, 60k, 120k
+    const keyPts = pts.filter(p => keyTierIndices.includes(p.idx));
+
+    const curInPlot = m.tierIndex >= minTierPlot && m.tierIndex <= maxTierPlot;
+    const curX = xPos(m.synthOligos);
+    const curY = yPos(m.perGeneTotal);
+
+    container.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;height:auto;display:block;">
+        ${yTicks.map(v => `
+          <line x1="${pad.left}" y1="${yPos(v).toFixed(1)}" x2="${W - pad.right}" y2="${yPos(v).toFixed(1)}" stroke="${v === 0 ? '#cfd9df' : '#e8eef2'}" stroke-width="1"/>
+          <text x="${pad.left - 8}" y="${(yPos(v) + 4).toFixed(1)}" text-anchor="end" fill="#6e7f89" font-size="11" font-family="ui-monospace,monospace">¥${fmtInt(v)}</text>
+        `).join('')}
+        ${keyPts.map(p => {
+          const labelO = p.oligos >= 1000 ? `${p.oligos / 1000}k` : `${p.oligos}`;
+          return `
+            <line x1="${xPos(p.oligos).toFixed(1)}" y1="${pad.top}" x2="${xPos(p.oligos).toFixed(1)}" y2="${pad.top + ch}" stroke="#edf2f7" stroke-width="1"/>
+            <text x="${xPos(p.oligos).toFixed(1)}" y="${H - 24}" text-anchor="middle" fill="#16222b" font-size="11" font-weight="700" font-family="ui-monospace,monospace">${labelO}片</text>
+            <text x="${xPos(p.oligos).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#6e7f89" font-size="10" font-family="ui-monospace,monospace">${fmtInt(p.genes)}成功</text>
+          `;
+        }).join('')}
+
+        <path d="${pathOf(p => p.dmxPerGene)}" fill="none" stroke="#e86a27" stroke-width="1.8" stroke-dasharray="5,4" />
+        <path d="${pathOf(p => p.synPerKb)}" fill="none" stroke="#257de0" stroke-width="2.2" />
+        <path d="${pathOf(p => p.totalPerGene)}" fill="none" stroke="#16222b" stroke-width="2.6" />
+
+        ${pts.map(p => `
+          <circle cx="${xPos(p.oligos).toFixed(1)}" cy="${yPos(p.totalPerGene).toFixed(1)}" r="3.2" fill="#16222b"/>
+          <circle cx="${xPos(p.oligos).toFixed(1)}" cy="${yPos(p.synPerKb).toFixed(1)}" r="2.8" fill="#257de0"/>
+        `).join('')}
+
+        ${curInPlot ? `
+          <line x1="${curX.toFixed(1)}" y1="${pad.top}" x2="${curX.toFixed(1)}" y2="${pad.top + ch}" stroke="#257de0" stroke-width="1.4" stroke-dasharray="3,3" opacity="0.55"/>
+          <circle cx="${curX.toFixed(1)}" cy="${curY.toFixed(1)}" r="6" fill="#16222b" stroke="#fff" stroke-width="2"/>
+          <circle cx="${curX.toFixed(1)}" cy="${yPos(m.synPerKb).toFixed(1)}" r="5" fill="#257de0" stroke="#fff" stroke-width="1.8"/>
+        ` : ''}
+
+        ${keyPts.map(p => {
+          const x = xPos(p.oligos);
+          const yTot = yPos(p.totalPerGene);
+          const ySyn = yPos(p.synPerKb);
+          const anchor = p.idx === 1 ? 'start' : (p.idx === 17 ? 'end' : 'middle');
+          const dx = p.idx === 1 ? 6 : (p.idx === 17 ? -6 : 0);
+          // Ensure vertical separation between top (total) and bottom (syn) labels
+          const totLabelY = Math.max(pad.top + 12, yTot - 10);
+          const synLabelY = Math.min(pad.top + ch - 4, Math.max(ySyn + 15, totLabelY + 15));
+          return `
+            <text x="${(x + dx).toFixed(1)}" y="${totLabelY.toFixed(1)}" text-anchor="${anchor}" fill="#16222b" font-size="11" font-weight="800" font-family="ui-monospace,monospace" style="paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round;">¥${p.totalPerGene.toFixed(1)}</text>
+            <text x="${(x + dx).toFixed(1)}" y="${synLabelY.toFixed(1)}" text-anchor="${anchor}" fill="#1d63b8" font-size="10.5" font-weight="700" font-family="ui-monospace,monospace" style="paint-order:stroke;stroke:#ffffff;stroke-width:3.5px;stroke-linejoin:round;">¥${p.synPerKb.toFixed(1)}</text>
+          `;
+        }).join('')}
+      </svg>
+    `;
+
+    // Populate compact key-tiers summary table right below chart
+    const ktBody = document.getElementById('key-tiers-tbody');
+    if (ktBody) {
+      ktBody.innerHTML = keyPts.map(p => {
+        const active = p.idx === m.tierIndex;
+        const labelO = `${fmtInt(p.oligos)} 片段档`;
+        return `
+          <tr style="${active ? 'background:var(--syn-bg);font-weight:700;' : ''}">
+            <td>${labelO}${active ? ' <span class="badge quote">当前</span>' : ''}</td>
+            <td style="text-align:right;font-family:var(--mono)">${fmtInt(p.genes)} 条</td>
+            <td style="text-align:right;font-family:var(--mono)">${fmtMoney(p.synCost, 0)}</td>
+            <td style="text-align:right;font-family:var(--mono);color:var(--syn-ink)"><strong>${fmtMoney(p.synPerKb, 2)} / kb</strong></td>
+            <td style="text-align:right;font-family:var(--mono)">${fmtMoney(p.totalCost, 0)}</td>
+            <td style="text-align:right;font-family:var(--mono)"><strong>${fmtMoney(p.totalPerGene, 2)}</strong></td>
+          </tr>
+        `;
+      }).join('');
     }
   }
 
-  function renderBenchmarks(m) {
-    const items = [
-      { label: 'DMX 全流程（当前方案，含验证）', total: m.grandTotalUsd, perGene: m.perGeneUsd, color: 'var(--ink)' },
-      { label: '商业线性基因片段（未克隆未验证）', total: m.benchFragTotalUsd, perGene: m.benchFragPerGeneUsd, color: '#94a3b8' },
-      { label: '商业克隆基因（含质粒与测序验证）', total: m.benchClonalTotalUsd, perGene: m.benchClonalPerGeneUsd, color: '#64748b' }
-    ];
-    const maxTotal = Math.max(...items.map(i => i.total), 1);
-    const wrap = document.getElementById('benchmark-bars');
-    wrap.innerHTML = items.map(it => {
-      const pct = Math.min(100, (it.total / maxTotal) * 100);
-      return `
-        <div class="bench-row">
-          <div style="flex:1; min-width:0;">
-            <div style="display:flex; justify-content:space-between; font-size:12px;">
-              <span style="font-weight:700; color:var(--ink);">${it.label}</span>
-              <span class="mono" style="font-weight:700;">${fmtMoney(it.total, 0)} <span style="color:var(--soft); font-weight:500;">(${fmtMoney(it.perGene)}/基因)</span></span>
-            </div>
-            <div class="bench-bar-bg"><div class="bench-bar-fill" style="width:${pct.toFixed(1)}%; background:${it.color};"></div></div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function renderAll() {
+  function render() {
     const m = computeModel(state);
 
-    // Sync sidebar derived displays
-    document.getElementById('derived-synthesis').innerHTML = `
-      <div>可用 span：<b>${m.span} nt</b></div>
-      <div>净贡献：<b>${m.netPerOligo} nt/条</b></div>
-      <div>平均片段数：<b>${m.avgFragsPerGene.toFixed(m.avgFragsPerGene % 1 === 0 ? 0 : 2)} 段/基因</b></div>
-      <div>Oligo 总数：<b>${m.totalOligos.toLocaleString()} 条</b></div>
-      <div class="full">总合成碱基量：<b>${m.totalKb.toFixed(1)} kb</b>${m.headroom !== null && state.poolMode === 'tier' ? ` · 距下一阶梯余量 <b>${m.headroom.toLocaleString()}</b> 条` : ''}</div>
-    `;
+    // OMEGA comparison: compare current K against K=1 (4 colonies) or if K=1 against K=4 (6 colonies)
+    const muxAltOpts = m.genesPerPcr2 === 1
+      ? { genesPerPcr2: 4, coloniesPerGene: Math.max(6, m.coloniesPerGene) }
+      : { genesPerPcr2: 1, coloniesPerGene: 4 };
+    const mMuxAlt = computeModel(state, muxAltOpts);
+    const muxDelta = m.genesPerPcr2 === 1
+      ? (mMuxAlt.totalCost - m.totalCost)
+      : (m.totalCost - mMuxAlt.totalCost);
 
-    document.getElementById('txt-batches-info').textContent = `共 ${m.pcr1Count} 批 PCR1`;
-    document.getElementById('field-batch-size').style.display = state.assemblyMode === 'nested' ? '' : 'none';
-    document.getElementById('field-pcr-scale').style.display = state.assemblyMode === 'nested' ? '' : 'none';
-    document.getElementById('derived-pcr').innerHTML = state.assemblyMode === 'nested'
-      ? `<div>PCR1：<b>${m.pcr1Count} 管</b></div><div>PCR2：<b>${m.pcr2Count.toLocaleString()} 孔</b></div><div>BsmBI GGA：<b>${m.ggaCount.toLocaleString()} 反应</b></div><div>转化：<b>${m.transformCount.toLocaleString()} 次</b></div>`
-      : `<div>池化 PCR：<b>1 管</b></div><div>池化 GGA：<b>1 管</b></div><div class="full">适用于单条 oligo 可覆盖的短基因（≤ ${m.span} bp）</div>`;
+    // Sync sidebar inputs
+    updateTierSelectLabels();
+    setIfNotFocused(document.getElementById('in-avg-bp'), state.avgGeneBp);
+    setIfNotFocused(document.getElementById('in-oligo-limit'), state.oligoLimitBp);
+    setIfNotFocused(document.getElementById('in-withhold'), state.primerWithholdBp);
+    setIfNotFocused(document.getElementById('in-twist-disc'), state.twistDiscPct);
+    setIfNotFocused(document.getElementById('in-success-rate'), state.successRatePct);
+    setIfNotFocused(document.getElementById('in-genes-per-rxn'), state.genesPerPcr2);
+    document.getElementById('in-use-spri').checked = !!state.useSpri;
+    setIfNotFocused(document.getElementById('in-colonies'), state.coloniesPerGene);
+    setIfNotFocused(document.getElementById('in-chip-gb'), state.chipUsableGb);
+    setIfNotFocused(document.getElementById('in-reads-well'), state.targetReadsPerWell);
+    setIfNotFocused(document.getElementById('in-redundancy'), state.redundancyFactor);
 
-    const lundNote = `4 克隆完美率参考（Lund 2024，${Math.round(m.avgFragsPerGene)} 段）：<b>${(m.lund4 * 100).toFixed(0)}%</b>`;
-    document.getElementById('derived-dmx').innerHTML = `
-      <div>验证基因：<b>${m.valGenes.toLocaleString()}</b></div>
-      <div>挑菌总孔数：<b>${m.totalWells.toLocaleString()} 孔</b></div>
-      <div>384 挑菌板：<b>${m.plates384} 块</b></div>
-      <div>${state.route === 'ligation' ? `1536 连接板：<b>${m.plates1536} 块</b>` : `96 索引板：<b>${m.plates96} 块</b>`}</div>
-      <div class="full">预计总读数：<b>${(m.totalReadsNeeded / 1e6).toFixed(2)}M</b> → 芯片：<b>${m.flowcells} 张</b>${m.fcByAddr > 1 ? '（已计入寻址上限）' : ''}</div>
-      <div class="full">${lundNote}</div>
-    `;
-
-    // Sync KPIs
-    document.getElementById('kpi-total').textContent = fmtMoney(m.grandTotalUsd, 0);
-    document.getElementById('kpi-total-sub').textContent = `${m.genes.toLocaleString()} 个基因 · 总计 ${m.totalKb.toFixed(1)} kb`;
-
-    document.getElementById('kpi-per-gene').textContent = fmtMoney(m.perGeneUsd);
-    document.getElementById('kpi-per-gene-sub').textContent = `合成 ${fmtMoney(m.synTotalUsd / m.genes)} + PCR/GGA ${fmtMoney(m.pcrTotalUsd / m.genes)} + 验证 ${fmtMoney(m.dmxTotalUsd / m.genes)}`;
-
-    document.getElementById('kpi-per-kb').textContent = fmtMoney(m.perKbUsd);
-    document.getElementById('kpi-per-kb-sub').textContent = `仅 Oligo 合成：${fmtMoney(m.totalKb > 0 ? m.synTotalUsd / m.totalKb : 0)}/kb`;
-
-    const ratio = m.grandTotalUsd > 0 ? m.benchClonalTotalUsd / m.grandTotalUsd : 0;
-    const savedUsd = m.benchClonalTotalUsd - m.grandTotalUsd;
-    document.getElementById('kpi-savings').textContent = ratio >= 1 ? `省 ${( (1 - 1 / ratio) * 100 ).toFixed(0)}%` : `贵 ${( (1 / ratio - 1) * 100 ).toFixed(0)}%`;
-    document.getElementById('kpi-savings-sub').innerHTML = savedUsd >= 0
-      ? `<span class="k-good">性价比 ${ratio.toFixed(1)}× · 节省 ${fmtMoney(savedUsd, 0)}</span>`
-      : `<span class="k-warn">高于商业克隆 ${fmtMoney(-savedUsd, 0)}（通量偏小）</span>`;
-
-    // Stack bar + 3-block summary cards
-    const total = Math.max(m.grandTotalUsd, 1e-9);
-    const pSyn = (m.synTotalUsd / total) * 100;
-    const pPcr = (m.pcrTotalUsd / total) * 100;
-    const pDmx = (m.dmxTotalUsd / total) * 100;
-
-    document.getElementById('stack-bar').innerHTML = `
-      <div class="stack-seg syn" style="width:${pSyn.toFixed(2)}%">${pSyn >= 9 ? pSyn.toFixed(0) + '%' : ''}</div>
-      <div class="stack-seg pcr" style="width:${pPcr.toFixed(2)}%">${pPcr >= 9 ? pPcr.toFixed(0) + '%' : ''}</div>
-      <div class="stack-seg dmx" style="width:${pDmx.toFixed(2)}%">${pDmx >= 9 ? pDmx.toFixed(0) + '%' : ''}</div>
-    `;
-
-    document.getElementById('block-summary-grid').innerHTML = `
-      <div class="bs-card syn">
-        <div class="bs-head"><span style="color:var(--syn-ink)">板块一 · DNA 合成</span><span class="mono">${pSyn.toFixed(1)}%</span></div>
-        <div class="bs-val">${fmtMoney(m.synTotalUsd, 0)}</div>
-        <div class="bs-meta">${fmtMoney(m.synTotalUsd / m.genes)} / 基因 · ${m.totalOligos.toLocaleString()} oligos</div>
-      </div>
-      <div class="bs-card pcr">
-        <div class="bs-head"><span style="color:var(--pcr-ink)">板块二 · PCR + GGA</span><span class="mono">${pPcr.toFixed(1)}%</span></div>
-        <div class="bs-val">${fmtMoney(m.pcrTotalUsd, 0)}</div>
-        <div class="bs-meta">${fmtMoney(m.pcrTotalUsd / m.genes)} / 基因 · ${m.ggaCount.toLocaleString()} GGA</div>
-      </div>
-      <div class="bs-card dmx">
-        <div class="bs-head"><span style="color:var(--dmx-ink)">板块三 · DMX 三代测序</span><span class="mono">${pDmx.toFixed(1)}%</span></div>
-        <div class="bs-val">${fmtMoney(m.dmxTotalUsd, 0)}</div>
-        <div class="bs-meta">${fmtMoney(m.dmxTotalUsd / m.genes)} / 基因 · ${m.totalWells.toLocaleString()} 孔 / ${m.flowcells} 芯片</div>
-      </div>
-    `;
-
-    // Explain the Number: identify the dominant cost limiter
-    const blocks = [
-      { id: 'syn', name: 'DNA 合成', pct: pSyn, usd: m.synTotalUsd },
-      { id: 'pcr', name: 'PCR + GGA 克隆', pct: pPcr, usd: m.pcrTotalUsd },
-      { id: 'dmx', name: 'DMX 三代测序验证', pct: pDmx, usd: m.dmxTotalUsd }
-    ].sort((a, b) => b.usd - a.usd);
-    const top = blocks[0];
-    let advice = '';
-    if (top.id === 'syn') {
-      advice = m.headroom !== null && m.headroom > 100 && state.poolMode === 'tier'
-        ? `当前 Oligo 总数为 ${m.totalOligos.toLocaleString()} 条，距离 ${m.tier.max.toLocaleString()} 条阶梯上限还有 <b>${m.headroom.toLocaleString()} 条余量</b>，与其他项目拼池下单可直接摊薄合成费。`
-        : 'Oligo 池整池费主导总成本；提高单池基因数可迅速拉低单基因合成成本。';
-    } else if (top.id === 'pcr') {
-      advice = state.pcrScale === 'standard'
-        ? '当前为 20 µL 标准体系 + 柱式纯化；将 GGA 减量至 5 µL 或改用 96 孔磁珠纯化，通常可将此板块压低 60% 以上。'
-        : 'PCR2 与逐基因 GGA/转化随基因数线性增长，是规模化后的核心边际成本项。';
-    } else {
-      advice = m.flowcells === 1 && m.totalWells < 1000 && state.flowcell === 'minion'
-        ? `当前仅测 ${m.totalWells.toLocaleString()} 孔却承担整张 MinION 芯片固定费；若读数需求不高，可切换 Flongle 或与其他文库混池上机。`
-        : `测序验证由挑菌总孔数（${m.totalWells.toLocaleString()} 孔）与芯片张数（${m.flowcells} 张）决定；短片段设计可考虑提高验证门槛（减少验证比例）。`;
-    }
-    const callout = document.getElementById('limiter-callout');
-    callout.className = 'callout';
-    callout.innerHTML = `<b>当前最大成本瓶颈：${top.name}（占 ${top.pct.toFixed(1)}%，${fmtMoney(top.usd, 0)}）。</b>${advice}`;
-
-    // Section headers & pool headroom
-    document.getElementById('syn-head-sub').textContent = `小计 ${fmtMoney(m.synTotalUsd, 0)}（${pSyn.toFixed(1)}%）`;
-    document.getElementById('pcr-head-sub').textContent = `小计 ${fmtMoney(m.pcrTotalUsd, 0)}（${pPcr.toFixed(1)}%）`;
-    document.getElementById('dmx-head-sub').textContent = `小计 ${fmtMoney(m.dmxTotalUsd, 0)}（${pDmx.toFixed(1)}%）`;
-    document.getElementById('pool-headroom-tag').textContent = state.poolMode === 'tier'
-      ? (m.headroom !== null ? `当前阶梯余量：还可多塞 ${m.headroom.toLocaleString()} 条 oligo 不涨价` : '已达最高档位')
-      : '';
-    document.getElementById('tier-details').style.display = state.poolMode === 'tier' ? '' : 'none';
-
-    // Render tables
-    renderTable('#tbl-syn tbody', m.synRows, m.customSyn, m.synTotalUsd, m.genes, '板块一（DNA 合成）');
-    renderTable('#tbl-pcr tbody', m.pcrRows, m.customPcr, m.pcrTotalUsd, m.genes, '板块二（PCR + GGA）');
-    renderTable('#tbl-dmx tbody', m.dmxRows, m.customDmx, m.dmxTotalUsd, m.genes, '板块三（DMX 三代测序验证）');
-    renderTiers(m);
-    renderCustomItems();
-    renderBenchmarks(m);
-    renderScaleChart(m);
-
-    // Sync benchmark inputs & currency symbols
-    document.querySelectorAll('.cur-sym').forEach(el => { el.textContent = sym(); });
-    syncInputIfNotFocused('in-bench-clonal-bp', toDisplayNum(state.prices.benchClonalBp));
-    syncInputIfNotFocused('in-bench-clonal-fee', toDisplayNum(state.prices.benchClonalFee));
-    syncInputIfNotFocused('in-bench-frag-bp', toDisplayNum(state.prices.benchFragBp));
-
-    saveState();
-  }
-
-  function syncInputIfNotFocused(id, val) {
-    const el = document.getElementById(id);
-    if (el && document.activeElement !== el) el.value = val;
-  }
-
-  function syncAllControlsFromState() {
-    document.getElementById('cur-usd').classList.toggle('active', state.currency === 'USD');
-    document.getElementById('cur-cny').classList.toggle('active', state.currency === 'CNY');
-    document.getElementById('fx-wrap').style.display = state.currency === 'CNY' ? 'flex' : 'none';
-    document.getElementById('fx-rate').value = state.fxRate;
-
-    document.getElementById('in-genes').value = state.genes;
-    document.getElementById('rg-genes').value = Math.min(3000, Math.max(24, state.genes));
-    document.getElementById('in-length').value = state.geneLength;
-    document.getElementById('rg-length').value = Math.min(2400, Math.max(100, state.geneLength));
-    document.getElementById('in-oligo-len').value = String(state.oligoLength);
-
-    document.getElementById('chk-override-oligos').checked = state.overrideOligos;
-    document.getElementById('wrap-override-oligos').style.display = state.overrideOligos ? 'flex' : 'none';
-    document.getElementById('in-override-oligos').value = state.oligosManual;
-
-    document.getElementById('in-batch-size').value = state.batchSize;
-    document.querySelectorAll('[data-assembly]').forEach(el => {
-      el.classList.toggle('active', el.dataset.assembly === state.assemblyMode);
-    });
-    document.querySelectorAll('[data-scale]').forEach(el => {
-      el.classList.toggle('active', el.dataset.scale === state.pcrScale);
-    });
-    document.querySelectorAll('.pool-mode-btn').forEach(el => {
-      el.classList.toggle('active', el.dataset.pmode === state.poolMode);
-    });
-    document.querySelectorAll('.preset-pill').forEach(el => {
-      el.classList.toggle('active', el.dataset.preset === state.preset);
-    });
-
-    document.getElementById('in-val-pct').value = state.valPercent;
-    document.getElementById('rg-val-pct').value = state.valPercent;
-    document.getElementById('in-colonies').value = state.coloniesPerGene;
-    document.getElementById('rg-colonies').value = Math.min(16, state.coloniesPerGene);
-    document.querySelectorAll('[data-route]').forEach(el => {
-      el.classList.toggle('active', el.dataset.route === state.route);
-    });
-    document.getElementById('in-flowcell').value = state.flowcell;
-    document.getElementById('in-reads-per-fc').value = state.flowcell === 'minion'
-      ? state.readsPerFcMinion
-      : state.readsPerFcFlongle;
-    document.getElementById('in-skew').value = state.skewFactor;
-    document.getElementById('chk-override-fc').checked = state.overrideFc;
-    document.getElementById('wrap-override-fc').style.display = state.overrideFc ? 'flex' : 'none';
-    document.getElementById('in-override-fc').value = state.fcManual;
-
-    document.getElementById('in-amortize-mode').value = state.amortizeMode;
-    document.getElementById('wrap-amortize-runs').style.display = state.amortizeMode === 'amortize' ? '' : 'none';
-    document.getElementById('in-amortize-runs').value = state.amortizeRuns;
-  }
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
-  }
-
-  // Wire events
-  function bindEvents() {
-    // Currency
-    document.getElementById('cur-usd').addEventListener('click', () => {
-      state.currency = 'USD';
-      syncAllControlsFromState();
-      renderAll();
-    });
-    document.getElementById('cur-cny').addEventListener('click', () => {
-      state.currency = 'CNY';
-      syncAllControlsFromState();
-      renderAll();
-    });
-    document.getElementById('fx-rate').addEventListener('input', e => {
-      state.fxRate = Math.max(0.1, Number(e.target.value) || 7.25);
-      renderAll();
-    });
-
-    // Presets
     document.querySelectorAll('.preset-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.preset;
-        const p = PRESETS[key];
-        if (!p) return;
-        state = {
-          ...state,
-          ...p,
-          preset: key,
-          prices: { ...state.prices, ...PCR_SCALE_PRICES[p.pcrScale] }
-        };
-        syncAllControlsFromState();
-        renderAll();
-        showToast('已载入场景：' + btn.textContent);
-      });
+      btn.classList.toggle('active', Number(btn.dataset.tier) === state.tierIndex);
+    });
+    document.querySelectorAll('#mux-seg button').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.mux) === state.genesPerPcr2);
+    });
+    document.querySelectorAll('#vol-seg button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.vol === state.volPreset);
+    });
+    document.querySelectorAll('#qitan-seg button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.qitan === state.qitanModel);
     });
 
-    // Paired sliders & number inputs
-    const pair = (rgId, inId, key, parse = Number) => {
-      const rg = document.getElementById(rgId);
-      const inp = document.getElementById(inId);
-      rg.addEventListener('input', () => {
-        state[key] = parse(rg.value);
-        state.preset = '';
-        inp.value = rg.value;
-        document.querySelectorAll('.preset-pill').forEach(b => b.classList.remove('active'));
-        renderAll();
-      });
-      inp.addEventListener('input', () => {
-        const v = parse(inp.value);
-        if (!Number.isFinite(v)) return;
-        state[key] = v;
-        state.preset = '';
-        rg.value = Math.min(Number(rg.max), Math.max(Number(rg.min), v));
-        document.querySelectorAll('.preset-pill').forEach(b => b.classList.remove('active'));
-        renderAll();
-      });
-    };
-    pair('rg-genes', 'in-genes', 'genes');
-    pair('rg-length', 'in-length', 'geneLength');
-    pair('rg-val-pct', 'in-val-pct', 'valPercent');
-    pair('rg-colonies', 'in-colonies', 'coloniesPerGene');
+    // OMEGA tip inside Card 2
+    const muxTip = document.getElementById('mux-tip');
+    if (m.genesPerPcr2 > 1) {
+      muxTip.style.display = 'block';
+      const overLimit = m.junctionsPerTube > 70;
+      muxTip.className = overLimit ? 'inline-tip warn' : 'inline-tip';
+      muxTip.innerHTML =
+        `单管同时拼接 <strong>${m.genesPerPcr2} 条基因</strong>（约 <strong>${m.junctionsPerTube} 个</strong>正交切点${overLimit ? '，已超 OMEGA 文献 ~70 切点上限' : ''}）。` +
+        `如需考虑合管丰度波动，可快捷试算更高挑斑数：` +
+        `<button type="button" class="btn sm" id="btn-set-col4" style="margin:3px 4px 0 0;padding:2px 6px;">4 斑</button>` +
+        `<button type="button" class="btn sm" id="btn-set-col6" style="margin:3px 4px 0 0;padding:2px 6px;">6 斑</button>` +
+        `<button type="button" class="btn sm" id="btn-set-col8" style="margin:3px 0 0;padding:2px 6px;">8 斑</button>`;
+      document.getElementById('btn-set-col4').addEventListener('click', () => { state.coloniesPerGene = 4; saveState(); render(); });
+      document.getElementById('btn-set-col6').addEventListener('click', () => { state.coloniesPerGene = 6; saveState(); render(); });
+      document.getElementById('btn-set-col8').addEventListener('click', () => { state.coloniesPerGene = 8; saveState(); render(); });
+    } else {
+      muxTip.style.display = 'none';
+    }
 
-    document.getElementById('in-oligo-len').addEventListener('change', e => {
-      state.oligoLength = Number(e.target.value);
-      renderAll();
+    // NEB shortcut active state
+    const nebDiscs = NEB_KEYS.map(k => state.items[k].discPct);
+    const allNeb = val => nebDiscs.every(d => d === val);
+    document.getElementById('btn-neb-100').classList.toggle('active-btn', allNeb(100));
+    document.getElementById('btn-neb-70').classList.toggle('active-btn', allNeb(70));
+    document.getElementById('btn-neb-50').classList.toggle('active-btn', allNeb(50));
+
+    // Sidebar hero & derived boxes
+    document.getElementById('s-assembled-genes').textContent =
+      m.successRatePct < 100
+        ? `${fmtInt(m.assembledGenes)} 条 → ${fmtInt(m.effectiveGenesDisplay)} 条成功`
+        : `${fmtInt(m.assembledGenes)} 条完整基因`;
+    document.getElementById('s-assembled-formula').textContent =
+      `${fmtInt(m.synthOligos)} 片段 ÷ ${m.fragsPerGene} 段/基因（${fmtInt(m.avgGeneBp)} bp）× ${m.successRatePct}% 成功率` +
+      (m.leftoverOligos > 0 ? ` · 余 ${m.leftoverOligos} 片段` : '');
+
+    document.getElementById('d-net-span').textContent = `${m.netPerOligo} bp (${m.oligoLimitBp}−${m.withhold}−${m.overhang})`;
+    document.getElementById('d-frags-per-gene').textContent = `${m.fragsPerGene} 条片段 / 基因`;
+    document.getElementById('d-syn-oligos').textContent = `${fmtInt(m.synthOligos)} 条（${fmtInt(m.tier.min)}–${fmtInt(m.tier.max)} 档）`;
+    document.getElementById('d-tier-price').textContent = fmtMoney(m.synCost, 2);
+    document.getElementById('d-syn-per-kb').textContent = `${fmtMoney(m.synPerKb, 2)} / 有效 kb`;
+
+    document.getElementById('d-pcr1-batches').textContent = `${fmtInt(m.batches)} 批`;
+    document.getElementById('d-pcr2-rxns').textContent = m.genesPerPcr2 > 1
+      ? `各 ${fmtInt(m.pcr2Rxns)} 管（${m.genesPerPcr2} 合管）`
+      : `各 ${fmtInt(m.pcr2Rxns)} 管`;
+    document.getElementById('d-pcr-per-gene').textContent = `${fmtMoney(m.perGenePcr, 2)} / 成功基因`;
+
+    document.getElementById('d-total-wells').textContent = `${fmtInt(m.totalWells)} 孔`;
+    document.getElementById('d-plate-counts').textContent = `${fmtInt(m.plates384)} 块 / ${fmtInt(m.plates1536)} 块`;
+    document.getElementById('d-gb-needed').textContent = `${m.totalGbNeeded.toFixed(2)} Gb（扩增子约 ${fmtInt(m.ampliconBp)} bp）`;
+    document.getElementById('d-chips-needed').textContent = `${fmtInt(m.chipsNeeded)} 张（占 ${fmtPct(m.chipUtilRatio)}）`;
+
+    // Top KPIs
+    document.getElementById('kpi-assembled').textContent =
+      m.successRatePct < 100
+        ? `${fmtInt(m.assembledGenes)} 条 → ${fmtInt(m.effectiveGenesDisplay)} 成功`
+        : `${fmtInt(m.assembledGenes)} 条`;
+    document.getElementById('kpi-assembled-meta').textContent =
+      `合成 ${fmtInt(m.synthOligos)} 片段 ÷ ${m.fragsPerGene} 段/基因 · 有效 ${m.effectiveKb.toFixed(1)} kb (${m.successRatePct}%)`;
+
+    document.getElementById('kpi-total').textContent = fmtMoneyAuto(m.totalCost);
+    document.getElementById('kpi-total-meta').textContent =
+      `${m.genesPerPcr2 > 1 ? `K=${m.genesPerPcr2} 合管 · ` : ''}齐碳 ${fmtInt(m.chipsNeeded)} 张芯片`;
+    const saveTag = document.getElementById('kpi-save-tag');
+    if (m.benchSavings > 1) {
+      saveTag.style.display = 'inline-block';
+      saveTag.textContent = `比 100% 目录价省 ${fmtMoneyAuto(m.benchSavings)} (${((m.benchSavings / m.totalListBench) * 100).toFixed(1)}%)`;
+    } else {
+      saveTag.style.display = 'none';
+    }
+
+    document.getElementById('kpi-per-gene').textContent = `${fmtMoney(m.perGeneTotal, 2)}`;
+    document.getElementById('kpi-per-gene-meta').textContent =
+      `÷ ${fmtInt(m.effectiveGenesDisplay)} 成功基因（合成 ${fmtMoney(m.perGeneSyn, 1)} + 组装 ${fmtMoney(m.perGenePcr, 1)} + 验证 ${fmtMoney(m.perGeneDmx, 1)}）`;
+
+    document.getElementById('kpi-per-kb').textContent = `${fmtMoney(m.perKbTotal, 2)} / kb`;
+    document.getElementById('kpi-per-kb-meta').textContent =
+      `÷ ${m.effectiveKb.toFixed(1)} 有效 kb（纯合成 ${fmtMoney(m.synPerKb, 2)} / 有效 kb）`;
+
+    // 3-block bar & summary
+    document.getElementById('blk-pcr-title').textContent = `② PCR + BsmBI GGA 组装${m.genesPerPcr2 > 1 ? ` (${m.genesPerPcr2}合管)` : ''}`;
+    document.getElementById('tbl2-head-title').textContent = `模块二：PCR + BsmBI GGA 组装明细（${m.genesPerPcr2 > 1 ? `OMEGA ${m.genesPerPcr2} 基因/管` : '单基因独立反应'}）`;
+
+    const safeTot = m.totalCost || 1;
+    const pSyn = m.blockSyn / safeTot, pPcr = m.blockPcr / safeTot, pDmx = m.blockDmx / safeTot;
+    document.getElementById('summary-scale-line').textContent =
+      `合成 ${fmtInt(m.synthOligos)} 片段 → 成功 ${fmtInt(m.effectiveGenesDisplay)} 条基因 · ${fmtInt(m.pcr2Rxns)} 管 GGA · 挑斑 ${fmtInt(m.totalWells)} 孔 · ${fmtInt(m.chipsNeeded)} 张齐碳芯片`;
+    document.getElementById('bar-syn').style.width = `${(pSyn * 100).toFixed(2)}%`;
+    document.getElementById('bar-pcr').style.width = `${(pPcr * 100).toFixed(2)}%`;
+    document.getElementById('bar-dmx').style.width = `${(pDmx * 100).toFixed(2)}%`;
+
+    document.getElementById('pct-syn').textContent = fmtPct(pSyn);
+    document.getElementById('tot-syn').textContent = fmtMoneyAuto(m.blockSyn);
+    document.getElementById('sub-syn').textContent = `${fmtMoney(m.perGeneSyn, 2)} / 成功基因 · ${fmtMoney(m.synPerKb, 2)} / 有效 kb`;
+
+    document.getElementById('pct-pcr').textContent = fmtPct(pPcr);
+    document.getElementById('tot-pcr').textContent = fmtMoneyAuto(m.blockPcr);
+    document.getElementById('sub-pcr').textContent = `${fmtMoney(m.perGenePcr, 2)} / 成功基因 · ${fmtMoney(m.blockPcr / m.effectiveKb, 2)} / 有效 kb`;
+
+    document.getElementById('pct-dmx').textContent = fmtPct(pDmx);
+    document.getElementById('tot-dmx').textContent = fmtMoneyAuto(m.blockDmx);
+    document.getElementById('sub-dmx').textContent = `${fmtMoney(m.perGeneDmx, 2)} / 成功基因 · ${fmtMoney(m.blockDmx / m.totalWells, 2)} / 孔`;
+
+    // OMEGA Trade-off Card
+    const muxPill = document.getElementById('cmp-mux-pill');
+    muxPill.className = 'delta-pill ' + (muxDelta < -1 ? 'save' : (muxDelta > 1 ? 'cost' : 'flat'));
+    muxPill.textContent = fmtSignedMoney(muxDelta);
+    if (m.genesPerPcr2 === 1) {
+      const pcrSave = m.blockPcr - mMuxAlt.blockPcr;
+      const dmxAdd = mMuxAlt.blockDmx - m.blockDmx;
+      document.getElementById('cmp-mux-title').textContent = `OMEGA 合管试算：若改为 4 合管（K=4，挑 ${muxAltOpts.coloniesPerGene} 斑/基因）`;
+      document.getElementById('cmp-mux-body').innerHTML =
+        `PCR2+GGA 降至 <strong>${fmtInt(mMuxAlt.pcr2Rxns)} 管</strong>（省 <strong>${fmtMoneyAuto(pcrSave)}</strong>），` +
+        `DMX 挑斑增至 <strong>${fmtInt(mMuxAlt.totalWells)} 孔</strong>（多花 <strong>${fmtMoneyAuto(dmxAdd)}</strong>）；` +
+        `全流程总计 <strong>${fmtMoneyAuto(mMuxAlt.totalCost)}</strong>（<strong>${fmtMoney(mMuxAlt.perGeneTotal, 2)}/成功基因</strong>）。`;
+    } else {
+      const pcrSave = mMuxAlt.blockPcr - m.blockPcr;
+      const dmxAdd = m.blockDmx - mMuxAlt.blockDmx;
+      document.getElementById('cmp-mux-title').textContent = `OMEGA 合管收益：当前 K=${m.genesPerPcr2}（挑 ${m.coloniesPerGene} 斑）对比标准单基因 K=1（挑 4 斑）`;
+      document.getElementById('cmp-mux-body').innerHTML =
+        `PCR2+GGA 从 ${fmtInt(mMuxAlt.pcr2Rxns)} 管压缩至 <strong>${fmtInt(m.pcr2Rxns)} 管</strong>（省 <strong>${fmtMoneyAuto(pcrSave)}</strong>），` +
+        `DMX 验证费用变化 <strong>${dmxAdd >= 0 ? '+' : '−'}${fmtMoneyAuto(Math.abs(dmxAdd))}</strong>；` +
+        `标准 K=1 全流程为 <strong>${fmtMoneyAuto(mMuxAlt.totalCost)}</strong>（<strong>${fmtMoney(mMuxAlt.perGeneTotal, 2)}/成功基因</strong>）。`;
+    }
+
+    // Negotiation Callout
+    const top3 = Array.from(m.hotKeys).map(k => m.computedItems[k]).sort((a, b) => b.subNet - a.subNet);
+    const top3Desc = top3.map(it =>
+      `<strong>${it.name.split('（')[0]}</strong>（${fmtMoneyAuto(it.subNet)}，占总价 ${fmtPct(it.subNet / safeTot)}）`
+    ).join('、');
+    document.getElementById('nego-text').innerHTML =
+      `<strong>当前重点谈价项：</strong>自产磁珠/感受态 + 4 合管 + NEB 5 折后，除 Twist 合成外最贵的 3 个单品为 ${top3Desc}。可在下表继续调整价格或切换大芯片测算。`;
+
+    // Table 1: Synthesis
+    document.getElementById('syn-row-title').textContent = `Twist Oligo Pool · ${m.tierLabel}`;
+    document.getElementById('syn-row-cite').textContent =
+      `≤ ${m.oligoLimitBp} bp（withhold ${m.withhold} bp + 4 bp 粘性末端共享 → 单片净负载 ${m.netPerOligo} bp，每基因拆 ${m.fragsPerGene} 段）`;
+    document.getElementById('syn-row-cap').innerHTML =
+      `${fmtInt(m.synthOligos)} 片段 → <strong>${fmtInt(m.effectiveGenesDisplay)} 成功基因</strong>`;
+    document.getElementById('syn-row-list').textContent = fmtMoney(m.synListCost, 2);
+    setIfNotFocused(document.getElementById('tbl-twist-disc'), state.twistDiscPct);
+    setIfNotFocused(document.getElementById('tbl-twist-price'), +m.synCost.toFixed(2));
+    document.getElementById('syn-row-kb').innerHTML =
+      `<strong>${fmtMoney(m.synPerKb, 2)} / 有效 kb</strong><div class="item-cite">${fmtMoney(m.perGeneSyn, 2)}/成功基因 · ${fmtMoney(m.synPerOligo, 2)}/成功片段</div>`;
+
+    document.getElementById('syn-headroom-note').innerHTML =
+      `所选档位合成上限 <strong>${fmtInt(m.synthOligos)} 条片段</strong>，按预期长度 <strong>${fmtInt(m.avgGeneBp)} bp</strong>（${m.fragsPerGene} 段/基因）满载计划连接 <strong>${fmtInt(m.assembledGenes)} 条</strong>；` +
+      `按 <strong>${m.successRatePct}% 成功率</strong>，分母仅计 <strong>${fmtInt(m.effectiveGenesDisplay)} 条成功基因 / ${fmtInt(m.effectiveOligosDisplay)} 条成功片段</strong>（${m.effectiveKb.toFixed(1)} 有效 kb），` +
+      `折合纯合成 <strong>${fmtMoney(m.synPerOligo, 2)} / 成功片段</strong>、<strong>${fmtMoney(m.synPerKb, 2)} / 有效 kb</strong>。`;
+
+    // Update 28-tier drawer rows (strictly successful denominators)
+    const tierTbody = document.getElementById('tier-tbody');
+    state.twistTiers.forEach((t, idx) => {
+      const tr = tierTbody.children[idx];
+      if (!tr) return;
+      tr.classList.toggle('active-tier', idx === m.tierIndex);
+      const genesInTier = Math.max(1, Math.floor(t.max / m.fragsPerGene));
+      const effGenesInTier = genesInTier * m.successRate;
+      const effOligosInTier = effGenesInTier * m.fragsPerGene;
+      const effKbInTier = (effGenesInTier * m.avgGeneBp) / 1000;
+      tr.querySelector('.t-genes').textContent = `${fmtInt(Math.round(effGenesInTier))} 条`;
+      setIfNotFocused(tr.querySelector('.t-list'), t.list);
+      setIfNotFocused(tr.querySelector('.t-disc'), t.disc);
+      tr.querySelector('.t-per-oligo').textContent = effOligosInTier > 0 ? fmtMoney(t.disc / effOligosInTier, 2) : '—';
+      tr.querySelector('.t-per-kb').textContent = effKbInTier > 0 ? `${fmtMoney(t.disc / effKbInTier, 2)} / kb` : '—';
     });
-    document.getElementById('chk-override-oligos').addEventListener('change', e => {
-      state.overrideOligos = e.target.checked;
-      if (state.overrideOligos) {
-        const m = computeModel({ ...state, overrideOligos: false });
-        state.oligosManual = m.totalOligos;
-        document.getElementById('in-override-oligos').value = state.oligosManual;
+
+    // Update Table 2 & 3 rows in place
+    for (const key of [...PCR_KEYS, ...DMX_BARCODING_KEYS, ...DMX_QITAN_KEYS]) {
+      const it = m.computedItems[key];
+      const tr = document.querySelector(`tr[data-item-key="${key}"]`);
+      if (!tr || !it) continue;
+      const isHot = m.hotKeys.has(key);
+      tr.classList.toggle('hot-row', isHot);
+      tr.querySelector('.r-name').textContent = it.name;
+      const badge = tr.querySelector('.r-badge');
+      badge.className = `badge r-badge ${it.badge}`;
+      badge.textContent = it.badgeText;
+      tr.querySelector('.r-hot').style.display = isHot ? 'inline-block' : 'none';
+      tr.querySelector('.r-cite').textContent = it.cite;
+      tr.querySelector('.r-pack').textContent = `${fmtInt(it.packSize)} ${it.unit}`;
+      setIfNotFocused(tr.querySelector('.r-pack-price'), it.packPrice);
+      setIfNotFocused(tr.querySelector('.r-per-rxn'), it.perRxn);
+      tr.querySelector('.r-unit').textContent = it.unit;
+      const discEl = tr.querySelector('.r-disc');
+      setIfNotFocused(discEl, it.discPct);
+      discEl.classList.toggle('discounted', it.discPct < 100);
+      tr.querySelector('.r-unit-net').textContent = it.unitNet < 0.1 && it.unitNet > 0 ? fmtMoney(it.unitNet, 3) : fmtMoney(it.unitNet, 2);
+      tr.querySelector('.r-qty').textContent = `${fmtInt(it.qty)} ${it.qtyLabel}`;
+      tr.querySelector('.r-sub').textContent = fmtMoney(it.subNet, 2);
+      tr.style.opacity = it.qty === 0 ? '0.45' : '1';
+    }
+
+    // Table 2 footer
+    const pcrSave = Math.max(0, m.pcrListCost - (m.blockPcr - sumExtras('pcr')));
+    document.getElementById('pcr-list-compare').textContent = pcrSave > 1
+      ? `原目录价 ${fmtMoneyAuto(m.pcrListCost)}，折扣省 ${fmtMoneyAuto(pcrSave)}`
+      : `当前按 100% 标价核算`;
+    document.getElementById('pcr-foot-per-gene').textContent = `${fmtMoney(m.perGenePcr, 2)}/成功基因`;
+    document.getElementById('pcr-foot-genes').textContent = `${fmtInt(m.pcr2Rxns)} 管`;
+    document.getElementById('pcr-foot-total').textContent = fmtMoney(m.blockPcr, 2);
+
+    // Table 3 footer
+    const dmxSave = Math.max(0, m.dmxListCost - (m.blockDmx - sumExtras('dmx')));
+    document.getElementById('dmx-list-compare').textContent = dmxSave > 1
+      ? `原报价/目录价 ${fmtMoneyAuto(m.dmxListCost)}，折扣省 ${fmtMoneyAuto(dmxSave)}`
+      : `按齐碳含税报价 + 标价`;
+    document.getElementById('dmx-foot-per-gene').textContent = `${fmtMoney(m.perGeneDmx, 2)}/成功基因`;
+    document.getElementById('dmx-foot-wells').textContent = `${fmtInt(m.totalWells)} 孔`;
+    document.getElementById('dmx-foot-total').textContent = fmtMoney(m.blockDmx, 2);
+
+    const qitanChipSub = m.computedItems.qitan_chip.subNet + m.computedItems.qitan_lib.subNet + m.computedItems.qitan_seq.subNet;
+    document.getElementById('qitan-scale-note').innerHTML =
+      `齐碳上机部分（芯片 + 建库 + 测序试剂盒）合计 <strong>${fmtMoney(qitanChipSub, 2)}</strong>（折合 <strong>${fmtMoney(qitanChipSub / m.effectiveGenesExact, 2)} / 成功基因</strong>，芯片通量占用 <strong>${fmtPct(m.chipUtilRatio)}</strong>）。` +
+      `单张芯片按有效产出 ${m.chipUsableGb} Gb 可容纳约 <strong>${fmtInt(Math.floor((m.chipUsableGb * 1e9) / (m.ampliconBp * m.targetReads * m.redundancy)))} 孔</strong>；小规模试跑也可在左侧切至 <strong>QNome-3841（QCell-384，¥1,200/张）</strong>。`;
+
+    renderExtras();
+    renderScaleChart(m);
+  }
+
+  function sumExtras(grp) {
+    return state.extras
+      .filter(e => e.group === grp)
+      .reduce((acc, e) => acc + (Number(e.unitPrice) || 0) * (Number(e.qty) || 0), 0);
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function applyTwistDiscount(pct) {
+    const p = Math.max(0, Math.min(100, pct));
+    state.twistDiscPct = p;
+    state.twistTiers.forEach(t => {
+      t.disc = +(t.list * (p / 100)).toFixed(2);
+    });
+  }
+
+  function setNebDiscount(pct) {
+    NEB_KEYS.forEach(k => { state.items[k].discPct = pct; });
+    saveState();
+    render();
+    toast(`已将全部 6 项 NEB 酶调整为目录价 ${pct}%`);
+  }
+
+  function bindEvents() {
+    document.getElementById('in-tier-select').addEventListener('change', e => {
+      const idx = parseInt(e.target.value, 10);
+      if (Number.isInteger(idx) && idx >= 0 && idx < state.twistTiers.length) {
+        state.tierIndex = idx;
+        saveState();
+        render();
       }
-      document.getElementById('wrap-override-oligos').style.display = state.overrideOligos ? 'flex' : 'none';
-      renderAll();
-    });
-    document.getElementById('in-override-oligos').addEventListener('input', e => {
-      state.oligosManual = Math.max(1, Number(e.target.value) || 1);
-      renderAll();
     });
 
-    // Pool pricing mode
-    document.querySelectorAll('.pool-mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const prevMode = state.poolMode;
-        const nextMode = btn.dataset.pmode;
-        if (nextMode === 'flat' && prevMode === 'tier') {
-          const m = computeModel(state);
-          state.prices.poolFlat = m.tierPriceUsd;
-        }
-        state.poolMode = nextMode;
-        syncAllControlsFromState();
-        renderAll();
-      });
-    });
-
-    // Assembly mode
-    document.querySelectorAll('[data-assembly]').forEach(card => {
-      card.addEventListener('click', () => {
-        state.assemblyMode = card.dataset.assembly;
-        syncAllControlsFromState();
-        renderAll();
-      });
-    });
-    document.getElementById('in-batch-size').addEventListener('input', e => {
-      state.batchSize = Math.max(1, Math.min(96, Number(e.target.value) || 96));
-      renderAll();
-    });
-
-    // PCR scale preset
-    document.querySelectorAll('[data-scale]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const sc = btn.dataset.scale;
-        state.pcrScale = sc;
-        state.prices = { ...state.prices, ...PCR_SCALE_PRICES[sc] };
-        syncAllControlsFromState();
-        renderAll();
-      });
-    });
-
-    // Validation route & flowcell
-    document.querySelectorAll('[data-route]').forEach(card => {
-      card.addEventListener('click', () => {
-        state.route = card.dataset.route;
-        syncAllControlsFromState();
-        renderAll();
-      });
-    });
-    document.getElementById('in-flowcell').addEventListener('change', e => {
-      state.flowcell = e.target.value;
-      document.getElementById('in-reads-per-fc').value = state.flowcell === 'minion'
-        ? state.readsPerFcMinion
-        : state.readsPerFcFlongle;
-      renderAll();
-    });
-    document.getElementById('in-reads-per-fc').addEventListener('input', e => {
-      const v = Math.max(10000, Number(e.target.value) || 10000);
-      if (state.flowcell === 'minion') state.readsPerFcMinion = v;
-      else state.readsPerFcFlongle = v;
-      renderAll();
-    });
-    document.getElementById('in-skew').addEventListener('input', e => {
-      state.skewFactor = Math.max(1, Number(e.target.value) || 1);
-      renderAll();
-    });
-    document.getElementById('chk-override-fc').addEventListener('change', e => {
-      state.overrideFc = e.target.checked;
-      if (state.overrideFc) {
-        const m = computeModel({ ...state, overrideFc: false });
-        state.fcManual = m.autoFlowcells;
-        document.getElementById('in-override-fc').value = state.fcManual;
-      }
-      document.getElementById('wrap-override-fc').style.display = state.overrideFc ? 'flex' : 'none';
-      renderAll();
-    });
-    document.getElementById('in-override-fc').addEventListener('input', e => {
-      state.fcManual = Math.max(0, Number(e.target.value) || 0);
-      renderAll();
-    });
-
-    // Amortization
-    document.getElementById('in-amortize-mode').addEventListener('change', e => {
-      state.amortizeMode = e.target.value;
-      document.getElementById('wrap-amortize-runs').style.display = state.amortizeMode === 'amortize' ? '' : 'none';
-      renderAll();
-    });
-    document.getElementById('in-amortize-runs').addEventListener('input', e => {
-      state.amortizeRuns = Math.max(1, Number(e.target.value) || 1);
-      renderAll();
-    });
-
-    // Delegated inline price editing in all 3 tables (in-place update, never steals focus)
-    document.querySelector('.main').addEventListener('input', e => {
-      const inp = e.target;
-      if (inp.dataset && inp.dataset.priceKey) {
-        const k = inp.dataset.priceKey;
-        const val = parseFloat(inp.value);
-        if (!Number.isFinite(val) || val < 0) return;
-        const usd = fromDisplayNum(val);
-        if (k === '__active_tier__') {
-          const m = computeModel(state);
-          const col = state.oligoLength <= 300 ? 'p300' : 'p350';
-          const tierObj = state.tiers.find(t => t.id === m.tier.id);
-          if (tierObj) tierObj[col] = Math.round(usd * 100) / 100;
-        } else {
-          state.prices[k] = usd;
-          if (k in PCR_SCALE_PRICES.mini) {
-            state.pcrScale = 'custom';
-            document.querySelectorAll('[data-scale]').forEach(b => b.classList.remove('active'));
-          }
-        }
-        renderAll();
-      } else if (inp.dataset && inp.dataset.tierIdx !== undefined) {
-        const idx = Number(inp.dataset.tierIdx);
-        const col = inp.dataset.tierCol;
-        const val = parseFloat(inp.value);
-        if (!Number.isFinite(val) || val < 0) return;
-        state.tiers[idx][col] = val;
-        renderAll();
-      }
-    });
-
-    // Benchmark editable inputs
-    const bindBench = (id, key) => {
+    const numBind = (id, key, min = 0, max = Infinity) => {
       document.getElementById(id).addEventListener('input', e => {
         const v = parseFloat(e.target.value);
-        if (!Number.isFinite(v) || v < 0) return;
-        state.prices[key] = fromDisplayNum(v);
-        renderAll();
+        if (Number.isFinite(v)) {
+          state[key] = Math.min(max, Math.max(min, v));
+          if (id === 'in-chip-gb') state.qitanModel = 'custom';
+          saveState();
+          render();
+        }
       });
     };
-    bindBench('in-bench-clonal-bp', 'benchClonalBp');
-    bindBench('in-bench-clonal-fee', 'benchClonalFee');
-    bindBench('in-bench-frag-bp', 'benchFragBp');
+    numBind('in-avg-bp', 'avgGeneBp', 50);
+    numBind('in-oligo-limit', 'oligoLimitBp', 100);
+    numBind('in-withhold', 'primerWithholdBp', 0);
+    numBind('in-success-rate', 'successRatePct', 10, 100);
+    numBind('in-genes-per-rxn', 'genesPerPcr2', 1, 32);
+    numBind('in-colonies', 'coloniesPerGene', 1, 32);
+    numBind('in-chip-gb', 'chipUsableGb', 0.1);
+    numBind('in-reads-well', 'targetReadsPerWell', 10);
+    numBind('in-redundancy', 'redundancyFactor', 1);
 
-    // Custom extra items
-    document.getElementById('btn-add-custom').addEventListener('click', () => {
-      const block = document.getElementById('cust-block').value;
-      const name = document.getElementById('cust-name').value.trim();
-      const qty = Math.max(0, Number(document.getElementById('cust-qty').value) || 0);
-      const price = Math.max(0, Number(document.getElementById('cust-price').value) || 0);
-      if (!name) { showToast('请先填写项目名称'); return; }
-      state.customItems.push({ id: Date.now(), block, name, qty, unitUsd: fromDisplayNum(price) });
-      document.getElementById('cust-name').value = '';
-      renderAll();
-      showToast('已添加自定义项：' + name);
-    });
-    document.getElementById('tbl-custom').addEventListener('click', e => {
-      const btn = e.target.closest('[data-del-custom]');
-      if (!btn) return;
-      state.customItems.splice(Number(btn.dataset.delCustom), 1);
-      renderAll();
+    document.querySelectorAll('#mux-seg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = parseInt(btn.dataset.mux, 10);
+        if (Number.isInteger(k) && k >= 1) {
+          state.genesPerPcr2 = k;
+          saveState();
+          render();
+        }
+      });
     });
 
-    // Export Markdown
-    document.getElementById('btn-copy-md').addEventListener('click', () => {
+    const handleTwistDisc = e => {
+      const v = parseFloat(e.target.value);
+      if (Number.isFinite(v)) {
+        applyTwistDiscount(v);
+        saveState();
+        render();
+      }
+    };
+    document.getElementById('in-twist-disc').addEventListener('input', handleTwistDisc);
+    document.getElementById('tbl-twist-disc').addEventListener('input', handleTwistDisc);
+
+    document.getElementById('tbl-twist-price').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isFinite(v)) return;
+      state.twistTiers[state.tierIndex].disc = Math.max(0, v);
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll('.preset-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.tier, 10);
+        if (Number.isInteger(idx) && idx >= 0 && idx < state.twistTiers.length) {
+          state.tierIndex = idx;
+          saveState();
+          render();
+        }
+      });
+    });
+
+    document.querySelectorAll('#vol-seg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.vol;
+        const vp = VOL_PRESETS[mode];
+        if (!vp) return;
+        state.volPreset = mode;
+        for (const [k, val] of Object.entries(vp)) {
+          if (state.items[k]) state.items[k].perRxn = val;
+        }
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById('in-use-spri').addEventListener('change', e => {
+      state.useSpri = e.target.checked;
+      saveState();
+      render();
+    });
+
+    document.getElementById('btn-neb-100').addEventListener('click', () => setNebDiscount(100));
+    document.getElementById('btn-neb-70').addEventListener('click', () => setNebDiscount(70));
+    document.getElementById('btn-neb-50').addEventListener('click', () => setNebDiscount(50));
+
+    document.querySelectorAll('#qitan-seg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.qitan;
+        state.qitanModel = mode;
+        const qp = QITAN_PRESETS[mode];
+        if (qp) {
+          state.chipUsableGb = qp.chipUsableGb;
+          state.items.qitan_chip.name = qp.chipName;
+          state.items.qitan_chip.cite = qp.chipCite;
+          state.items.qitan_chip.badge = qp.chipBadge;
+          state.items.qitan_chip.badgeText = qp.chipBadgeText;
+          state.items.qitan_chip.packPrice = qp.chipPrice;
+        }
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById('btn-add-extra').addEventListener('click', () => {
+      state.extras.push({ name: '其他费用', group: 'pcr', unitPrice: 0, qty: 1 });
+      saveState();
+      render();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state = defaultState();
+      saveState();
+      initTables();
+      render();
+      toast('已重置为全部默认参数（4 合管 · NEB 5 折 · 90% 成功率）');
+    });
+
+    document.getElementById('btn-export-md').addEventListener('click', () => {
       const m = computeModel(state);
       const lines = [
-        `## DMX DNA 合成全流程成本估算（${m.genes} 基因 · 平均 ${m.geneLength} bp · ${m.totalOligos} oligos @ ${m.oligoLength} nt）`,
-        '',
-        `- **全流程总成本**：${fmtMoney(m.grandTotalUsd)}（单基因 **${fmtMoney(m.perGeneUsd)}**，每 kb **${fmtMoney(m.perKbUsd)}**）`,
-        `- **板块一 · DNA 合成**：${fmtMoney(m.synTotalUsd)}（${(m.synTotalUsd / m.grandTotalUsd * 100).toFixed(1)}%）`,
-        `- **板块二 · PCR + GGA 克隆**：${fmtMoney(m.pcrTotalUsd)}（${(m.pcrTotalUsd / m.grandTotalUsd * 100).toFixed(1)}%）`,
-        `- **板块三 · DMX 三代测序验证**（${state.route === 'ligation' ? '路线 A 裂解液连接' : '路线 B LevSeq 索引 PCR'}，${m.totalWells} 孔，${m.flowcells} 张 ${state.flowcell === 'minion' ? 'MinION' : 'Flongle'}）：${fmtMoney(m.dmxTotalUsd)}（${(m.dmxTotalUsd / m.grandTotalUsd * 100).toFixed(1)}%）`,
-        `- **商业克隆基因对照**：${fmtMoney(m.benchClonalTotalUsd)}（${fmtMoney(m.benchClonalPerGeneUsd)}/基因）`,
-        '',
-        '| 板块 | 项目 | 数量 | 单价 | 小计 | 单基因 |',
-        '| --- | --- | ---: | ---: | ---: | ---: |'
+        `# DMX DNA 合成全流程成本核算（人民币）`,
+        ``,
+        `- **Twist 合成档位**：${m.tierLabel}（${fmtInt(m.synthOligos)} 条合成片段，${state.twistDiscPct}% 折扣）`,
+        `- **最终连接条数（完整基因）**：**${fmtInt(m.assembledGenes)} 条** × 预期 ${fmtInt(m.avgGeneBp)} bp（单条上限 ${m.oligoLimitBp} bp，withhold ${m.withhold} bp，每基因 ${m.fragsPerGene} 段）`,
+        `- **端到端成功率**：**${m.successRatePct}%** → 预计有效交付 **${fmtInt(m.effectiveGenesDisplay)} 条成功基因**（${m.effectiveKb.toFixed(1)} 有效 kb，分母仅计成功产出）`,
+        `- **组装策略**：单管 PCR2+GGA 合并 ${m.genesPerPcr2} 条基因（共 ${m.pcr2Rxns} 管）`,
+        `- **DMX 挑斑与齐碳测序**：${m.coloniesPerGene} 克隆/基因 = ${fmtInt(m.totalWells)} 孔（${m.plates384} 块 384 板 → ${m.plates1536} 块 1536 板），需 ${m.totalGbNeeded.toFixed(2)} Gb → ${m.chipsNeeded} 张芯片`,
+        ``,
+        `## 总览`,
+        `| 成本板块 | 总计 (RMB) | 占比 | 单成功基因 (¥/成功基因) | 单位有效长度 (¥/有效 kb) |`,
+        `| --- | ---: | ---: | ---: | ---: |`,
+        `| ① DNA 合成（Twist Pool） | ${fmtMoney(m.blockSyn, 2)} | ${fmtPct(m.blockSyn / m.totalCost)} | ${fmtMoney(m.perGeneSyn, 2)} | ${fmtMoney(m.synPerKb, 2)} |`,
+        `| ② PCR + BsmBI GGA 组装 | ${fmtMoney(m.blockPcr, 2)} | ${fmtPct(m.blockPcr / m.totalCost)} | ${fmtMoney(m.perGenePcr, 2)} | ${fmtMoney(m.blockPcr / m.effectiveKb, 2)} |`,
+        `| ③ DMX 验证 + 齐碳测序 | ${fmtMoney(m.blockDmx, 2)} | ${fmtPct(m.blockDmx / m.totalCost)} | ${fmtMoney(m.perGeneDmx, 2)} | ${fmtMoney(m.blockDmx / m.effectiveKb, 2)} |`,
+        `| **全流程合计** | **${fmtMoney(m.totalCost, 2)}** | **100.0%** | **${fmtMoney(m.perGeneTotal, 2)}** | **${fmtMoney(m.perKbTotal, 2)}** |`,
+        ``,
+        `## 试剂与耗材明细`,
+        `| 板块 | 名称 | 目录/成本价 (¥) | 包装总量 | 单次用量 | 折扣 | 单次均摊 (¥) | 数量 | 小计 (¥) |`,
+        `| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |`
       ];
-      const pushRows = (blk, rows) => rows.filter(r => !r.muted).forEach(r => {
-        lines.push(`| ${blk} | ${r.name} | ${r.qtyText} | ${fmtMoney(r.unitUsd)} | ${fmtMoney(r.costUsd)} | ${fmtMoney(r.costUsd / m.genes)} |`);
-      });
-      pushRows('合成', m.synRows);
-      pushRows('PCR+GGA', m.pcrRows);
-      pushRows('DMX测序', m.dmxRows);
-      state.customItems.forEach(c => {
-        const tot = c.qty * c.unitUsd;
-        lines.push(`| 自定义(${c.block}) | ${c.name} | ${c.qty} | ${fmtMoney(c.unitUsd)} | ${fmtMoney(tot)} | ${fmtMoney(tot / m.genes)} |`);
-      });
-      const md = lines.join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(md).then(() => showToast('已复制 Markdown 预算表到剪贴板'));
-      } else {
-        downloadFile('dmx-cost-summary.md', md, 'text/markdown');
-        showToast('已下载 Markdown 预算表');
+      for (const k of [...PCR_KEYS, ...DMX_BARCODING_KEYS, ...DMX_QITAN_KEYS]) {
+        const it = m.computedItems[k];
+        lines.push(`| ${it.group === 'pcr' ? 'PCR+GGA' : 'DMX+齐碳'} | ${it.name} | ${fmtMoney(it.packPrice, 2)} | ${it.packSize} ${it.unit} | ${it.perRxn} ${it.unit} | ${it.discPct}% | ${fmtMoney(it.unitNet, 3)} | ${it.qty} | ${fmtMoney(it.subNet, 2)} |`);
       }
+      downloadText(lines.join('\n'), `dmx-cost-${m.effectiveGenesDisplay}genes.md`, 'text/markdown;charset=utf-8');
+      toast('已导出 Markdown 报告');
     });
 
-    // Export CSV
     document.getElementById('btn-export-csv').addEventListener('click', () => {
       const m = computeModel(state);
-      const rows = [['板块', '项目', '数量', `单价(${state.currency})`, `小计(${state.currency})`, `单基因(${state.currency})`]];
-      const add = (blk, list) => list.forEach(r => {
-        rows.push([blk, r.name, r.qtyText, (r.unitUsd * fx()).toFixed(3), (r.costUsd * fx()).toFixed(2), (r.costUsd * fx() / m.genes).toFixed(3)]);
-      });
-      add('DNA合成', m.synRows);
-      add('PCR+GGA', m.pcrRows);
-      add('DMX三代测序', m.dmxRows);
-      state.customItems.forEach(c => {
-        const tot = c.qty * c.unitUsd;
-        rows.push([`自定义(${c.block})`, c.name, String(c.qty), (c.unitUsd * fx()).toFixed(3), (tot * fx()).toFixed(2), (tot * fx() / m.genes).toFixed(3)]);
-      });
-      rows.push(['总计', `${m.genes}基因 x ${m.geneLength}bp`, `${m.totalOligos} oligos`, '', (m.grandTotalUsd * fx()).toFixed(2), (m.perGeneUsd * fx()).toFixed(3)]);
-      const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
-      downloadFile(`dmx-cost-${m.genes}genes.csv`, csv, 'text/csv;charset=utf-8');
-      showToast('已导出 CSV 预算明细');
+      const rows = [
+        ['板块', '项目', '规格依据', '目录/成本价(RMB)', '包装总量', '单次用量', '折扣(%)', '单次均摊(RMB)', '数量', '小计(RMB)'],
+        ['DNA合成', `Twist ${m.tierLabel}`, `合成 ${m.synthOligos} 片段 -> 成功 ${m.effectiveGenesDisplay} 基因 (${m.avgGeneBp}bp, ${m.successRatePct}%, K=${m.genesPerPcr2})`, m.synListCost.toFixed(2), m.synthOligos, m.effectiveOligosDisplay, state.twistDiscPct, m.synPerKb.toFixed(2) + '/有效kb', 1, m.synCost.toFixed(2)]
+      ];
+      for (const k of [...PCR_KEYS, ...DMX_BARCODING_KEYS, ...DMX_QITAN_KEYS]) {
+        const it = m.computedItems[k];
+        rows.push([
+          it.group === 'pcr' ? 'PCR+GGA' : 'DMX+齐碳',
+          it.name, it.cite, it.packPrice.toFixed(2), `${it.packSize} ${it.unit}`,
+          `${it.perRxn} ${it.unit}`, it.discPct, it.unitNet.toFixed(4), it.qty, it.subNet.toFixed(2)
+        ]);
+      }
+      for (const ex of state.extras) {
+        rows.push([ex.group, ex.name, '自定义', ex.unitPrice, 1, 1, 100, ex.unitPrice, ex.qty, ((ex.unitPrice || 0) * (ex.qty || 0)).toFixed(2)]);
+      }
+      const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadText(csv, `dmx-cost-${m.effectiveGenesDisplay}genes.csv`, 'text/csv;charset=utf-8');
+      toast('已导出 CSV 明细');
     });
 
-    // Save / Import JSON config
     document.getElementById('btn-export-json').addEventListener('click', () => {
-      downloadFile('dmx-cost-config.json', JSON.stringify(state, null, 2), 'application/json');
-      showToast('已导出当前参数与单价配置');
+      downloadText(JSON.stringify(state, null, 2), 'dmx-cost-config.json', 'application/json;charset=utf-8');
+      toast('已导出配置文件');
     });
+
     document.getElementById('btn-import-json').addEventListener('click', () => {
       document.getElementById('file-import').click();
     });
@@ -2527,55 +2583,38 @@ table.tier-table input { width: 84px; text-align: right; padding: 3px 5px; font-
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result));
-          const base = defaultState();
-          state = {
-            ...base,
-            ...parsed,
-            prices: { ...base.prices, ...(parsed.prices || {}) },
-            tiers: Array.isArray(parsed.tiers) && parsed.tiers.length === base.tiers.length
-              ? parsed.tiers.map((t, i) => ({ ...base.tiers[i], ...t, max: base.tiers[i].max }))
-              : base.tiers,
-            customItems: Array.isArray(parsed.customItems) ? parsed.customItems : []
-          };
-          syncAllControlsFromState();
-          renderAll();
-          showToast('已导入配置');
+          const obj = JSON.parse(reader.result);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+          state = loadState();
+          initTables();
+          render();
+          toast('已导入配置');
         } catch {
-          showToast('配置文件格式无效');
+          toast('配置文件格式错误');
         }
       };
       reader.readAsText(f);
       e.target.value = '';
     });
-
-    // Reset defaults
-    document.getElementById('btn-reset').addEventListener('click', () => {
-      state = defaultState();
-      localStorage.removeItem(STORAGE_KEY);
-      syncAllControlsFromState();
-      renderAll();
-      showToast('已恢复所有默认参数与单价');
-    });
   }
 
-  function downloadFile(filename, content, mime) {
+  function downloadText(content, filename, mime) {
     const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = filename;
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // Expose computeModel on window for automated verification
-  window.__dmxCalc = { computeModel, defaultState, PRESETS, getState: () => state };
+  window.__DMX_CALC__ = { getState: () => state, computeModel: (s, o) => computeModel(s || state, o) };
 
-  syncAllControlsFromState();
+  initTables();
   bindEvents();
-  renderAll();
+  render();
 })();
 </script>
 </body>
