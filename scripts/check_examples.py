@@ -42,7 +42,7 @@ from tempfile import TemporaryDirectory
 
 # The stamp a PDF is judged on is the one its builder wrote, so the digest is read off the
 # builder rather than spelled again here, where the two could drift apart unnoticed.
-from build_cheatsheet_pdfs import digest
+from build_cheatsheet_pdfs import PAGES, digest
 
 REPO = Path(__file__).resolve().parents[1]
 PUC19 = "docs/examples/pUC19-GFP"
@@ -304,7 +304,7 @@ GENERATORS: tuple[Generator, ...] = (
             "src/mbio/data/enzymes.json",
             "src/mbio/data/ligation_fidelity.json",
         ),
-        writes=("dmx.html", "golden-gate.html", "igga.html"),
+        writes=PAGES,
     ),
     Generator(
         what="the pUC19-GFP consensus, and the verification page it makes",
@@ -333,7 +333,7 @@ def stale_pdfs() -> list[str]:
     if not PDF_SOURCES.exists():
         return [f"{_said(PDF_SOURCES)}: no such file — run scripts/build_cheatsheet_pdfs.py"]
     stamped: dict[str, str] = json.loads(PDF_SOURCES.read_text(encoding="utf-8"))
-    pages = sorted(PDF_SOURCES.parent.glob("*.html"))
+    pages = [PDF_SOURCES.parent / name for name in PAGES]
     reported = []
     for page in pages:
         pdf = page.with_suffix(".pdf")

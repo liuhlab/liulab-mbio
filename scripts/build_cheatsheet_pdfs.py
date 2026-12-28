@@ -40,6 +40,10 @@ REPO = Path(__file__).resolve().parents[1]
 #: Where the pages are, and where their PDFs go.
 OUT = REPO / "docs/cheatsheet"
 
+#: The printable bench cheatsheet pages that have a PDF rendered beside them. Other HTML tools
+#: in `OUT` (such as interactive calculators) are not single-sheet printables and carry no PDF.
+PAGES: tuple[str, ...] = ("dmx.html", "golden-gate.html", "igga.html")
+
 #: Which page each committed PDF was rendered from, by the page's digest. Written here and read
 #: by `scripts/check_examples.py`, which is the one place that judges a committed artefact.
 SOURCES = "pdf-sources.json"
@@ -175,7 +179,10 @@ def write(out: Path, browser: str | None = None) -> list[Path]:
     browser = browser or chrome()
     written: list[Path] = []
     stamped: dict[str, str] = {}
-    for page in sorted(out.glob("*.html")):
+    for name in PAGES:
+        page = out / name
+        if not page.exists():
+            continue
         pdf = page.with_suffix(".pdf")
         render(page, pdf, browser)
         fits(page, overflows(page, browser))

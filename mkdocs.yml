@@ -50,6 +50,7 @@ nav:
       - "Cheatsheet: Golden Gate": cheatsheet/golden-gate.html
       - "Cheatsheet: Fragment assembly and DMX validation": cheatsheet/dmx.html
       - "Cheatsheet: iGGA": cheatsheet/igga.html
+      - "Calculator: DMX DNA synthesis cost": cheatsheet/dmx-cost-calculator.html
       - Command line: reference/cli.md
       - Python reference: reference/python.md
       - How fidelity is predicted: reference/ligation-fidelity.md
