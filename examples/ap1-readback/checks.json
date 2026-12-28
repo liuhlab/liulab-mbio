@@ -1,0 +1,62 @@
+{
+  "title": "AP-1 DMX validation",
+  "orders_blocked": false,
+  "checks": [
+    {
+      "scope": "AP-1 DMX validation",
+      "name": "read-back products",
+      "status": null,
+      "state": "NO VERDICT",
+      "detail": "0 of 1 read-back PCR on the index PCR route was predicted on its own template: this run holds no bases for any design, which a read-back is never given"
+    },
+    {
+      "scope": "AP-1 DMX validation",
+      "name": "handoffs",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "2 consumed items resolve"
+    },
+    {
+      "scope": "AP-1 DMX validation",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 of 0 citations resolve"
+    },
+    {
+      "scope": "DMX validation: index PCR",
+      "name": "sources",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "4 of 4 citations resolve"
+    },
+    {
+      "scope": "DMX validation: index PCR",
+      "name": "wells",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 seated wells resolve"
+    },
+    {
+      "scope": "DMX validation: index PCR",
+      "name": "rules",
+      "status": "pass",
+      "state": "PASS",
+      "detail": "0 rules hold where their carrier is used"
+    },
+    {
+      "scope": "DMX validation: index PCR",
+      "name": "holes",
+      "status": null,
+      "state": "NO VERDICT",
+      "detail": "1 number has no source: SEQ1"
+    }
+  ],
+  "references": {
+    "Index primers": "Plate name only",
+    "Index primers source": "Unknown",
+    "Index primers version": "Unknown",
+    "Index primers scope": "96 forward and 96 reverse marks, 192 primers",
+    "Index primers origin": "Method default"
+  }
+}
